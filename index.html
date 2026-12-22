@@ -262,7 +262,11 @@
       transform: rotate(-3deg); transform-origin: left center; filter: drop-shadow(0 6px 0 var(--ink));
     }
     .tagline { margin: 10px 0 0; color: #fff; font-size: 15px; font-weight: 600; }
-    .worlds { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .worlds { display: flex; justify-content: space-between; gap: 8px 18px; margin: -6px 0 14px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 5px; touch-action: pan-x; }
+    .worlds::-webkit-scrollbar { display: none; }
+    .wtabs, .wmodes { display: flex; gap: 8px; flex: none; }
+    .worlds button.frost { background: linear-gradient(180deg, #ffffff, #bfe6ff); }
+    .worlds button.frost.on { background: var(--sun); }
     .worlds button {
       height: 34px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--ink); white-space: nowrap;
       background: rgba(255,255,255,0.75); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink);
@@ -590,13 +594,14 @@
     @media (orientation: portrait) and (max-width: 700px) { #rotate.show-if-portrait { display: flex !important; } }
 
     /* ---------- kleine / niedrige Bildschirme ---------- */
-    @media (max-width: 760px) { .levels { gap: 10px; grid-auto-columns: calc((100% - 3 * 10px) / var(--peek)); } .card h3 { font-size: 18px; } }
+    @media (max-width: 760px) { .levels { gap: 10px; grid-auto-columns: calc((100% - 3 * 10px) / var(--peek)); } .card h3 { font-size: 18px; } .card-buttons .btn-go { font-size: 14px; gap: 6px; letter-spacing: .02em; } }
     @media (max-height: 560px) {
       .overlay { padding: 10px; }
       .menu-top { margin-bottom: 10px; }
       h1.logo { font-size: 34px; -webkit-text-stroke-width: 2px; filter: drop-shadow(0 4px 0 var(--ink)); }
       .tagline, .controls { display: none; }
-      .worlds { margin-top: 6px; }
+      .worlds { margin: -2px 0 6px; gap: 6px 12px; }
+      .wtabs, .wmodes { gap: 6px; }
       .ds-faces { grid-template-columns: repeat(8, 1fr); gap: 4px; }
       .ds-lock { display: none; }
       .ds-head canvas { width: 64px; height: 64px; }
@@ -694,14 +699,6 @@
         <div class="logo-block">
           <h1 class="logo">NEON HOP</h1>
           <p class="tagline">Spring im Takt, flieg durch Tunnel, dreh die Schwerkraft um.</p>
-          <div class="worlds" id="worlds" role="tablist" aria-label="Welten">
-            <button id="world1" role="tab">Welt 1</button>
-            <button id="world2" role="tab">Welt 2</button>
-            <button id="world3" role="tab">Welt 3</button>
-            <button id="world4" role="tab">Welt 4</button>
-            <button id="infBtn" class="inf-btn"><b>∞</b> Infinity <span id="infBtnBest"></span></button>
-            <button id="boardBtn" class="board-btn" aria-label="Infinity-Rangliste" title="Infinity-Rangliste"><svg class="i"><use href="#i-trophy"/></svg></button>
-          </div>
         </div>
         <div class="menu-actions">
           <button class="mp-open cm" id="cmBtn"><svg class="i"><use href="#i-edit"/></svg>Bauen</button>
@@ -712,6 +709,19 @@
             <button class="icon-btn" id="pgNext" aria-label="Nächste Seite"><svg class="i"><use href="#i-right"/></svg></button>
           </div>
           <button class="icon-btn" id="soundBtn" aria-label="Ton an/aus"><svg class="i"><use href="#i-sound"/></svg></button>
+        </div>
+      </div>
+      <div class="worlds" id="worlds">
+        <div class="wtabs" role="tablist" aria-label="Welten">
+          <button id="world1" role="tab">Welt 1</button>
+          <button id="world2" role="tab">Welt 2</button>
+          <button id="world3" role="tab">Welt 3</button>
+          <button id="world4" role="tab">Welt 4</button>
+          <button id="world5" role="tab" class="frost">❄ Welt 5</button>
+        </div>
+        <div class="wmodes">
+          <button id="infBtn" class="inf-btn"><b>∞</b> Infinity <span id="infBtnBest"></span></button>
+          <button id="boardBtn" class="board-btn" aria-label="Infinity-Rangliste" title="Infinity-Rangliste"><svg class="i"><use href="#i-trophy"/></svg></button>
         </div>
       </div>
       <div id="levels" class="levels"></div>
@@ -989,11 +999,13 @@
 
   <script src="js/engine.js"></script>
   <script src="js/kit.js"></script>
+  <script src="js/world5.js"></script>
   <script src="js/levels.js"></script>
   <script src="js/infinite.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/config.js"></script>
   <script src="js/multiplayer.js"></script>
+  <script src="js/scenery.js"></script>
   <script src="js/game.js"></script>
   <script src="js/editor.js"></script>
   <script src="js/community.js"></script>

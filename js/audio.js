@@ -244,6 +244,19 @@
     route(panned(g, pan), [duck, [echo, 0.3]]);
   }
 
+  /** Glöckchen (Winter-Level): heller Klang mit unharmonischen Obertönen. */
+  function bell(t, midi, vol, pan) {
+    [[1, 1, 0.9], [2.76, 0.4, 0.5], [5.4, 0.18, 0.25]].forEach(([k, v, len]) => {
+      const f = midiToHz(midi) * k;
+      if (f > 12000) return;
+      const o = osc('sine', f, t), g = env(t, 0.002, vol * v, 0, len);
+      o.connect(g);
+      route(panned(g, pan), [musicBus, [reverb, 0.35], [echo, 0.15]]);
+      o.start(t); o.stop(t + len + 0.1);
+    });
+  }
+  function sleigh(t, vol) { noise(t, 0.05, vol, 'bandpass', 9500, [musicBus, [reverb, 0.2]], 3); }
+
   // ---- Harmonie ---------------------------------------------------------
   /** Passende 7-Ton-Leiter zur Leiter des Levels (für saubere Akkorde). */
   function heptatonic(scale) {
@@ -363,6 +376,18 @@
     }
   }
 
+  /** Winter-Schmuck: Schellen auf den Achteln, Glöckchen-Melodie über Intro, Break und Drop 2. */
+  function scheduleBells(sg, step, t) {
+    const s = step % 16, bar = Math.floor(step / 16), sec = sectionAt(bar, false);
+    if (s % 2 === 0) sleigh(t, s % 4 === 2 ? 0.11 : 0.06);
+    if (sec.name === 'drop') { if (s !== 0 || sec.i % 2) return; }
+    const seq = [0, -1, 4, 2, -1, 4, 7, -1, 9, -1, 7, 4, -1, 2, 4, -1];
+    const k = seq[(s + (bar % 2) * 3) % 16];
+    if (k < 0) return;
+    const chord = sg.def.prog[bar % sg.def.prog.length];
+    bell(t, sg.def.root + 36 + semis(sg.hept, chord + k), sec.name === 'break' || sec.name === 'intro' ? 0.055 : 0.035, s % 4 < 2 ? -0.4 : 0.4);
+  }
+
   function tick() {
     if (!song || !ctx) return;
     const now = ctx.currentTime;
@@ -371,6 +396,7 @@
     const ahead = now + 0.15;
     while (song.nextTime < ahead) {
       scheduleStep(song, song.step, song.nextTime);
+      if (song.def.bells) scheduleBells(song, song.step, song.nextTime);
       song.step++;
       song.nextTime += song.stepDur;
     }
@@ -464,6 +490,31 @@
       case 'win':
         [0, 4, 7, 12, 16, 19, 24].forEach((n, i) => blip('square', midiToHz(72 + n), 0, t + i * 0.08, 0.35, 0.07));
         noise(t + 0.56, 1.2, 0.18, 'highpass', 5000, [sfxBus]);
+        break;
+      case 'dash':
+        noise(t, 0.28, 0.3, 'bandpass', 2400, [sfxBus], 1.2);
+        blip('sawtooth', 300, 900, t, 0.22, 0.1);
+        break;
+      case 'twin':
+        blip('sine', 520, 1560, t, 0.3, 0.16);
+        blip('sine', 1560, 520, t, 0.3, 0.12);
+        break;
+      case 'solo':
+        blip('sine', 1200, 500, t, 0.25, 0.16);
+        break;
+      case 'boss':
+        blip('sawtooth', 70, 160, t, 0.9, 0.3);
+        blip('square', 104, 55, t + 0.15, 0.9, 0.14);
+        noise(t, 0.9, 0.25, 'lowpass', 700, [sfxBus]);
+        break;
+      case 'hit':
+        noise(t, 0.2, 0.45, 'lowpass', 2600, [sfxBus]);
+        blip('square', 420, 110, t, 0.22, 0.2);
+        break;
+      case 'boom':
+        noise(t, 1.1, 0.6, 'lowpass', 1400, [sfxBus]);
+        blip('sawtooth', 190, 28, t, 1.0, 0.3);
+        [0, 4, 7, 12].forEach((n, i) => blip('square', midiToHz(76 + n), 0, t + 0.35 + i * 0.09, 0.3, 0.06));
         break;
       case 'click':
         blip('sine', 560, 0, t, 0.05, 0.12);

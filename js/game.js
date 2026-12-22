@@ -6,9 +6,10 @@
 
   const E = window.Engine;
   const A = window.GameAudio;
+  const SC = window.NeonScenery;   // Landschaften und Bosse (js/scenery.js)
   const C = E.C;
   const TS = 40;                 // Pixel pro Kachel (logisch)
-  const WORLDS = 4;             // Welten im Menü (Tabs)
+  const WORLDS = 5;             // Welten im Menü (Tabs)
   const PLAYER_SCREEN_X = 7;     // Spieler steht so viele Kacheln vom linken Rand
   // Spielstand. Für einen Neustart des Fortschritts (grosser Level-Umbau) einen neuen Schlüssel
   // nehmen statt alte Stände zu löschen: alte Spielversionen (Cache, anderes Gerät) schreiben
@@ -211,6 +212,8 @@
     winTimer: 0,
     lastAutoCp: 0,
     rot: 0,
+    rot2: 0,              // Drehung und Spur der zweiten Figur (Doppel-Portal)
+    trail2: [],
     roofAlpha: 0,
     shake: 0,
     flash: 0,
@@ -338,6 +341,12 @@
     }
     c.fillStyle = def.colors.ground; c.fillRect(0, gy, w, h - gy);
     c.fillStyle = def.colors.accent; c.fillRect(0, gy - 1, w, 2);
+    if (def.look && def.look.ground === 4) {
+      // Winter-Level: Schneedecke und Flocken
+      c.fillStyle = '#eef6ff'; c.fillRect(0, gy, w, 4);
+      for (let i = 0; i < 26; i++) { c.globalAlpha = 0.4 + (i % 3) * 0.2; c.beginPath(); c.arc((i * 73.7) % w, (i * 41.3) % gy, 1 + (i % 3) * 0.5, 0, Math.PI * 2); c.fill(); }
+      c.globalAlpha = 1;
+    }
     lvl.objects.forEach((o) => {
       if (o.x < bestX - 1 || o.x > bestX + cols || o.y > maxY) return;
       const x = (o.x - bestX) * ts, y = gy - (o.y + 1) * ts;
@@ -858,6 +867,7 @@
     return {
       x, y, r, m: Number.isInteger(m.m) && m.m >= 0 && m.m < E.MODES.length ? m.m : 0, g: m.g === -1 ? -1 : 1, d: m.d === 1 ? 1 : 0, w: m.w === 1 ? 1 : 0, race: num(m.race, 0, 1e9),
       z: m.z === 0.5 ? 0.5 : 1, k: num(m.k, 0.5, 2) || 1,
+      v: m.v === undefined || m.v === null ? null : num(m.v, -2, 12),   // Höhe der zweiten Figur
     };
   }
   function storeRemote(id, st) {
@@ -914,7 +924,7 @@
       const st = readState(m);
       if (!st || st.race !== mp.raceId) return;
       // an die anderen weitergeben (nur die geprüften Felder)
-      N.send({ t: 's', id: from, race: st.race, x: st.x, y: st.y, r: st.r, m: st.m, g: st.g, d: st.d, w: st.w, z: st.z, k: st.k }, from);
+      N.send({ t: 's', id: from, race: st.race, x: st.x, y: st.y, r: st.r, m: st.m, g: st.g, d: st.d, w: st.w, z: st.z, k: st.k, v: st.v === null ? undefined : st.v }, from);
       storeRemote(from, st);
     } else if (m.t === 'fin') {
       recordFinish(from, num(m.ms, 0, 36e5), num(m.race, 0, 1e9));
@@ -972,7 +982,7 @@
     const msg = {
       t: 's', race: mp.raceId, x: Math.round(s.x * 100) / 100, y: Math.round(s.y * 100) / 100,
       r: Math.round(game.rot * 100) / 100, m: Math.max(0, E.MODES.indexOf(s.mode)), g: s.gs, d: s.dead ? 1 : 0, w: s.won ? 1 : 0,
-      z: s.size, k: s.speed,
+      z: s.size, k: s.speed, v: s.twin ? Math.round(s.twin.y * 100) / 100 : undefined,
     };
     if (mp.host) msg.id = mp.me;
     N.send(msg);
@@ -1107,6 +1117,7 @@
       ctx.save();
       ctx.globalAlpha = 0.5;
       drawAvatar(r.sx, r.sy, r.r, E.MODES[r.m] || 'cube', r.g, cols, false, r.z, p.icon);
+      if (r.v !== null) drawAvatar(r.sx, r.v, -r.r, E.MODES[r.m] || 'cube', -r.g, [cols[1], cols[0]], false, r.z, p.icon);
       ctx.restore();
       ctx.save();
       ctx.globalAlpha = 0.95;
@@ -1138,6 +1149,7 @@
     A.unlock();
     A.stopMusic();
     game.race = !!race;
+    game.auto = null;
     game.countdown = race && !noCountdown ? COUNTDOWN : 0;
     game.custom = null;
     game.infinite = null;
@@ -1154,6 +1166,7 @@
     A.unlock();
     A.stopMusic();
     game.race = false;
+    game.auto = null;
     game.countdown = 0;
     game.custom = Object.assign({ startX: 0 }, opts || {});
     game.infinite = null;
@@ -1272,6 +1285,7 @@
     infTicket = null;
     const seed = ticket.seed;
     game.race = false;
+    game.auto = null;
     game.countdown = 0;
     game.custom = null;
     game.levelIndex = -1;
@@ -1390,16 +1404,16 @@
     const cp = game.practice && game.checkpoints.length ? game.checkpoints[game.checkpoints.length - 1] : null;
     if (cp) {
       game.state = E.cloneState(cp.state);
-      game.rot = cp.rot;
+      game.rot = cp.rot; game.rot2 = cp.rot2;
     } else {
       game.state = E.createState();
-      game.rot = 0;
+      game.rot = 0; game.rot2 = 0;
       game.jumps = game.practice ? game.jumps : 0;
       game.attemptStartX = 0;
       game.state.coins = new Set();
       if (game.custom && game.custom.startX > 0) { game.state.x = game.custom.startX; game.attemptStartX = game.custom.startX; }
     }
-    game.state.prevHeld = held;      // gehaltene Taste nicht als neuen Klick zählen
+    if (!game.auto) game.state.prevHeld = held;      // gehaltene Taste nicht als neuen Klick zählen
     fxReset(game.state.x);
     // Aufnahme des Laufs (nur von Anfang an, normaler Modus): in welchem Schritt wechselt die Taste?
     game.rec = !game.practice && !cp && !(game.custom && game.custom.startX > 0)
@@ -1407,6 +1421,7 @@
     game.deathTimer = 0;
     game.lastAutoCp = game.state.time;
     game.trail = [];
+    game.trail2 = [];
     game.wasGround = true;
     // Im Übungsmodus läuft die Musik beim Sterben einfach weiter; beim Countdown startet sie erst bei "LOS"
     if (game.countdown <= 0 && (!game.practice || !A.isPlaying())) A.playMusic(game.level.def.music, game.level.def.difficulty);
@@ -1419,7 +1434,7 @@
 
   function placeCheckpoint(manual) {
     if (!game.practice || game.scene !== 'play' || !game.state || game.state.dead) return;
-    game.checkpoints.push({ state: E.cloneState(game.state), rot: game.rot });
+    game.checkpoints.push({ state: E.cloneState(game.state), rot: game.rot, rot2: game.rot2 });
     game.lastAutoCp = game.state.time;
     if (manual) A.sfx('checkpoint');
   }
@@ -1443,8 +1458,9 @@
     game.shake = 0.35;
     burst(s.x + s.size / 2, s.y + s.size / 2, PLAYER_COLORS[save.color], 20, 9);
     shatter(s.x, s.y, s.size, PLAYER_COLORS[save.color]);
+    if (s.twin) { burst(s.twin.x + s.twin.size / 2, s.twin.y + s.twin.size / 2, PLAYER_COLORS[save.color], 14, 8); shatter(s.twin.x, s.twin.y, s.twin.size, PLAYER_COLORS[save.color]); }
     game.flash = Math.max(game.flash, 0.3);
-    game.trail.length = 0;
+    game.trail.length = 0; game.trail2.length = 0;
     if (game.infinite) { infinityDeath(); return; }
     const pct = progress();
     const sv = levelSave(game.level.def.id);
@@ -1491,6 +1507,34 @@
     $('nextLabel').textContent = game.levelIndex + 1 < window.LEVELS.length ? 'Nächstes Level' : 'Zurück zu Level 1';
   }
 
+  /** Töne und Funken der zweiten Figur (Sterben und Ziel laufen über die erste). */
+  function twinEvents(w) {
+    for (const ev of w.events) {
+      const x = w.x + w.size / 2, y = w.y + w.size / 2;
+      if (ev === 'orb' || ev === 'pad' || ev === 'dash') { A.sfx(ev); shock(x, y, ev === 'pad' ? '#ffd84a' : ev === 'dash' ? '#ff8a3b' : '#ffffff', 8); }
+      else if (ev === 'coin') { A.sfx('coin'); burst(x, y, ['#ffd84a', '#fff3b0'], 16, 5); }
+      else if (ev === 'portal' || ev === 'teleport') shock(x, y, fxColors().accent, 10);
+      else if (ev === 'flip') ring(x, y, PLAYER_COLORS[save.color][1]);
+      else if (ev === 'spider') particles.push({ streak: true, x, y: Math.min(w.spiderFrom, w.y), y1: Math.max(w.spiderFrom, w.y) + w.size, life: 0.25, max: 0.25, color: PLAYER_COLORS[save.color][1] });
+    }
+    w.events.length = 0;
+  }
+  /** Drehung einer Figur je nach Modus weiterrechnen. */
+  function turn(s, rot, dt) {
+    const vx = C.SPEED * s.speed;
+    if (s.dash > 0) return s.mode === 'cube' ? rot + s.gs * 16 * dt : rot + (0 - rot) * Math.min(1, dt * 20);
+    if (s.mode === 'cube') {
+      if (!s.onGround) return rot + s.gs * 7.0 * dt;
+      const target = Math.round(rot / (Math.PI / 2)) * (Math.PI / 2);
+      return rot + (target - rot) * Math.min(1, dt * 30);
+    }
+    if (s.mode === 'ball') return rot + s.gs * vx * dt * 2;                          // rollt
+    if (s.mode === 'wave') return -Math.atan2(s.vy, vx);                             // zeigt genau in Flugrichtung
+    if (s.mode === 'robot' || s.mode === 'spider') return rot + (0 - rot) * Math.min(1, dt * 20);   // bleibt aufrecht
+    const target = -Math.atan2(s.vy, vx) * (s.mode === 'ufo' ? 0.35 : 0.9);
+    return rot + (target - rot) * Math.min(1, dt * 20);
+  }
+
   function simulate(dt) {
     const s = game.state;
     if (s.dead) {
@@ -1500,6 +1544,14 @@
         else if (!game.infinite.shown) { game.infinite.shown = true; showInfResult(); }
       }
       return;
+    }
+    if (game.auto) {
+      // Vorführung einer gespeicherten Lösung (Tests, Bilder); zählt nirgends
+      const a = game.auto, step = Math.round(s.time / C.DT);
+      if (step < a.step) { a.k = 0; a.held = a.h0; }       // Neustart: von vorne mitzählen
+      a.step = step;
+      while (a.k < a.t.length && a.t[a.k] <= step) { a.held = !a.held; a.k++; }
+      held = a.held;
     }
     if (game.rec) {
       if (held !== game.rec.last) { game.rec.t.push(game.rec.steps); game.rec.last = held; }
@@ -1513,6 +1565,15 @@
       else if (ev === 'die') onDeath();
       else if (ev === 'win') { onWin(); if (game.race) mpFinished(); }
       else if (ev === 'orb' || ev === 'pad') { game.jumps++; A.sfx(ev); shock(s.x + s.size / 2, s.y + s.size / 2, ev === 'pad' ? '#ffd84a' : '#ffffff', 10); }
+      else if (ev === 'dash') { game.jumps++; A.sfx('dash'); shock(s.x + s.size / 2, s.y + s.size / 2, '#ff8a3b', 12); }
+      else if (ev === 'twin' || ev === 'solo') {
+        A.sfx(ev);
+        game.flash = 0.35; game.rot2 = -game.rot; game.trail2.length = 0;
+        shock(s.x + s.size / 2, s.y + s.size / 2, '#ff8ae0', 14);
+        const y2 = C.ROOF - s.size / 2 - s.y;
+        shock(s.x + s.size / 2, y2, '#ff8ae0', 14);
+        particles.push({ streak: true, x: s.x + s.size / 2, y: Math.min(s.y, y2), y1: Math.max(s.y, y2), life: 0.35, max: 0.35, color: '#ff8ae0' });
+      }
       else if (ev === 'portal') { A.sfx('portal'); game.flash = 0.35; shock(s.x + s.size / 2, s.y + s.size / 2, fxColors().accent, 14); }
       else if (ev === 'teleport') {
         A.sfx('portal');
@@ -1529,6 +1590,7 @@
       else if (ev === 'coin') { A.sfx('coin'); burst(s.x + 0.5, s.y + 0.5, ['#ffd84a', '#fff3b0'], 16, 5); shock(s.x + 0.5, s.y + 0.5, '#ffd84a', 8); }
     }
     s.events.length = 0;
+    if (s.twin) twinEvents(s.twin);
     if (s.dead || s.won) return;
     if (fx.next < fx.list.length) fxUpdate(s.x);
     // Staub beim Landen
@@ -1536,25 +1598,14 @@
     game.wasGround = s.onGround;
 
     // Drehung je nach Modus
-    const vx = C.SPEED * s.speed;
-    if (s.mode === 'cube') {
-      if (s.onGround) {
-        const target = Math.round(game.rot / (Math.PI / 2)) * (Math.PI / 2);
-        game.rot += (target - game.rot) * Math.min(1, dt * 30);
-      } else {
-        game.rot += s.gs * 7.0 * dt;
+    game.rot = turn(s, game.rot, dt);
+    if (s.twin) game.rot2 = turn(s.twin, game.rot2, dt);
+    // Sprint-Ring: Funken nach hinten
+    [s, s.twin].forEach((b) => {
+      if (b && b.dash > 0 && Math.random() < dt * (save.fxReduced ? 40 : 110)) {
+        particles.push({ x: b.x, y: b.y + Math.random() * b.size, vx: -9 - Math.random() * 6, vy: 0, life: 0.3, max: 0.3, size: 0.07 + Math.random() * 0.08, color: Math.random() < 0.6 ? '#ff8a3b' : '#fff0b0', square: false, glow: true });
       }
-    } else if (s.mode === 'ball') {
-      game.rot += s.gs * vx * dt * 2;                     // rollt
-    } else if (s.mode === 'wave') {
-      game.rot = -Math.atan2(s.vy, vx);                   // zeigt genau in Flugrichtung
-    } else if (s.mode === 'robot' || s.mode === 'spider') {
-      game.rot += (0 - game.rot) * Math.min(1, dt * 20);  // bleibt aufrecht
-    } else {
-      const k = s.mode === 'ufo' ? 0.35 : 0.9;
-      const target = -Math.atan2(s.vy, vx) * k;
-      game.rot += (target - game.rot) * Math.min(1, dt * 20);
-    }
+    });
 
     // automatische Checkpoints im Übungsmodus (nur am Boden = sicher)
     if (game.practice && WALKERS[s.mode] && s.onGround && s.time - game.lastAutoCp > 2.0) {
@@ -1581,7 +1632,7 @@
   const FLASH_COLORS = ['255,255,255', '255,224,102', '94,230,255', '255,94,200', '125,255,154', '255,90,90'];
   const fx = {
     list: [], next: 0, base: null, color: null, pulseUntil: 0, pulsePower: 0, zoom: null, flashRgb: FLASH_COLORS[0], flashDecay: 2, shakePower: 1,
-    shocks: [], area: 0, bgStyle: 0, groundStyle: 0, partKind: 0, bgFade: -9,
+    shocks: [], boss: null, area: 0, bgStyle: 0, groundStyle: 0, partKind: 0, bgFade: -9,
   };
 
   /** Beim (Neu-)Start: Trigger vor der Startposition gelten als schon passiert (nur Farbe zählt). */
@@ -1593,7 +1644,7 @@
     fx.color = null; fx.zoom = null; fx.pulseUntil = 0;
     fx.tilt = null; fx.mirror = null; fx.dark = null; fx.cam = null;
     fx.flashRgb = FLASH_COLORS[0]; fx.flashDecay = 2; fx.shakePower = 1;
-    fx.shocks = []; fx.chroma = null; fx.glitch = null; fx.blur = null;
+    fx.shocks = []; fx.chroma = null; fx.glitch = null; fx.blur = null; fx.boss = null;
     // Grundstimmung des Levels (eingebaute Level setzen def.look)
     const look = def.look || {};
     fx.area = look.area || 0; fx.bgStyle = look.bg || 0; fx.groundStyle = look.ground || 0; fx.partKind = look.particles || 0;
@@ -1610,6 +1661,7 @@
       else if (e.t === 'area') fx.area = p.style;
       else if (e.t === 'bg') { fx.bgStyle = p.style; fx.groundStyle = p.ground; }
       else if (e.t === 'particles') fx.partKind = p.kind;
+      else if (e.t === 'boss') fx.boss = p.kind && p.hp > 0 ? { kind: p.kind, hp: p.hp, max: Math.max(p.hp, fx.boss ? fx.boss.max : 0), t0: -9, hitAt: -9, shotAt: -9, gone: 0 } : null;
     }
   }
   function fxUpdate(x) {
@@ -1630,6 +1682,7 @@
     else if (e.t === 'area') fx.area = p.style;
     else if (e.t === 'bg') { fx.bgStyle = p.style; fx.groundStyle = p.ground; fx.bgFade = time; }
     else if (e.t === 'particles') fx.partKind = p.kind;
+    else if (e.t === 'boss') bossTrigger(p);
     else if (e.t === 'shock') { fx.shocks.push({ t0: time, power: p.power }); if (!soft) game.flash = Math.max(game.flash, 0.15 * p.power); }
     else if (!soft && (e.t === 'chroma' || e.t === 'glitch' || e.t === 'blur')) fx[e.t] = { t0: time, until: time + p.dur, power: p.power };
   }
@@ -1817,6 +1870,7 @@
     const col = fxColors().accent;
     if (kind === 1) particles.push({ x, y: 0.2, vx: -1 - Math.random() * 2, vy: 4 + Math.random() * 5, life: 1.2, max: 1.2, size: 0.06 + Math.random() * 0.06, color: col, square: false, glow: true, float: true });
     else if (kind === 2) particles.push({ x, y: C.ROOF + 0.5, vx: -1.5 - Math.random(), vy: -1.5 - Math.random() * 1.5, life: 5, max: 5, size: 0.05 + Math.random() * 0.06, color: 'rgba(255,255,255,0.85)', square: false, float: true });
+    else if (kind === 4) particles.push({ x, y: 0.5 + Math.random() * 6, vx: -0.6, vy: 0.3 + Math.random() * 0.6, life: 3.5, max: 3.5, size: 0.07 + Math.random() * 0.05, color: Math.random() < 0.5 ? '#fff3a0' : col, square: false, glow: true, float: true, ring2: false, ph: Math.random() * 6, sway: true });
     else if (kind === 3) particles.push({ x, y: 0, vx: -0.5, vy: 1.5 + Math.random() * 2, life: 4, max: 4, size: 0.08 + Math.random() * 0.1, color: col, ring2: true, float: true, ph: Math.random() * 6 });
   }
 
@@ -1831,7 +1885,7 @@
         p.x += (p.vx + Math.sin(time * 4 + p.ph) * 0.8) * dt; p.y += p.vy * dt;
         p.rot += p.spin * dt;
       } else if (p.float) {
-        p.x += (p.vx + (p.ring2 ? Math.sin(time * 3 + p.ph) * 0.6 : 0)) * dt; p.y += p.vy * dt;
+        p.x += (p.vx + (p.ring2 || p.sway ? Math.sin(time * 3 + p.ph) * 0.6 : 0)) * dt; p.y += p.vy * dt;
       } else if (!p.ring) {
         p.x += p.vx * dt; p.y += p.vy * dt;
         p.vx *= 1 - dt * 1.5; p.vy -= (p.heavy ? 22 : 6) * dt;
@@ -1856,6 +1910,8 @@
     return 'rgb(' + r + ',' + g + ',' + b + ')';
   }
 
+  /** Ansicht für js/scenery.js */
+  function sceneView() { return { W: viewW, H: viewH, ground: groundY, cam: camX, TS, time, soft: save.fxReduced }; }
   function drawBackground(colors, pulse, style) {
     style = style || 0;
     const g = ctx.createLinearGradient(0, 0, 0, viewH);
@@ -1874,6 +1930,14 @@
       ctx.beginPath(); ctx.arc(x, st.y + viewH / 2 - 270, st.r, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
+    if (style >= 6) {
+      // Landschaften: 6 Nordlicht über Tannen, 7 Berge, 8 Stadt
+      const v = sceneView();
+      if (style === 6) { SC.aurora(ctx, v, colors, pulse); SC.pines(ctx, v, colors); }
+      else if (style === 7) SC.mountains(ctx, v, colors, pulse);
+      else SC.city(ctx, v, colors, pulse);
+      return;
+    }
     // nahe Ebene: Formen je nach Stil, die im Takt etwas grösser werden
     ctx.save();
     ctx.globalAlpha = 0.08 + pulse * 0.05;
@@ -1998,6 +2062,7 @@
     ctx.shadowColor = colors.accent; ctx.shadowBlur = glow;
     ctx.fillRect(0, groundY - 1, viewW, 3);
     ctx.shadowBlur = 0;
+    if (style === 4) SC.snowGround(ctx, sceneView(), pulse || 0);
 
     // Decke (nur sichtbar in Rakete / umgekehrter Schwerkraft)
     if (game.roofAlpha > 0.01) {
@@ -2033,6 +2098,7 @@
     if (!o.n.left) { ctx.moveTo(x + 1.5, y); ctx.lineTo(x + 1.5, y + TS); }
     if (!o.n.right) { ctx.moveTo(x + TS - 1.5, y); ctx.lineTo(x + TS - 1.5, y + TS); }
     ctx.stroke();
+    if (fx.groundStyle === 4 && !o.n.up && o.y < C.ROOF - 1 && game.scene !== 'editor') SC.snowCap(ctx, x, y, TS, !o.n.left, !o.n.right, o.x);
   }
 
   function drawSpike(o, colors) {
@@ -2057,10 +2123,12 @@
     ctx.stroke();
   }
 
-  const ORB_COLORS = { orb: '#ffe14a', orbPink: '#ff6fd1', gorb: '#4aa8ff', orbGreen: '#5dff6a', orbBlack: '#ffffff' };
+  const ORB_COLORS = { orb: '#ffe14a', orbPink: '#ff6fd1', gorb: '#4aa8ff', orbGreen: '#5dff6a', orbBlack: '#ffffff', orbDash: '#ff8a3b' };
+  /** Ring oder Sprungfeld schon benutzt (von einer der beiden Figuren)? */
+  function isUsed(o) { const s = game.state; return !!s && (s.used.has(o.id) || (!!s.twin && s.twin.used.has(o.id))); }
   function drawOrb(o, pulse) {
     const cx = wx(o.x + 0.5), cy = wy(o.y + 0.5);
-    const used = game.state && game.state.used.has(o.id);
+    const used = isUsed(o);
     const col = ORB_COLORS[o.type];
     const black = o.type === 'orbBlack';
     ctx.save();
@@ -2074,6 +2142,18 @@
     ctx.strokeStyle = col;
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(cx, cy, TS * (0.5 + pulse * 0.12), 0, Math.PI * 2); ctx.stroke();
+    if (o.type === 'orbDash') {
+      // Sprint-Ring: Pfeile zeigen, dass es geradeaus geht
+      const k = (time * 2) % 1;
+      ctx.strokeStyle = '#3a1400'; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(cx - 5, cy - 7); ctx.lineTo(cx + 4, cy); ctx.lineTo(cx - 5, cy + 7); ctx.stroke();
+      ctx.strokeStyle = col; ctx.lineWidth = 3;
+      for (let i = 0; i < 2; i++) {
+        const x = cx + TS * (0.72 + ((k + i * 0.5) % 1) * 0.6);
+        ctx.globalAlpha = (used ? 0.35 : 1) * (1 - ((k + i * 0.5) % 1));
+        ctx.beginPath(); ctx.moveTo(x - 4, cy - 6); ctx.lineTo(x + 3, cy); ctx.lineTo(x - 4, cy + 6); ctx.stroke();
+      }
+    }
     ctx.restore();
   }
 
@@ -2120,6 +2200,7 @@
     miniPortal: ['#ff9b3b', 'Mini'], bigPortal: ['#5ee6ff', 'Gross'],
     ball: ['#ff5a3b', 'Kugel'], ufo: ['#c77dff', 'Ufo'], wave: ['#2fffd0', 'Welle'],
     robot: ['#e8e8ff', 'Roboter'], spider: ['#6f7dff', 'Spinne'], swing: ['#ffb347', 'Schaukel'],
+    twinPortal: ['#ff8ae0', 'Doppel'], soloPortal: ['#8ad8ff', 'Einzel'],
     teleIn: ['#00d0ff', 'Teleport'], teleOut: ['#ff7a00', 'Ausgang'],
   };
   const SPEED_STYLE = { speed1: ['#ffb03b', 1], speed2: ['#5ee6ff', 2], speed3: ['#7dff9a', 3], speed4: ['#ff5ec8', 4] };
@@ -2145,7 +2226,7 @@
     const cx = wx(o.x + 0.5), cy = wy(o.y + 0.5);
     const st = PORTAL_STYLE[o.type];
     ctx.save();
-    if (E.MODE_PORTALS[o.type]) {
+    if (E.FULL_PORTALS[o.type]) {
       // Spielmodus-Portal wirkt über die ganze Höhe: feiner Lichtvorhang zeigt das
       const top = wy(C.ROOF), bot = wy(0), w = TS * 0.34;
       const g = ctx.createLinearGradient(cx - w, 0, cx + w, 0);
@@ -2172,6 +2253,10 @@
       ctx.globalAlpha = 0.9;
       drawAvatar(o.x + 0.5 - 0.24, o.y + 0.5 - 0.24, 0, o.type, 1, [st[0], '#ffffff'], false, 0.48);
       ctx.restore();
+    } else if (o.type === 'twinPortal' || o.type === 'soloPortal') {
+      const two = o.type === 'twinPortal';
+      drawAvatar(o.x + 0.3, o.y + (two ? 0.62 : 0.3), 0, 'cube', 1, [st[0], '#ffffff'], false, 0.4);
+      if (two) drawAvatar(o.x + 0.3, o.y - 0.02, 0, 'cube', -1, ['#ffffff', st[0]], false, 0.4);
     }
     ctx.textAlign = 'center';
     outlinedText(st[1], cx, cy - TS * 1.75, 14, st[0], 4);
@@ -2328,10 +2413,8 @@
   }
 
   /** Leuchtende Spur aus den letzten Positionen. */
-  function drawTrail() {
-    const t = game.trail, s = game.state;
-    if (!t || t.length < 2 || s.dead) return;
-    const cols = PLAYER_COLORS[save.color];
+  function drawTrail(t, s, cols) {
+    if (!t || t.length < 2 || game.state.dead) return;
     ctx.save();
     ctx.lineCap = 'round';
     ctx.strokeStyle = cols[0];
@@ -2359,7 +2442,10 @@
   function drawPlayer() {
     const s = game.state;
     if (s.dead) return;
-    drawAvatar(s.x, s.y, game.rot, s.mode, s.gs, PLAYER_COLORS[save.color], true, s.size, save.icon);
+    const cols = PLAYER_COLORS[save.color];
+    // zweite Figur in vertauschten Farben, damit man beide auseinanderhält
+    if (s.twin) drawAvatar(s.twin.x, s.twin.y, game.rot2, s.twin.mode, s.twin.gs, [cols[1], cols[0]], true, s.twin.size, save.icon);
+    drawAvatar(s.x, s.y, game.rot, s.mode, s.gs, cols, true, s.size, save.icon);
   }
 
   // Modi, in denen man läuft (Staub beim Landen, Checkpoints am Boden)
@@ -2636,6 +2722,7 @@
     while (lo < hi) { const mid = (lo + hi) >> 1; if (objs[mid].x < left) lo = mid + 1; else hi = mid; }
     for (let i = lo; i < objs.length && objs[i].x <= right; i++) {
       const o = objs[i];
+      if (o.type === 'shot' && fx.boss && game.scene !== 'editor') { drawBossShot(o, colors); continue; }
       const k = area ? areaK(o) : 0;
       if (k <= 0) { drawObject(o, colors, pulse); continue; }
       if (k >= 1) continue;
@@ -2655,6 +2742,73 @@
       drawObject(o, colors, pulse);
       ctx.restore();
     }
+  }
+  // ----- Boss (Trigger boss): fliegt rechts im Bild mit -----------------------
+  // Er ist nur gezeichnet. Seine Geschosse sind gewöhnliche Objekte mit fester Trefferfläche;
+  // sie fliegen auf dem Weg ins Bild vom Boss an ihren Platz und sind dort, lange bevor man sie erreicht.
+  function bossX() { return Math.min(viewW / TS - 2.8, 20.5); }              // Kacheln vom linken Bildrand
+  function bossY() { return 5 + Math.sin(time * 1.1) * 1.9; }
+  function drawShot(o, colors) {
+    const k = fx.boss ? fx.boss.kind : 0;
+    ctx.save(); ctx.translate(wx(o.x + 0.5), wy(o.y + 0.5));
+    SC.shot(ctx, k, TS * 0.42, time + o.x, 0, colors.accent);
+    ctx.restore();
+  }
+  function drawBossShot(o, colors) {
+    const s = game.state, d = o.x - s.x, d0 = bossX() - PLAYER_SCREEN_X;
+    if (d > d0) { o.fy = undefined; return; }                                 // noch nicht abgeschossen
+    if (o.fy === undefined) { o.fy = bossY() - 0.5; if (!fx.boss.gone) fx.boss.shotAt = time; }
+    const k = Math.min(1, (d0 - d) / Math.max(1, d0 - 7)), e = 1 - (1 - k) * (1 - k);
+    ctx.save(); ctx.translate(wx(o.x + 0.5), wy(o.fy + (o.y - o.fy) * e + 0.5));
+    if (k < 1) ctx.rotate(Math.atan2((o.y - o.fy) * (1 - k), d0) * 0.8);
+    SC.shot(ctx, fx.boss.kind, TS * 0.42, time + o.x, k < 1 ? 1 : 0, colors.accent);
+    ctx.restore();
+  }
+  function drawBoss(pulse) {
+    const b = fx.boss;
+    if (!b) return;
+    const age = time - b.t0, r = TS * 1.75;
+    let x = bossX(), alpha = 1;
+    x += Math.pow(Math.max(0, 1 - age / 1.1), 2) * 9;                          // fliegt von rechts herein
+    if (b.gone) {
+      const g = time - b.gone;
+      if (b.hp > 0) x += g * g * 14; else alpha = Math.max(0, 1 - g / 0.7);
+      if (g > 1.5) { fx.boss = null; return; }
+    }
+    const kick = Math.max(0, 1 - (time - b.shotAt) / 0.25);
+    const hurt = Math.max(0, 1 - (time - b.hitAt) / 0.6);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x * TS + kick * 12, wy(bossY()));
+    SC.boss(ctx, b.kind, r * (b.gone && b.hp <= 0 ? 1 + (time - b.gone) * 1.2 : 1), time, pulse * pulse, 1 - b.hp / Math.max(1, b.max), hurt);
+    // Name und Lebensbalken direkt unter dem Boss, damit sie keine Hindernisse verdecken
+    if (!b.gone && age > 0.4) {
+      const w = r * 2, n = b.max, sw = w / n;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      outlinedText(SC.BOSS_NAMES[b.kind], 0, r * 1.32, 15, '#fff', 4);
+      ctx.fillStyle = INK; roundRect(-r - 3, r * 1.48, w + 6, 14, 7); ctx.fill();
+      for (let i = 0; i < n; i++) {
+        ctx.fillStyle = i < b.hp ? '#ff5a78' : 'rgba(255,255,255,0.18)';
+        roundRect(-r + i * sw + 1, r * 1.48 + 3, sw - 2, 8, 4); ctx.fill();
+      }
+      ctx.textBaseline = 'alphabetic';
+    }
+    ctx.restore();
+  }
+  function bossTrigger(p) {
+    const b = fx.boss;
+    if (!p.kind) { if (b && !b.gone) b.gone = time; return; }
+    if (!b || b.gone) {
+      if (p.hp > 0) { fx.boss = { kind: p.kind, hp: p.hp, max: p.hp, t0: time, hitAt: -9, shotAt: -9, gone: 0 }; A.sfx('boss'); }
+      return;
+    }
+    if (p.hp >= b.hp) return;
+    b.hp = p.hp; b.hitAt = time;
+    const x = camX + bossX(), y = bossY();
+    burst(x, y, b.kind === 2 ? ['#ff8a2b', '#ffe28a'] : b.kind === 3 ? ['#2bf0ff', '#ff2bd6'] : ['#d8f4ff', '#6cc4ff'], b.hp > 0 ? 18 : 60, b.hp > 0 ? 8 : 14);
+    game.shake = Math.max(game.shake, b.hp > 0 ? 0.25 : 0.8);
+    A.sfx(b.hp > 0 ? 'hit' : 'boom');
+    if (b.hp <= 0) { b.gone = time; fx.shocks.push({ t0: time, power: 3 }); if (!save.fxReduced) game.flash = 1; }
   }
   /** 0 = an seinem Platz, 1 = noch ganz draussen. Fertig ab 55 % der Bildbreite. */
   function areaK(o) {
@@ -2693,9 +2847,10 @@
     switch (o.type) {
       case 'block': drawBlock(o, colors, pulse); break;
       case 'spike': case 'spikeDown': case 'mini': drawSpike(o, colors); break;
-      case 'orb': case 'gorb': case 'orbPink': case 'orbGreen': case 'orbBlack': drawOrb(o, pulse); break;
+      case 'orb': case 'gorb': case 'orbPink': case 'orbGreen': case 'orbBlack': case 'orbDash': drawOrb(o, pulse); break;
       case 'pad': case 'padPink': case 'padBlue': drawPad(o); break;
       case 'saw': drawSaw(o, colors); break;
+      case 'shot': drawShot(o, colors); break;
       case 'coin': drawCoin(o); break;
       default: drawPortal(o);
     }
@@ -2724,7 +2879,7 @@
     const s = game.state;
     const playColors = fxColors();
     camX = s.x - PLAYER_SCREEN_X;
-    const roofTarget = (s.mode !== 'cube' && s.mode !== 'robot') || s.gs === -1 ? 1 : 0;
+    const roofTarget = (s.mode !== 'cube' && s.mode !== 'robot') || s.gs === -1 || s.twin ? 1 : 0;
     game.roofAlpha += (roofTarget - game.roofAlpha) * 0.08;
 
     ctx.save();
@@ -2762,12 +2917,14 @@
     drawAttemptText();
     drawGround(playColors, save.fxReduced ? 0 : pulse * pulse * (1 + pulsing), fx.groundStyle);
 
+    drawBoss(pulse);
     drawObjects(game.level, playColors, pulsing ? Math.min(1, pulse * (1 + pulsing * 0.5)) : pulse, fx.area);
     drawEnd(playColors);
     drawCheckpoints();
     drawParticles();
     drawGhosts();
-    drawTrail();
+    drawTrail(game.trail, s, PLAYER_COLORS[save.color]);
+    if (s.twin) drawTrail(game.trail2, s.twin, [PLAYER_COLORS[save.color][1], PLAYER_COLORS[save.color][0]]);
     drawPlayer();
     // Bildschirm-Position der Spielfigur (Licht im Dunkeln, Schockwellen)
     {
@@ -2839,7 +2996,11 @@
     if (game.scene === 'play' && !game.paused && game.state && !game.state.dead) {
       const s = game.state;
       game.trail.push({ x: s.x + s.size / 2, y: s.y + s.size / 2 });
-      while (game.trail.length > (s.mode === 'wave' ? 60 : 14)) game.trail.shift();
+      while (game.trail.length > (s.mode === 'wave' ? 60 : s.dash > 0 ? 26 : 14)) game.trail.shift();
+      if (s.twin) {
+        game.trail2.push({ x: s.twin.x + s.twin.size / 2, y: s.twin.y + s.twin.size / 2 });
+        while (game.trail2.length > (s.twin.mode === 'wave' ? 60 : s.twin.dash > 0 ? 26 : 14)) game.trail2.shift();
+      }
     }
     // kurze Zeitlupe direkt nach dem Ziel
     const slow = game.scene === 'win' && game.winTimer > 0.7 && !save.fxReduced ? 0.35 : 1;
@@ -2863,6 +3024,8 @@
   window.NeonHop = {
     game, startLevel, startCustom, startInfinity, prefetchInfinity, goMenu, mp, save, writeSave, toast, show, drawCardArt, setTheme,
     joinRoom: (code) => mpJoinCode(code),
+    /** Level mit einer Lösung aus tools/verify-levels.js (solve) vorspielen. */
+    demo(index, rep) { startLevel(index, true); game.auto = { h0: rep.h0, t: rep.t, step: 0, k: 0, held: rep.h0 }; game.state.prevHeld = rep.h0; },
     // Zeichnen für den Editor (benutzt dieselbe Kamera wie das Spiel)
     gfx: {
       ctx, TS, get viewW() { return viewW; }, get viewH() { return viewH; }, get groundY() { return groundY; },

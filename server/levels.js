@@ -34,7 +34,7 @@ const MAX_TOGGLES = 50000;
 const MAX_BODY = 64 * 1024;
 const MAX_BODY_INFINITY = 256 * 1024;   // lange Infinity-Läufe haben viele Tastendrücke
 const HIDE_AT_REPORTS = 5;
-const THEMES = 50;   // Farben/Musik der eingebauten Level (Welt 1–4)
+const THEMES = 62;   // Farben/Musik der eingebauten Level (Welt 1–5)
 
 const MESSAGES = {
   name: 'Dieser Name ist nicht erlaubt. Bitte wähle einen anderen.',

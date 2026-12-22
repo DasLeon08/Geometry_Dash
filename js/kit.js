@@ -208,6 +208,52 @@
     return finish(s, o);
   }
 
+  // ====================================================================
+  // Bausteine mit Sprint-Ring und Doppel-Portal (Welt 5)
+  // ====================================================================
+  /**
+   * Sprint-Ring vor einem langen, hohen Stachelfeld: springen, Ring antippen und halten.
+   * len = Länge des Feldes (höchstens 11), o.roof = Höhe einer Decke über dem Feld.
+   */
+  function dashOver(len, o = {}) {
+    const s = seg(len + 22);
+    s.floor(10, len, 1).fill('^', 10, 1, len, 1).put('d', 8, 2);
+    if (o.roof) s.fill('#', 11, o.roof, len - 2, 1).fill('v', 11, o.roof - 1, len - 2, 1);
+    return finish(s, o);
+  }
+  /** Mehrere Sprint-Ringe nacheinander über einem Feld: loslassen und neu antippen. ys = Höhe je Ring. */
+  function dashChain(ys, o = {}) {
+    const step = o.step || 10, end = 10 + ys.length * step;
+    const s = seg(end + 14);
+    s.floor(10, end - 10, 1).fill('^', 10, 1, end - 10, 1);
+    ys.forEach((y, i) => s.put('d', 8 + i * step, y));
+    return finish(s, o);
+  }
+  /**
+   * Doppel-Strecke: zwei Figuren, unten und oben gespiegelt, eine Taste.
+   * o.mode = Modus-Zeichen (leer = Würfel), both = Stachelreihen [x, n] unten und oben,
+   * low/high = nur unten/oben, walls = Blöcke [x, Breite, Höhe] unten und oben, floor/ceil einzeln.
+   */
+  function dual(o) {
+    const w = o.w, s = seg(w);
+    if (o.mode) s.put(o.mode, 4, 1);
+    if (o.speed) s.put(o.speed, 6, 1);
+    s.put('Z', 8, 1);
+    (o.walls || []).forEach((b) => s.floor(b[0], b[1], b[2]).ceil(b[0], b[1], b[2]));
+    (o.floor || []).forEach((f) => s.floor(f[0], f[1], f[2]));
+    (o.ceil || []).forEach((c) => s.ceil(c[0], c[1], c[2]));
+    (o.blocks || []).forEach((b) => s.fill('#', b[0], b[1], b[2], b[3]));
+    (o.both || []).forEach((r) => s.fill('^', r[0], 0, r[1], 1).fill('v', r[0], 9, r[1], 1));
+    (o.low || []).forEach((r) => s.fill('^', r[0], 0, r[1], 1));
+    (o.high || []).forEach((r) => s.fill('v', r[0], 9, r[1], 1));
+    (o.spikes || []).forEach((p) => s.put(p[0], p[1], p[2]));
+    // wieder allein: der Gang wird eng, unten wartet das Würfel-Portal
+    s.put('E', w - 21, 1).ceil(w - 12, 12, 7).put('D', w - 10, 1);
+    if (o.speed) s.put('2', w - 8, 1);
+    s.put('C', w - 6, 1);
+    return finish(s, o);
+  }
+
   /** Ein einzelnes Portal am Boden (z.B. 'N' = wieder gross, '2' = normales Tempo). */
   function gate(ch) {
     const s = seg(10);
@@ -249,7 +295,7 @@
 
   const Kit = {
     seg, finish, run, pillars, stairs, padTower, orbOver, orbChain, plats, ship, grav, blue,
-    flyer, roller, robot, tele, greens, saws, gate, segs, fx, takeFx, START, END,
+    flyer, roller, robot, tele, greens, saws, gate, dashOver, dashChain, dual, segs, fx, takeFx, START, END,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kit;
   else root.NeonKit = Kit;

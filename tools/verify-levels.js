@@ -46,6 +46,21 @@ function verify(def) {
   const full = search(def, MAX_STATES);
   return full.ok || !quick.ok ? full : quick;
 }
+/** Lösung als abspielbarer Lauf { h0, t } (für Engine.runReplay oder NeonHop.demo). */
+function solve(def) {
+  for (const max of [QUICK_STATES, MAX_STATES]) {
+    const r = search(def, max);
+    if (r.ok && (r.coins === r.coinCount || max === MAX_STATES)) {
+      const keys = [];
+      for (let p = r.path; p; p = p.prev) keys.push(p.held);
+      keys.reverse();
+      const t = [];
+      keys.forEach((h, i) => { if (i && h !== keys[i - 1]) t.push(i * SUBSTEPS); });
+      return { h0: keys[0], t };
+    }
+  }
+  return null;
+}
 function search(def, maxStates) {
   const level = E.parseLevel(def);
   let frontier = [E.createState()];
@@ -57,6 +72,7 @@ function search(def, maxStates) {
     for (const st of frontier) {
       for (const held of [false, true]) {
         const s = E.cloneState(st);
+        s.path = { prev: st.path || null, held };
         for (let i = 0; i < SUBSTEPS && !s.dead && !s.won; i++) E.step(s, level, held, E.C.DT);
         if (s.dead) continue;
         furthest = Math.max(furthest, s.x);
@@ -84,6 +100,7 @@ function search(def, maxStates) {
   }
   return {
     ok: !!best,
+    path: best ? best.path : null,
     furthest,
     length: level.length,
     coins: best ? best.coins.size : 0,
@@ -112,7 +129,7 @@ function snippet(def, x) {
   return lines.join('\n');
 }
 
-module.exports = { verify, snippet };
+module.exports = { verify, solve, snippet };
 
 /** Ein Level prüfen; Ergebnis als Text (läuft auch in einem Worker). */
 function report(i) {

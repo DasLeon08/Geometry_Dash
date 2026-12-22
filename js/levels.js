@@ -32,6 +32,8 @@
     flyer, roller, robot, tele, greens, saws, gate, segs, fx, takeFx, START, END,
   } = Kit;
 
+  const WORLD5 = typeof module !== 'undefined' && module.exports ? require('./world5.js') : root.NeonWorld5;   // Winter-Welt
+
   const LEVELS = [
     // ------------------------------------------------------------------
     {
@@ -844,7 +846,8 @@
     // Welt 4
     'nordlicht', 'zeitsprung', 'polarwirbel', 'leuchtfeuer', 'fraktal',
     'hyperraum', 'sturmflut', 'quantensprung', 'ereignishorizont', 'neon-ewigkeit',
-  ];
+    // Welt 5 (js/world5.js)
+  ].concat(WORLD5.map((l) => l.id));
   // ====================================================================
   // Welt 3 und Welt 4 (Effekte kommen vor allem aus autoFx2)
   // ====================================================================
@@ -1081,6 +1084,7 @@
     const look = def.look;
     const bar = 4 * 10.4 * 60 / def.music.bpm;
     const hard = def.difficulty;
+    const snow = look.ground === 4;      // Winter-Level bleiben verschneit
     // Intro
     at(1, 'area', { style: look.area });
     at(1, 'bg', { style: look.bg, ground: look.ground });
@@ -1093,7 +1097,7 @@
       at(d1, 'shock', { power: 3 });
       at(d1, 'flash', { color: own % 6, dur: 0.5 });
       at(d1, 'pulse', { power: Math.min(3, hard), dur: Math.min(10, bar * 8 / 10.4) });
-      at(d1, 'bg', { style: look.bg2, ground: (look.ground + 2) % 4 });
+      at(d1, 'bg', { style: look.bg2, ground: snow ? 4 : (look.ground + 2) % 4 });
       at(d1, 'area', { style: look.area2 });
       if (hard >= 2) at(d1, 'glitch', { power: 1, dur: 0.3 });
       for (let k = 2; k < 8; k += 2) {
@@ -1105,7 +1109,7 @@
       if (br < len - 40) {
         at(br, 'blur', { power: 2, dur: 1 });
         at(br, 'zoom', { zoom: 1.1, dur: 1.5 });
-        at(br, 'particles', { kind: look.particles === 2 ? 3 : 2 });
+        at(br, 'particles', { kind: look.particles === 2 && !snow ? 3 : 2 });
         at(br, 'bg', { style: look.bg, ground: look.ground });
         if (hard >= 2) at(br, 'dark', { power: 0.45, dur: 1.2 });
       }
@@ -1117,9 +1121,9 @@
         at(d2, 'glitch', { power: 2, dur: 0.4 });
         at(d2, 'chroma', { power: 2, dur: 0.5 });
         at(d2, 'pulse', { power: 3, dur: Math.min(10, bar * 8 / 10.4) });
-        at(d2, 'particles', { kind: 1 });
+        at(d2, 'particles', { kind: snow ? 2 : 1 });
         at(d2, 'area', { style: look.area });
-        at(d2, 'bg', { style: (look.bg2 + 2) % 6, ground: look.ground });
+        at(d2, 'bg', { style: snow ? look.bg : (look.bg2 + 2) % 6, ground: look.ground });
       }
     }
     // Modus- und Schwerkraft-Wechsel
@@ -1142,6 +1146,9 @@
             at(cx, 'shock', { power: 2 });
             at(cx, 'area', { style: look.area });
             at(cx, 'camera', { y: 0, dur: 0.6 });
+          } else if (ch === 'Z' || ch === 'E') {
+            at(cx, 'shock', { power: 2 });
+            at(cx, 'zoom', { zoom: ch === 'Z' ? 1.06 : 1, dur: 0.5 });
           } else if (ch === 'U') {
             at(cx, 'tilt', { angle: -5, dur: 1 });
           } else if (ch === 'D') {
@@ -1164,10 +1171,12 @@
     return out;
   }
 
-  const ALL = LEVELS.concat(MORE, WORLD2, WORLD34);
+  const ALL = LEVELS.concat(MORE, WORLD2, WORLD34, WORLD5);
+  // Partner-Farbe beim Moduswechsel: ein Level aus derselben Gruppe (Welt 5 bleibt winterlich)
+  const partner = (i) => (i < 50 ? (i + 5) % 50 : 50 + (i - 50 + 5) % WORLD5.length);
   const SORTED = ORDER.map((id) => ALL.find((l) => l.id === id));
   SORTED.forEach((def, i) => {
-    def.world = i < 15 ? 1 : i < 30 ? 2 : i < 40 ? 3 : 4;
+    def.world = i < 15 ? 1 : i < 30 ? 2 : i < 40 ? 3 : i < 50 ? 4 : 5;
     takeFx(def);
     // Grundstimmung: Hintergrund, Boden, Einflug, Partikel (für jedes Level anders)
     const bg = [1, 3, 4, 2, 5, 0][i % 6];
@@ -1175,7 +1184,7 @@
       bg, bg2: (bg + 3) % 6, ground: i % 4, area: [1, 3, 2, 4, 5][i % 5], area2: [3, 1, 4, 2, 1][i % 5], particles: [1, 2, 3][i % 3],
     };
     const manual = !!def.extras && def.extras.some((e) => e.t === 'color');
-    def.extras = (def.extras || []).concat(autoFx2(def, i, (i + 5) % SORTED.length, manual)).sort((a, b) => a.x - b.x);
+    def.extras = (def.extras || []).concat(autoFx2(def, i, partner(i), manual)).sort((a, b) => a.x - b.x);
   });
 
   if (typeof module !== 'undefined' && module.exports) module.exports = SORTED;

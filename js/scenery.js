@@ -1,0 +1,282 @@
+/*
+ * Neon Hop – Landschaften und Bosse (nur Zeichnung, keine Spiel-Logik).
+ *
+ * Alle Funktionen bekommen den Canvas-Kontext c und die Ansicht v:
+ *   v = { W, H, ground, cam, TS, time, soft }   Pixel (logisch), Bodenlinie, Kamera in Kacheln,
+ *   Pixel pro Kachel, Sekunden, soft = reduzierte Effekte
+ */
+(function (root) {
+  'use strict';
+
+  /** Feste "Zufalls"-Formen, damit die Landschaft immer gleich aussieht. */
+  function shapes(seed, n, make) {
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const out = [];
+    for (let i = 0; i < n; i++) out.push(make(i, rnd));
+    return out;
+  }
+  const wrap = (x, span) => ((x % span) + span) % span;
+
+  // ---------------------------------------------------------------------
+  // Hintergründe 6–8
+  // ---------------------------------------------------------------------
+  /** Nordlicht: wehende Lichtbänder. */
+  function aurora(c, v, colors, pulse) {
+    const bands = v.soft ? 2 : 3;
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    for (let b = 0; b < bands; b++) {
+      const base = v.H * (0.16 + b * 0.09), h = v.H * (0.34 + b * 0.05);
+      const g = c.createLinearGradient(0, base - 30, 0, base + h);
+      const col = b === 1 ? '120,110,255' : b === 2 ? '255,110,200' : '80,255,190';
+      const a = (0.16 + pulse * 0.07) * (b === 0 ? 1.25 : 0.8);
+      g.addColorStop(0, 'rgba(' + col + ',0)');
+      g.addColorStop(0.25, 'rgba(' + col + ',' + a.toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(' + col + ',0)');
+      c.fillStyle = g;
+      c.beginPath();
+      const wave = (x) => base + Math.sin(x / 170 + v.time * 0.35 + b * 2.1 + v.cam * 0.02) * 34 + Math.sin(x / 67 - v.time * 0.5 + b) * 12;
+      for (let x = -20; x <= v.W + 40; x += 40) { if (x === -20) c.moveTo(x, wave(x)); else c.lineTo(x, wave(x)); }
+      for (let x = v.W + 40; x >= -20; x -= 40) c.lineTo(x, wave(x) + h * (0.75 + 0.25 * Math.sin(x / 90 + v.time * 0.6 + b)));
+      c.closePath(); c.fill();
+    }
+    c.restore();
+  }
+
+  const PINES = shapes(31, 34, (i, r) => ({ x: i * 72 + r() * 40, h: 70 + r() * 110, d: r() < 0.5 ? 0.3 : 0.45 }));
+  /** Tannenwald als Silhouette, vordere Reihe mit Schnee. */
+  function pines(c, v, colors) {
+    c.save();
+    for (const p of PINES) {
+      const x = wrap(p.x - v.cam * v.TS * p.d, 2450) - 120;
+      if (x > v.W + 60) continue;
+      const near = p.d > 0.4, w = p.h * 0.46, y = v.ground;
+      c.globalAlpha = near ? 0.75 : 0.45;
+      c.fillStyle = colors.ground;
+      for (let k = 0; k < 3; k++) {
+        const top = y - p.h + k * p.h * 0.26, ww = w * (0.5 + k * 0.25), hh = p.h * 0.46;
+        c.beginPath(); c.moveTo(x, top); c.lineTo(x + ww / 2, top + hh); c.lineTo(x - ww / 2, top + hh); c.closePath(); c.fill();
+        if (near) {
+          c.save(); c.globalAlpha = 0.35; c.fillStyle = '#ffffff';
+          c.beginPath(); c.moveTo(x, top); c.lineTo(x + ww * 0.17, top + hh * 0.34); c.lineTo(x, top + hh * 0.26); c.lineTo(x - ww * 0.17, top + hh * 0.34); c.closePath(); c.fill();
+          c.restore();
+        }
+      }
+    }
+    c.restore();
+  }
+
+  const PEAKS = shapes(53, 14, (i, r) => ({ x: i * 200 + r() * 90, h: 150 + r() * 170, w: 230 + r() * 160, d: i % 2 ? 0.12 : 0.24 }));
+  /** Berge mit Schneekuppen und Mond. */
+  function mountains(c, v, colors, pulse) {
+    c.save();
+    const mx = v.W * 0.78, my = v.H * 0.2;
+    c.globalAlpha = 0.85; c.fillStyle = '#f6f3ff';
+    c.beginPath(); c.arc(mx, my, 34 + pulse * 2, 0, Math.PI * 2); c.fill();
+    c.globalAlpha = 0.1 + pulse * 0.05;
+    c.beginPath(); c.arc(mx, my, 62 + pulse * 8, 0, Math.PI * 2); c.fill();
+    [0.12, 0.24].forEach((d) => {
+      for (const p of PEAKS) {
+        if (p.d !== d) continue;
+        const x = wrap(p.x - v.cam * v.TS * d, 2900) - 250;
+        if (x - p.w > v.W) continue;
+        const y = v.ground, top = y - p.h - (d < 0.2 ? 60 : 0);
+        c.globalAlpha = d < 0.2 ? 0.4 : 0.7;
+        c.fillStyle = colors.ground;
+        c.beginPath(); c.moveTo(x - p.w / 2, y); c.lineTo(x, top); c.lineTo(x + p.w / 2, y); c.closePath(); c.fill();
+        // Schneekuppe
+        const k = 0.24, sx = p.w / 2 * k, sy = (y - top) * k;
+        c.globalAlpha = d < 0.2 ? 0.3 : 0.55; c.fillStyle = '#ffffff';
+        c.beginPath(); c.moveTo(x, top); c.lineTo(x + sx, top + sy); c.lineTo(x + sx * 0.4, top + sy * 0.72); c.lineTo(x, top + sy * 1.15);
+        c.lineTo(x - sx * 0.45, top + sy * 0.7); c.lineTo(x - sx, top + sy); c.closePath(); c.fill();
+      }
+    });
+    c.restore();
+  }
+
+  const HOUSES = shapes(77, 26, (i, r) => ({ x: i * 96 + r() * 20, w: 60 + r() * 50, h: 90 + r() * 190, k: Math.floor(r() * 1000) }));
+  /** Stadt bei Nacht mit Fenstern, die im Takt aufleuchten. */
+  function city(c, v, colors, pulse) {
+    c.save();
+    for (const p of HOUSES) {
+      const x = wrap(p.x - v.cam * v.TS * 0.3, 2496) - 130;
+      if (x > v.W + 20) continue;
+      const y = v.ground - p.h;
+      c.globalAlpha = 0.6; c.fillStyle = colors.ground;
+      c.fillRect(x, y, p.w, p.h);
+      if (p.k % 3 === 0) c.fillRect(x + p.w / 2 - 2, y - 26, 4, 26);
+      c.fillStyle = colors.accent;
+      let n = p.k;
+      for (let wy = y + 12; wy < v.ground - 16; wy += 22) {
+        for (let wx = x + 9; wx < x + p.w - 12; wx += 17) {
+          n = (n * 73 + 41) % 997;
+          if (n % 5 > 1) continue;
+          c.globalAlpha = n % 7 === 0 ? 0.25 + pulse * 0.6 : 0.3;
+          c.fillRect(wx, wy, 7, 10);
+        }
+      }
+    }
+    c.restore();
+  }
+
+  // ---------------------------------------------------------------------
+  // Schnee
+  // ---------------------------------------------------------------------
+  const BULBS = ['#ff5a6e', '#ffd84a', '#5dff9a', '#5ec8ff', '#ff8ae0'];
+  /** Verschneiter Boden mit Lichterkette. */
+  function snowGround(c, v, pulse) {
+    const off = v.cam * v.TS;
+    c.save();
+    c.fillStyle = '#eef6ff';
+    c.beginPath(); c.moveTo(0, v.ground);
+    for (let x = 0; x <= v.W + 16; x += 16) {
+      const u = (x + off) / 46;
+      c.lineTo(x, v.ground + 13 + Math.sin(u) * 4 + Math.sin(u * 0.43 + 1) * 5);
+    }
+    c.lineTo(v.W, v.ground); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(120,160,230,0.25)';
+    c.fillRect(0, v.ground, v.W, 3);
+    // Lichterkette: durchhängendes Kabel mit bunten Lampen, jede zweite leuchtet im Takt
+    const span = v.TS * 5, y0 = v.ground + 34;
+    c.strokeStyle = 'rgba(10,14,40,0.7)'; c.lineWidth = 2;
+    const first = Math.floor(off / span) - 1;
+    c.beginPath();
+    for (let k = first; k * span - off < v.W + span; k++) {
+      const x = k * span - off;
+      c.moveTo(x, y0); c.quadraticCurveTo(x + span / 2, y0 + 34, x + span, y0);
+    }
+    c.stroke();
+    for (let k = first; k * span - off < v.W + span; k++) {
+      for (let i = 0; i < 5; i++) {
+        const t = (i + 0.5) / 5, x = k * span - off + t * span;
+        if (x < -8 || x > v.W + 8) continue;
+        const y = y0 + 68 * t * (1 - t) + 6, id = wrap(k * 5 + i, 5), on = wrap(k * 5 + i, 2) === 0;
+        c.globalAlpha = (on ? 0.55 + pulse * 0.45 : 1 - pulse * 0.45);
+        c.fillStyle = BULBS[id];
+        c.beginPath(); c.arc(x, y, 5, 0, Math.PI * 2); c.fill();
+        c.globalAlpha *= 0.25;
+        c.beginPath(); c.arc(x, y, 11, 0, Math.PI * 2); c.fill();
+      }
+    }
+    c.restore();
+  }
+  /** Schneehaube auf einem Block (x, y = linke obere Ecke). left/right = freie Seite. */
+  function snowCap(c, x, y, TS, left, right, seed) {
+    c.fillStyle = '#f4f9ff';
+    c.beginPath();
+    const l = left ? -3 : 0, r = right ? 3 : 0;
+    c.moveTo(x + l, y + 5);
+    c.quadraticCurveTo(x + l, y - 4, x + l + 7, y - 4);
+    c.lineTo(x + TS + r - 7, y - 4);
+    c.quadraticCurveTo(x + TS + r, y - 4, x + TS + r, y + 5);
+    const n = 4, w = (TS + r - l) / n;
+    for (let i = n; i > 0; i--) {
+      const d = 4 + ((seed * 7 + i * 13) % 5) * 1.6;
+      c.quadraticCurveTo(x + l + (i - 0.5) * w, y + 5 + d, x + l + (i - 1) * w, y + 5);
+    }
+    c.closePath(); c.fill();
+  }
+
+  // ---------------------------------------------------------------------
+  // Bosse: Mitte = (0, 0), Radius r. mad = 0…1 (wütender bei weniger Leben), hurt = 0…1
+  // ---------------------------------------------------------------------
+  const BOSS_NAMES = ['', 'Frostkönig', 'Glutkern', 'Störbild'];
+  function face(c, r, look, mad, col) {
+    // zwei schräge Augen und ein gezackter Mund
+    c.fillStyle = col;
+    [-1, 1].forEach((s) => {
+      c.beginPath();
+      c.moveTo(s * r * 0.5, -r * (0.26 + mad * 0.08)); c.lineTo(s * r * 0.13, -r * (0.12 - mad * 0.05)); c.lineTo(s * r * 0.16, r * 0.04); c.lineTo(s * r * 0.46, r * 0.02);
+      c.closePath(); c.fill();
+    });
+    c.fillStyle = '#10142e';
+    [-1, 1].forEach((s) => { c.beginPath(); c.arc(s * r * 0.3 + look * r * 0.06, -r * 0.05, r * 0.06, 0, Math.PI * 2); c.fill(); });
+    c.fillStyle = col;
+    c.beginPath(); c.moveTo(-r * 0.36, r * 0.24);
+    for (let i = 0; i <= 6; i++) c.lineTo(-r * 0.36 + i * r * 0.12, r * (i % 2 ? 0.36 + mad * 0.06 : 0.24));
+    c.lineTo(r * 0.3, r * (0.46 + mad * 0.1)); c.lineTo(-r * 0.3, r * (0.46 + mad * 0.1)); c.closePath(); c.fill();
+  }
+  function boss(c, kind, r, time, beat, mad, hurt) {
+    c.save();
+    c.lineJoin = 'round';
+    if (hurt > 0) c.translate(Math.sin(time * 90) * r * 0.08 * hurt, Math.cos(time * 77) * r * 0.05 * hurt);
+    const sc = 1 + beat * 0.05;
+    c.scale(sc, sc);
+    if (kind === 2) {
+      // Glutkern: Kugel aus Lava mit Flammenzacken
+      const n = 16;
+      c.fillStyle = hurt > 0.5 ? '#ffffff' : '#ff6a1f';
+      c.beginPath();
+      for (let i = 0; i < n * 2; i++) { const a = i * Math.PI / n + time * 0.5, rr = i % 2 ? r * 0.86 : r * (1.16 + 0.1 * Math.sin(time * 6 + i)); c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+      c.closePath(); c.fill();
+      const g = c.createRadialGradient(-r * 0.2, -r * 0.3, r * 0.1, 0, 0, r * 0.9);
+      g.addColorStop(0, '#ffb347'); g.addColorStop(0.6, '#c22a0a'); g.addColorStop(1, '#4a0a05');
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, r * 0.86, 0, Math.PI * 2); c.fill();
+      face(c, r, Math.sin(time), mad, '#ffe9a0');
+    } else if (kind === 3) {
+      // Störbild: Würfel aus verrutschten Streifen mit einem Auge
+      const h = r * 0.28;
+      for (let i = 0; i < 7; i++) {
+        const dx = Math.sin(time * 9 + i * 2.3) > 0.72 - mad * 0.3 ? Math.sin(i * 9 + Math.floor(time * 12)) * r * 0.3 : 0;
+        c.fillStyle = hurt > 0.5 ? '#ffffff' : i % 2 ? '#251050' : '#381a78';
+        c.fillRect(-r + dx, -r + i * h, r * 2, h + 1);
+        c.fillStyle = i % 2 ? '#ff2bd6' : '#2bf0ff';
+        c.fillRect(-r + dx - 4, -r + i * h, 5, h); c.fillRect(r + dx - 1, -r + i * h, 5, h);
+      }
+      c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(0, 0, r * 0.5, r * (0.34 - 0.3 * Math.max(0, Math.sin(time * 1.7) - 0.96) * 25), 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = mad > 0.5 ? '#ff2b5a' : '#10142e'; c.beginPath(); c.arc(-r * 0.12, Math.sin(time * 2) * r * 0.06, r * 0.18, 0, Math.PI * 2); c.fill();
+    } else {
+      // Frostkönig: Eiskristall mit Krone, um ihn kreisen Splitter
+      c.save(); c.globalAlpha = 0.85;
+      for (let i = 0; i < 6; i++) {
+        const a = time * (0.9 + mad) + i * Math.PI / 3, x = Math.cos(a) * r * 1.45, y = Math.sin(a) * r * 0.62;
+        c.save(); c.translate(x, y); c.rotate(a * 2); c.fillStyle = i % 2 ? '#bfe9ff' : '#ffffff';
+        c.beginPath(); c.moveTo(0, -r * 0.2); c.lineTo(r * 0.08, 0); c.lineTo(0, r * 0.2); c.lineTo(-r * 0.08, 0); c.closePath(); c.fill(); c.restore();
+      }
+      c.restore();
+      const P = []; for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + Math.PI / 6; P.push([Math.cos(a) * r, Math.sin(a) * r * 1.02]); }
+      const g = c.createLinearGradient(-r, -r, r, r);
+      g.addColorStop(0, '#e8fbff'); g.addColorStop(0.5, '#6cc4ff'); g.addColorStop(1, '#2456c8');
+      c.fillStyle = hurt > 0.5 ? '#ffffff' : g; c.strokeStyle = '#0c1440'; c.lineWidth = r * 0.07;
+      c.beginPath(); P.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.closePath(); c.fill(); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,0.45)'; c.lineWidth = r * 0.035;
+      c.beginPath(); P.forEach((p) => { c.moveTo(p[0] * 0.94, p[1] * 0.94); c.lineTo(p[0] * 0.62, p[1] * 0.62); }); c.stroke();
+      // Krone aus Eiszapfen
+      c.fillStyle = '#dff6ff'; c.strokeStyle = '#0c1440'; c.lineWidth = r * 0.06;
+      c.beginPath(); c.moveTo(-r * 0.7, -r * 0.62);
+      [[-0.78, -1.2], [-0.42, -0.86], [-0.3, -1.5], [0, -0.95], [0.3, -1.5], [0.42, -0.86], [0.78, -1.2], [0.7, -0.62]].forEach((p) => c.lineTo(p[0] * r, p[1] * r));
+      c.closePath(); c.fill(); c.stroke();
+      face(c, r, Math.sin(time), mad, mad > 0.6 ? '#ff5a78' : '#ffffff');
+    }
+    c.restore();
+  }
+  /** Geschoss des Bosses; fly = 1 direkt nach dem Schuss, 0 = an seinem Platz. */
+  function shot(c, kind, r, time, fly, accent) {
+    c.save();
+    // Schweif in Flugrichtung (nach rechts, zurück zum Boss)
+    if (fly > 0) {
+      const g = c.createLinearGradient(0, 0, r * 5, 0);
+      g.addColorStop(0, kind === 2 ? 'rgba(255,140,40,0.7)' : kind === 3 ? 'rgba(255,43,214,0.6)' : 'rgba(210,240,255,0.7)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = g; c.beginPath(); c.moveTo(0, -r * 0.8); c.lineTo(r * 5, 0); c.lineTo(0, r * 0.8); c.closePath(); c.fill();
+    }
+    c.rotate(-time * 5);
+    c.strokeStyle = '#0c1024'; c.lineWidth = 3; c.lineJoin = 'round';
+    if (kind === 2) {
+      c.fillStyle = '#ff7a1f'; c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#ffe28a'; c.beginPath(); c.arc(-r * 0.2, -r * 0.2, r * 0.45, 0, Math.PI * 2); c.fill();
+    } else if (kind === 3) {
+      c.fillStyle = '#2bf0ff'; c.fillRect(-r * 0.8, -r * 0.8, r * 1.6, r * 1.6); c.strokeRect(-r * 0.8, -r * 0.8, r * 1.6, r * 1.6);
+      c.fillStyle = '#ff2bd6'; c.fillRect(-r * 0.8, -r * 0.2, r * 1.6, r * 0.4);
+    } else {
+      // Eiskristall mit Zacken (ohne Boss in der Farbe des Levels)
+      c.fillStyle = kind === 1 ? '#d8f4ff' : accent || '#ffffff';
+      c.beginPath();
+      for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, rr = i % 2 ? r * 0.55 : r * 1.05; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+      c.closePath(); c.fill(); c.stroke();
+    }
+    c.restore();
+  }
+
+  root.NeonScenery = { aurora, pines, mountains, city, snowGround, snowCap, boss, shot, BOSS_NAMES };
+})(this);
