@@ -43,6 +43,7 @@
     { ch: 'd', name: 'Sprint-Ring' }, { ch: 'Z', name: 'Doppel' }, { ch: 'E', name: 'Einzel' }, { ch: 'Q', name: 'Geschoss' },
     { ch: 'A', name: 'Aufwind' }, { ch: 'V', name: 'Fallwind' }, { ch: 'a', name: 'Wechsel A' }, { ch: 'e', name: 'Wechsel B' },
     { ch: 'w', name: 'Wechsel-Ring' }, { ch: 'q', name: 'Wechsel-Feld' },
+    { ch: 'M', name: 'Lift hinauf' }, { ch: 'L', name: 'Lift hinunter' }, { ch: 'Y', name: 'Säge: springen' }, { ch: 'y', name: 'Säge: unten' },
     { ch: 'fx:color', name: 'Farbe', fx: 'color' }, { ch: 'fx:shake', name: 'Wackeln', fx: 'shake' },
     { ch: 'fx:flash', name: 'Blitz', fx: 'flash' }, { ch: 'fx:pulse', name: 'Puls', fx: 'pulse' },
     { ch: 'fx:zoom', name: 'Zoom', fx: 'zoom' },
@@ -70,9 +71,9 @@
     blur: { col: '#b6c8ff', sym: '◍', title: 'Unschärfe', hint: 'Das Bild verschwimmt kurz nach aussen.' },
     camera: { col: '#ffd84a', sym: '↕', title: 'Kamera', hint: 'Schiebt die Kamera hoch (+) oder runter (−), 0 = normal.' },
     area: { col: '#7dffea', sym: '⇱', title: 'Einflug', hint: 'Wie Objekte ab hier ins Bild kommen: 0 normal, 1 von unten, 2 von oben, 3 Zoom, 4 Drehen, 5 Einblenden.' },
-    bg: { col: '#9d7dff', sym: '▦', title: 'Hintergrund', hint: 'Hintergrund 0 Quadrate, 1 Ringe, 2 Dreiecke, 3 Gitter, 4 Waben, 5 Tunnel, 6 Nordlicht, 7 Berge, 8 Stadt, 9 Vulkane, 10 Datenstrom. Boden 0 Kacheln, 1 Streifen, 2 Gitter, 3 glatt, 4 Schnee, 5 Lava, 6 Platine.' },
-    particles: { col: '#ffb347', sym: '∴', title: 'Partikel', hint: 'Umgebung: 0 aus, 1 Funken, 2 Schnee, 3 Blasen, 4 Glühwürmchen, 5 Glut, 6 Daten.' },
-    boss: { col: '#ff5a78', sym: '☠', title: 'Boss', hint: 'Ein Boss fliegt mit und feuert die Geschosse ab, die du setzt. Art 1 Frostkönig, 2 Glutkern, 3 Störbild, 0 verschwindet. Setze später weitere Boss-Effekte mit weniger Leben; bei 0 zerspringt er.' },
+    bg: { col: '#9d7dff', sym: '▦', title: 'Hintergrund', hint: 'Hintergrund 0 Quadrate, 1 Ringe, 2 Dreiecke, 3 Gitter, 4 Waben, 5 Tunnel, 6 Nordlicht, 7 Berge, 8 Stadt, 9 Vulkane, 10 Datenstrom, 11 Uhrwerk. Boden 0 Kacheln, 1 Streifen, 2 Gitter, 3 glatt, 4 Schnee, 5 Lava, 6 Platine, 7 Messing.' },
+    particles: { col: '#ffb347', sym: '∴', title: 'Partikel', hint: 'Umgebung: 0 aus, 1 Funken, 2 Schnee, 3 Blasen, 4 Glühwürmchen, 5 Glut, 6 Daten, 7 Dampf.' },
+    boss: { col: '#ff5a78', sym: '☠', title: 'Boss', hint: 'Ein Boss fliegt mit und feuert die Geschosse ab, die du setzt. Art 1 Frostkönig, 2 Glutkern, 3 Störbild, 4 Taktgeber, 0 verschwindet. Setze später weitere Boss-Effekte mit weniger Leben; bei 0 zerspringt er.' },
   };
   const FLASH_SWATCHES = ['#ffffff', '#ffe066', '#5ee6ff', '#ff5ec8', '#7dff9a', '#ff5a5a'];
   const FX_LABELS = { fade: 'Übergang (s)', power: 'Stärke', dur: 'Dauer (s)', zoom: 'Zoom', angle: 'Winkel (°)', on: 'An (1) / Aus (0)', y: 'Höhe (Kacheln)', style: 'Stil', ground: 'Boden', kind: 'Art', hp: 'Leben' };
@@ -392,6 +393,19 @@
         break;
       }
       case 'w': [['#ff9b3b', Math.PI / 2], ['#3bd8ff', -Math.PI / 2]].forEach(([col, a]) => { c.fillStyle = col; c.beginPath(); c.arc(16, 16, 9, a, a + Math.PI); c.fill(); }); circle(12, null, ink); break;
+      case 'M': case 'L': {
+        const d = t.ch === 'M' ? 1 : -1;
+        c.fillStyle = '#b87a2a'; c.fillRect(4, 8, 24, 16); c.fillStyle = '#ffe0a0'; c.fillRect(4, 8, 24, 4); c.strokeStyle = ink; c.lineWidth = 2; c.strokeRect(4, 8, 24, 16);
+        c.lineWidth = 3; c.beginPath(); c.moveTo(11, 18 + d * 3); c.lineTo(16, 18 - d * 3); c.lineTo(21, 18 + d * 3); c.stroke();
+        break;
+      }
+      case 'Y': case 'y': {
+        const up = t.ch === 'Y', y = up ? 20 : 12;
+        c.strokeStyle = '#b87a2a'; c.lineWidth = 2; c.setLineDash([2, 3]); c.beginPath(); c.moveTo(16, 3); c.lineTo(16, 29); c.stroke(); c.setLineDash([]);
+        c.fillStyle = '#ffffff'; c.strokeStyle = ink; c.beginPath(); for (let i = 0; i < 16; i++) { const w = i * Math.PI / 8, r = i % 2 ? 6 : 9; c.lineTo(16 + Math.cos(w) * r, y + Math.sin(w) * r); } c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = up ? '#ffcf6b' : '#ff6a4a'; c.beginPath(); c.arc(16, y, 3, 0, Math.PI * 2); c.fill();
+        break;
+      }
       case 'q': c.fillStyle = '#ff9b3b'; c.fillRect(5, 20, 11, 7); c.fillStyle = '#3bd8ff'; c.fillRect(16, 20, 11, 7); c.strokeStyle = ink; c.lineWidth = 2; c.strokeRect(5, 20, 22, 7); break;
       case 'Z': portal('#ff8ae0'); c.fillStyle = ink; c.fillRect(13, 8, 6, 6); c.fillRect(13, 18, 6, 6); break;
       case 'E': portal('#8ad8ff'); c.fillStyle = ink; c.fillRect(13, 13, 6, 6); break;
@@ -579,6 +593,7 @@
       ['Doppel-Rakete', () => K.dual({ w: 88, mode: 'S', walls: [[20, 3, 1], [34, 3, 2], [50, 3, 1]], blocks: [[27, 4, 3, 2], [42, 4, 3, 2]] })],
       ['Geysir-Turm', () => K.lift(5, { spikes: [4], after: 3 })], ['Geysir-Feld', () => K.geysers(3)],
       ['Wechsel-Tore', () => K.switchWalls('aea')], ['Wechsel-Brücke', () => K.switchBridge(3)],
+      ['Aufzug', () => K.hoist({ put: [['c', 20, 6]] })], ['Lift-Kette', () => K.hoists(4)], ['Pendelsägen', () => K.pendulums('YyY')], ['Pressen', () => K.presses(3)],
       ['Wind-Tunnel', () => K.flyer('S', { w: 84, floor: [[18, 3, 3], [42, 3, 3]], ceil: [[30, 3, 3]], wind: [['A', 22, 0, 6, 10], ['V', 34, 0, 6, 10]] })],
       ['Geschosse', () => { const s = K.seg(60); [[8, 0], [18, 0], [19, 0], [28, 2], [38, 0], [46, 2]].forEach((p) => s.put('Q', p[0], p[1])); return s.rows(); }],
     ]],
@@ -635,7 +650,7 @@
     c.fillStyle = col.accent; c.fillRect(0, y0, W, 1);
     lvl.objects.forEach((o) => {
       const t = o.type, x = o.x * k, y = y0 - (o.y + 1) * k;
-      c.fillStyle = t === 'block' ? col.accent : t === 'blockA' || t === 'orbSwitch' || t === 'padSwitch' ? '#ff9b3b' : t === 'blockB' ? '#3bd8ff' : /wind/.test(t) ? 'rgba(191,244,255,0.35)' : /spike|mini|saw|shot/.test(t) ? '#ffffff' : t === 'coin' ? '#ffd84a' : /orb/i.test(t) ? '#ffe14a' : /pad/.test(t) ? '#ff6fd1' : '#ff5ec8';
+      c.fillStyle = t === 'block' ? col.accent : t === 'blockA' || t === 'orbSwitch' || t === 'padSwitch' ? '#ff9b3b' : t === 'blockB' ? '#3bd8ff' : /lift/.test(t) ? '#ffcf6b' : /wind/.test(t) ? 'rgba(191,244,255,0.35)' : /spike|mini|saw|shot/.test(t) ? '#ffffff' : t === 'coin' ? '#ffd84a' : /orb/i.test(t) ? '#ffe14a' : /pad/.test(t) ? '#ff6fd1' : '#ff5ec8';
       if (E.FULL_PORTALS[t]) c.fillRect(x + k * 0.3, y0 - 10 * k, Math.max(1, k * 0.4), 10 * k);
       else c.fillRect(x, y, Math.max(1, k - 0.3), Math.max(1, k - 0.3));
     });

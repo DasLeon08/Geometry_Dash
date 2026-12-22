@@ -184,8 +184,45 @@
     c.restore();
   }
 
+  /** Zahnrad als Pfad: Mitte x/y, Aussenradius r, n Zähne, Drehung rot; mit Loch in der Mitte. */
+  function cogPath(c, x, y, r, n, rot, hole) {
+    c.beginPath();
+    const st = Math.PI * 2 / n, r1 = r * (1 - Math.min(0.22, 2.2 / n));
+    for (let i = 0; i < n; i++) {
+      const a = rot + i * st;
+      [[0, r1], [0.18, r], [0.42, r], [0.6, r1]].forEach((q) => c.lineTo(x + Math.cos(a + q[0] * st) * q[1], y + Math.sin(a + q[0] * st) * q[1]));
+    }
+    c.closePath();
+    if (hole) { c.moveTo(x + r * hole, y); c.arc(x, y, r * hole, 0, Math.PI * 2, true); }
+  }
+  // d = Tiefe (Mitlauf mit der Kamera), v = Drehtempo, h = Höhe als Anteil über dem Boden
+  const COGS = shapes(29, 13, (i, r) => ({ x: i * 210 + r() * 90, h: 0.12 + r() * 0.8, r: 46 + r() * 105, n: 10 + Math.floor(r() * 9), d: i % 3 === 0 ? 0.22 : 0.1, v: (i % 2 ? 1 : -1) * (0.12 + r() * 0.25) }));
+  /** Uhrwerk: grosse Zahnräder, dazwischen schwingt im Takt ein Pendel. */
+  function clockwork(c, v, colors, pulse) {
+    c.save();
+    for (const g of COGS) {
+      const x = wrap(g.x - v.cam * v.TS * g.d, 2800) - 180;
+      if (x > v.W + g.r) continue;
+      const y = v.ground * (1 - g.h), near = g.d > 0.2, rot = v.time * g.v + v.cam * g.v * 0.12;
+      cogPath(c, x, y, g.r, g.n, rot, 0.62);
+      c.globalAlpha = near ? 0.3 : 0.2; c.fillStyle = near ? '#05030a' : colors.accent; c.fill();
+      if (!v.soft || near) { c.globalAlpha = (near ? 0.34 : 0.2) + pulse * 0.08; c.strokeStyle = colors.accent; c.lineWidth = near ? 2.5 : 1.5; c.stroke(); }
+      // Speichen und Nabe
+      c.globalAlpha = near ? 0.34 : 0.2; c.strokeStyle = near ? '#05030a' : colors.accent; c.lineWidth = g.r * 0.1;
+      c.beginPath();
+      for (let k = 0; k < 3; k++) { const a = rot + k * Math.PI / 3; c.moveTo(x + Math.cos(a) * g.r * 0.64, y + Math.sin(a) * g.r * 0.64); c.lineTo(x - Math.cos(a) * g.r * 0.64, y - Math.sin(a) * g.r * 0.64); }
+      c.stroke();
+    }
+    const px = wrap(620 - v.cam * v.TS * 0.05, v.W + 700) - 200, a = Math.sin(v.time * 2.4) * 0.32, len = v.ground * 0.72;
+    c.translate(px, -10); c.rotate(a);
+    c.globalAlpha = 0.24; c.strokeStyle = colors.accent; c.lineWidth = 6; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, len); c.stroke();
+    c.globalAlpha = 0.3 + pulse * 0.1; c.fillStyle = colors.accent; c.beginPath(); c.arc(0, len, 34, 0, Math.PI * 2); c.fill();
+    c.globalAlpha = 0.35; c.fillStyle = '#05030a'; c.beginPath(); c.arc(0, len, 22, 0, Math.PI * 2); c.fill();
+    c.restore();
+  }
+
   // ---------------------------------------------------------------------
-  // Besondere Böden: Schnee (4), Lava (5), Platine (6)
+  // Besondere Böden: Schnee (4), Lava (5), Platine (6), Messing (7)
   // ---------------------------------------------------------------------
   const BULBS = ['#ff5a6e', '#ffd84a', '#5dff9a', '#5ec8ff', '#ff8ae0'];
   /** Verschneiter Boden mit Lichterkette. */
@@ -267,6 +304,28 @@
     }
     c.restore();
   }
+  /** Messingboden: genietete Platte, darunter drehen sich halbe Zahnräder. */
+  function brassGround(c, v, colors, pulse) {
+    const off = v.cam * v.TS, y = v.ground, span = 96;
+    c.save();
+    for (let k = Math.floor(off / span) - 1; k * span - off < v.W + span; k++) {
+      const x = k * span - off, r = k % 2 ? 50 : 38, dir = k % 2 ? 1 : -1;
+      cogPath(c, x, y + 66, r, k % 2 ? 14 : 11, dir * (v.time * 0.7 + off * 0.004), 0.5);
+      c.globalAlpha = 0.4; c.fillStyle = colors.accent; c.fill();
+      c.globalAlpha = 0.55; c.strokeStyle = '#0a0608'; c.lineWidth = 2; c.stroke();
+    }
+    c.globalAlpha = 1;
+    const g = c.createLinearGradient(0, y + 2, 0, y + 20);
+    g.addColorStop(0, '#d9a24a'); g.addColorStop(0.5, '#8a5a22'); g.addColorStop(1, '#3a2410');
+    c.fillStyle = g; c.fillRect(0, y + 2, v.W, 18);
+    c.fillStyle = '#fff0c8'; c.globalAlpha = 0.5 + pulse * 0.3; c.fillRect(0, y + 2, v.W, 2);
+    for (let k = Math.floor(off / 48) - 1; k * 48 - off < v.W + 48; k++) {
+      const x = k * 48 - off;
+      c.globalAlpha = 1; c.fillStyle = '#3a2410'; c.beginPath(); c.arc(x, y + 12, 4, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#ffe0a0'; c.beginPath(); c.arc(x - 1, y + 11, 2.2, 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+  }
   /** Schneehaube auf einem Block (x, y = linke obere Ecke). left/right = freie Seite. */
   function snowCap(c, x, y, TS, left, right, seed) {
     c.fillStyle = '#f4f9ff';
@@ -287,7 +346,7 @@
   // ---------------------------------------------------------------------
   // Bosse: Mitte = (0, 0), Radius r. mad = 0…1 (wütender bei weniger Leben), hurt = 0…1
   // ---------------------------------------------------------------------
-  const BOSS_NAMES = ['', 'Frostkönig', 'Glutkern', 'Störbild'];
+  const BOSS_NAMES = ['', 'Frostkönig', 'Glutkern', 'Störbild', 'Taktgeber'];
   function face(c, r, look, mad, col) {
     // zwei schräge Augen und ein gezackter Mund
     c.fillStyle = col;
@@ -332,6 +391,28 @@
       }
       c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(0, 0, r * 0.5, r * (0.34 - 0.3 * Math.max(0, Math.sin(time * 1.7) - 0.96) * 25), 0, 0, Math.PI * 2); c.fill();
       c.fillStyle = mad > 0.5 ? '#ff2b5a' : '#10142e'; c.beginPath(); c.arc(-r * 0.12, Math.sin(time * 2) * r * 0.06, r * 0.18, 0, Math.PI * 2); c.fill();
+    } else if (kind === 4) {
+      // Taktgeber: böses Metronom mit schwingendem Pendel
+      const swing = Math.sin(time * (3.2 + mad * 2.6)) * 0.62;
+      c.strokeStyle = '#1a0c06'; c.lineWidth = r * 0.07;
+      cogPath(c, r * 0.78, r * 0.52, r * 0.42, 10, time * 1.4, 0.35); c.fillStyle = '#b87a2a'; c.fill(); c.stroke();
+      cogPath(c, -r * 0.82, r * 0.6, r * 0.34, 9, -time * 1.8, 0.35); c.fillStyle = '#d9a24a'; c.fill(); c.stroke();
+      const g = c.createLinearGradient(-r, 0, r, 0);
+      g.addColorStop(0, '#6a2e14'); g.addColorStop(0.5, '#b0602a'); g.addColorStop(1, '#4a1c0c');
+      c.fillStyle = hurt > 0.5 ? '#ffffff' : g;
+      c.beginPath(); c.moveTo(-r * 0.36, -r); c.lineTo(r * 0.36, -r); c.lineTo(r * 0.86, r * 0.92); c.lineTo(-r * 0.86, r * 0.92); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#ffcf6b'; c.fillRect(-r * 0.94, r * 0.84, r * 1.88, r * 0.2); c.strokeRect(-r * 0.94, r * 0.84, r * 1.88, r * 0.2);
+      c.beginPath(); c.moveTo(-r * 0.36, -r); c.lineTo(0, -r * 1.24); c.lineTo(r * 0.36, -r); c.closePath(); c.fill(); c.stroke();
+      // Skala und Pendel mit Gewicht
+      c.strokeStyle = 'rgba(255,224,160,0.6)'; c.lineWidth = r * 0.03; c.beginPath();
+      for (let i = 0; i < 6; i++) { const yy = -r * 0.82 + i * r * 0.13; c.moveTo(-r * 0.12, yy); c.lineTo(r * 0.12, yy); } c.stroke();
+      c.save(); c.translate(0, r * 0.62); c.rotate(swing);
+      c.strokeStyle = '#1a0c06'; c.lineWidth = r * 0.12; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -r * 1.95); c.stroke();
+      c.strokeStyle = '#ffe9b0'; c.lineWidth = r * 0.06; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -r * 1.95); c.stroke();
+      c.fillStyle = mad > 0.5 ? '#ff4a3a' : '#ffcf6b'; c.strokeStyle = '#1a0c06'; c.lineWidth = r * 0.06;
+      c.beginPath(); c.moveTo(-r * 0.2, -r * 1.72); c.lineTo(r * 0.2, -r * 1.72); c.lineTo(r * 0.12, -r * 1.4); c.lineTo(-r * 0.12, -r * 1.4); c.closePath(); c.fill(); c.stroke();
+      c.restore();
+      c.save(); c.translate(0, r * 0.12); c.scale(0.92, 0.92); face(c, r, Math.sin(time * 3.2), mad, mad > 0.6 ? '#ff8a5a' : '#fff0c0'); c.restore();
     } else {
       // Frostkönig: Eiskristall mit Krone, um ihn kreisen Splitter
       c.save(); c.globalAlpha = 0.85;
@@ -363,7 +444,7 @@
     // Schweif in Flugrichtung (nach rechts, zurück zum Boss)
     if (fly > 0) {
       const g = c.createLinearGradient(0, 0, r * 5, 0);
-      g.addColorStop(0, kind === 2 ? 'rgba(255,140,40,0.7)' : kind === 3 ? 'rgba(255,43,214,0.6)' : 'rgba(210,240,255,0.7)');
+      g.addColorStop(0, kind === 2 ? 'rgba(255,140,40,0.7)' : kind === 3 ? 'rgba(255,43,214,0.6)' : kind === 4 ? 'rgba(255,200,100,0.65)' : 'rgba(210,240,255,0.7)');
       g.addColorStop(1, 'rgba(255,255,255,0)');
       c.fillStyle = g; c.beginPath(); c.moveTo(0, -r * 0.8); c.lineTo(r * 5, 0); c.lineTo(0, r * 0.8); c.closePath(); c.fill();
     }
@@ -375,6 +456,8 @@
     } else if (kind === 3) {
       c.fillStyle = '#2bf0ff'; c.fillRect(-r * 0.8, -r * 0.8, r * 1.6, r * 1.6); c.strokeRect(-r * 0.8, -r * 0.8, r * 1.6, r * 1.6);
       c.fillStyle = '#ff2bd6'; c.fillRect(-r * 0.8, -r * 0.2, r * 1.6, r * 0.4);
+    } else if (kind === 4) {
+      cogPath(c, 0, 0, r * 1.1, 8, 0, 0.32); c.fillStyle = '#ffcf6b'; c.fill(); c.stroke();
     } else {
       // Eiskristall mit Zacken (ohne Boss in der Farbe des Levels)
       c.fillStyle = kind === 1 ? '#d8f4ff' : accent || '#ffffff';
@@ -385,5 +468,5 @@
     c.restore();
   }
 
-  root.NeonScenery = { aurora, pines, mountains, city, volcanoes, dataRain, snowGround, lavaGround, circuitGround, snowCap, boss, shot, BOSS_NAMES };
+  root.NeonScenery = { aurora, pines, mountains, city, volcanoes, dataRain, clockwork, cogPath, snowGround, lavaGround, circuitGround, brassGround, snowCap, boss, shot, BOSS_NAMES };
 })(this);

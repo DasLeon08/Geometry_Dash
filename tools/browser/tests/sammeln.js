@@ -51,11 +51,11 @@ module.exports = async (t) => {
   t.eq(await txt('taskCount'), '3/3', 'Stand bleibt nach dem Neuladen');
   t.eq(await page.evaluate(() => { NeonHop.stats.today.date = '2026-01-01'; NeonHop.goMenu(); return [document.getElementById('taskCount').textContent, NeonHop.stats.tasks]; }), ['0/3', 3], 'am neuen Tag gibt es neue Aufgaben');
   // 60 Tage: immer drei verschiedene Aufgaben
-  t.ok(await page.evaluate(() => { for (let d = 0; d < 60; d++) { const l = NeonCollect.tasksOf(NeonInfinite.rng(NeonInfinite.seedFor('aufgaben:' + new Date(1.76e12 + d * 864e5).toISOString().slice(0, 10)))); if (new Set(l.map((x) => x.key)).size !== 3 || l.some((x) => !x.text || !(x.goal > 0))) return false; } return true; }), 'an 60 Tagen immer drei verschiedene Aufgaben');
+  t.ok(await page.evaluate(() => { for (let d = 0; d < 60; d++) { const l = NeonCollect.tasksOf(NeonInfinite.rng(NeonInfinite.seedFor('aufgaben:' + new Date(1.782e12 + d * 864e5).toISOString().slice(0, 10))), new Date(1.782e12 + d * 864e5).toISOString().slice(0, 10)); if (new Set(l.map((x) => x.key)).size !== 3 || l.some((x) => !x.text || !(x.goal > 0))) return false; } return true; }), 'an 60 Tagen immer drei verschiedene Aufgaben');
   // jede Spur, jeder Effekt, jedes Gesicht wird fehlerfrei gezeichnet
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 14; i++) {
     await page.evaluate(async (k) => {
-      const N = NeonHop; N.stats.trail = k; N.stats.boom = k % 9; N.save.icon = 20 + k; N.save.color = 12 + k;
+      const N = NeonHop; N.stats.trail = k; N.stats.boom = k % 10; N.save.icon = 20 + k; N.save.color = 12 + k;
       N.startLevel(2, false);
       const g = N.game;
       await new Promise((r) => setTimeout(r, 420));

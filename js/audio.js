@@ -407,6 +407,18 @@
     if ((sec.name === 'drop2' || sec.name === 'drop') && (s === 7 || (s === 15 && bar % 2))) noise(t, 0.04, 0.16, 'bandpass', 900 + ((step * 733) % 5000), [musicBus], 9);
   }
 
+  /** Uhrwerk: Ticken auf jedem Schlag, Glockenschläge zur vollen Runde. */
+  function scheduleUhr(sg, step, t) {
+    const s = step % 16, bar = Math.floor(step / 16), sec = sectionAt(bar, false);
+    const chord = sg.def.prog[bar % sg.def.prog.length];
+    if (s % 4 === 0) noise(t, 0.022, s % 8 === 0 ? 0.3 : 0.2, 'bandpass', s % 8 === 0 ? 3600 : 2300, [musicBus], 12);
+    else if (s % 2 === 0 && sec.name !== 'break') noise(t, 0.014, 0.09, 'bandpass', 5200, [musicBus], 10);
+    if (s === 0 && bar % 4 === 0) { bell(t, sg.def.root + 12, 0.09, 0); bell(t + 0.02, sg.def.root + 24, 0.05, 0.3); }
+    // Spieluhr über der Melodie
+    const seq = [0, -1, -1, 4, -1, -1, 7, -1, 4, -1, -1, 9, -1, 7, -1, -1], k = seq[(s + (bar % 2) * 8) % 16];
+    if (k >= 0) bell(t, sg.def.root + 36 + semis(sg.hept, chord + k), sec.name === 'break' || sec.name === 'intro' ? 0.05 : 0.028, s < 8 ? -0.45 : 0.45);
+  }
+
   function tick() {
     if (!song || !ctx) return;
     const now = ctx.currentTime;
@@ -418,6 +430,7 @@
       if (song.def.bells) scheduleBells(song, song.step, song.nextTime);
       if (song.def.style === 'glut') scheduleGlut(song, song.step, song.nextTime);
       else if (song.def.style === 'chip') scheduleChip(song, song.step, song.nextTime);
+      else if (song.def.style === 'uhr') scheduleUhr(song, song.step, song.nextTime);
       song.step++;
       song.nextTime += song.stepDur;
     }
@@ -515,6 +528,10 @@
       case 'dash':
         noise(t, 0.28, 0.3, 'bandpass', 2400, [sfxBus], 1.2);
         blip('sawtooth', 300, 900, t, 0.22, 0.1);
+        break;
+      case 'lift':
+        noise(t, 0.05, 0.16, 'bandpass', 1500, [sfxBus], 5);
+        blip('triangle', 180, 330, t + 0.02, 0.16, 0.12);
         break;
       case 'switch':
         blip('square', 660, 0, t, 0.05, 0.1);

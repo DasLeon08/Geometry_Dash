@@ -22,15 +22,20 @@
     a('welt-5', 'Winterkind', 'Schaffe alle Level in Welt 5', count(5), (st) => st.world5),
     a('welt-6', 'Feuertaufe', 'Schaffe alle Level in Welt 6', count(6), (st) => st.world6),
     a('welt-7', 'Systemadmin', 'Schaffe alle Level in Welt 7', count(7), (st) => st.world7),
+    a('welt-8', 'Uhrmacher', 'Schaffe alle Level in Welt 8', count(8), (st) => st.world8),
+    a('fuenfzig', 'Halbes Hundert', 'Schaffe 50 Level', 50, (st) => st.levels),
     a('alle-level', 'Neon-Legende', 'Schaffe alle Level', LEVELS.length, (st) => st.levels),
     a('eisbrecher', 'Eisbrecher', 'Besiege den Frostkönig', 1, (st, s, save) => (save.levels.frostkoenig && save.levels.frostkoenig.done ? 1 : 0)),
     a('feuerwehr', 'Feuerwehr', 'Besiege den Glutkern', 1, (st, s, save) => (save.levels.glutkern && save.levels.glutkern.done ? 1 : 0)),
     a('fehlerfrei', 'Fehler behoben', 'Besiege das Störbild', 1, (st, s, save) => (save.levels.stoerbild && save.levels.stoerbild.done ? 1 : 0)),
     a('koenig', 'Dreifacher Sieger', 'Besiege in der Königsrunde alle drei Bosse', 1, (st, s, save) => (save.levels.koenigsrunde && save.levels.koenigsrunde.done ? 1 : 0)),
+    a('taktgeber', 'Aus dem Takt', 'Besiege den Taktgeber', 1, (st, s, save) => (save.levels.taktgeber && save.levels.taktgeber.done ? 1 : 0)),
+    a('hundert', 'Schlag zwölf', 'Schaffe Level 100 mit allen vier Bossen', 1, (st, s, save) => (save.levels.mitternacht && save.levels.mitternacht.done ? 1 : 0)),
     a('extrem', 'Nerven aus Stahl', 'Schaffe ein extremes Level', 1, (st) => st.extreme),
     a('muenzen-25', 'Sparschwein', 'Sammle 25 Münzen', 25, (st) => st.coins),
     a('muenzen-75', 'Schatzsuche', 'Sammle 75 Münzen', 75, (st) => st.coins),
     a('muenzen-150', 'Drachenhort', 'Sammle 150 Münzen', 150, (st) => st.coins),
+    a('muenzen-250', 'Goldrausch', 'Sammle 250 Münzen', 250, (st) => st.coins),
     a('perfekt-1', 'Blitzblank', 'Hol in einem Level alle Münzen', 1, (st) => st.perfect),
     a('perfekt-20', 'Perfektionist', 'Hol in 20 Leveln alle Münzen', 20, (st) => st.perfect),
     a('auf-anhieb', 'Auf Anhieb', 'Schaffe ein Level beim ersten Versuch', 1, (st, s) => s.noDeath),
@@ -50,19 +55,20 @@
     a('sprung-10000', 'Känguru', 'Spring 10 000 Mal', 10000, (st, s) => s.jumps),
     a('sprint-50', 'Durchstarter', 'Nutze 50 Sprint-Ringe', 50, (st, s) => s.dashes),
     a('schalter-100', 'Schaltzentrale', 'Schalte 100 Mal Wechsel-Blöcke um', 100, (st, s) => s.switches),
+    a('lifts-100', 'Aufzugfahrer', 'Fahr 100 Mal mit einem Lift', 100, (st, s) => s.lifts),
     a('aufgabe-1', 'Erledigt!', 'Schaffe eine Tagesaufgabe', 1, (st, s) => s.tasks),
     a('aufgabe-30', 'Fleissig', 'Schaffe 30 Tagesaufgaben', 30, (st, s) => s.tasks),
     a('aufgabe-tage', 'Volle Woche', 'Schaffe an 7 Tagen alle drei Aufgaben', 7, (st, s) => s.taskDays),
     a('hartnaeckig', 'Hartnäckig', 'Steh 100 Mal wieder auf', 100, (st, s) => s.deaths),
   ];
-  const TRAILS = ['Leuchtspur', 'Punkte', 'Regenbogen', 'Glitzer', 'Eis', 'Feuer', 'Geister', 'Sterne', 'Glut', 'Pixel', 'Blitze', 'Blasen'];
-  const BOOMS = ['Zerspringen', 'Ringe', 'Konfetti', 'Pixelregen', 'Schneeflocken', 'Supernova', 'Vulkan', 'Systemfehler', 'Herzen'];
+  const TRAILS = ['Leuchtspur', 'Punkte', 'Regenbogen', 'Glitzer', 'Eis', 'Feuer', 'Geister', 'Sterne', 'Glut', 'Pixel', 'Blitze', 'Blasen', 'Zahnräder', 'Sekunden'];
+  const BOOMS = ['Zerspringen', 'Ringe', 'Konfetti', 'Pixelregen', 'Schneeflocken', 'Supernova', 'Vulkan', 'Systemfehler', 'Herzen', 'Uhrwerk'];
   // Belohnungen: welcher Erfolg schaltet was frei (Index 0 bei Spur und Effekt ist frei)
   const REWARDS = {
-    face: { 16: 'welt-5', 17: 'eisbrecher', 18: 'hartnaeckig', 19: 'sieg-1', 20: 'inf-600', 21: 'inf-2000', 22: 'serie-3', 23: 'extrem', 24: 'feuerwehr', 25: 'fehlerfrei', 26: 'koenig', 27: 'welt-6', 28: 'welt-7', 29: 'aufgabe-tage', 30: 'sieg-10', 31: 'muenzen-150' },
-    color: { 12: 'unterwegs', 13: 'welt-2', 14: 'muenzen-75', 15: 'auf-anhieb', 16: 'halbzeit', 17: 'perfekt-20', 18: 'welt-1', 19: 'schalter-100', 20: 'sprint-50', 21: 'aufgabe-1', 22: 'sprung-10000', 23: 'welt-4' },
-    trail: { 1: 'ankommen', 2: 'welt-3', 3: 'muenzen-25', 4: 'tag-1', 5: 'inf-300', 6: 'marathon', 7: 'serie-7', 8: 'feuerwehr', 9: 'fehlerfrei', 10: 'aufgabe-30', 11: 'halbzeit' },
-    boom: { 1: 'sprung-1000', 2: 'perfekt-1', 3: 'rennen-1', 4: 'baumeister', 5: 'inf-1200', 6: 'welt-6', 7: 'welt-7', 8: 'sieg-1' },
+    face: { 16: 'welt-5', 17: 'eisbrecher', 18: 'hartnaeckig', 19: 'sieg-1', 20: 'inf-600', 21: 'inf-2000', 22: 'serie-3', 23: 'extrem', 24: 'feuerwehr', 25: 'fehlerfrei', 26: 'koenig', 27: 'welt-6', 28: 'welt-7', 29: 'aufgabe-tage', 30: 'sieg-10', 31: 'muenzen-150', 32: 'welt-8', 33: 'taktgeber', 34: 'hundert', 35: 'lifts-100' },
+    color: { 12: 'unterwegs', 13: 'welt-2', 14: 'muenzen-75', 15: 'auf-anhieb', 16: 'halbzeit', 17: 'perfekt-20', 18: 'welt-1', 19: 'schalter-100', 20: 'sprint-50', 21: 'aufgabe-1', 22: 'sprung-10000', 23: 'welt-4', 24: 'fuenfzig', 25: 'muenzen-250' },
+    trail: { 1: 'ankommen', 2: 'welt-3', 3: 'muenzen-25', 4: 'tag-1', 5: 'inf-300', 6: 'marathon', 7: 'serie-7', 8: 'feuerwehr', 9: 'fehlerfrei', 10: 'aufgabe-30', 11: 'halbzeit', 12: 'lifts-100', 13: 'fuenfzig' },
+    boom: { 1: 'sprung-1000', 2: 'perfekt-1', 3: 'rennen-1', 4: 'baumeister', 5: 'inf-1200', 6: 'welt-6', 7: 'welt-7', 8: 'sieg-1', 9: 'taktgeber' },
   };
 
   // ----- Tagesaufgaben: jeden Tag drei, für alle gleich (aus dem Datum gewürfelt) -----
@@ -78,10 +84,12 @@
     { key: 'dashes', goals: [2, 5, 10], text: (n) => 'Nutze ' + n + ' Sprint-Ringe (Welt 5)' },
     { key: 'twins', goals: [1, 2, 4], text: (n) => (n === 1 ? 'Flieg durch ein Doppel-Portal (Welt 5)' : 'Flieg ' + n + ' Mal durch ein Doppel-Portal (Welt 5)') },
     { key: 'switches', goals: [3, 8, 16], text: (n) => 'Schalte ' + n + ' Mal Wechsel-Blöcke um (Welt 7)' },
+    // from = erst ab diesem Tag dabei: sonst würden sich die Aufgaben mitten am Tag ändern
+    { key: 'lifts', goals: [3, 8, 16], text: (n) => 'Fahr ' + n + ' Mal mit einem Lift (Welt 8)', from: '2026-12-23' },
   ];
-  /** Aufgaben eines Tages: eine leichte, eine mittlere, eine schwere. rng = NeonInfinite.rng(seed) */
-  function tasksOf(rng) {
-    const pool = TASKS.slice(), out = [];
+  /** Aufgaben eines Tages: eine leichte, eine mittlere, eine schwere. rng = NeonInfinite.rng(seed), date = 'JJJJ-MM-TT' */
+  function tasksOf(rng, date) {
+    const pool = TASKS.filter((t) => !t.from || date >= t.from), out = [];
     for (let i = 0; i < 3; i++) {
       const t = pool.splice(rng.int(pool.length), 1)[0], goal = t.goals[i];
       out.push({ key: t.key, goal, text: t.text(goal), level: i });
@@ -102,7 +110,7 @@
   }
   function heart(c, x, y, r) { c.beginPath(); c.moveTo(x, y + r); c.bezierCurveTo(x - r * 1.5, y - r * 0.1, x - r * 0.7, y - r * 1.2, x, y - r * 0.4); c.bezierCurveTo(x + r * 0.7, y - r * 1.2, x + r * 1.5, y - r * 0.1, x, y + r); c.fill(); }
   /** Länge der Spur in Bildern je nach Stil */
-  const TRAIL_LEN = [14, 24, 28, 26, 24, 20, 22, 26, 26, 28, 18, 26];
+  const TRAIL_LEN = [14, 24, 28, 26, 24, 20, 22, 26, 26, 28, 18, 26, 26, 28];
   /**
    * Spur zeichnen. p = Punkte [{x, y}] in Pixeln (alt -> neu), size = Figurengrösse in Pixeln,
    * ghost(x, y, alpha) zeichnet eine blasse Kopie der Figur (Stil 6).
@@ -155,6 +163,13 @@
         for (let i = n - 3; i >= 0; i -= 2) c.lineTo(p[i].x, p[i].y + (((i * 37 + Math.floor(time * 24) * 53) % 19) / 19 - 0.5) * size * 0.9);
         c.stroke();
       }
+    } else if (style === 12) {
+      // Zahnräder, die hinterherrollen
+      for (let i = 1; i < n; i += 4) { const k = i / n; c.globalAlpha = 0.9 * k; c.fillStyle = i % 8 < 4 ? '#ffcf6b' : cols[0]; root.NeonScenery.cogPath(c, p[i].x, p[i].y + Math.sin(i * 1.7) * size * 0.16, size * 0.26 * k + 1.5, 8, time * 5 + i, 0.35); c.fill(); }
+    } else if (style === 13) {
+      // Sekunden: Striche wie auf einem Zifferblatt, jeder fünfte ist lang
+      c.lineCap = 'round';
+      for (let i = 0; i < n; i += 2) { const k = i / n, big = i % 10 === 0, l = size * (big ? 0.34 : 0.17); c.globalAlpha = 0.95 * k; c.strokeStyle = big ? cols[1] : cols[0]; c.lineWidth = size * (big ? 0.11 : 0.06); c.beginPath(); c.moveTo(p[i].x, p[i].y - l); c.lineTo(p[i].x, p[i].y + l); c.stroke(); }
     } else if (style === 11) {
       // Blasen
       c.lineWidth = Math.max(1.2, size * 0.05); c.strokeStyle = cols[0];
@@ -181,15 +196,16 @@
     else if (style === 5) { for (let i = 0; i < 12; i++) { const w = i * Math.PI / 6; c.strokeStyle = i % 2 ? '#ffe14a' : '#ff7a1f'; c.lineWidth = r * 0.1; c.beginPath(); c.moveTo(Math.cos(w) * r * 0.35, Math.sin(w) * r * 0.35); c.lineTo(Math.cos(w) * r * (i % 2 ? 0.95 : 0.7), Math.sin(w) * r * (i % 2 ? 0.95 : 0.7)); c.stroke(); } c.fillStyle = '#fff6c4'; c.beginPath(); c.arc(0, 0, r * 0.28, 0, Math.PI * 2); c.fill(); c.strokeStyle = '#1d1442'; c.lineWidth = r * 0.05; c.stroke(); }
     else if (style === 6) { c.fillStyle = '#3a0c08'; c.beginPath(); c.moveTo(-r * 0.7, r * 0.8); c.lineTo(-r * 0.2, 0); c.lineTo(r * 0.2, 0); c.lineTo(r * 0.7, r * 0.8); c.closePath(); c.fill(); for (let i = 0; i < 9; i++) { const w = -Math.PI / 2 + (i - 4) * 0.22, d = r * (0.35 + (i % 3) * 0.27); c.fillStyle = i % 2 ? '#ff7a1f' : '#ffe08a'; c.beginPath(); c.arc(Math.cos(w) * d, Math.sin(w) * d, r * 0.13, 0, Math.PI * 2); c.fill(); } }
     else if (style === 7) { for (let i = 0; i < 6; i++) { c.fillStyle = i % 2 ? '#ff2bd6' : '#2bf0ff'; c.fillRect(-r * 0.7 + ((i * 7) % 5 - 2) * r * 0.1, -r * 0.75 + i * r * 0.26, r * 1.3, r * 0.16); } c.fillStyle = '#1d1442'; c.fillRect(-r * 0.09, -r * 0.5, r * 0.18, r * 0.6); c.fillRect(-r * 0.09, r * 0.25, r * 0.18, r * 0.18); }
+    else if (style === 9) { [[0, 0.05, 0.5, '#ffcf6b'], [-0.62, -0.5, 0.3, '#d98a3a'], [0.6, -0.45, 0.34, '#fff0c0'], [0.55, 0.62, 0.26, '#d98a3a']].forEach((q, i) => { c.fillStyle = q[3]; root.NeonScenery.cogPath(c, q[0] * r, q[1] * r, q[2] * r, 8 + i, i, 0.35); c.fill(); }); }
     else if (style === 8) { [[0, 0, 0.42], [-0.55, -0.45, 0.22], [0.55, -0.4, 0.26], [0.45, 0.55, 0.2], [-0.5, 0.5, 0.24]].forEach((q, i) => { c.fillStyle = i % 2 ? '#ff8ab0' : '#e0314f'; heart(c, q[0] * r, q[1] * r, q[2] * r); }); }
     else { for (let i = 0; i < 9; i++) { const x = (i % 3) - 1, y = Math.floor(i / 3) - 1; c.save(); c.translate(x * r * 0.62, y * r * 0.62); c.rotate(x * 0.5 + y * 0.4); c.fillStyle = cols[i % 2]; c.fillRect(-r * 0.2, -r * 0.2, r * 0.4, r * 0.4); c.strokeStyle = '#1d1442'; c.lineWidth = r * 0.07; c.strokeRect(-r * 0.2, -r * 0.2, r * 0.4, r * 0.4); c.restore(); } }
     c.restore();
   }
 
   // Gesichter, die oben über den Würfel ragen (in der Auswahl etwas kleiner zeichnen)
-  const TALL = { 13: 1, 15: 1, 16: 1, 21: 1, 22: 1, 23: 1, 24: 1, 26: 1, 27: 1, 30: 1 };
+  const TALL = { 13: 1, 15: 1, 16: 1, 21: 1, 22: 1, 23: 1, 24: 1, 26: 1, 27: 1, 30: 1, 34: 1, 35: 1 };
   /**
-   * Gesichter 16–31 auf den fertigen Würfel zeichnen (Mitte 0,0).
+   * Gesichter 16–35 auf den fertigen Würfel zeichnen (Mitte 0,0).
    * h = halbe Grösse, lw = Linienbreite, e = Augengrösse, eyes(y, höhe) zeichnet zwei Augen.
    */
   function face(c, f, size, cols, h, lw, e, eyes) {
@@ -274,6 +290,31 @@
         c.fillStyle = '#8a4a1f'; c.fillRect(-size * 0.28, -size * 0.2, size * 0.56, size * 0.42); c.strokeRect(-size * 0.28, -size * 0.2, size * 0.56, size * 0.42);
         c.fillStyle = '#ffd84a'; c.fillRect(-size * 0.28, -size * 0.04, size * 0.56, size * 0.05); c.fillRect(-size * 0.06, -size * 0.08, size * 0.12, size * 0.15); c.strokeRect(-size * 0.06, -size * 0.08, size * 0.12, size * 0.15);
         c.fillStyle = '#000'; c.fillRect(-size * 0.02, -size * 0.03, size * 0.04, size * 0.06);
+        break;
+      case 32: {  // Zifferblatt
+        c.fillStyle = '#fff6dc'; c.beginPath(); c.arc(0, 0, size * 0.32, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.beginPath(); for (let i = 0; i < 12; i++) { const w = i * Math.PI / 6, q = i % 3 ? 0.27 : 0.23; c.moveTo(Math.cos(w) * size * q, Math.sin(w) * size * q); c.lineTo(Math.cos(w) * size * 0.3, Math.sin(w) * size * 0.3); } c.stroke();
+        c.lineWidth = lw * 1.5; c.beginPath(); c.moveTo(-size * 0.09, -size * 0.12); c.lineTo(0, 0); c.lineTo(0, -size * 0.22); c.stroke();
+        c.fillStyle = '#ff4f4f'; c.beginPath(); c.arc(0, 0, size * 0.045, 0, Math.PI * 2); c.fill();
+        break;
+      }
+      case 33: {  // Zahnrad-Augen
+        [-1, 1].forEach((s) => { c.fillStyle = '#ffcf6b'; c.beginPath(); for (let i = 0; i < 16; i++) { const w = i * Math.PI / 8 + (s > 0 ? 0.2 : 0), q = size * (i % 2 ? 0.17 : 0.125); c.lineTo(s * size * 0.17 + Math.cos(w) * q, -size * 0.06 + Math.sin(w) * q); } c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#000'; c.beginPath(); c.arc(s * size * 0.17, -size * 0.06, size * 0.055, 0, Math.PI * 2); c.fill(); });
+        c.fillStyle = '#000'; c.fillRect(-size * 0.18, size * 0.18, size * 0.36, e * 0.7);
+        for (let i = 0; i < 3; i++) { c.fillStyle = '#fff'; c.fillRect(-size * 0.14 + i * size * 0.1, size * 0.18, size * 0.05, e * 0.7); }
+        break;
+      }
+      case 34:  // Zylinder und Monokel
+        eyes(-size * 0.04, e * 1.2); c.beginPath(); c.arc(size * 0.17, 0, size * 0.12, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.moveTo(size * 0.27, size * 0.06); c.lineTo(size * 0.3, size * 0.28); c.stroke();
+        c.beginPath(); c.moveTo(-size * 0.16, size * 0.2); c.quadraticCurveTo(-size * 0.05, size * 0.12, 0, size * 0.19); c.quadraticCurveTo(size * 0.05, size * 0.12, size * 0.16, size * 0.2); c.lineWidth = lw * 1.4; c.stroke();
+        c.lineWidth = lw; c.fillStyle = '#1b1830'; c.fillRect(-h * 0.62, -h * 1.75, h * 1.24, h * 0.72); c.strokeRect(-h * 0.62, -h * 1.75, h * 1.24, h * 0.72);
+        c.fillStyle = '#ffcf6b'; c.fillRect(-h * 0.62, -h * 1.26, h * 1.24, h * 0.16);
+        c.fillStyle = '#1b1830'; c.fillRect(-h * 1.02, -h * 1.1, h * 2.04, h * 0.16); c.strokeRect(-h * 1.02, -h * 1.1, h * 2.04, h * 0.16);
+        break;
+      case 35:  // Kuckuck unterm Dach
+        eyes(-size * 0.1, e * 1.3); c.fillStyle = '#ff9b3b'; c.beginPath(); c.moveTo(-size * 0.1, size * 0.04); c.lineTo(size * 0.1, size * 0.04); c.lineTo(0, size * 0.24); c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = '#8a4a1f'; c.beginPath(); c.moveTo(-h * 1.2, -h * 0.78); c.lineTo(0, -h * 1.75); c.lineTo(h * 1.2, -h * 0.78); c.lineTo(h * 0.95, -h * 0.62); c.lineTo(0, -h * 1.38); c.lineTo(-h * 0.95, -h * 0.62); c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = '#ffcf6b'; c.beginPath(); c.arc(0, -h * 1.12, h * 0.12, 0, Math.PI * 2); c.fill();
         break;
       default:  // 23: Hörnchen
         c.fillStyle = '#ff4f4f';

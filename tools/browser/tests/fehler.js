@@ -95,7 +95,7 @@ module.exports = async (t) => {
   // 7. Rangliste: schnelles Wechseln der Reiter mischt nichts
   await page.evaluate(() => NeonHop.goMenu());
   for (const n of ['Ada', 'Bo']) {
-    const pk = 'test-schluessel-' + n + '-000000', s = await (await fetch(env.api + '/api/infinity/start', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ v: 3, player: pk }) })).json();
+    const pk = 'test-schluessel-' + n + '-000000', s = await (await fetch(env.api + '/api/infinity/start', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ v: require('../../../js/infinite.js').VERSION, player: pk }) })).json();
     await fetch(env.api + '/api/infinity/submit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ run: s.run, replay: { h0: false, t: [] }, name: n, playerKey: pk }) });
   }
   await page.evaluate(() => { ['bdDay', 'bdAll', 'bdDay', 'bdAll', 'bdDay'].forEach((id) => document.getElementById(id).click()); });

@@ -16,13 +16,14 @@
   const isNode = typeof module !== 'undefined' && module.exports;
   const E = isNode ? require('./engine.js') : root.Engine;
   const K = isNode ? require('./kit.js') : root.NeonKit;
-  const { seg, run, pillars, stairs, padTower, orbOver, orbChain, ship, grav, blue, flyer, roller, robot, tele, greens, saws, gate, dashOver, dashChain, dual, lift, geysers, switchWalls, switchBridge } = K;
+  const { seg, run, pillars, stairs, padTower, orbOver, orbChain, ship, grav, blue, flyer, roller, robot, tele, greens, saws, gate, dashOver, dashChain, dual, lift, geysers, switchWalls, switchBridge, hoist, hoists, pendulums, presses, swell } = K;
 
   // Version des Generators. Der Server spielt Läufe mit der Version nach, mit der sie gespielt wurden:
   // Muster und Stufen einer Version nie mehr ändern, sondern eine neue Version anlegen.
   //   1: 29 Muster, 5 Stufen        2: dazu Sprint-Ring, Doppel-Portal, Geschosse, schnelle Muster, 8 Stufen
   //   3: dazu Geysire, Wind, Wechsel-Tore und -Brücken, 9 Stufen
-  const VERSION = 3;
+  //   4: dazu Lifte, Pendelsägen und Pressen, kein Kleben mehr im Geschoss-Flug, 10 Stufen
+  const VERSION = 4;
   const TIER_LEN = 300;      // alle 300 Kacheln wird es eine Stufe schwerer
   const AHEAD = 120;         // so weit vor der Spielfigur muss die Strecke schon stehen
 
@@ -208,8 +209,44 @@
     ['waveLong', 'shipTight', 'dashThree', 'twinBall', 'showerHard', 'spikesRush', 'swingFast', 'spiderFast', 'twinShipFast', 'shipFast', 'pillarsFast', 'gatesFast', 'bridgeLong', 'windShipFast', 'geysersLong'],
     ['waveLong', 'shipTight', 'twinShipFast', 'spikesRush', 'spiderFast', 'gatesFast', 'bridgeLong', 'windShipFast', 'showerHard', 'dashThree'],
   ];
+  // ----- Version 4: Lifte, Pendelsägen, Pressen --------------------------------
+  const RIM = (top, low) => top.map((x) => ['v', x, 9]).concat(low.map((x) => ['^', x, 0]));
+  const P4 = {
+    hoist: (r) => hoist({ after: r.pick([0, 2]) }),
+    hoistSpikes: (r) => hoist({ len: 14, spikes: r.pick([[6], [6, 7], [5, 9]]), after: 2 }),
+    hoists: (r) => hoists(r.pick([2, 3])),
+    hoistsLong: (r) => hoists(r.pick([4, 5]), r.pick([{}, { gap: 3 }, { w: 6 }, { w: 5 }])),
+    pendulums: (r) => pendulums(r.pick(['Yy', 'YY', 'yY', 'YyY'])),
+    pendulumsLong: (r) => pendulums(r.pick(['YyYY', 'yYyY', 'YYyy', 'YyyY']), { step: 10 }),
+    pendulumsFast: (r) => fast('3', pendulums(r.pick(['YyYY', 'YYyY', 'yYYy']), { step: 13 })),
+    presses: (r) => presses(r.pick([2, 3])),
+    pressesLong: (r) => presses(4, { spikes: r.pick([1, 2]) }),
+    pressesTight: () => presses(5, { step: 10, spikes: 2 }),
+    swell: () => swell(24, []),
+    swellHard: (r) => swell(32, r.pick([[[15, 7, 3], [24, 4, 2], [31, 7, 3]], [[15, 7, 3], [23, 4, 3], [31, 7, 3]]])),
+    shipLift: () => flyer('S', { w: 84, movers: [['M', 18, 0, 3, 3], ['L', 30, 4, 3, 6], ['M', 42, 0, 3, 3], ['L', 54, 4, 3, 6]] }),
+    ufoLift: () => flyer('F', { w: 88, movers: [['M', 18, 0, 3, 2], ['L', 30, 4, 3, 6], ['M', 42, 0, 3, 3], ['L', 54, 4, 3, 6]] }),
+    waveLift: () => flyer('W', { w: 84, movers: [['M', 16, 0, 4, 3], ['L', 27, 4, 4, 6], ['M', 38, 0, 4, 3], ['L', 49, 4, 4, 6]] }),
+    swingLift: () => flyer('X', { w: 80, movers: [['M', 16, 0, 3, 4], ['L', 28, 3, 3, 7], ['M', 40, 0, 3, 4]] }),
+    shipLiftFast: () => flyer('S', { w: 100, speed: '3', movers: [['M', 18, 0, 3, 4], ['L', 32, 4, 3, 6], ['M', 46, 0, 3, 4], ['L', 60, 4, 3, 6]] }),
+    // wie showerShip, aber mit Stacheln an Decke und Boden
+    showerShip4: (r) => flyer('S', { w: 84, spikes: Q(r.pick([[[18, 1], [18, 5], [28, 7], [28, 3], [38, 0], [38, 4], [48, 2], [48, 6]], [[18, 4], [28, 1], [28, 6], [38, 3], [38, 8], [48, 5], [56, 2]]])).concat(RIM([22, 23, 42, 43, 58], [32, 33, 52, 53])) }),
+  };
+  const ALL4 = Object.assign({}, ALL3, P4);
+  const TIERS4 = [
+    ['spikes1', 'spikes1', 'pillars', 'stairs', 'pad', 'orbOver', 'ball', 'ufo', 'ship', 'dash', 'lift', 'gates', 'hoist'],
+    ['spikes2', 'pillars', 'stairs', 'orbChain', 'ball', 'ufo', 'ship', 'wave', 'robot', 'spider', 'greens', 'grav', 'dash', 'twins', 'shower', 'lift', 'geysers', 'gates', 'windShip', 'hoist', 'hoists', 'pendulums'],
+    ['spikes2', 'pillarsHi', 'stairsHi', 'orbChain', 'wave', 'swing', 'robot', 'spider', 'tele', 'saws', 'blue', 'dashTwo', 'twins', 'twinSteps', 'shower', 'geysers', 'gates', 'bridge', 'windShip', 'windUfo', 'hoist', 'hoists', 'pendulums', 'presses'],
+    ['stairsHi', 'orbChain4', 'orbOver5', 'waveFast', 'swing', 'robotFast', 'spiderBars', 'saws', 'ballFast', 'mini', 'dashRoof', 'dashTwo', 'twinSteps', 'twinShip', 'spikesFast', 'showerShip4', 'liftHigh', 'geysersLong', 'gatesLong', 'bridge', 'windUfo', 'hoistSpikes', 'hoists', 'pendulums', 'presses', 'swell', 'shipLift'],
+    ['orbChain4', 'waveFast', 'robotFast', 'spiderBars', 'ballFast', 'shipFast', 'mini', 'dashThree', 'twinShip', 'twinWave', 'pillarsFast', 'orbFast', 'showerShip4', 'liftHigh', 'geysersLong', 'gatesLong', 'bridge', 'windShipFast', 'twinUfo', 'hoistSpikes', 'hoistsLong', 'pendulumsLong', 'pressesLong', 'swell', 'shipLift', 'ufoLift'],
+    ['waveFast', 'robotFast', 'shipFast', 'dashThree', 'twinShip', 'twinWave', 'twinBall', 'showerHard', 'spikesFast', 'pillarsFast', 'swingFast', 'ufoFast', 'geysersLong', 'gatesFast', 'bridgeLong', 'windShipFast', 'twinUfo', 'showerBall', 'hoistsLong', 'pendulumsLong', 'pressesLong', 'swellHard', 'waveLift', 'shipLiftFast'],
+    ['waveLong', 'robotFast', 'shipTight', 'dashThree', 'twinWave', 'twinBall', 'showerHard', 'spikesRush', 'orbFast', 'swingFast', 'ufoFast', 'spiderFast', 'twinShipFast', 'gatesFast', 'bridgeLong', 'windShipFast', 'showerBall', 'hoistsLong', 'pendulumsFast', 'pressesLong', 'swellHard', 'waveLift', 'swingLift', 'shipLiftFast'],
+    ['waveLong', 'shipTight', 'dashThree', 'twinBall', 'showerHard', 'spikesRush', 'swingFast', 'spiderFast', 'twinShipFast', 'shipFast', 'pillarsFast', 'gatesFast', 'bridgeLong', 'windShipFast', 'geysersLong', 'hoistsLong', 'pendulumsFast', 'pressesTight', 'swellHard', 'swingLift', 'shipLiftFast'],
+    ['waveLong', 'shipTight', 'twinShipFast', 'spikesRush', 'spiderFast', 'gatesFast', 'bridgeLong', 'windShipFast', 'showerHard', 'dashThree', 'pendulumsFast', 'pressesTight', 'swellHard', 'shipLiftFast', 'waveLift'],
+    ['waveLong', 'shipTight', 'twinShipFast', 'spikesRush', 'gatesFast', 'bridgeLong', 'pendulumsFast', 'pressesTight', 'swellHard', 'shipLiftFast', 'hoistsLong', 'dashThree'],
+  ];
   /** Höchste Stufe (ab 0) einer Version. */
-  function maxTier(version) { return (version >= 3 ? TIERS3 : version >= 2 ? TIERS2 : TIERS).length - 1; }
+  function maxTier(version) { return (version >= 4 ? TIERS4 : version >= 3 ? TIERS3 : version >= 2 ? TIERS2 : TIERS).length - 1; }
 
   // Welche Muster es in welcher Stufe gibt (Gewicht durch Mehrfachnennung)
   const TIERS = [
@@ -233,8 +270,8 @@
    * { rows: [Abschnitte], fx: [Effekt-Trigger mit absoluter Spalte] }
    */
   function create(seed, version) {
-    const two = version >= 2, three = version >= 3, top = maxTier(version);
-    const tiers = three ? TIERS3 : two ? TIERS2 : TIERS, lib = three ? ALL3 : two ? ALL2 : P;
+    const two = version >= 2, three = version >= 3, four = version >= 4, top = maxTier(version);
+    const tiers = four ? TIERS4 : three ? TIERS3 : two ? TIERS2 : TIERS, lib = four ? ALL4 : three ? ALL3 : two ? ALL2 : P;
     const r = rng(seed);
     let x = 0, tier = -1, n = 0, last = '';
     const looks = [1, 3, 4, 2, 5, 0];
@@ -246,10 +283,10 @@
       if (t !== tier) {
         // neue Stufe: Farben, Hintergrund, Einflug, Schockwelle
         tier = t;
-        fx.push({ x: at + 2, y: 9, t: 'color', p: { theme: r.int(three ? 87 : two ? 62 : 50), fade: 0.8 } });
-        fx.push({ x: at + 2, y: 8, t: 'bg', p: two ? { style: 1 + r.int(three ? 10 : 8), ground: r.int(three ? 7 : 5) } : { style: looks[(t + r.int(6)) % 6], ground: r.int(4) } });
+        fx.push({ x: at + 2, y: 9, t: 'color', p: { theme: r.int(four ? 100 : three ? 87 : two ? 62 : 50), fade: 0.8 } });
+        fx.push({ x: at + 2, y: 8, t: 'bg', p: two ? { style: 1 + r.int(four ? 11 : three ? 10 : 8), ground: r.int(four ? 8 : three ? 7 : 5) } : { style: looks[(t + r.int(6)) % 6], ground: r.int(4) } });
         fx.push({ x: at + 2, y: 7, t: 'area', p: { style: 1 + r.int(5) } });
-        fx.push({ x: at + 2, y: 6, t: 'particles', p: { kind: 1 + r.int(three ? 6 : two ? 4 : 3) } });
+        fx.push({ x: at + 2, y: 6, t: 'particles', p: { kind: 1 + r.int(four ? 7 : three ? 6 : two ? 4 : 3) } });
         if (t > 0) {
           fx.push({ x: at + 2, y: 5, t: 'shock', p: { power: 3 } });
           fx.push({ x: at + 2, y: 4, t: 'flash', p: { color: r.int(6), dur: 0.5 } });
@@ -321,7 +358,7 @@
     return r.result;
   }
 
-  const Infinite = { VERSION, create, fill, replayer, runReplay, rng, seedFor, daySeed, maxTier, AHEAD, TIER_LEN, PATTERNS: ALL3, TIERS };
+  const Infinite = { VERSION, create, fill, replayer, runReplay, rng, seedFor, daySeed, maxTier, AHEAD, TIER_LEN, PATTERNS: ALL4, TIERS };
   if (isNode) module.exports = Infinite;
   else root.NeonInfinite = Infinite;
 })(this);
