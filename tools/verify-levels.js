@@ -27,9 +27,15 @@ const MAX_STATES = 4000;
 function key(s, level, q) {
   const used = [];
   s.used.forEach((id) => { if (level.objects[id].hb[2] >= s.x - 0.5) used.push(id); });
+  const w = s.twin;
+  let twin = '';
+  if (w) {
+    twin = [Math.round(w.y * 40 / q), Math.round(w.vy * 4 / q), w.gs, w.mode, Math.round(w.boost * 100), Math.round(w.dash * 30), w.onGround ? 1 : 0, w.buffer > 0 ? 1 : 0].join('/');
+    w.used.forEach((id) => { if (level.objects[id].hb[2] >= s.x - 0.5) used.push('w' + id); });
+  }
   return [
     Math.round(s.y * 40 / q), Math.round(s.vy * 4 / q), s.gs, s.mode, s.size, s.speed, Math.round(s.boost * 100),
-    s.prevHeld ? 1 : 0, s.onGround ? 1 : 0, s.buffer > 0 ? 1 : 0,
+    s.prevHeld ? 1 : 0, s.onGround ? 1 : 0, s.buffer > 0 ? 1 : 0, Math.round(s.dash * 30), twin,
     s.coins.size, used.join('.'),
   ].join('|');
 }

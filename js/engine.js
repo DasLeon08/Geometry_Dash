@@ -36,6 +36,7 @@
     ROBOT_V: 12,        // Roboter: Steiggeschwindigkeit
     ROBOT_T: 0.2,       // Roboter: so lange trägt der Schub beim Halten
     SWING_G: 40,        // Schaukel: Beschleunigung Richtung Schwerkraft
+    DASH_T: 1.2,        // Sprint-Ring: so lange fliegt man beim Halten höchstens geradeaus
   };
   // Spielmodi; die Nummer wird im Mehrspieler verschickt
   const MODES = ['cube', 'ship', 'ball', 'ufo', 'wave', 'robot', 'spider', 'swing'];
@@ -77,27 +78,35 @@
     'T': 'teleIn',
     't': 'teleOut',
     'z': 'saw',
+    'd': 'orbDash',
+    'Z': 'twinPortal',
+    'E': 'soloPortal',
+    'Q': 'shot',
   };
 
-  const HAZARDS = { spike: 1, spikeDown: 1, mini: 1, saw: 1 };
+  const HAZARDS = { spike: 1, spikeDown: 1, mini: 1, saw: 1, shot: 1 };
   const PORTALS = {
     ship: 1, cube: 1, ball: 1, ufo: 1, wave: 1, robot: 1, spider: 1, swing: 1,
     gravUp: 1, gravDown: 1, speed1: 1, speed2: 1, speed3: 1, speed4: 1, miniPortal: 1, bigPortal: 1,
+    twinPortal: 1, soloPortal: 1,
   };
 
   // Spielmodus-Portale wirken über die ganze Höhe: man kann sie nicht umfliegen
   const MODE_PORTALS = { ship: 1, cube: 1, ball: 1, ufo: 1, wave: 1, robot: 1, spider: 1, swing: 1 };
+  // auch Doppel- und Einzel-Portal gelten für die ganze Spalte
+  const FULL_PORTALS = Object.assign({ twinPortal: 1, soloPortal: 1 }, MODE_PORTALS);
   // so stark wird die senkrechte Geschwindigkeit beim Wechsel in den Modus gedämpft
   const MODE_DAMP = { ship: 0.4, cube: 1, ball: 0.5, ufo: 0.5, wave: 1, robot: 1, spider: 1, swing: 0.4 };
 
   function hitbox(type, x, y) {
-    if (MODE_PORTALS[type]) return [x + 0.1, 0, x + 0.9, C.ROOF];
+    if (FULL_PORTALS[type]) return [x + 0.1, 0, x + 0.9, C.ROOF];
     switch (type) {
       case 'block': return [x, y, x + 1, y + 1];
       case 'spike': return [x + 0.3, y, x + 0.7, y + 0.55];
       case 'spikeDown': return [x + 0.3, y + 0.45, x + 0.7, y + 1];
       case 'mini': return [x + 0.3, y, x + 0.7, y + 0.3];
       case 'saw': return [x + 0.15, y + 0.15, x + 0.85, y + 0.85];
+      case 'shot': return [x + 0.2, y + 0.2, x + 0.8, y + 0.8];
       case 'pad':
       case 'padPink':
       case 'padBlue': return [x + 0.05, y, x + 0.95, y + 0.3];
@@ -105,6 +114,7 @@
       case 'orbPink':
       case 'orbGreen':
       case 'orbBlack':
+      case 'orbDash':
       case 'gorb': return [x - 0.1, y - 0.1, x + 1.1, y + 1.1];
       case 'coin': return [x + 0.1, y + 0.1, x + 0.9, y + 0.9];
       default: return [x + 0.1, y - 1, x + 0.9, y + 2]; // Portale: 3 Kacheln hoch
@@ -235,6 +245,7 @@
       gs: 1,              // 1 = normale Schwerkraft, -1 = umgekehrt
       mode: 'cube',       // siehe MODES
       boost: 0,           // Roboter: verbleibende Schub-Zeit
+      dash: 0,            // Sprint-Ring: verbleibende Zeit geradeaus
       size: 1,            // 1 = normal, 0.5 = Mini
       speed: 1,           // Tempo-Faktor (Tempo-Portale)
       onGround: true,
@@ -242,6 +253,7 @@
       buffer: 0,
       dead: false,
       won: false,
+      twin: null,         // zweite Figur nach dem Doppel-Portal (gleicher Aufbau, isTwin)
       time: 0,
       used: new Set(),    // benutzte Ringe / Sprungfelder
       coins: new Set(),
@@ -254,7 +266,24 @@
     c.used = new Set(s.used);
     c.coins = new Set(s.coins);
     c.events = [];
+    if (s.twin) {
+      c.twin = Object.assign({}, s.twin);
+      c.twin.used = new Set(s.twin.used);
+      c.twin.coins = c.coins;
+      c.twin.events = [];
+    }
     return c;
+  }
+
+  /** Doppel-Portal: Spiegelbild der Figur mit umgekehrter Schwerkraft. */
+  function makeTwin(s) {
+    const t = createState();
+    t.isTwin = true;
+    t.x = s.x; t.y = C.ROOF - s.size - s.y; t.vy = -s.vy; t.gs = -s.gs;
+    t.mode = s.mode; t.boost = s.boost; t.dash = s.dash; t.size = s.size; t.speed = s.speed;
+    t.onGround = s.onGround; t.prevHeld = s.prevHeld; t.buffer = 0; t.time = s.time;
+    t.coins = s.coins;    // Münzen zählen gemeinsam
+    return t;
   }
 
   function overlap(ax0, ay0, ax1, ay1, b) {
@@ -293,6 +322,27 @@
   /** Einen festen Zeitschritt simulieren. held = Taste/Finger gedrückt. */
   function step(s, level, held, dt) {
     if (s.dead || s.won) return s;
+    const w = s.twin, x0 = s.x, speed0 = s.speed;
+    moveBody(s, level, held, dt);
+    if (s.dead) return s;
+    if (w && s.twin === w) {
+      // zweite Figur: gleiche Taste, gleicher Weg nach rechts, eigene Höhe und Schwerkraft
+      w.events.length = 0;
+      w.x = x0; w.speed = speed0;
+      moveBody(w, level, held, dt);
+      if (w.dead) { s.dead = true; s.events.push('die'); return s; }
+      // ein Tempo-Portal, das nur eine der beiden trifft, gilt für beide
+      if (s.speed === speed0) s.speed = w.speed;
+    }
+    if (!level.endless && s.x >= level.length) {
+      s.won = true;
+      s.events.push('win');
+    }
+    return s;
+  }
+
+  /** Eine Figur einen Schritt bewegen (Taste, Schwerkraft, Blöcke, Objekte). */
+  function moveBody(s, level, held, dt) {
     const pressed = held && !s.prevHeld;
     s.prevHeld = held;
     s.buffer = pressed ? C.BUFFER : Math.max(0, s.buffer - dt);
@@ -304,7 +354,10 @@
 
     const mini = z < 1 ? C.MINI_JUMP : 1;
     const mode = s.mode;
-    if (mode === 'cube') {
+    if (s.dash > 0) s.dash = held ? Math.max(0, s.dash - dt) : 0;
+    if (s.dash > 0) {
+      s.vy = 0;                         // Sprint-Ring: geradeaus, solange gehalten wird
+    } else if (mode === 'cube') {
       if (s.onGround && (held || s.buffer > 0)) {
         s.vy = s.gs * C.JUMP_V * mini;
         s.onGround = false;
@@ -440,6 +493,7 @@
             s.gs = -s.gs;
             s.vy = -s.gs * C.BLUE_PAD_V;
             s.onGround = false;
+            s.dash = 0;
             s.events.push('pad');
           }
         } else if (t === 'teleIn') {
@@ -454,14 +508,20 @@
             s.used.add(o.id);
             s.vy = s.gs * C.PAD_V * (air ? 0.5 : 1) * (t === 'padPink' ? C.PINK : 1);
             s.onGround = false;
+            s.dash = 0;
             s.events.push('pad');
           }
-        } else if (t === 'orb' || t === 'orbPink' || t === 'gorb' || t === 'orbGreen' || t === 'orbBlack') {
+        } else if (t === 'orb' || t === 'orbPink' || t === 'gorb' || t === 'orbGreen' || t === 'orbBlack' || t === 'orbDash') {
           if (!s.used.has(o.id) && s.buffer > 0) {
             s.used.add(o.id);
             s.buffer = 0;
             s.onGround = false;
-            if (t === 'orb' || t === 'orbPink') {
+            s.dash = 0;
+            if (t === 'orbDash') {
+              s.dash = C.DASH_T;
+              s.vy = 0;
+              s.boost = 0;
+            } else if (t === 'orb' || t === 'orbPink') {
               s.vy = s.gs * C.ORB_V * (air ? 0.6 : 1) * (t === 'orbPink' ? C.PINK : 1);
             } else if (t === 'orbGreen') {
               // abspringen wie beim gelben Ring, dann dreht die Schwerkraft: schnell zur anderen Seite
@@ -474,7 +534,7 @@
               s.gs = -s.gs;
               s.vy = -s.gs * C.BLUE_ORB_V;
             }
-            s.events.push('orb');
+            s.events.push(t === 'orbDash' ? 'dash' : 'orb');
           }
         } else if (PORTALS[t]) {
           if (MODE_PORTALS[t]) {
@@ -493,15 +553,17 @@
             if (s.gs === -1) s.y -= 1 - s.size;
             s.size = 1;
             s.events.push('portal');
+          } else if (t === 'twinPortal' && !s.twin && !s.isTwin) {
+            s.twin = makeTwin(s);
+            s.events.push('twin');
+          } else if (t === 'soloPortal' && s.twin) {
+            s.twin = null;
+            s.events.push('solo');
           }
         }
       }
     }
 
-    if (!level.endless && s.x >= level.length) {
-      s.won = true;
-      s.events.push('win');
-    }
     return s;
   }
 
@@ -541,10 +603,12 @@
    *   glitch: Bildstörung (power, dur)   blur: Zoom-Unschärfe (power, dur)
    *   camera: Kamera hoch/runter (y −3…3 Kacheln, dur s)
    *   area: Einflug der Objekte ab hier (style 0 aus, 1 von unten, 2 von oben, 3 Zoom, 4 Drehen, 5 Einblenden)
-   *   bg: Hintergrund (style 0–5) und Boden (ground 0–3)   particles: Umgebung (kind 0 aus, 1 Funken, 2 Schnee, 3 Blasen)
+   *   bg: Hintergrund (style 0–8) und Boden (ground 0–4)
+   *   particles: Umgebung (kind 0 aus, 1 Funken, 2 Schnee, 3 Blasen, 4 Glühwürmchen)
+   *   boss: Boss fliegt mit (kind 0 weg, 1–3 Art; hp Lebenspunkte, 0 = er zerspringt)
    */
   const FX = {
-    color: { theme: [0, 49, 0, true], fade: [0, 3, 1] },
+    color: { theme: [0, 61, 0, true], fade: [0, 3, 1] },
     shake: { power: [1, 3, 2, true], dur: [0.1, 2, 0.6] },
     flash: { color: [0, 5, 0, true], dur: [0.1, 1.5, 0.5] },
     pulse: { power: [1, 3, 2, true], dur: [0.5, 10, 4] },
@@ -558,8 +622,9 @@
     blur: { power: [1, 3, 2, true], dur: [0.1, 3, 0.8] },
     camera: { y: [-3, 3, 1], dur: [0, 3, 1] },
     area: { style: [0, 5, 1, true] },
-    bg: { style: [0, 5, 1, true], ground: [0, 3, 0, true] },
-    particles: { kind: [0, 3, 1, true] },
+    bg: { style: [0, 8, 1, true], ground: [0, 4, 0, true] },
+    particles: { kind: [0, 4, 1, true] },
+    boss: { kind: [0, 3, 1, true], hp: [0, 9, 3, true] },
   };
   const MAX_EXTRAS = 200;
   function fxDefaults(t) {
@@ -591,7 +656,7 @@
     return out.sort((a, b) => a.x - b.x || a.y - b.y);
   }
 
-  const Engine = { C, MODES, FLYERS, MODE_PORTALS, parseLevel, extendLevel, endlessLevel, createState, cloneState, step, runReplay, CHAR_TYPES, SPEEDS, FX, fxDefaults, cleanExtras, MAX_EXTRAS };
+  const Engine = { C, MODES, FLYERS, MODE_PORTALS, FULL_PORTALS, parseLevel, extendLevel, endlessLevel, createState, cloneState, step, runReplay, CHAR_TYPES, SPEEDS, FX, fxDefaults, cleanExtras, MAX_EXTRAS };
   if (typeof module !== 'undefined' && module.exports) module.exports = Engine;
   else root.Engine = Engine;
 })(this);

@@ -171,10 +171,58 @@ ok(Object.keys(E.MODE_PORTALS).every((t) => {
   ok(!sawOver.s.dead, 'über das Sägeblatt springen geht');
 }
 
+// ---- Sprint-Ring, Doppel-Portal, Geschoss ----
+{
+  const tap = (s) => s.x > 6.0 && s.x < 6.05;
+  // Ring bei x=10, y=2: antippen und halten = geradeaus; loslassen = fallen
+  const at = (items, x, heldFn) => run(rowsWith(60, items), x, heldFn);
+  const hold = (s) => tap(s) || s.x > 9.0;
+  const a = at([['d', 10, 2]], 11, hold), b = at([['d', 10, 2]], 18, hold);
+  ok(a.s.dash > 0 && a.s.vy === 0 && a.s.y > 0.3 && a.s.y === b.s.y, 'Sprint-Ring: beim Halten geradeaus (y=' + a.s.y.toFixed(2) + ')');
+  const c = at([['d', 10, 2]], 18, (s) => tap(s) || (s.x > 9.0 && s.x < 12));
+  ok(c.s.dash === 0 && c.s.y === 0 && !c.s.dead, 'Loslassen beendet den Sprint');
+  // Höchstdauer: nach DASH_T fällt man, auch wenn man weiter hält
+  let end = null;
+  { const lvl = E.parseLevel({ map: [rowsWith(60, [['d', 10, 2]])] }); const s = E.createState(); let from = null;
+    while (s.x < 50) { E.step(s, lvl, hold(s), E.C.DT); if (s.dash > 0 && from === null) from = s.time; if (from !== null && s.dash === 0) { end = s.time - from; break; } } }
+  ok(end !== null && Math.abs(end - E.C.DASH_T) < 0.02, 'Sprint dauert höchstens ' + E.C.DASH_T + ' s (' + (end || 0).toFixed(2) + ')');
+  const field = []; for (let x = 11; x < 21; x++) field.push(['^', x, 0], ['^', x, 1]);
+  ok(at([['d', 10, 2]].concat(field), 24, (s) => tap(s) || (s.x > 9.0 && s.x < 21.4)).s.dead === false && at(field, 24, (s) => tap(s)).s.dead, 'mit dem Sprint-Ring kommt man über ein hohes Stachelfeld');
+}
+{
+  const two = [['Z', 4, 1]];
+  const r = run(rowsWith(40, two), 10);
+  ok(r.s.twin && r.s.twin.gs === -1 && Math.abs(r.s.twin.y + 1 - E.C.ROOF) < 1e-9 && r.s.y === 0 && r.s.twin.x === r.s.x, 'Doppel-Portal: zweite Figur läuft an der Decke mit');
+  const j = run(rowsWith(40, two), 9.2, (s) => s.x > 8 && s.x < 8.1);
+  ok(j.s.y > 1 && Math.abs(j.s.y - (E.C.ROOF - 1 - j.s.twin.y)) < 1e-9, 'beide springen gleichzeitig, gespiegelt');
+  ok(run(rowsWith(40, two.concat([['v', 12, 9]])), 16).s.dead, 'stirbt die zweite Figur, ist der Versuch vorbei');
+  ok(!run(rowsWith(40, two.concat([['E', 10, 1], ['v', 14, 9]])), 18).s.dead, 'nach dem Einzel-Portal ist man wieder allein');
+  const coin = run(rowsWith(40, two.concat([['c', 12, 9]])), 16);
+  ok(coin.s.coins.size === 1, 'Münzen der zweiten Figur zählen');
+  const fast = run(rowsWith(60, two.concat([['3', 12, 8]])), 25);
+  ok(fast.s.speed === 1.3 && fast.s.twin.speed === 1.3 && fast.s.x === fast.s.twin.x, 'Tempo-Portal gilt für beide, sie bleiben nebeneinander');
+  const st = run(rowsWith(40, two), 10).s, cl = E.cloneState(st);
+  const lvl = E.parseLevel({ map: [rowsWith(40, two)] });
+  for (let i = 0; i < 60; i++) E.step(cl, lvl, true, E.C.DT);
+  ok(cl.twin !== st.twin && st.twin.x < cl.twin.x && cl.twin.coins === cl.coins && st.twin.y !== cl.twin.y, 'Checkpoint-Kopie enthält die zweite Figur unabhängig');
+  const ship = run(rowsWith(60, [['S', 3, 1]].concat([['Z', 6, 1]])), 14, (s) => s.x > 7);
+  ok(ship.s.vy > 0 && ship.s.twin.vy < 0 && Math.abs(ship.s.vy + ship.s.twin.vy) < 1e-9, 'Doppel-Rakete fliegt gespiegelt');
+  ok(run(rowsWith(40, two.concat([['Z', 14, 1]])), 20).s.twin.twin === null, 'zweites Doppel-Portal macht keine dritte Figur');
+}
+ok(run(rowsWith(40, [['Q', 10, 0]]), 20).s.dead && !run(rowsWith(40, [['Q', 10, 3]]), 20).s.dead, 'Geschoss trifft nur auf seiner Höhe');
+
 // Nachspielen mit neuen Objekten
 const lv = { map: [rowsWith(60, [['3', 4, 1], ['p', 14, 0], ['c', 25, 2], ['K', 30, 1], ['c', 40, 1], ['N', 45, 1], ['c', 50, 2]])] };
 const rr = E.runReplay(lv, { h0: false, t: [] });
 ok(rr.won, 'Level mit neuen Objekten lässt sich nachspielen');
+{
+  const lv2 = { map: [rowsWith(90, [['Z', 5, 1], ['B', 20, 1], ['S', 40, 1], ['E', 60, 1], ['D', 62, 1], ['C', 64, 1], ['d', 70, 2]])] };
+  const lvl = E.parseLevel(lv2), s = E.createState(), t = [];
+  let held = false, i = 0;
+  while (!s.won && !s.dead && i < 20000) { const want = Math.floor(i / 41) % 3 === 0; if (want !== held) { t.push(i); held = want; } E.step(s, lvl, held, E.C.DT); s.events.length = 0; i++; }
+  const r2 = E.runReplay(lv2, { h0: false, t });
+  ok(s.won && r2.won && r2.steps === i, 'Lauf mit zwei Figuren und Sprint-Ring ist nachspielbar (' + i + ' Schritte)');
+}
 
 console.log(failed ? failed + ' Test(s) fehlgeschlagen' : 'Alle Objekt-Tests bestanden');
 process.exit(failed ? 1 : 0);
