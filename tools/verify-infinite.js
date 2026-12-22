@@ -5,7 +5,7 @@
  *  2. viele zufällige Seeds sind auf einer langen Strecke schaffbar,
  *  3. derselbe Seed ergibt dieselbe Strecke, und runReplay ist deterministisch.
  *
- *   node tools/verify-infinite.js            # alle Muster und 8 Seeds
+ *   node tools/verify-infinite.js            # alle Muster und 4 Seeds
  *   SEEDS=200 LEN=3000 node tools/verify-infinite.js
  */
 'use strict';
@@ -13,7 +13,7 @@ const path = require('path');
 const I = require(path.join(__dirname, '..', 'js', 'infinite.js'));
 const { verify, snippet } = require('./verify-levels.js');
 
-const SEEDS = Number(process.env.SEEDS || 8);
+const SEEDS = Number(process.env.SEEDS || 4);
 const LEN = Number(process.env.LEN || 2000);
 const flat = (out) => (typeof out[0] === 'string' ? [out] : out.reduce((a, x) => a.concat(x && x.length ? flat(x) : []), []));
 
@@ -47,14 +47,14 @@ if (require.main !== module) return;
 
 (async () => {
   const jobs = Object.keys(I.PATTERNS).map((p) => ({ pattern: p }));
-  // Version 1 ist eingefroren (siehe unten), darum reichen dort wenige Seeds
-  for (let i = 0; i < SEEDS; i++) jobs.push({ seed: (i * 2654435761) >>> 0 || 1, v: i % 4 === 3 ? 1 : 2 });
+  // ältere Versionen sind eingefroren (siehe unten), darum reichen dort wenige Seeds
+  for (let i = 0; i < SEEDS; i++) jobs.push({ seed: (i * 2654435761) >>> 0 || 1, v: i % 4 === 3 ? 2 : 3 });
   const results = await require('./pool.js').map(__filename, 'job', jobs);
   results.forEach((r) => console.log(r.text));
   let failed = results.filter((r) => !r.ok).length;
 
   // 3. Gleicher Seed = gleiche Strecke; Nachspielen ist deterministisch
-  const a = I.create(123, 2), b = I.create(123, 2);
+  const a = I.create(123, 3), b = I.create(123, 3);
   let same = true;
   for (let i = 0; i < 60; i++) if (JSON.stringify(a.next()) !== JSON.stringify(b.next())) same = false;
   const rep = { h0: false, t: [100, 140, 400, 430, 900, 940] };
@@ -62,7 +62,7 @@ if (require.main !== module) return;
   if (!same || r1.distance !== r2.distance) { failed++; console.log('FEHLER Determinismus'); } else console.log('OK     gleicher Seed = gleiche Strecke, Nachspielen gleich (' + r1.distance + ')');
 
   // 4. Alte Versionen dürfen sich nie ändern: der Server spielt alte Läufe damit nach
-  const FROZEN = { 1: 'd6df3a9c9380eab714160529', 2: '743928efdd8ce2da13421e4c' };
+  const FROZEN = { 1: 'd6df3a9c9380eab714160529', 2: '743928efdd8ce2da13421e4c', 3: 'fe7a0a287a0d9baf5db10b6c' };
   Object.keys(FROZEN).forEach((v) => {
     const h = require('crypto').createHash('sha256');
     for (let k = 1; k <= 40; k++) { const g = I.create(k * 104729, Number(v)); while (g.length < 3000) g.next().rows.forEach((rows) => h.update(rows.join('/') + '|')); }

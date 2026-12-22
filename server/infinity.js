@@ -20,7 +20,8 @@
  * der Seed ergibt sich aus Spieler-Schlüssel und Lauf-ID (Infinite.seedFor).
  *
  * Tages-Strecke: Lauf-ID "t<Version>.<Tag>.<Sekunde>.<Zufall>", Seed = Infinite.daySeed(Tag), für alle
- * gleich, beliebig viele Versuche, eigene Rangliste pro Tag (in infinity_day unter "T<Tag>").
+ * gleich, beliebig viele Versuche, eigene Rangliste pro Tag (in infinity_day unter
+ * "T<Tag>", ab Generator 3 "T<Tag>.<Version>": verschiedene Versionen haben verschiedene Strecken).
  *
  * Nachreichen (late): Kennt der Server den Bestwert eines Spielers nicht mehr (z.B. Neustart
  * ohne Datenbank), schickt das Spiel den besten Lauf nochmal. Er wird genauso nachgespielt und
@@ -61,6 +62,8 @@ function createInfinityApi({ store, infinite, log, now, secret }) {
   const sign = (text) => crypto.createHmac('sha256', signKey).update(text).digest('hex').slice(0, 32);
   const playerId = (key) => hash('infinity:' + key);
 
+  const tagKey = (day, v) => 'T' + day + (v >= 3 ? '.' + v : '');
+
   /** Lauf-ID: Version.Seed.Sekunde.Zufall.Spieler.Unterschrift */
   function issue(v, seed, player) {
     const body = ['i' + v, seed.toString(36), Math.floor(clock() / 1000).toString(36), crypto.randomBytes(5).toString('hex'),
@@ -95,7 +98,7 @@ function createInfinityApi({ store, infinite, log, now, secret }) {
     const player = validKey(b.player) ? playerId(b.player) : null;
     const seed = crypto.randomBytes(4).readUInt32BE(0);
     const day = dayOf(clock());
-    const [all, today, tag] = player ? await Promise.all([store.infRank('all', '', player), store.infRank('day', day, player), store.infRank('day', 'T' + day, player)]) : [null, null, null];
+    const [all, today, tag] = player ? await Promise.all([store.infRank('all', '', player), store.infRank('day', day, player), store.infRank('day', tagKey(day, v), player)]) : [null, null, null];
     return { status: 200, body: { run: issue(v, seed, player), seed, v, best: all ? all.distance : 0, bestDay: today ? today.distance : 0, bestTag: tag ? tag.distance : 0 } };
   }
 
@@ -134,13 +137,13 @@ function createInfinityApi({ store, infinite, log, now, secret }) {
       // Tages-Strecke: heute, oder kurz nach Mitternacht noch ein Lauf von gestern
       if (dayOf(run.at) !== run.day || (run.day !== today && t - Date.parse(today + 'T00:00:00Z') > RUN_TTL)) return { status: 409, error: 'run', message: MESSAGES.run };
       // die Strecke ist für alle gleich: denselben Lauf darf nur einer eintragen
-      const same = run.day + '|' + hash(rp.t.join());
+      const same = run.day + '|' + run.v + hash(rp.t.join());
       if (rp.t.length > 12 && dayRuns.has(same) && dayRuns.get(same) !== player) return { status: 409, error: 'run', message: MESSAGES.run };
       if (rp.t.length > 12) dayRuns.set(same, player);
       used.set(useKey, run.at + RUN_TTL);
       const { distance } = await replay(run, rp);
-      await store.infSave({ player, name, distance, day: 'T' + run.day, at: late ? run.at : t, best: false });
-      const rank = await store.infRank('day', 'T' + run.day, player);
+      await store.infSave({ player, name, distance, day: tagKey(run.day, run.v), at: late ? run.at : t, best: false });
+      const rank = await store.infRank('day', tagKey(run.day, run.v), player);
       log('Tages-Strecke ' + run.day + ': ' + name + ' ' + distance + ' m' + (late ? ' (nachgereicht)' : ''));
       return { status: 200, body: { distance, day: run.day, rankTag: rank ? rank.rank : null, bestTag: rank ? rank.distance : distance } };
     }
@@ -161,11 +164,11 @@ function createInfinityApi({ store, infinite, log, now, secret }) {
     return { status: 200, body: { ok: true, name } };
   }
 
-  async function top(range, playerKey) {
+  async function top(range, playerKey, version) {
     range = range === 'day' || range === 'tag' ? range : 'all';
     const day = dayOf(clock());
     const me = validKey(playerKey) ? playerId(playerKey) : null;
-    const list = range === 'all' ? 'all' : 'day', key = range === 'tag' ? 'T' + day : day;
+    const list = range === 'all' ? 'all' : 'day', key = range === 'tag' ? tagKey(day, Number(version) || 2) : day;
     const rows = await store.infTop(list, key, TOP);
     const items = rows.map((r, i) => ({ rank: i + 1, name: r.name, distance: r.distance, me: r.player === me }));
     const mine = me ? await store.infRank(list, key, me) : null;

@@ -16,14 +16,14 @@
   const isNode = typeof module !== 'undefined' && module.exports;
   const E = isNode ? require('./engine.js') : root.Engine;
   const K = isNode ? require('./kit.js') : root.NeonKit;
-  const { seg, run, pillars, stairs, padTower, orbOver, orbChain, ship, grav, blue, flyer, roller, robot, tele, greens, saws, gate, dashOver, dashChain, dual } = K;
+  const { seg, run, pillars, stairs, padTower, orbOver, orbChain, ship, grav, blue, flyer, roller, robot, tele, greens, saws, gate, dashOver, dashChain, dual, lift, geysers, switchWalls, switchBridge } = K;
 
   // Version des Generators. Der Server spielt Läufe mit der Version nach, mit der sie gespielt wurden:
   // Muster und Stufen einer Version nie mehr ändern, sondern eine neue Version anlegen.
   //   1: 29 Muster, 5 Stufen        2: dazu Sprint-Ring, Doppel-Portal, Geschosse, schnelle Muster, 8 Stufen
-  const VERSION = 2;
+  //   3: dazu Geysire, Wind, Wechsel-Tore und -Brücken, 9 Stufen
+  const VERSION = 3;
   const TIER_LEN = 300;      // alle 300 Kacheln wird es eine Stufe schwerer
-  const MAX_TIER = 4;
   const AHEAD = 120;         // so weit vor der Spielfigur muss die Strecke schon stehen
 
   /** Zufallszahlen aus einem Seed (xorshift32), nur Ganzzahl-Rechnung. */
@@ -176,8 +176,40 @@
     ['waveLong', 'robotFast', 'shipTight', 'dashThree', 'twinWave', 'twinBall', 'showerHard', 'spikesRush', 'orbFast', 'swingFast', 'ufoFast', 'spiderFast', 'twinShipFast'],
     ['waveLong', 'shipTight', 'dashThree', 'twinBall', 'showerHard', 'spikesRush', 'swingFast', 'spiderFast', 'twinShipFast', 'shipFast', 'pillarsFast', 'ballFast'],
   ];
+
+  // ----- Version 3: Wind und Wechsel-Blöcke -----------------------------------
+  // Alle Wechsel-Muster gehen in jedem Schaltzustand auf (siehe js/kit.js), darum darf der Zustand
+  // von einem Muster ins nächste mitgenommen werden.
+  const P3 = {
+    lift: (r) => lift(r.pick([4, 5]), { after: r.pick([0, 3]) }),
+    liftHigh: () => lift(6, { len: 12, spikes: [5, 6], after: 3 }),
+    geysers: (r) => geysers(r.pick([2, 3])),
+    geysersLong: (r) => geysers(r.pick([4, 5]), { high: [[26, 3]] }),
+    windShip: () => flyer('S', { w: 84, floor: [[18, 3, 3], [42, 3, 3]], ceil: [[30, 3, 3]], wind: [['A', 22, 0, 6, 10], ['V', 34, 0, 6, 10]] }),
+    windUfo: () => flyer('F', { w: 92, floor: [[18, 3, 3], [42, 3, 4], [66, 3, 3]], ceil: [[30, 3, 3], [54, 3, 3]], wind: [['A', 22, 0, 6, 10], ['V', 34, 0, 6, 10], ['A', 46, 0, 6, 10]] }),
+    windShipFast: () => flyer('S', { w: 100, speed: '3', floor: [[18, 3, 4], [42, 3, 4], [66, 3, 4]], ceil: [[30, 3, 4], [54, 3, 4]], wind: [['A', 22, 0, 6, 10], ['V', 34, 0, 6, 10], ['A', 46, 0, 6, 10], ['V', 58, 0, 6, 10]] }),
+    gates: (r) => switchWalls(r.pick(['ae', 'ea', 'aea', 'eae'])),
+    gatesLong: (r) => switchWalls(r.pick(['aeea', 'eaae', 'aaea']), { step: 14 }),
+    gatesFast: (r) => fast('3', switchWalls(r.pick(['aea', 'eae', 'eea']), { step: 17 })),
+    bridge: (r) => switchBridge(r.pick([2, 3])),
+    bridgeLong: () => switchBridge(5, { len: 4 }),
+    twinUfo: () => dual({ w: 88, mode: 'F', walls: [[22, 2, 2], [36, 2, 2], [50, 2, 3]] }),
+    showerBall: () => roller('B', { w: 76, low: [[16, 6]], high: [[30, 6]], spikes: Q([[26, 4], [42, 0], [43, 0], [52, 4]]) }),
+  };
+  const ALL3 = Object.assign({}, ALL2, P3);
+  const TIERS3 = [
+    ['spikes1', 'spikes1', 'pillars', 'stairs', 'pad', 'orbOver', 'ball', 'ufo', 'ship', 'dash', 'lift', 'gates'],
+    ['spikes2', 'pillars', 'stairs', 'orbChain', 'ball', 'ufo', 'ship', 'wave', 'robot', 'spider', 'greens', 'grav', 'dash', 'twins', 'shower', 'lift', 'geysers', 'gates', 'windShip'],
+    ['spikes2', 'pillarsHi', 'stairsHi', 'orbChain', 'wave', 'swing', 'robot', 'spider', 'tele', 'saws', 'blue', 'dashTwo', 'twins', 'twinSteps', 'shower', 'geysers', 'gates', 'bridge', 'windShip', 'windUfo'],
+    ['stairsHi', 'orbChain4', 'orbOver5', 'waveFast', 'swing', 'robotFast', 'spiderBars', 'saws', 'ballFast', 'mini', 'dashRoof', 'dashTwo', 'twinSteps', 'twinShip', 'spikesFast', 'showerShip', 'liftHigh', 'geysersLong', 'gatesLong', 'bridge', 'windUfo'],
+    ['orbChain4', 'waveFast', 'robotFast', 'spiderBars', 'ballFast', 'shipFast', 'mini', 'dashThree', 'twinShip', 'twinWave', 'pillarsFast', 'orbFast', 'showerShip', 'liftHigh', 'geysersLong', 'gatesLong', 'bridge', 'windShipFast', 'twinUfo'],
+    ['waveFast', 'robotFast', 'shipFast', 'dashThree', 'twinShip', 'twinWave', 'twinBall', 'showerHard', 'spikesFast', 'pillarsFast', 'swingFast', 'ufoFast', 'geysersLong', 'gatesFast', 'bridgeLong', 'windShipFast', 'twinUfo', 'showerBall'],
+    ['waveLong', 'robotFast', 'shipTight', 'dashThree', 'twinWave', 'twinBall', 'showerHard', 'spikesRush', 'orbFast', 'swingFast', 'ufoFast', 'spiderFast', 'twinShipFast', 'gatesFast', 'bridgeLong', 'windShipFast', 'showerBall'],
+    ['waveLong', 'shipTight', 'dashThree', 'twinBall', 'showerHard', 'spikesRush', 'swingFast', 'spiderFast', 'twinShipFast', 'shipFast', 'pillarsFast', 'gatesFast', 'bridgeLong', 'windShipFast', 'geysersLong'],
+    ['waveLong', 'shipTight', 'twinShipFast', 'spikesRush', 'spiderFast', 'gatesFast', 'bridgeLong', 'windShipFast', 'showerHard', 'dashThree'],
+  ];
   /** Höchste Stufe (ab 0) einer Version. */
-  function maxTier(version) { return version >= 2 ? TIERS2.length - 1 : MAX_TIER; }
+  function maxTier(version) { return (version >= 3 ? TIERS3 : version >= 2 ? TIERS2 : TIERS).length - 1; }
 
   // Welche Muster es in welcher Stufe gibt (Gewicht durch Mehrfachnennung)
   const TIERS = [
@@ -201,7 +233,8 @@
    * { rows: [Abschnitte], fx: [Effekt-Trigger mit absoluter Spalte] }
    */
   function create(seed, version) {
-    const two = version >= 2, tiers = two ? TIERS2 : TIERS, lib = two ? ALL2 : P, top = maxTier(version);
+    const two = version >= 2, three = version >= 3, top = maxTier(version);
+    const tiers = three ? TIERS3 : two ? TIERS2 : TIERS, lib = three ? ALL3 : two ? ALL2 : P;
     const r = rng(seed);
     let x = 0, tier = -1, n = 0, last = '';
     const looks = [1, 3, 4, 2, 5, 0];
@@ -213,10 +246,10 @@
       if (t !== tier) {
         // neue Stufe: Farben, Hintergrund, Einflug, Schockwelle
         tier = t;
-        fx.push({ x: at + 2, y: 9, t: 'color', p: { theme: r.int(two ? 62 : 50), fade: 0.8 } });
-        fx.push({ x: at + 2, y: 8, t: 'bg', p: two ? { style: 1 + r.int(8), ground: r.int(5) } : { style: looks[(t + r.int(6)) % 6], ground: r.int(4) } });
+        fx.push({ x: at + 2, y: 9, t: 'color', p: { theme: r.int(three ? 87 : two ? 62 : 50), fade: 0.8 } });
+        fx.push({ x: at + 2, y: 8, t: 'bg', p: two ? { style: 1 + r.int(three ? 10 : 8), ground: r.int(three ? 7 : 5) } : { style: looks[(t + r.int(6)) % 6], ground: r.int(4) } });
         fx.push({ x: at + 2, y: 7, t: 'area', p: { style: 1 + r.int(5) } });
-        fx.push({ x: at + 2, y: 6, t: 'particles', p: { kind: 1 + r.int(two ? 4 : 3) } });
+        fx.push({ x: at + 2, y: 6, t: 'particles', p: { kind: 1 + r.int(three ? 6 : two ? 4 : 3) } });
         if (t > 0) {
           fx.push({ x: at + 2, y: 5, t: 'shock', p: { power: 3 } });
           fx.push({ x: at + 2, y: 4, t: 'flash', p: { color: r.int(6), dur: 0.5 } });
@@ -288,7 +321,7 @@
     return r.result;
   }
 
-  const Infinite = { VERSION, create, fill, replayer, runReplay, rng, seedFor, daySeed, maxTier, AHEAD, TIER_LEN, PATTERNS: ALL2, TIERS };
+  const Infinite = { VERSION, create, fill, replayer, runReplay, rng, seedFor, daySeed, maxTier, AHEAD, TIER_LEN, PATTERNS: ALL3, TIERS };
   if (isNode) module.exports = Infinite;
   else root.NeonInfinite = Infinite;
 })(this);

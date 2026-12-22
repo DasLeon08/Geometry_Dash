@@ -4,7 +4,7 @@ const { until, wait } = require('../env.js');
 module.exports = async (t) => {
   const { env } = t;
   // langsam abfragen: der Server erlaubt 120 Anfragen pro Minute und Adresse
-  const top = async () => { await wait(600); return (await (await fetch(env.api + '/api/infinity/top?range=tag')).json()).items; };
+  const top = async () => { await wait(600); return (await (await fetch(env.api + '/api/infinity/top?range=tag&v=3')).json()).items; };
   const page = await env.open(await env.device());
   const other = await env.open(await env.device());
   const vis = (id, p) => (p || page).evaluate((i) => !document.getElementById(i).classList.contains('hidden'), id);

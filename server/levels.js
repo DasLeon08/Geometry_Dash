@@ -249,7 +249,7 @@ function createLevelApi({ store, engine, infinite, originAllowed, adminToken, lo
           return true;
         }
         if (req.method === 'GET' && parts[2] === 'top') {
-          reply(res, await inf.top(url.searchParams.get('range'), url.searchParams.get('player') || ''), corsOrigin);
+          reply(res, await inf.top(url.searchParams.get('range'), url.searchParams.get('player') || '', url.searchParams.get('v')), corsOrigin);
           return true;
         }
         if (req.method === 'POST' && parts[2] === 'submit') {

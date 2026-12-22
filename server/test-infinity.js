@@ -224,6 +224,9 @@ async function suite(label, store) {
     ok(r.body.items.map((x) => x.name).join() === 'Anna,Ben' && r.body.me.rank === 2, 'eigene Rangliste für die Tages-Strecke');
     ok((await api.top('all')).body.items.length === 0 && (await api.top('day')).body.items.length === 0, 'zählt nicht für die normalen Infinity-Listen');
     ok((await api.start({ player: KEY_A })).body.bestTag === play.distance, 'Start nennt den Bestwert der Tages-Strecke');
+    // Generator 3 hat eine andere Strecke und darum eine eigene Liste
+    r = await api.submit({ run: id('2026-12-22').replace('t2.', 't3.'), replay: none, name: 'Dora', playerKey: 'spieler-schluessel-dddddddd' });
+    ok(r.status === 200 && r.body.rankTag === 1 && (await api.top('tag', '', 3)).body.items.map((x) => x.name).join() === 'Dora' && (await api.top('tag', '')).body.items.length === 2, 'jede Generator-Version hat ihre eigene Tagesliste');
     r = await api.submit({ run: id('2026-12-21'), replay: none, name: 'Ben', playerKey: KEY_B });
     ok(r.status === 409, 'Strecke von gestern zählt nicht mehr');
     r = await api.submit({ run: id('2026-12-23'), replay: none, name: 'Ben', playerKey: KEY_B });

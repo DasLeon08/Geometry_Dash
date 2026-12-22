@@ -22,9 +22,9 @@ module.exports = async (t) => {
       t.ok(!bad.length && await flat(), name + ': ' + label + (bad.length ? ' – nicht erreichbar: ' + bad.join(', ') : ''));
     };
     await t.shot(page, name + '-menue');
-    await check('Menü', ['cmBtn', 'mpBtn', 'soundBtn', 'world1', 'world5', 'infBtn', 'dayBtn', 'boardBtn', 'designBtn', 'achBtn', 'fxBtn']);
+    await check('Menü', ['cmBtn', 'mpBtn', 'soundBtn', 'world1', 'world5', 'infBtn', 'dayBtn', 'boardBtn', 'world7', 'designBtn', 'taskBtn', 'achBtn', 'fxBtn']);
     for (const [label, open, close, extra] of [
-      ['Designs', 'designBtn', 'dsDone', []], ['Erfolge', 'achBtn', 'acClose', []], ['Rangliste', 'boardBtn', 'bdClose', ['bdDay', 'bdAll', 'bdTag']],
+      ['Designs', 'designBtn', 'dsDone', []], ['Erfolge', 'achBtn', 'acClose', ['acTabTasks', 'acTabAch']], ['Aufgaben', 'taskBtn', 'acClose', []], ['Rangliste', 'boardBtn', 'bdClose', ['bdDay', 'bdAll', 'bdTag']],
       ['Bauen', 'cmBtn', 'cmBack', ['cmTabFind', 'cmTabMine']], ['Mehrspieler', 'mpBtn', 'mpBack', ['mpCreate', 'mpJoin']]]) {
       await page.evaluate((i) => document.getElementById(i).click(), open);
       await wait(350);

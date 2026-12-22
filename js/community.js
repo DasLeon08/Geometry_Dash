@@ -340,7 +340,7 @@
     $('bdStatus').textContent = 'Lade …';
     NH.show('board', true);
     try {
-      const r = await api('/api/infinity/top?range=' + boardRange + '&player=' + keys().player);
+      const r = await api('/api/infinity/top?range=' + boardRange + '&v=' + window.NeonInfinite.VERSION + '&player=' + keys().player);
       if (boardRange === 'tag' && r.range !== 'tag') { $('bdStatus').textContent = 'Die Tages-Rangliste kommt gleich, der Server wird gerade aktualisiert.'; return; }
       $('bdStatus').textContent = r.items.length ? '' : 'Noch niemand eingetragen – sei die oder der Erste!';
       r.items.forEach((e) => {

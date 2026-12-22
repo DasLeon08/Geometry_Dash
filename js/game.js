@@ -68,14 +68,29 @@
     // Spur und Todes-Effekt gehören zum Design, liegen aber hier (alte Versionen kennen sie nicht)
     out.trail = clampInt(raw.trail, CO.TRAILS.length - 1);
     out.boom = clampInt(raw.boom, CO.BOOMS.length - 1);
-    out.tag = { date: cleanDay(tag.date), best: clampInt(tag.best, 1e7) };
+    out.tag = { date: cleanDay(tag.date), best: clampInt(tag.best, 1e7), v: clampInt(tag.v, 99) };
+    // Zähler und erledigte Aufgaben des heutigen Tages
+    const day = raw.today && typeof raw.today === 'object' ? raw.today : {}, n = day.n && typeof day.n === 'object' ? day.n : {};
+    out.today = { date: cleanDay(day.date), n: {}, done: Array.isArray(day.done) ? [0, 1, 2].filter((i) => day.done.indexOf(i) !== -1) : [] };
+    CO.TASKS.forEach((t) => { out.today.n[t.key] = clampInt(n[t.key], 1e7); });
     if (raw.ach && typeof raw.ach === 'object') Object.keys(raw.ach).slice(0, 200).forEach((k) => { if (/^[a-z0-9-]{2,24}$/.test(k)) out.ach[k] = 1; });
     return out;
   }
   const stats = loadStats();
   function writeStats() { try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) { /* privat / blockiert */ } }
   /** Bestwert der heutigen Tages-Strecke (0 = heute noch nicht gespielt). */
-  function tagBest() { return stats.tag.date === utcDay() ? stats.tag.best : 0; }
+  function tagBest() { return stats.tag.date === utcDay() && stats.tag.v === window.NeonInfinite.VERSION ? stats.tag.best : 0; }
+  // ----- Tagesaufgaben -----
+  let taskCache = { date: '', list: [] };
+  function tasksToday() {
+    const date = utcDay();
+    if (taskCache.date !== date) taskCache = { date, list: CO.tasksOf(window.NeonInfinite.rng(window.NeonInfinite.seedFor('aufgaben:' + date))) };
+    if (stats.today.date !== date) stats.today = { date, n: {}, done: [] };
+    return taskCache.list;
+  }
+  /** Tageszähler erhöhen bzw. Tagesbestwert setzen. */
+  function bump(key, n) { tasksToday(); stats.today.n[key] = (stats.today.n[key] || 0) + (n === undefined ? 1 : n); }
+  function peak(key, v) { tasksToday(); stats.today.n[key] = Math.max(stats.today.n[key] || 0, v); }
   /** Tage in Folge mit Tages-Strecke; gestern gespielt zählt noch als laufende Serie. */
   function streakNow() { return stats.streakLast === utcDay() || stats.streakLast === utcDay(Date.now() - 864e5) ? stats.streak : 0; }
 
@@ -211,6 +226,15 @@
   }
   /** Neue Erfolge eintragen und melden. quiet = beim Start (aus dem bisherigen Spielstand). */
   function checkAch(quiet) {
+    // zuerst die Aufgaben: sie zählen für Erfolge mit
+    tasksToday().forEach((t, i) => {
+      if (stats.today.done.indexOf(i) !== -1 || (stats.today.n[t.key] || 0) < t.goal) return;
+      stats.today.done.push(i);
+      stats.tasks++;
+      note('Aufgabe geschafft: ' + t.text);
+      if (stats.today.done.length === 3) { stats.taskDays++; note('Alle drei Tagesaufgaben geschafft! Morgen gibt es neue.'); }
+      writeStats();
+    });
     const st = designStats();
     const fresh = CO.ACHIEVEMENTS.filter((x) => !stats.ach[x.id] && x.value(st, stats, save) >= x.goal);
     if (!fresh.length) return;
@@ -221,7 +245,21 @@
     const text = quiet ? fresh.length + ' Erfolge aus deinem bisherigen Spielstand – schau unter „Erfolge“!'
       : fresh.length === 1 ? 'Erfolg: ' + fresh[0].name + (prize ? ' – neu: ' + rewardsOf(fresh[0].id).map((r) => KIND_NAMES[r.kind]).join(', ') : '')
         : fresh.length + ' neue Erfolge: ' + fresh.slice(0, 3).map((x) => x.name).join(', ') + (fresh.length > 3 ? ' …' : '');
-    setTimeout(() => { toast(text); if (!quiet) A.sfx('coin'); }, quiet ? 1200 : 700);
+    note(text, quiet);
+  }
+  // Meldungen über Erfolge und Aufgaben nacheinander zeigen, nicht übereinander
+  const notes = [];
+  let noteTimer = null;
+  function note(text, quiet) {
+    notes.push({ text, quiet });
+    if (!noteTimer) noteTimer = setTimeout(nextNote, quiet ? 1200 : 700);
+  }
+  function nextNote() {
+    const n = notes.shift();
+    if (!n) { noteTimer = null; return; }
+    toast(n.text);
+    if (!n.quiet) A.sfx('coin');
+    noteTimer = setTimeout(nextNote, 3400);
   }
 
   function writeSave() {
@@ -658,6 +696,9 @@
 
     drawDesignPreview($('designPrev'), 40);
     $('achCount').textContent = achCount() + '/' + CO.ACHIEVEMENTS.length;
+    tasksToday();
+    $('taskCount').textContent = stats.today.done.length + '/3';
+    $('taskBtn').classList.toggle('all', stats.today.done.length === 3);
     $('infBtnBest').textContent = save.infBest ? save.infBest + ' m' : '';
     $('dayBtnBest').textContent = tagBest() ? tagBest() + ' m' : 'neu';
     $('dayBtn').title = 'Jeden Tag eine neue Strecke, für alle gleich' + (streakNow() > 1 ? ' · ' + streakNow() + ' Tage in Folge' : '');
@@ -775,7 +816,42 @@
       list.appendChild(li);
     });
   }
-  $('achBtn').onclick = () => { A.sfx('click'); checkAch(); renderAch(); show('achieve', true); };
+  /** Tagesaufgaben: drei Zeilen mit Fortschritt und der Zeit bis Mitternacht (UTC). */
+  function renderTasks() {
+    const list = $('tkList'), tasks = tasksToday();
+    list.textContent = '';
+    const left = Math.max(1, Math.round((Date.parse(utcDay() + 'T00:00:00Z') + 864e5 - Date.now()) / 6e4));
+    $('acStats').textContent = 'Heute ' + stats.today.done.length + ' von 3 geschafft · neue Aufgaben in ' + (left >= 60 ? Math.floor(left / 60) + ' h ' : '') + (left % 60) + ' min · insgesamt ' + stats.tasks;
+    tasks.forEach((t, i) => {
+      const done = stats.today.done.indexOf(i) !== -1, v = Math.min(t.goal, stats.today.n[t.key] || 0);
+      const li = document.createElement('li');
+      if (done) li.className = 'done';
+      const ic = document.createElement('span'); ic.className = 'ac-ic'; ic.innerHTML = icon(done ? 'check' : 'calendar');
+      const mid = document.createElement('div');
+      const name = document.createElement('b'); name.textContent = t.text;
+      const text = document.createElement('small'); text.textContent = ['leicht', 'mittel', 'schwer'][i];
+      const bar = document.createElement('div'); bar.className = 'track';
+      const fill = document.createElement('div'); fill.style.width = (done ? 100 : v / t.goal * 100) + '%'; bar.appendChild(fill);
+      mid.append(name, text, bar);
+      const right = document.createElement('div'); right.className = 'ac-right';
+      const num = document.createElement('em'); num.textContent = done ? 'Geschafft' : v + ' / ' + t.goal;
+      right.append(num);
+      li.append(ic, mid, right);
+      list.appendChild(li);
+    });
+  }
+  function openCollection(tab) {
+    checkAch();
+    const tasks = tab === 'tasks';
+    $('acTabTasks').classList.toggle('on', tasks); $('acTabAch').classList.toggle('on', !tasks);
+    show('tkList', tasks); show('acList', !tasks);
+    if (tasks) renderTasks(); else renderAch();
+    show('achieve', true);
+  }
+  $('achBtn').onclick = () => { A.sfx('click'); openCollection('ach'); };
+  $('taskBtn').onclick = () => { A.sfx('click'); openCollection('tasks'); };
+  $('acTabTasks').onclick = () => { A.sfx('click'); openCollection('tasks'); };
+  $('acTabAch').onclick = () => { A.sfx('click'); openCollection('ach'); };
   $('acClose').onclick = () => { A.sfx('click'); show('achieve', false); buildMenu(); };
   $('designBtn').onclick = () => { A.sfx('click'); newDesigns = false; renderDesigns(); show('designs', true); };
   $('dsDone').onclick = () => { A.sfx('click'); show('designs', false); buildMenu(); };
@@ -1542,7 +1618,8 @@
     const runs = readRuns(), one = { run, h0: rep.h0, t, d: dist, date: utcDay() };
     let changed = false;
     if (run[0] === 't') {
-      if (runs.tag && runs.tag.date === one.date && dist <= runs.tag.d) return;
+      const sameCourse = runs.tag && runs.tag.date === one.date && runs.tag.run.split('.')[0] === run.split('.')[0];
+      if (sameCourse && dist <= runs.tag.d) return;
       runs.tag = one; writeRuns(runs);
       return;
     }
@@ -1556,7 +1633,7 @@
     const runs = readRuns(), todo = [];
     if (runs.all && runs.all.d > known.best) todo.push('all');
     if (runs.day && runs.day.date === utcDay() && runs.day.d > known.bestDay && !(todo.length && runs.all.run === runs.day.run)) todo.push('day');
-    if (runs.tag && typeof known.bestTag === 'number' && runs.tag.date === utcDay() && runs.tag.d > known.bestTag) todo.push('tag');
+    if (runs.tag && typeof known.bestTag === 'number' && runs.tag.date === utcDay() && runs.tag.run.indexOf('t' + INF.VERSION + '.') === 0 && runs.tag.d > known.bestTag) todo.push('tag');
     if (!todo.length) return;
     restoring = true;
     for (const k of todo) {
@@ -1618,19 +1695,22 @@
     const dist = Math.floor(game.state.x);
     inf.distance = dist;
     stats.runs++; stats.meters += dist;
+    bump('meters', dist);
     if (inf.mode === 'mp') { writeStats(); mpOut(dist); return; }
     if (inf.mode === 'tag') {
       // Serie: jeden Tag mindestens ein Lauf
-      if (stats.tag.date !== inf.day) stats.tag = { date: inf.day, best: 0 };
+      if (stats.tag.date !== inf.day || stats.tag.v !== inf.v) stats.tag = { date: inf.day, best: 0, v: inf.v };
       if (stats.streakLast !== inf.day) {
         stats.streak = stats.streakLast === utcDay(Date.parse(inf.day) - 864e5) ? stats.streak + 1 : 1;
         stats.streakLast = inf.day;
         stats.streakBest = Math.max(stats.streakBest, stats.streak);
       }
       stats.tagRuns++;
+      bump('tagRuns'); peak('tagMax', dist);
       inf.newBest = dist > stats.tag.best;
       if (inf.newBest) stats.tag.best = dist;
     } else {
+      peak('infMax', dist);
       inf.newBest = dist > save.infBest;
       if (inf.newBest) { save.infBest = dist; writeSave(); }
       reportScore();   // immer den Bestwert melden: holt auch eine verpasste Meldung nach
@@ -1821,6 +1901,7 @@
     writeSave();
     if (!game.practice && game.levelIndex >= 0) {
       stats.wins++;
+      bump('wins'); bump('coins', s.coins.size);
       if (game.attempts === 1) stats.noDeath++;
       checkUnlocks();
     }
@@ -1870,7 +1951,7 @@
     return rot + (target - rot) * Math.min(1, dt * 20);
   }
 
-  function countJump() { game.jumps++; if (!game.auto) stats.jumps++; }
+  function countJump() { game.jumps++; if (!game.auto) { stats.jumps++; bump('jumps'); } }
   function simulate(dt) {
     const s = game.state;
     if (s.dead) {
@@ -1906,10 +1987,10 @@
       else if (ev === 'die') onDeath();
       else if (ev === 'win') { onWin(); if (game.race) mpFinished(); }
       else if (ev === 'orb' || ev === 'pad') { countJump(); A.sfx(ev); shock(s.x + s.size / 2, s.y + s.size / 2, ev === 'pad' ? '#ffd84a' : '#ffffff', 10); }
-      else if (ev === 'dash') { countJump(); stats.dashes++; A.sfx('dash'); shock(s.x + s.size / 2, s.y + s.size / 2, '#ff8a3b', 12); }
-      else if (ev === 'switch') { stats.switches++; A.sfx('switch'); ring(s.x + s.size / 2, s.y + s.size / 2, s.sw ? SWITCH.blockB : SWITCH.blockA); }
+      else if (ev === 'dash') { countJump(); stats.dashes++; bump('dashes'); A.sfx('dash'); shock(s.x + s.size / 2, s.y + s.size / 2, '#ff8a3b', 12); }
+      else if (ev === 'switch') { stats.switches++; bump('switches'); A.sfx('switch'); ring(s.x + s.size / 2, s.y + s.size / 2, s.sw ? SWITCH.blockB : SWITCH.blockA); }
       else if (ev === 'twin' || ev === 'solo') {
-        if (ev === 'twin') stats.twins++;
+        if (ev === 'twin') { stats.twins++; bump('twins'); }
         A.sfx(ev);
         game.flash = 0.35; game.rot2 = -game.rot; game.trail2.length = 0;
         shock(s.x + s.size / 2, s.y + s.size / 2, '#ff8ae0', 14);
@@ -3525,7 +3606,7 @@
 
   // für Tests / Einbettung
   window.NeonHop = {
-    game, startLevel, startCustom, startInfinity, prefetchInfinity, goMenu, mp, save, writeSave, stats, writeStats, checkAch, toast, show, drawCardArt, setTheme,
+    game, startLevel, startCustom, startInfinity, prefetchInfinity, goMenu, mp, save, writeSave, stats, writeStats, checkAch, tasksToday, toast, show, drawCardArt, setTheme,
     quality: () => quality, setQuality,
     joinRoom: (code) => mpJoinCode(code),
     /** Level mit einer Lösung aus tools/verify-levels.js (solve) vorspielen. */

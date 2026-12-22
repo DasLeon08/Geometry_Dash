@@ -146,7 +146,7 @@
         c.fillStyle = '#ff7a1f'; c.beginPath(); c.ellipse(x, top, cr, 4, 0, 0, Math.PI * 2); c.fill();
         c.strokeStyle = '#ff7a1f'; c.lineWidth = d < 0.2 ? 3 : 6; c.lineJoin = 'round';
         c.beginPath(); c.moveTo(x, top);
-        for (let k = 1; k <= 5; k++) c.lineTo(x + (k % 2 ? 1 : -0.4) * p.w * 0.035 * k * (p.k > 3 ? 1 : -1), top + (y - top) * k * 0.14);
+        { const h = (y - top) * 0.62, q = p.w * (p.k > 3 ? 0.05 : -0.05); c.bezierCurveTo(x + q, top + h * 0.25, x - q * 0.9, top + h * 0.45, x + q * 0.5, top + h * 0.7); c.quadraticCurveTo(x + q * 1.3, top + h * 0.88, x + q * 1.1, top + h); }
         c.stroke();
         c.strokeStyle = '#ffe08a'; c.lineWidth *= 0.35; c.stroke();
       }

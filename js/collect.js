@@ -65,6 +65,30 @@
     boom: { 1: 'sprung-1000', 2: 'perfekt-1', 3: 'rennen-1', 4: 'baumeister', 5: 'inf-1200', 6: 'welt-6', 7: 'welt-7', 8: 'sieg-1' },
   };
 
+  // ----- Tagesaufgaben: jeden Tag drei, für alle gleich (aus dem Datum gewürfelt) -----
+  // key = Zähler des Tages (js/game.js: bump/peak), goals = leicht, mittel, schwer
+  const TASKS = [
+    { key: 'wins', goals: [1, 2, 3], text: (n) => (n === 1 ? 'Schaffe ein Level' : 'Schaffe ' + n + ' Level') },
+    { key: 'coins', goals: [2, 5, 8], text: (n) => 'Bring ' + n + ' Münzen ins Ziel' },
+    { key: 'jumps', goals: [60, 150, 300], text: (n) => 'Spring ' + n + ' Mal' },
+    { key: 'meters', goals: [300, 800, 2000], text: (n) => 'Lauf auf endlosen Strecken zusammen ' + n + ' m' },
+    { key: 'infMax', goals: [100, 250, 450], text: (n) => 'Schaffe ' + n + ' m in einem Infinity-Lauf' },
+    { key: 'tagMax', goals: [80, 200, 350], text: (n) => 'Schaffe ' + n + ' m auf der Tages-Strecke' },
+    { key: 'tagRuns', goals: [1, 3, 6], text: (n) => (n === 1 ? 'Spiele die Tages-Strecke' : 'Spiele die Tages-Strecke ' + n + ' Mal') },
+    { key: 'dashes', goals: [2, 5, 10], text: (n) => 'Nutze ' + n + ' Sprint-Ringe (Welt 5)' },
+    { key: 'twins', goals: [1, 2, 4], text: (n) => (n === 1 ? 'Flieg durch ein Doppel-Portal (Welt 5)' : 'Flieg ' + n + ' Mal durch ein Doppel-Portal (Welt 5)') },
+    { key: 'switches', goals: [3, 8, 16], text: (n) => 'Schalte ' + n + ' Mal Wechsel-Blöcke um (Welt 7)' },
+  ];
+  /** Aufgaben eines Tages: eine leichte, eine mittlere, eine schwere. rng = NeonInfinite.rng(seed) */
+  function tasksOf(rng) {
+    const pool = TASKS.slice(), out = [];
+    for (let i = 0; i < 3; i++) {
+      const t = pool.splice(rng.int(pool.length), 1)[0], goal = t.goals[i];
+      out.push({ key: t.key, goal, text: t.text(goal), level: i });
+    }
+    return out;
+  }
+
   const HUES = ['#ff5a6e', '#ffb03b', '#ffe14a', '#5dff9a', '#5ec8ff', '#b980ff'];
   function star(c, x, y, r, rot, n) {
     c.beginPath();
@@ -260,5 +284,5 @@
     }
   }
 
-  root.NeonCollect = { ACHIEVEMENTS, TRAILS, BOOMS, REWARDS, TRAIL_LEN, TALL, trail, boomIcon, face };
+  root.NeonCollect = { ACHIEVEMENTS, TASKS, tasksOf, TRAILS, BOOMS, REWARDS, TRAIL_LEN, TALL, trail, boomIcon, face };
 })(this);

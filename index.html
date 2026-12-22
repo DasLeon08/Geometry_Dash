@@ -404,6 +404,8 @@
     .design-btn canvas { width: 40px; height: 40px; }
     .design-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
     .design-btn.ach { padding-left: 12px; }
+    .design-btn.task svg.i { color: #2a8fd0 !important; }
+    .design-btn.task.all small { color: #1fa85a; }
     .design-btn.ach svg.i { width: 20px; height: 20px; color: #d49a00; }
     .design-btn small { font-size: 13px; color: var(--sub); }
     .new-dot { position: absolute; top: -10px; right: -8px; padding: 2px 7px; border-radius: 999px; font-size: 11px; color: #fff; background: var(--rose); border: 2px solid var(--ink); }
@@ -774,6 +776,7 @@
       <div id="levels" class="levels"></div>
       <div class="menu-bottom">
         <button class="design-btn" id="designBtn"><canvas id="designPrev"></canvas><span>Designs</span><b class="new-dot hidden" id="designNew">Neu</b></button>
+        <button class="design-btn ach task" id="taskBtn"><svg class="i"><use href="#i-calendar"/></svg><span>Aufgaben <small id="taskCount"></small></span></button>
         <button class="design-btn ach" id="achBtn"><svg class="i"><use href="#i-trophy"/></svg><span>Erfolge <small id="achCount"></small></span></button>
         <button class="fx-toggle" id="fxBtn"><svg class="i"><use href="#i-spark"/></svg><span>Effekte: voll</span></button>
         <div class="controls">
@@ -923,8 +926,9 @@
   <div id="achieve" class="overlay dim hidden">
     <div class="panel">
       <div class="eyebrow">Sammlung</div>
-      <div class="title">Erfolge</div>
+      <div class="bd-tabs" style="margin-top: 10px"><button id="acTabTasks">Heute</button><button id="acTabAch">Erfolge</button></div>
       <p class="bd-status" id="acStats"></p>
+      <ul class="ac-list" id="tkList"></ul>
       <ul class="ac-list" id="acList"></ul>
       <button class="btn-go" id="acClose"><svg class="i"><use href="#i-check"/></svg>Schliessen</button>
     </div>

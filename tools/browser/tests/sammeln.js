@@ -36,6 +36,22 @@ module.exports = async (t) => {
   await until(() => page.evaluate(() => !!NeonHop.stats.ach['auf-anhieb']), 5000, 'Erfolg');
   await until(async () => /Erfolg/.test(await txt('toast')), 3000, 'Meldung');
   t.ok(true, 'neuer Erfolg wird gemeldet (' + await txt('toast') + ')');
+  // Tagesaufgaben: drei Stück, Fortschritt, Meldung, bleibt nach dem Neuladen, neuer Tag beginnt leer
+  await page.evaluate(() => NeonHop.goMenu());
+  await page.click('#taskBtn');
+  await wait(200);
+  await t.shot(page, 'aufgaben');
+  t.ok(await page.locator('#tkList li').count() === 3 && /von 3 geschafft/.test(await txt('acStats')), 'drei Tagesaufgaben mit Restzeit');
+  await page.evaluate(() => { NeonHop.tasksToday().forEach((x) => { NeonHop.stats.today.n[x.key] = x.goal; }); NeonHop.checkAch(); });
+  t.eq(await page.evaluate(() => [NeonHop.stats.today.done.length, NeonHop.stats.tasks, NeonHop.stats.taskDays, !!NeonHop.stats.ach['aufgabe-1']]), [3, 3, 1, true], 'Aufgaben geschafft, zählen für Erfolge');
+  await page.evaluate(() => { NeonHop.checkAch(); });
+  t.eq(await page.evaluate(() => NeonHop.stats.tasks), 3, 'jede Aufgabe zählt nur einmal');
+  await page.reload();
+  await page.waitForFunction(() => window.NeonCommunity);
+  t.eq(await txt('taskCount'), '3/3', 'Stand bleibt nach dem Neuladen');
+  t.eq(await page.evaluate(() => { NeonHop.stats.today.date = '2026-01-01'; NeonHop.goMenu(); return [document.getElementById('taskCount').textContent, NeonHop.stats.tasks]; }), ['0/3', 3], 'am neuen Tag gibt es neue Aufgaben');
+  // 60 Tage: immer drei verschiedene Aufgaben
+  t.ok(await page.evaluate(() => { for (let d = 0; d < 60; d++) { const l = NeonCollect.tasksOf(NeonInfinite.rng(NeonInfinite.seedFor('aufgaben:' + new Date(1.76e12 + d * 864e5).toISOString().slice(0, 10)))); if (new Set(l.map((x) => x.key)).size !== 3 || l.some((x) => !x.text || !(x.goal > 0))) return false; } return true; }), 'an 60 Tagen immer drei verschiedene Aufgaben');
   // jede Spur, jeder Effekt, jedes Gesicht wird fehlerfrei gezeichnet
   for (let i = 0; i < 12; i++) {
     await page.evaluate(async (k) => {
