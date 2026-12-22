@@ -2384,7 +2384,7 @@
   }
 
   /** Ansicht für js/scenery.js */
-  function sceneView() { return { W: viewW, H: viewH, ground: groundY, cam: camX, TS, time, soft: save.fxReduced }; }
+  function sceneView() { return { W: viewW, H: viewH, ground: groundY, cam: camX, TS, time, soft: save.fxReduced || quality >= 2, snow: fx.groundStyle === 4 }; }
   function drawBackground(colors, pulse, style) {
     style = style || 0;
     const g = ctx.createLinearGradient(0, 0, 0, viewH);

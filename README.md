@@ -8,7 +8,7 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 
 ## Features
 
-- 62 Level in fünf Welten, jede von Leicht bis Extrem (Tabs im Menü):
+- 87 Level in sieben Welten, jede von Leicht bis Extrem (Tabs im Menü):
   - Welt 1: *Erster Sprung*, *Sonnenpfad*, *Kristallhöhle*, *Erster Flug*, *Neon-Himmel*,
     *Tiefsee*, *Vulkan*, *Polarlicht*, *Turbo-Tunnel*, *Umkehr*, *Schattenwerk*,
     *Sternenstaub*, *Glitch*, *Nachtschicht*, *Neon-Kern*
@@ -22,19 +22,27 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
   - Welt 5 „Frostnacht“ (Winter, Sprint-Ring, Doppel-Portal, Boss): *Erster Schnee*, *Rodelbahn*,
     *Zwillingssterne*, *Eiszapfenwald*, *Laternenweg*, *Schneekugel*, *Lawine*, *Zuckerstange*,
     *Spiegeleis*, *Raunacht*, *Nordwind*, *Frostkönig*
+  - Welt 6 „Glutland“ (Geysire, Wind, Boss): *Funkenregen*, *Ascheweg*, *Schmiede*, *Thermik*,
+    *Magmakammer*, *Obsidian*, *Feuerwalze*, *Schwefelsee*, *Aschesturm*, *Kaminfeger*, *Inferno*, *Glutkern*
+  - Welt 7 „Störzone“ (Wechsel-Blöcke, Boss): *Neustart*, *Zwischenablage*, *Pixelfehler*, *Firewall*,
+    *Datenautobahn*, *Doppelklick*, *Schadcode*, *Endlosschleife*, *Tiefblau*, *Kernabsturz*,
+    *Systemgrenze*, *Störbild*, *Königsrunde* (alle drei Bosse)
 - **Infinity-Modus**: eine endlose, jedes Mal neue Strecke, die alle 300 Kacheln schwerer
-  wird (8 Stufen); Rangliste „Heute“ und „Allzeit“ auf dem eigenen Server, Bestwert auch auf Toki
+  wird (9 Stufen); Rangliste „Heute“ und „Allzeit“ auf dem eigenen Server, Bestwert auch auf Toki
 - **Tages-Strecke**: jeden Tag eine neue endlose Strecke, für alle gleich, mit eigener Rangliste
   und Serie („5 Tage in Folge“)
-- **Boss**: Der Frostkönig fliegt mit und schiesst; pro Runde verliert er ein Leben
-- **33 Erfolge** mit Fortschritt, die Spuren, Todes-Effekte, Gesichter und Farben freischalten
+- **Tagesaufgaben**: jeden Tag drei Aufgaben (leicht, mittel, schwer), für alle gleich
+- **Drei Bosse**: Frostkönig, Glutkern und Störbild fliegen mit und schiessen; pro Runde verlieren
+  sie ein Leben
+- **42 Erfolge** mit Fortschritt, die Spuren, Todes-Effekte, Gesichter und Farben freischalten
 - Optik im Stil grosser Showcase-Level: Objekte fliegen ins Bild, wechselnde Hintergründe
-  (Quadrate, Ringe, Dreiecke, Gitter, Waben, Tunnel, Nordlicht, Berge, Stadt) mit Silhouetten-Ebene, Boden-Stile,
+  (Quadrate, Ringe, Dreiecke, Gitter, Waben, Tunnel, Nordlicht, Berge, Stadt, Vulkane, Datenstrom) mit Silhouetten-Ebene, Boden-Stile,
   Schockwellen, Farbversatz, Glitch, Unschärfe, Kamera-Fahrten, Partikel – in allen Leveln
   im Takt der Musik (Intro, Drop, Break, zweiter Drop)
 - 8 Spielmodi: Würfel, Rakete, Kugel, Ufo, Welle, Roboter, Spinne, Schaukel
   (Modus-Portale wirken über die ganze Höhe, man kann sie nicht umfliegen)
 - Sprint-Ring (halten = geradeaus fliegen) und Doppel-Portal (zwei Figuren, eine Taste)
+- Aufwind und Fallwind; Wechsel-Blöcke in zwei Farben, die ein Ring oder Feld umschaltet
 - Sprungfelder (gelb, rosa, blau), Ringe (gelb, rosa, blau, grün, schwarz),
   Schwerkraft-, Tempo- (4 Stufen), Mini- und Teleport-Portale, Sägeblätter
 - 3 Münzen pro Level, Bestwerte in % (Normal und Übung)
@@ -44,9 +52,9 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
   schwerere Level klingen energiegeladener, dazu eine ruhige Menü-Musik
 - Scroll-Menü: Level per Wischen, Mausrad, Ziehen oder Pfeiltasten durchblättern
 - Mehrspieler-Rennen für bis zu 4 Spieler mit Raumcode, auch als Infinity-Rennen (siehe unten)
-- Level-Editor mit 21 fertigen Bausteinen: eigene Level bauen, testen und – wenn man sie geschafft hat – online
+- Level-Editor mit 26 fertigen Bausteinen: eigene Level bauen, testen und – wenn man sie geschafft hat – online
   veröffentlichen; Online-Level anderer Spieler entdecken, spielen, liken und melden
-- Designs: 24 Würfel-Gesichter, 18 Farben, 8 Spuren und 6 Todes-Effekte; die meisten schaltet
+- Designs: 32 Würfel-Gesichter, 24 Farben, 12 Spuren und 9 Todes-Effekte; die meisten schaltet
   man mit Münzen, geschafften Leveln und Erfolgen frei (Knopf „Designs“ im Menü). Das Gesicht sieht man in jedem
   Modus, auch bei den Mitspielern
 - Effekt-Trigger (auch im Editor): Farbwechsel, Blitz, Wackeln, Puls, Zoom, Neigen, Spiegeln,
@@ -151,7 +159,7 @@ Lauf), mit „Heute“ (neuer Tag um Mitternacht UTC) und „Allzeit“, Top 50 
 - **Selbstheilung:** Das Spiel merkt sich den besten Lauf samt Tastendrücken (`neonhop.inf.v1`) und
   reicht ihn nach, wenn der Server ihn nicht kennt (z.B. nach einem Neustart ohne Datenbank).
 - **Tages-Strecke:** Der Seed steht im Datum (`Infinite.daySeed`), die Liste beginnt um Mitternacht
-  UTC neu. Derselbe Lauf kann nicht von einem anderen Spieler nochmal eingetragen werden.
+  UTC neu; jede Generator-Version hat ihre eigene Liste. Derselbe Lauf kann nicht von einem anderen Spieler nochmal eingetragen werden.
 - **Generator-Versionen:** Läufe tragen die Version des Generators. Muster und Stufen einer
   Version nie ändern, sondern `VERSION` in `js/infinite.js` erhöhen; `tools/verify-infinite.js`
   prüft das mit Prüfsummen.
@@ -280,12 +288,13 @@ Infinity-Rangliste (Allzeit, Top 100); einzelne Einträge kannst du entfernen.
 
 ## Level bearbeiten
 
-Die Level stehen in [`js/levels.js`](js/levels.js) (Welt 5 in [`js/world5.js`](js/world5.js)), entweder als Text-Karten
+Die Level stehen in [`js/levels.js`](js/levels.js) (Welt 5 in [`js/world5.js`](js/world5.js), Welt 6 und 7 in [`js/world67.js`](js/world67.js)), entweder als Text-Karten
 (`#` Block, `^` Stachel, `o` Ring, `S` Raketen-Portal …, die Legende steht oben
 in der Datei) oder zusammengesetzt aus Bausteinen wie `pillars`, `stairs`,
 `padTower`, `orbChain`, `ship`, `grav` und `blue`, für Welt 2 `flyer` (Rakete, Ufo,
 Welle, Schaukel), `roller` (Kugel, Spinne), `robot`, `tele`, `greens`, `saws` und
-`gate`, für Welt 5 `dashOver`, `dashChain` und `dual`. Effekte setzt man mit `fx('color', { theme: 3 })` zwischen die Abschnitte;
+`gate`, für Welt 5 `dashOver`, `dashChain` und `dual`, für Welt 6 und 7 `lift`, `geysers`,
+`volley`, `switchWalls` und `switchBridge`. Effekte setzt man mit `fx('color', { theme: 3 })` zwischen die Abschnitte;
 Level ohne eigene Effekte bekommen sie automatisch aus ihrem Aufbau (`autoFx`).
 Die Reihenfolge im Menü legt die Liste `ORDER` am Ende der Datei fest; neue Level
 kommen ans Ende, weil Farb-Trigger und Editor-Entwürfe die Nummern der Level benutzen. Nach jeder Änderung prüfen, ob das Level noch schaffbar ist:
@@ -325,10 +334,11 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `js/kit.js` | Bausteine für Level-Abschnitte (Level und Infinity) |
 | `js/levels.js` | Level-Daten und Effekt-Drehbuch (`autoFx2`) |
 | `js/world5.js` | Welt 5 „Frostnacht“ |
+| `js/world67.js` | Welt 6 „Glutland“ und Welt 7 „Störzone“ |
 | `js/infinite.js` | Infinity-Generator (Seed → endlose Strecke) und Nachspielen |
 | `js/audio.js` | Musik-Sequenzer und Soundeffekte |
-| `js/scenery.js` | Landschaften (Nordlicht, Berge, Stadt, Schnee) und Bosse |
-| `js/collect.js` | Erfolge, Spuren, Todes-Effekte, neue Gesichter |
+| `js/scenery.js` | Landschaften (Nordlicht, Berge, Stadt, Vulkane, Datenstrom; Schnee, Lava, Platine) und Bosse |
+| `js/collect.js` | Erfolge, Tagesaufgaben, Spuren, Todes-Effekte, neue Gesichter |
 | `js/game.js` | Grafik, Eingabe, Menüs, Speicherstand, Mehrspieler-Lobby und Rennen |
 | `js/multiplayer.js` | Verbindung zum Mehrspieler-Server |
 | `js/config.js` | Einstellungen (Adresse des Mehrspieler-Servers) |

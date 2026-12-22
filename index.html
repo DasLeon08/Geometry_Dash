@@ -270,7 +270,10 @@
     .worlds button.data { background: linear-gradient(180deg, #d6fff2, #8af0d8); }
     .worlds button.frost.on, .worlds button.glut.on, .worlds button.data.on { background: var(--sun); }
     .worlds .wtabs i { font-style: normal; }
-    @media (max-width: 1040px) { .worlds .wtabs i { display: none; } .worlds .wtabs button { padding: 0 12px; } }
+    /* nur die gewählte Welt ausgeschrieben, sonst wird die Leiste zu lang */
+    .worlds .wtabs button { padding: 0 13px; }
+    .worlds .wtabs button:not(.on) i { display: none; }
+    @media (max-width: 720px) { .worlds .wtabs i { display: none !important; } }
     .worlds button {
       height: 34px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--ink); white-space: nowrap;
       background: rgba(255,255,255,0.75); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink);

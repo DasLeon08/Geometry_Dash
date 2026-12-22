@@ -26,7 +26,7 @@ async function seek(page, index, rep, pct, settle) {
     g.state.dead = true; g.deathTimer = 0;
     while (g.state.x < goal - 0.1) await new Promise((q) => requestAnimationFrame(q));
   }, [index, rep, pct]);
-  await page.waitForFunction((p) => NeonHop.game.state.x >= NeonHop.game.level.length * p / 100, pct, { timeout: 15000 });
+  await page.waitForFunction((p) => NeonHop.game.state.x >= NeonHop.game.level.length * p / 100, pct, { timeout: 60000 });
   if (settle) await wait(settle);
 }
 module.exports = { seek };
@@ -38,7 +38,7 @@ if (require.main !== module) return;
   const browser = await playwright().chromium.launch();
   const env = await createEnv(browser, { noServer: true });
   const queue = jobs.map((j) => { const [n, p] = j.split(':'); return { i: Number(n) - 1, pcts: p.split(',').map(Number) }; });
-  await Promise.all([0, 1, 2].map(async () => {
+  await Promise.all([0, 1].map(async () => {
     const ctx = await env.device({ viewport: { width: Number(process.env.W || 960), height: Number(process.env.H || 540) }, deviceScaleFactor: Number(process.env.SCALE || 1) });
     const page = await env.open(ctx);
     const look = process.env.LOOK ? JSON.parse(process.env.LOOK) : null;

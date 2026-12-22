@@ -1076,6 +1076,7 @@
     const ROW = { color: 9, area: 8, bg: 7, particles: 6, shock: 5, pulse: 4, flash: 3, chroma: 2, glitch: 1, blur: 0, camera: 9, zoom: 8, dark: 7, tilt: 6, shake: 5 };
     const at = (x, t, p) => {
       x = Math.max(1, Math.round(x));
+      if (def.ownScene && x > 1 && (t === 'bg' || t === 'particles')) return;   // das Level wechselt seine Kulisse selbst
       let y = ROW[t];
       while (used.has(x + ',' + y)) x++;
       used.add(x + ',' + y);

@@ -3,6 +3,7 @@
  * Glutland: Aufwind (A), Fallwind (V), Boss Glutkern. Störzone: Wechsel-Blöcke (a/e) mit
  * Wechsel-Ring (w) und Wechsel-Feld (q), Boss Störbild; im letzten Level kommen alle drei Bosse.
  * Zeichen und Aufbau wie in js/levels.js, Bausteine aus js/kit.js.
+ * ownScene = das Level setzt Hintergrund und Boden selbst (Königsrunde).
  * look.ground 5 = Lava, 6 = Platine; look.bg 9 = Vulkane, 10 = Datenstrom; music.style glut / chip.
  */
 (function (root) {
@@ -266,7 +267,7 @@
         fx('boss', { kind: 3, hp: 0 }, -8, 1), run('......^^^..............'), END),
     },
     {
-      id: 'koenigsrunde', name: 'Königsrunde', difficulty: 4,
+      id: 'koenigsrunde', name: 'Königsrunde', difficulty: 4, ownScene: true,
       colors: col('#000000', '#3a1a4a', '#ffd84a', '#08040c'), look: { bg: 5, bg2: 10, ground: 3, area: 3, area2: 1, particles: 1 },
       music: chip(176, 40, HM, [0, 5, 3, 4], [0, 4, 2, 6, 7, 4, 2, 5]),
       map: segs(START, run('^^^..........^^^...........'),

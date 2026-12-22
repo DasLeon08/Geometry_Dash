@@ -2,8 +2,8 @@
  * Neon Hop – Landschaften und Bosse (nur Zeichnung, keine Spiel-Logik).
  *
  * Alle Funktionen bekommen den Canvas-Kontext c und die Ansicht v:
- *   v = { W, H, ground, cam, TS, time, soft }   Pixel (logisch), Bodenlinie, Kamera in Kacheln,
- *   Pixel pro Kachel, Sekunden, soft = reduzierte Effekte
+ *   v = { W, H, ground, cam, TS, time, soft, snow }   Pixel (logisch), Bodenlinie, Kamera in Kacheln,
+ *   Pixel pro Kachel, Sekunden, soft = reduzierte Effekte, snow = Schneelandschaft
  */
 (function (root) {
   'use strict';
@@ -86,7 +86,7 @@
         c.beginPath(); c.moveTo(x - p.w / 2, y); c.lineTo(x, top); c.lineTo(x + p.w / 2, y); c.closePath(); c.fill();
         // Schneekuppe
         const k = 0.24, sx = p.w / 2 * k, sy = (y - top) * k;
-        c.globalAlpha = d < 0.2 ? 0.3 : 0.55; c.fillStyle = '#ffffff';
+        c.globalAlpha = (d < 0.2 ? 0.3 : 0.55) * (v.snow ? 1 : 0.45); c.fillStyle = v.snow ? '#ffffff' : colors.accent;
         c.beginPath(); c.moveTo(x, top); c.lineTo(x + sx, top + sy); c.lineTo(x + sx * 0.4, top + sy * 0.72); c.lineTo(x, top + sy * 1.15);
         c.lineTo(x - sx * 0.45, top + sy * 0.7); c.lineTo(x - sx, top + sy); c.closePath(); c.fill();
       }

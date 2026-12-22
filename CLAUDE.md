@@ -41,8 +41,12 @@
   Stand (alte Versionen schreiben sie ohne das Feld zurück, Toki synchronisiert das).
 - Neue Fortschritts-Felder gehören in `neonhop.stats.v1` (`stats` in `js/game.js`), nicht in den
   Spielstand v2: alte Versionen schreiben unbekannte Felder sonst weg. Erfolge, Spuren und
-  Todes-Effekte: `js/collect.js`. Landschaften und Bosse (nur Zeichnung): `js/scenery.js`.
-- Welt 5 in `js/world5.js`. Doppel-Portal = `s.twin` (zweiter Körper im selben `step`), Sprint-Ring =
+  Todes-Effekte: `js/collect.js` (Bedingungen bestehender Belohnungen nie ändern, sonst verlieren
+  Spieler etwas). Tagesaufgaben: `TASKS` dort, Zähler über `bump`/`peak` in `js/game.js`. Landschaften und Bosse (nur Zeichnung): `js/scenery.js`.
+- Welt 5 in `js/world5.js`, Welt 6/7 in `js/world67.js`. Wind = `s.wind` (Objekte A/V), Wechsel-Blöcke =
+  `s.sw` (a/e, umgeschaltet mit w/q). Muster mit Wechsel-Blöcken müssen in jedem Schaltzustand
+  aufgehen (sonst Sackgasse): `switchWalls`/`switchBridge` benutzen. Neue Level: `THEMES` in
+  `server/levels.js`, `FX.color.theme` in `js/engine.js` und `WORLDS` in `js/game.js` mitziehen. Doppel-Portal = `s.twin` (zweiter Körper im selben `step`), Sprint-Ring =
   `s.dash`. Nach Änderungen an der Physik: `node tools/compare-engine.js <alte engine.js>`.
 - Browser-Tests: `node tools/browser/run.js [gruppe …]` (Spiel, echter Server, Toki-Nachbau), vor jedem
   Push laufen lassen. Jeder Push geht sofort live; Render startet nur bei Server-Dateien neu
