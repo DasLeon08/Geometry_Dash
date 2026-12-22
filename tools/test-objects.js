@@ -127,6 +127,29 @@ const modeRun = (ch, untilX, heldFn, extra) => run(rowsWith(60, [[ch, 2, 1]].con
   const r = modeRun('X', 9, (s) => s.x > 6 && s.x < 6.05);
   ok(r.s.mode === 'swing' && r.s.gs === -1 && r.s.vy > 0 && r.s.y > 0.5, 'Schaukel dreht mit einem Tipp nach oben');
 }
+// Gemeldeter Fehler: verdreht ins Würfel-Portal, danach lief man bis ins Ziel an der Decke
+{
+  const tapAt = (x) => (s) => s.x > x && s.x < x + 0.05;
+  for (const [ch, name] of [['B', 'Kugel'], ['X', 'Schaukel'], ['P', 'Spinne']]) for (const [to, mode, text] of [['C', 'cube', 'Würfel'], ['R', 'robot', 'Roboter']]) {
+    const before = modeRun(ch, 19.8, tapAt(14), [[to, 21, 1]]), after = modeRun(ch, 27, tapAt(14), [[to, 21, 1]]);
+    ok(before.s.gs === -1 && before.s.y > 3.5 && after.s.mode === mode && after.s.gs === 1 && after.s.y === 0 && after.s.onGround && !after.s.dead, name + ' kommt verdreht ins ' + text + '-Portal und landet auf dem Boden');
+    const calm = modeRun(ch, 27, null, [[to, 21, 1]]);
+    ok(calm.s.mode === mode && calm.s.gs === 1 && calm.s.y === 0, name + ' unten im ' + text + '-Portal: nichts ändert sich');
+  }
+  // der Fall trifft auch auf Blöcke richtig
+  const step = []; for (let x = 20; x < 40; x++) step.push(['#', x, 2]);
+  const on = modeRun('X', 30, tapAt(8), [['C', 21, 1]].concat(step));
+  ok(!on.s.dead && on.s.y === 3 && on.s.gs === 1, 'auf Blöcken unter dem Portal landet man oben drauf');
+  // absichtlich gebaut: Schwerkraft-Portal, dann Rakete, Ufo oder Welle
+  for (const [ch, name] of [['S', 'Rakete'], ['F', 'Ufo'], ['W', 'Welle']]) {
+    const r = run(rowsWith(60, [['U', 3, 1], [ch, 12, 1], ['C', 22, 1]]), 32);
+    ok(r.s.mode === 'cube' && r.s.gs === -1 && r.s.y + 1 === E.C.ROOF, name + ' nach dem Schwerkraft-Portal: der Würfel bleibt an der Decke');
+  }
+  const again = modeRun('X', 34, tapAt(14), [['C', 21, 1], ['U', 26, 1]]);
+  ok(again.s.gs === -1 && again.s.y + 1 === E.C.ROOF, 'ein Schwerkraft-Portal danach dreht wie immer um');
+  const two = modeRun('B', 30, tapAt(10), [['Z', 6, 1], ['C', 21, 1]]);
+  ok(two.s.twin && two.s.mode === 'cube' && two.s.gs === -1 && two.s.twin.gs === 1, 'zwei Figuren behalten ihre Seiten');
+}
 // Alle Modus-Portale über die ganze Höhe
 ok(Object.keys(E.MODE_PORTALS).every((t) => {
   const ch = Object.keys(E.CHAR_TYPES).find((c) => E.CHAR_TYPES[c] === t);

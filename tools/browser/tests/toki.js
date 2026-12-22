@@ -44,7 +44,11 @@ module.exports = async (t) => {
   const Cc = await env.openToki(c);
   t.eq(await best(Cc.game), 0, 'neuer Spielstand beginnt mit Bestwert 0');
   await Cc.game.evaluate(() => NeonHop.startInfinity());
-  await Cc.game.waitForFunction(() => !document.getElementById('infResult').classList.contains('hidden'), null, { timeout: 20000 });
+  // ohne Tippen spätestens nach 100 m vorbei; auf einem ausgelasteten Rechner läuft das Spiel langsamer
+  await Cc.game.waitForFunction(() => !document.getElementById('infResult').classList.contains('hidden'), null, { timeout: 60000 }).catch(async (e) => {
+    const at = await Cc.game.evaluate(() => { const g = NeonHop.game, s = g.state; return JSON.stringify({ scene: g.scene, paused: g.paused, x: s && Math.round(s.x), dead: s && s.dead, focus: document.hasFocus(), seed: g.infinite && g.infinite.seed }); });
+    throw new Error('Infinity-Lauf endet nicht: ' + at + ' (' + e.message + ')');
+  });
   const dist = await best(Cc.game);
   t.ok(dist > 10, 'erster Infinity-Bestwert wird gespeichert (' + dist + ' m)');
   await until(() => Cc.page.evaluate(() => log.score.length > 0), 3000, 'Punkte an Toki');

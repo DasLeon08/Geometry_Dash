@@ -39,6 +39,7 @@
     DASH_T: 1.2,        // Sprint-Ring: so lange fliegt man beim Halten höchstens geradeaus
     WIND: 130,          // Aufwind/Fallwind: Beschleunigung
     WIND_MAX: 10,       // so schnell trägt der Wind höchstens
+    PORTAL_DROP: 22,    // verdreht ins Würfel-Portal: so schnell geht es zurück auf den Boden
   };
   // Spielmodi; die Nummer wird im Mehrspieler verschickt
   const MODES = ['cube', 'ship', 'ball', 'ufo', 'wave', 'robot', 'spider', 'swing'];
@@ -107,6 +108,10 @@
   const FULL_PORTALS = Object.assign({ twinPortal: 1, soloPortal: 1 }, MODE_PORTALS);
   // so stark wird die senkrechte Geschwindigkeit beim Wechsel in den Modus gedämpft
   const MODE_DAMP = { ship: 0.4, cube: 1, ball: 0.5, ufo: 0.5, wave: 1, robot: 1, spider: 1, swing: 0.4 };
+  // Modi, in denen man die Schwerkraft selbst umdreht, und Läufer, für die sie danach wieder normal ist.
+  // Sonst liefe man nach dem Portal bis ins Ziel an der Decke.
+  const OWN_GRAVITY = { ball: 1, swing: 1, spider: 1 };
+  const RUNNERS = { cube: 1, robot: 1 };
 
   function hitbox(type, x, y) {
     if (FULL_PORTALS[type]) return [x + 0.1, 0, x + 0.9, C.ROOF];
@@ -577,7 +582,12 @@
           }
         } else if (PORTALS[t]) {
           if (MODE_PORTALS[t]) {
-            if (s.mode !== t) { s.mode = t; s.vy *= MODE_DAMP[t]; s.boost = 0; s.events.push('portal'); }
+            if (s.mode !== t) {
+              // zwei Figuren laufen absichtlich oben und unten, dort bleibt die Schwerkraft
+              const reset = s.gs === -1 && OWN_GRAVITY[s.mode] && RUNNERS[t] && !s.twin && !s.isTwin;
+              s.mode = t; s.vy *= MODE_DAMP[t]; s.boost = 0; s.events.push('portal');
+              if (reset) { s.gs = 1; s.vy = -C.PORTAL_DROP; s.onGround = false; }
+            }
           } else if (t === 'gravUp' && s.gs === 1) {
             s.gs = -1; s.vy *= 0.5; s.onGround = false; s.events.push('portal');
           } else if (t === 'gravDown' && s.gs === -1) {

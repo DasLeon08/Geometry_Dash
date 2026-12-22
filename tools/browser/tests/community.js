@@ -19,9 +19,10 @@ module.exports = async (t) => {
     for (let k = 0; k < 6; k++) put(8 + k * 3, 0, 'c');
     d.name = 'Testweg'; NeonEditor.saveNow(); NeonEditor.refresh();
   });
-  await wait(200);   // Boden einpassen lassen
-  // ein Klick mit dem Werkzeug setzt ein Objekt an die richtige Stelle
-  const cell = await page.evaluate(() => { const G = NeonHop.gfx, c = document.getElementById('game').getBoundingClientRect(); const k = c.width / G.viewW; return { x: (G.wx(20) + 20) * k, y: (G.wy(5) + 20) * k }; });
+  // ein Klick mit dem Werkzeug setzt ein Objekt an die richtige Stelle (erst wenn der Boden fertig eingepasst ist)
+  const spot = () => page.evaluate(() => { const G = NeonHop.gfx, c = document.getElementById('game').getBoundingClientRect(); const k = c.width / G.viewW; return { x: (G.wx(20) + 20) * k, y: (G.wy(5) + 20) * k }; });
+  let cell = await spot();
+  await until(async () => { await wait(200); const now = await spot(), still = Math.abs(now.x - cell.x) + Math.abs(now.y - cell.y) < 0.5; cell = now; return still; }, 6000, 'Editor-Ansicht steht still');
   await page.mouse.click(cell.x, cell.y);
   t.ok(await page.evaluate(() => NeonEditor.current.rows[5][20] === '#'), 'Klick setzt einen Block');
   await page.click('#edUndo');

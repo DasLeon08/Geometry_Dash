@@ -16,6 +16,9 @@
   Zeitschritt `C.DT = 1/240`.
 - Nach jeder Änderung an Physik oder Leveln: `node tools/verify-levels.js`
   (muss für alle Level „OK“ und alle Münzen erreichbar melden).
+- Schwerkraft am Portal: aus Kugel/Schaukel/Spinne (`OWN_GRAVITY`) in Würfel/Roboter wird `gs` immer 1
+  und man fällt mit `C.PORTAL_DROP` (nicht bei zwei Figuren). Nach Änderungen an Physik, Leveln oder
+  Mustern auch `node tools/verify-portals.js` (niemand verdreht, keine Sackgasse).
 - Mehrspieler: eigener WebSocket-Server in `server/` (Node.js + `ws`, Räume, Weiterleitung,
   Tests mit `npm test`), Verbindung im Spiel in `js/multiplayer.js`, Lobby und Rennen in
   `js/game.js` (Abschnitt „Mehrspieler“). Server-Adresse in `js/config.js`. Hosting über
@@ -33,6 +36,7 @@
   (`E.MODE_PORTALS`) wirken über die ganze Höhe. Neue Level nur hinten an `ORDER` in
   `js/levels.js` anhängen (Farb-Trigger und Entwürfe benutzen Level-Nummern; Server-Grenze
   `THEMES` in `server/levels.js`). Effekte in eingebauten Leveln über `fx()`-Marken oder `autoFx`.
+- Fortschrittsbalken immer über `barColor(def.colors)` färben (Level-Farben sind oft zu blass für den hellen Balken).
 - Designs: `FACE_COUNT`, `PLAYER_COLORS`, `UNLOCKS` in `js/game.js`; Gesicht wird über
   `cubeOn()` gezeichnet und im Mehrspieler als `icon` mitgeschickt (geprüft).
 - Optik: Trigger `shock/chroma/glitch/blur/camera/area/bg/particles` (nur Renderer), Grundstimmung

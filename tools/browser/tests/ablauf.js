@@ -49,6 +49,36 @@ module.exports = async (t) => {
   await t.shot(page, 'designs');
   t.ok(await page.evaluate(() => /Münzen: 3 /.test(document.getElementById('dsStats').textContent)), 'Designs zählen die Münzen');
   await page.click('#dsDone');
+  // Gemeldeter Fehler: als Schaukel nach oben ins Würfel-Portal, danach lief man an der Decke bis ins Ziel
+  const swing = await page.evaluate(async () => {
+    const i = LEVELS.findIndex((l) => l.id === 'schneekugel');
+    NeonHop.startLevel(i, false);
+    const g = NeonHop.game, portal = g.level.objects.filter((o) => o.type === 'cube').map((o) => o.x).sort((a, b) => b - a)[0];
+    // im engen Gang hinter dem Schwerkraft-Portal, dann mit der echten Taste nach oben tippen
+    Object.assign(g.state, { x: portal - 2.7, y: 0.5, vy: 0, mode: 'swing', gs: 1, twin: null, onGround: false });
+    const key = (type) => window.dispatchEvent(new KeyboardEvent(type, { code: 'Space', key: ' ', bubbles: true }));
+    key('keydown');
+    const s = g.state, end = performance.now() + 5000;
+    let up = false, released = false;
+    while (performance.now() < end && !s.dead && !(s.mode === 'cube' && s.onGround)) {
+      await new Promise((r) => requestAnimationFrame(r));
+      if (s.mode === 'swing' && s.gs === -1) up = true;
+      if (up && !released) { key('keyup'); released = true; }
+    }
+    return { up, mode: s.mode, gs: s.gs, dead: s.dead, low: s.y < 1.5, near: s.x < portal + 5 };
+  });
+  t.eq(swing, { up: true, mode: 'cube', gs: 1, dead: false, low: true, near: true }, 'Schaukel fliegt verdreht ins Würfel-Portal (Level 56) und landet auf dem Boden');
+  // Fortschrittsbalken: bei jedem Level gut sichtbar, im Menü und im Spiel
+  await page.evaluate(() => NeonHop.goMenu());
+  const pale = await page.evaluate(() => {
+    const light = (h) => { const [r, g, b] = [1, 3, 5].map((i) => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= 0.04 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const cards = document.querySelectorAll('.card');
+    return LEVELS.map((l, i) => {
+      const c = NeonHop.barColor(l.colors), shown = cards[i].style.getPropertyValue('--c');
+      return /^#[0-9a-f]{6}$/i.test(c) && shown === c && [light('#fff8ec'), light('#e6dccb')].every((bg) => (bg + 0.05) / (light(c) + 0.05) > 1.35) ? 0 : (i + 1) + ' ' + c;
+    }).filter(Boolean);
+  });
+  t.eq(pale, [], 'Fortschrittsbalken sind bei allen ' + n + ' Leveln gut sichtbar');
   // alle Level kurz unverwundbar durchfahren: keine Fehler beim Zeichnen
   const bad = await page.evaluate(async () => {
     const out = [];

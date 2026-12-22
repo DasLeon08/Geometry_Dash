@@ -314,6 +314,13 @@ erreichbar sind.
 `node tools/compare-engine.js <alte engine.js>` vergleicht nach Änderungen an der Physik jeden
 Schritt mit einer älteren Version: gespeicherte Läufe müssen gleich bleiben.
 
+Kugel, Schaukel und Spinne drehen die Schwerkraft selbst um. Kommt man so verdreht in ein Würfel-
+oder Roboter-Portal, ist die Schwerkraft danach wieder normal und man fällt zügig auf den Boden
+(sonst liefe man an der Decke bis ins Ziel). Ausgenommen sind Abschnitte mit zwei Figuren; wer nach
+dem Portal absichtlich an die Decke soll, bekommt ein Schwerkraft-Portal dahinter.
+`node tools/verify-portals.js` prüft das in allen Leveln und Infinity-Mustern und sucht nach
+Sackgassen direkt hinter dem Portal.
+
 ## Browser-Tests
 
 ```bash
@@ -350,6 +357,7 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `server/store.js` | Speicher: Postgres oder Arbeitsspeicher |
 | `server/filter.js` | Filter für Namen |
 | `tools/verify-levels.js` | Prüft, ob alle Level schaffbar sind |
+| `tools/verify-portals.js` | Prüft den Wechsel von Kugel, Schaukel und Spinne zum Würfel |
 | `tools/verify-infinite.js` | Prüft alle Infinity-Muster und viele Seeds |
 | `tools/browser/` | Browser-Tests, Bildschirmfotos, Tempo-Messung |
 

@@ -19,7 +19,8 @@ const FIELDS = ['x', 'y', 'vy', 'gs', 'mode', 'boost', 'size', 'speed', 'onGroun
 
 let z = 4711;
 const rnd = () => { z = (z * 1103515245 + 12345) % 2147483648; return z / 2147483648; };
-let steps = 0, diff = 0, skipped = 0;
+const OWN = { ball: 1, swing: 1, spider: 1 }, RUN = { cube: 1, robot: 1 };
+let steps = 0, diff = 0, skipped = 0, resets = 0;
 function compare(name, map) {
   if (!map.every((rows) => rows.every((r) => [...r].every((c) => known.has(c))))) { skipped++; return; }
   const a = OLD.parseLevel({ id: name, map }), b = NEW.parseLevel({ id: name, map });
@@ -30,8 +31,14 @@ function compare(name, map) {
     let held = false, next = 0;
     for (let i = 0; i < 1500; i++) {
       if (i === next) { held = !held; next = i + 5 + Math.floor(rnd() * 70); }
+      const from = s.mode;
       OLD.step(s, a, held, OLD.C.DT); NEW.step(t, b, held, NEW.C.DT);
       steps++;
+      // Einzige gewollte Änderung (5.1): wer sich selbst verdreht hat, läuft nach dem Würfel-Portal am Boden
+      if (OWN[from] && RUN[s.mode] && s.gs === -1 && !s.twin && t.gs === 1 && t.vy === -NEW.C.PORTAL_DROP) {
+        resets++;
+        t.gs = s.gs; t.vy = s.vy; t.onGround = s.onGround;    // angleichen und den Rest weiter vergleichen
+      }
       if (FIELDS.some((f) => s[f] !== t[f]) || s.coins.size !== t.coins.size || s.events.join() !== t.events.join()) {
         diff++;
         console.log('FEHLER ' + name + ' Schritt ' + i + ': ' + FIELDS.map((f) => f + ' ' + s[f] + '/' + t[f]).join(', '));
@@ -50,5 +57,5 @@ for (let k = 1; k <= 40; k++) {
   while (gen.length < 1500) gen.next().rows.forEach((r) => map.push(r));
   compare('seed' + k, map);
 }
-console.log(steps + ' Schritte verglichen, ' + diff + ' Unterschiede' + (skipped ? ' (' + skipped + ' Level mit neuen Objekten übersprungen)' : ''));
+console.log(steps + ' Schritte verglichen, ' + diff + ' Unterschiede' + (resets ? ', ' + resets + ' Mal gewollt: Schwerkraft am Würfel-Portal zurückgesetzt' : '') + (skipped ? ' (' + skipped + ' Level mit neuen Objekten übersprungen)' : ''));
 process.exit(diff ? 1 : 0);

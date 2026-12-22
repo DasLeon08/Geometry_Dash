@@ -442,10 +442,42 @@
   let menuBuilt = false;
   const icon = (name) => '<svg class="i"><use href="#i-' + name + '"/></svg>';
 
+  /**
+   * Farbe der Fortschrittsbalken: die Level-Farbe, aber immer gut sichtbar auf dem hellen Balken.
+   * Blasse Farben werden kräftiger und dunkler; fast weisse nehmen den Farbton des Level-Himmels.
+   */
+  const barColors = new Map();
+  function barColor(colors) {
+    const id = colors.accent + colors.bgBottom;
+    if (barColors.has(id)) return barColors.get(id);
+    const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const light = (c) => { const [r, g, b] = c.map((v) => (v <= 0.04 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const hue = ([r, g, b]) => {
+      const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+      if (d < 0.08) return null;       // grau oder weiss: kein Farbton
+      return 60 * (max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4);
+    };
+    const own = rgb(colors.accent), sky = hue(rgb(colors.bgBottom));
+    let out = colors.accent;
+    if (light(own) > 0.5) {
+      let h = hue(own) !== null ? hue(own) : sky !== null ? sky : 44;
+      if (h > 44 && h < 68) h = 44;    // dunkles Gelb wirkt oliv, darum Gold
+      // HSL → RGB, Helligkeit senken, bis die Farbe dunkel genug ist
+      for (let l = 0.6; l > 0.2; l -= 0.02) {
+        const c = [0, 8, 4].map((n) => { const k = (n + h / 30) % 12; return l - 0.9 * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)); });
+        out = '#' + c.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
+        if (light(c) <= 0.5) break;
+      }
+    }
+    barColors.set(id, out);
+    return out;
+  }
+
   /** Farben des Levels für Menüs und Anzeige übernehmen. */
   function setTheme(def) {
     const root = document.documentElement.style;
     root.setProperty('--lvl', def.colors.accent);
+    root.setProperty('--bar', barColor(def.colors));
     root.setProperty('--lvl-bg', def.colors.bgBottom);
   }
 
@@ -655,7 +687,7 @@
       const sv = levelSave(def.id);
       const card = document.createElement('div');
       card.className = 'card';
-      card.style.setProperty('--c', def.colors.accent);
+      card.style.setProperty('--c', barColor(def.colors));
       let coins = '';
       for (let k = 0; k < coinsOf(def); k++) coins += '<i class="' + (sv.coins.indexOf(k) !== -1 ? 'got' : '') + '"></i>';
       card.innerHTML =
@@ -3206,7 +3238,7 @@
     const pct = progress();
     hudPct += (pct - hudPct) * 0.25;
     if (pct < hudPct) hudPct = pct;
-    const accent = game.practice ? '#4cc9f0' : game.level.def.colors.accent;
+    const accent = game.practice ? '#4cc9f0' : barColor(game.level.def.colors);
     const w = Math.min(400, viewW * 0.4), h = 14, x = (viewW - w) / 2, y = 20;
     // Schatten + Schiene
     ctx.fillStyle = INK;
@@ -3606,7 +3638,7 @@
 
   // für Tests / Einbettung
   window.NeonHop = {
-    game, startLevel, startCustom, startInfinity, prefetchInfinity, goMenu, mp, save, writeSave, stats, writeStats, checkAch, tasksToday, toast, show, drawCardArt, setTheme,
+    game, startLevel, startCustom, startInfinity, prefetchInfinity, goMenu, mp, save, writeSave, stats, writeStats, checkAch, tasksToday, toast, show, drawCardArt, setTheme, barColor,
     quality: () => quality, setQuality,
     joinRoom: (code) => mpJoinCode(code),
     /** Level mit einer Lösung aus tools/verify-levels.js (solve) vorspielen. */
