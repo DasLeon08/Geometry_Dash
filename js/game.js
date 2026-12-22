@@ -59,16 +59,17 @@
   // Eigener Schlüssel: ältere Spielversionen kennen ihn nicht und können ihn darum nicht löschen.
   const STATS_KEY = 'neonhop.stats.v1';
   const STAT_NUMS = ['jumps', 'deaths', 'wins', 'runs', 'meters', 'races', 'raceWins', 'tagRuns', 'streak', 'streakBest', 'published', 'dashes', 'twins', 'bosses', 'noDeath', 'switches', 'lifts', 'tasks', 'taskDays'];
-  // Geht die Uhr des Geräts falsch, zählt die des Servers (sonst wären Tages-Strecke und Läufe ungültig)
+  // Geht die Uhr des Geräts falsch, zählt die des Servers (sonst wären Tages-Strecke und Läufe ungültig).
+  // Nur in sessionStorage: der Unterschied gehört zu diesem Gerät, Toki kopiert localStorage auf andere.
   const CLOCK_KEY = 'neonhop.clock.v1';
   let clockOff = 0;
-  try { const v = Number(localStorage.getItem(CLOCK_KEY)); if (Number.isFinite(v)) clockOff = v; } catch (e) { /* egal */ }
+  try { const v = Number(sessionStorage.getItem(CLOCK_KEY)); if (Number.isFinite(v)) clockOff = v; } catch (e) { /* egal */ }
   const nowMs = () => Date.now() + clockOff;
   function serverClock(ms) {
     if (!Number.isFinite(ms) || ms < 1.7e12 || ms > 4e12) return;
     const off = Math.round(ms - Date.now());
     clockOff = Math.abs(off) < 60000 ? 0 : off;
-    try { if (clockOff) localStorage.setItem(CLOCK_KEY, String(clockOff)); else localStorage.removeItem(CLOCK_KEY); } catch (e) { /* egal */ }
+    try { if (clockOff) sessionStorage.setItem(CLOCK_KEY, String(clockOff)); else sessionStorage.removeItem(CLOCK_KEY); localStorage.removeItem(CLOCK_KEY); } catch (e) { /* egal */ }
   }
   const utcDay = (ms) => new Date(ms === undefined ? nowMs() : ms).toISOString().slice(0, 10);
   const cleanDay = (d) => (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '');
@@ -82,9 +83,14 @@
     out.boom = clampInt(raw.boom, CO.BOOMS.length - 1);
     out.tag = { date: cleanDay(tag.date), best: clampInt(tag.best, 1e7), v: clampInt(tag.v, 99) };
     // Zähler und erledigte Aufgaben des heutigen Tages
-    const day = raw.today && typeof raw.today === 'object' ? raw.today : {}, n = day.n && typeof day.n === 'object' ? day.n : {};
-    out.today = { date: cleanDay(day.date), n: {}, done: Array.isArray(day.done) ? [0, 1, 2].filter((i) => day.done.indexOf(i) !== -1) : [] };
-    CO.TASKS.forEach((t) => { out.today.n[t.key] = clampInt(n[t.key], 1e7); });
+    const readDay = (x) => {
+      const day = x && typeof x === 'object' ? x : {}, n = day.n && typeof day.n === 'object' ? day.n : {};
+      const d = { date: cleanDay(day.date), n: {}, done: Array.isArray(day.done) ? [0, 1, 2].filter((i) => day.done.indexOf(i) !== -1) : [] };
+      CO.TASKS.forEach((t) => { d.n[t.key] = clampInt(n[t.key], 1e7); });
+      return d;
+    };
+    // otherDay = der Tag davor: geht die Uhr falsch, springt das Datum, und der Stand darf nicht weg sein
+    out.today = readDay(raw.today); out.otherDay = readDay(raw.otherDay);
     if (raw.ach && typeof raw.ach === 'object') Object.keys(raw.ach).slice(0, 200).forEach((k) => { if (/^[a-z0-9-]{2,24}$/.test(k)) out.ach[k] = 1; });
     return out;
   }
@@ -97,7 +103,10 @@
   function tasksToday() {
     const date = utcDay();
     if (taskCache.date !== date) taskCache = { date, list: CO.tasksOf(window.NeonInfinite.rng(window.NeonInfinite.seedFor('aufgaben:' + date)), date) };
-    if (stats.today.date !== date) stats.today = { date, n: {}, done: [] };
+    if (stats.today.date !== date) {
+      const back = stats.otherDay && stats.otherDay.date === date ? stats.otherDay : { date, n: {}, done: [] };
+      stats.otherDay = stats.today; stats.today = back;
+    }
     return taskCache.list;
   }
   /** Tageszähler erhöhen bzw. Tagesbestwert setzen. */
@@ -312,12 +321,13 @@
   try { capped30 = sessionStorage.getItem('neonhop.cap30') === '1'; } catch (e) { /* egal */ }
   /** Bildzeiten im laufenden Spiel beobachten (ms seit dem letzten Bild). */
   function watchSpeed(ms) {
-    if (fixedQuality !== undefined || capped30 || (quality >= 2 && !maybe30) || ms > 400) { slowTime = 0; slowFrames = 0; return; }
+    if (fixedQuality !== undefined || (quality >= 2 && (capped30 || !maybe30)) || ms > 400) { slowTime = 0; slowFrames = 0; return; }
     slowTime += ms; slowFrames++;
     if (slowTime < 2500) return;
     const avg = slowTime / slowFrames;
     slowTime = 0; slowFrames = 0;
-    slowRuns = avg > 23 ? slowRuns + 1 : 0;      // unter etwa 43 Bilder pro Sekunde
+    // unter etwa 43 Bilder pro Sekunde; erlaubt das Gerät nur 30, erst deutlich darunter
+    slowRuns = avg > (capped30 ? 40 : 23) ? slowRuns + 1 : 0;
     if (avg < 32 || avg > 35) maybe30 = false;
     if (slowRuns < 2) return;
     slowRuns = 0;
@@ -1441,7 +1451,12 @@
   /** Nach dem eigenen Zieleinlauf (Modus "Alle spielen weiter"). */
   function mpAfterFinish() {
     if (!mp.racing) return;
-    if (mp.raceMode === 'end') { toLobby(); return; }
+    if (mp.raceMode === 'end') {
+      // Ergebnis noch unterwegs (langsames Netz): kurz warten, sonst zählt ein Sieg nicht
+      const id = mp.raceId;
+      if (mp.decided) toLobby(); else setTimeout(() => { if (mp.racing && mp.raceId === id) toLobby(); }, 6000);
+      return;
+    }
     const place = mp.results.findIndex((r) => r.id === mp.me) + 1;
     if (place === 1 && mp.players.length > 1) countWin();
     toast(place ? 'Platz ' + place + '! (' + (mp.finishedMs / 1000).toFixed(1) + ' s)' : 'Im Ziel!');
@@ -1652,10 +1667,11 @@
     if (infAsking || (infTicket && Date.now() - infTicket.at < TICKET_AGE)) return;
     if (!window.NeonCommunity || !NeonCommunity.infinityStart) return;
     infAsking = true;
+    const asked = Date.now();
     NeonCommunity.infinityStart(INF.VERSION).then((t) => {
       infAsking = false;
       if (!t || typeof t.run !== 'string' || !Number.isInteger(t.seed)) return;
-      serverClock(t.now);
+      if (Date.now() - asked < 10000) serverClock(t.now);     // dauerte die Antwort lange (Gerät schlief), stimmt die Zeit nicht
       infTicket = { run: t.run, seed: t.seed >>> 0, v: clampInt(t.v, INF.VERSION) || 1, at: Date.now() };
       restoreRuns(t);
     }).catch(() => { infAsking = false; });
@@ -2833,7 +2849,11 @@
 
   /** Sägeblatt: dreht sich nur in der Zeichnung. */
   /** Wie weit ist ein bewegtes Objekt gerade oben (Kacheln)? Im Editor steht alles an seinem Platz. */
-  function riseNow(o) { return game.scene === 'editor' || !game.state ? 0 : E.rise(o, game.state.x); }
+  function riseNow(o) {
+    if (game.scene === 'editor' || !game.state) return 0;
+    // Wer im Infinity-Rennen raus ist, schaut einem anderen zu: dann zählt dessen Position
+    return E.rise(o, game.race && game.infinite && game.state.dead && game.deathTimer <= 0 ? camX + PLAYER_SCREEN_X : game.state.x);
+  }
   /** Lift: Messingplatte auf zwei Schienen; der Pfeil zeigt, wohin sie einen trägt. */
   function drawLift(o, colors, pulse) {
     const up = riseNow(o), x = wx(o.x), base = wy(o.y + 1), y = base - up * TS, editor = game.scene === 'editor', H = C.LIFT_H * TS;

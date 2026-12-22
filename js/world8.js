@@ -72,7 +72,7 @@
       colors: col('#160a0c', '#a0402a', '#ffe9c8', '#260f10'), look: look(2, 4, 1),
       music: uhr(142, 42, DOR, [0, 5, 3, 4], [0, 4, 2, 4, 5, 4, 2, 1]),
       map: segs(START, run('^^...........^.^..........^^......'), lift(5, { spikes: [5], put: [['c', 15, 7]] }), hoists(3, { gap: 3 }), run('.....^^.........^.......'),
-        presses(3, { spikes: 2 }), geysers(3, { put: [['c', 22, 5]] }), flyer('S', { w: 92, floor: [[16, 3, 3]], movers: [['L', 26, 3, 3, 7], ['M', 36, 0, 3, 4], ['L', 46, 4, 3, 6]], wind: [['A', 19, 0, 5, 9], ['V', 30, 0, 5, 10]], put: [['c', 41, 6]] }),
+        presses(3, { spikes: 2 }), geysers(3, { put: [['c', 22, 5]] }), flyer('S', { w: 92, floor: [[16, 3, 3]], movers: [['L', 26, 3, 3, 7], ['M', 36, 0, 3, 4], ['L', 46, 4, 3, 6]], wind: [['A', 19, 0, 5, 9], ['V', 30, 0, 5, 10]], spikes: rim([[62, 2]], [[54, 2], [68, 2]]), put: [['c', 41, 6]] }),
         hoist({ after: 2 }), run('......^^^.......^.......'), END),
     },
     {
@@ -107,7 +107,7 @@
       music: uhr(158, 42, DOR, [0, 3, 4, 6], [0, 4, 3, 4, 6, 4, 3, 2]),
       map: segs(START, run('^^^..........^^...........^^^.....'), switchWalls('aeea', { step: 14, put: [['c', 36, 1]] }), hoists(4, { gap: 3 }), gate('K'), run('.....^.^......^^........^.^.......'), gate('N'),
         robot({ w: 84, speed: '3', walls: [[14, 3, 2], [22, 3, 3], [31, 3, 1], [39, 3, 3], [48, 3, 2]], low: [[17, 5], [25, 6], [34, 5], [42, 6], [51, 7]], put: [['c', 40, 5]] }),
-        pendulums('YYyyY', { step: 9 }), flyer('S', { w: 100, speed: '3', movers: [['M', 18, 0, 3, 4], ['L', 32, 4, 3, 6], ['M', 46, 0, 3, 4], ['L', 60, 4, 3, 6]], put: [['c', 53, 6]] }),
+        pendulums('YYyyY', { step: 9 }), flyer('S', { w: 100, speed: '3', movers: [['M', 18, 0, 3, 4], ['L', 32, 4, 3, 6], ['M', 46, 0, 3, 4], ['L', 60, 4, 3, 6]], spikes: rim([[24, 2], [54, 2]], [[38, 2], [68, 2]]), put: [['c', 53, 6]] }),
         switchBridge(3), run('.....^^^.......^^.......'), END),
     },
     {
@@ -146,7 +146,7 @@
         // Zwölf Schläge: Frostkönig
         fx('bg', { style: 7, ground: 4 }, 0, 2), fx('particles', { kind: 2 }, 0, 0), fx('color', { theme: 61, fade: 1 }, 0, 9), fx('boss', { kind: 1, hp: 2 }, 1, 1), fx('shake', { power: 2, dur: 0.8 }, 1, 3), run('.'.repeat(24)),
         volley(56, [[4, 0], [5, 0], [15, 2], [16, 3], [25, 0], [34, 0], [35, 0], [45, 2]], { put: [['c', 15, 0]] }), fx('boss', { kind: 1, hp: 1 }, 0, 1),
-        flyer('W', { w: 76, speed: '3', floor: [[14, 3, 3]], ceil: [[14, 3, 3]], spikes: Q([[24, 2], [24, 7], [31, 5], [38, 1], [38, 8], [45, 4], [45, 5]]) }), dashOver(10), fx('boss', { kind: 1, hp: 0 }, -10, 1),
+        flyer('W', { w: 76, speed: '3', floor: [[14, 3, 3]], ceil: [[14, 3, 3]], spikes: Q([[24, 2], [24, 7], [31, 5], [38, 1], [38, 8], [45, 4], [45, 5]]).concat(rim([[31, 2]], [[30, 2], [52, 1]])) }), dashOver(10), fx('boss', { kind: 1, hp: 0 }, -10, 1),
         run('.....^^^...............'),
         // Glutkern
         fx('bg', { style: 9, ground: 5 }, 0, 2), fx('particles', { kind: 5 }, 0, 0), fx('color', { theme: 73, fade: 1 }, 0, 9), fx('boss', { kind: 2, hp: 2 }, 1, 1), fx('shake', { power: 3, dur: 0.8 }, 1, 3), run('.'.repeat(24)),

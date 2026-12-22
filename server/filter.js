@@ -49,6 +49,7 @@ function cleanText(input, max) {
 function isBlocked(text) {
   const raw = String(text || '');
   if (CONTACT_RULES.some((re) => re.test(raw))) return true;
+  if (/^[\d\s.,:;_-]+$/.test(raw)) return false;     // nur Zahlen ("4 5 5"); Telefonnummern sind oben schon geprüft
   // reine Zahlen sind keine Wörter ("Level 455" ist nicht "Level ass")
   const parts = raw.split(/([\s\-,&+/]+)/).map((w) => (/^\d{2,}$/.test(w) ? '' : normalize(w)));
   // Innerhalb eines Wortes stören Zeichen nicht: "f.u.c.k" -> "fuck"
@@ -64,6 +65,12 @@ function isBlocked(text) {
     before = w.length;
   });
   if (run) joined.push(run);
+  // Ein Wort in zwei Hälften ("fi cken", "Hit ler"): das zusammengesetzte Paar muss fast genau das Wort sein,
+  // damit "Bit Chaos" oder "Anna Zimmer" erlaubt bleiben
+  for (let i = 1; i < tokens.length; i++) {
+    const pair = tokens[i - 1] + tokens[i];
+    if (BAD_PARTS.some((w) => pair.startsWith(w) && tokens[i - 1].length < w.length && pair.length <= w.length + 2)) return true;
+  }
   const all = tokens.concat(joined);
   if (all.some((t) => BAD_PARTS.some((w) => t.includes(w)))) return true;
   const words = parts.filter((w, i) => i % 2 === 0).join(' ').split(/[^a-z]+/).filter(Boolean);

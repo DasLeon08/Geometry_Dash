@@ -293,6 +293,12 @@
     saveSoon();
     updateUI();
   }
+  /** Nach Rückgängig/Wiederholen: gibt es den Effekt im offenen Fenster noch? */
+  function syncFx() {
+    if (!fxEditing) return;
+    const e = fxAt(fxEditing.x, fxEditing.y);
+    if (e && e.t === fxEditing.t) openFx(e); else closeFx();
+  }
   function undo() {
     const st = undoStack.pop();
     if (!st) return;
@@ -303,6 +309,7 @@
       else { ensureWidth(c.x); setCell(c.x, c.y, c.old); }
     }
     redoStack.push(st);
+    syncFx();
     A.sfx('click');
     changed();
   }
@@ -315,6 +322,7 @@
       else { ensureWidth(c.x); setCell(c.x, c.y, c.ch); }
     });
     undoStack.push(st);
+    syncFx();
     A.sfx('click');
     changed();
   }
@@ -538,7 +546,7 @@
             b.title = LEVELS[i].name;
           } else b.style.background = FLASH_SWATCHES[i];
           if (e.p[k] === i) b.className = 'on';
-          b.onclick = () => { fxEditing.p[k] = i; fxChanged(); openFx(fxEditing); };
+          b.onclick = () => { if (!fxEditing) return; fxEditing.p[k] = i; fxChanged(); if (fxEditing) openFx(fxEditing); else closeFx(); };
           sw.appendChild(b);
         }
         row.append(label, sw);
@@ -549,7 +557,7 @@
         const val = document.createElement('b');
         val.textContent = String(e.p[k]);
         // fxChanged ersetzt das Objekt: immer das aktuelle ändern, nicht das vom Öffnen
-        r.oninput = () => { fxEditing.p[k] = int ? Math.round(Number(r.value)) : Math.round(Number(r.value) * 100) / 100; val.textContent = String(fxEditing.p[k]); fxChanged(); };
+        r.oninput = () => { if (!fxEditing) return; fxEditing.p[k] = int ? Math.round(Number(r.value)) : Math.round(Number(r.value) * 100) / 100; val.textContent = String(fxEditing.p[k]); fxChanged(); if (!fxEditing) closeFx(); };
         row.append(label, r, val);
       }
       body.appendChild(row);

@@ -96,7 +96,7 @@ function createInfinityApi({ store, infinite, log, now, secret }) {
   async function start(b) {
     b = b && typeof b === 'object' ? b : {};
     // alte Spielversionen schicken keine Version: sie kennen nur den ersten Generator
-    const v = Math.max(1, Math.min(infinite.VERSION || 1, Math.floor(Number(b.v)) || 1));
+    const v = Math.max(1, Math.min(infinite.VERSION || 1, typeof b.v === 'number' ? Math.floor(b.v) || 1 : 1));
     const player = validKey(b.player) ? playerId(b.player) : null;
     const seed = crypto.randomBytes(4).readUInt32BE(0);
     const day = dayOf(clock());

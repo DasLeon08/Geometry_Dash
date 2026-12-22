@@ -270,18 +270,20 @@
       const rows = ED.canonicalRows(draft.rows);
       // Stand von jetzt merken: wer während des Sendens weiterbaut, hat danach eine neuere Version
       const hash = ED.contentHash(draft), before = draft.published && !draft.published.lost ? draft.published.id : null;
+      // Gibt es das Level schon online, ersetzt der Server es: Herzen, Spielzahlen und Bestwerte bleiben. Teilen
+      // sich zwei gleiche Entwürfe dieselbe Online-Version, bekommt dieser hier eine eigene.
+      const replaces = before && !ED.drafts.some((d) => d !== draft && d.published && d.published.id === before) ? before : undefined;
       const r = await api('/api/levels', 'POST', {
         name: draft.name, author: NH.save.name || 'Spieler', theme: draft.theme, music: draft.music,
         difficulty: draft.difficulty, rows, replay: draft.verified.replay, authorKey: keys().author,
-        extras: E.cleanExtras(draft.extras || [], rows[0].length),
+        extras: E.cleanExtras(draft.extras || [], rows[0].length), replaces,
       });
       const id = String(r.id).slice(0, 40);
       draft.published = { id, hash };
       ED.saveNow();
-      // die alte Version ersetzen, sonst stehen beide online und die alte lässt sich nicht mehr entfernen
-      if (before && before !== id) api('/api/levels/' + encodeURIComponent(before) + '/delete', 'POST', { authorKey: keys().author }).catch(() => {});
-      NH.stats.published++; NH.writeStats(); NH.checkAch();
-      NH.toast(r.duplicate ? 'Dieses Level ist schon online.' : 'Veröffentlicht! Jetzt können alle „' + draft.name + '“ spielen.');
+      if (!r.updated && !r.duplicate) NH.stats.published++;
+      NH.writeStats(); NH.checkAch();
+      NH.toast(r.hidden ? 'Gespeichert. Das Level wurde gemeldet und ist versteckt, bis es geprüft ist.' : r.updated ? 'Aktualisiert! Online ist jetzt die neue Version.' : r.duplicate ? 'Dieses Level ist schon online.' : 'Veröffentlicht! Jetzt können alle „' + draft.name + '“ spielen.');
       A.sfx('win');
     } catch (e) {
       NH.toast(e.message);

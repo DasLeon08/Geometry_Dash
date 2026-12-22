@@ -287,6 +287,25 @@ ok(Object.keys(E.MODE_PORTALS).every((t) => {
   ok(endless.objects.filter((o) => o.type === 'liftUp').every((o) => o.ax === 30), 'auch auf endlosen Strecken');
   const spot = (level, x0) => { const q = E.createState(); q.x = x0; const ys = []; while (q.x < x0 + 18) { E.step(q, level, q.x - x0 > 8 && q.x - x0 < 8.1, E.C.DT); ys.push(Math.round(q.y * 1e6)); } return ys.join(); };
   ok(spot(E.parseLevel({ map: [rows] }), 0) === spot(E.parseLevel({ map: [rowsWith(32, []), rows] }), 32), 'gleiches Verhalten an jeder Stelle im Level');
+  // Von einem Lift wegfliegen, der hinterherkommt, darf nie töten (Rakete, Ufo, Schaukel; oben und unten)
+  let died = 0, tries = 0;
+  for (const mode of ['ship', 'ufo', 'swing', 'robot']) for (const mini of [1, 0.5]) for (const speed of [1, 1.3, 1.6]) for (const [ch, y0, gs] of [['M', 1, 1], ['L', 1, 1], ['M', 6, -1], ['L', 6, -1]]) for (let off = 1; off < 15; off += 0.7) {
+    const wide = E.parseLevel({ map: [rowsWith(60, field(ch, 10, y0 === 1 ? 0 : 6, 22, 1))] }), q = E.createState(), o = wide.objects[0];
+    Object.assign(q, { x: 10 + off, mode, size: mini, speed, gs, prevHeld: gs === -1 && mode === 'ship', onGround: false });
+    q.y = gs === 1 ? E.boxAt(o, q.x)[3] : E.boxAt(o, q.x)[1] - mini;
+    if (mode === 'ship') q.gs = 1;
+    const on = mode === 'ship' ? gs === -1 : false;                       // Rakete: oben kleben = halten
+    for (let i = 0; i < 24; i++) E.step(q, wide, on, E.C.DT);
+    if (q.dead) continue;
+    tries++;
+    for (let i = 0; i < 90 && !q.dead && q.x < 31; i++) E.step(q, wide, mode === 'swing' ? i === 0 : mode === 'ship' ? !on : i < 30, E.C.DT);
+    if (q.dead) died++;
+  }
+  ok(tries > 500 && died === 0, 'wegfliegen von einem Lift, der hinterherkommt, tötet nie (' + died + ' von ' + tries + ')');
+  const squash = E.parseLevel({ map: [rowsWith(60, field('M', 10, 6, 12, 1))] }), sq = E.createState(); let inside = 0;
+  Object.assign(sq, { x: 11, y: 9, mode: 'ship', onGround: false });
+  while (!sq.dead && sq.x < 21) { E.step(sq, squash, true, E.C.DT); if (!sq.dead && E.boxAt(squash.objects[0], sq.x)[3] - sq.y > 0.35) inside++; }
+  ok(sq.dead && inside === 0, 'zwischen Lift und Decke wird man zerquetscht, statt im Block weiterzuleben');
   const kept = E.cloneState(s); E.step(kept, lift, false, E.C.DT); ok(kept.y !== undefined && s.ride && kept !== s, 'Checkpoint-Kopie merkt sich den Lift');
 }
 ok(run(rowsWith(40, [['Q', 10, 0]]), 20).s.dead && !run(rowsWith(40, [['Q', 10, 3]]), 20).s.dead, 'Geschoss trifft nur auf seiner Höhe');
@@ -304,5 +323,11 @@ ok(rr.won, 'Level mit neuen Objekten lässt sich nachspielen');
   ok(s.won && r2.won && r2.steps === i, 'Lauf mit zwei Figuren und Sprint-Ring ist nachspielbar (' + i + ' Schritte)');
 }
 
+// Fremde Effekt-Daten (Online-Level): Unsinn fliegt raus, ohne Fehler zu werfen
+{
+  const odd = { toString: 0, valueOf: 0 };
+  const out = E.cleanExtras([{ x: odd, y: 1, t: 'zoom' }, { x: 3, y: 1, t: 'zoom', p: { zoom: odd, dur: [2] } }, { x: 4, y: 1, t: 'constructor' }, { x: 5, y: 1, t: odd }, null, 7]);
+  ok(out.length === 1 && out[0].p.zoom === E.fxDefaults('zoom').zoom, 'absurde Effekt-Daten werden sauber aussortiert');
+}
 console.log(failed ? failed + ' Test(s) fehlgeschlagen' : 'Alle Objekt-Tests bestanden');
 process.exit(failed ? 1 : 0);

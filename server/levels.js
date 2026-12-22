@@ -5,7 +5,8 @@
  *   GET  /api/levels/:id                                     ein Level
  *   GET  /api/levels/known?ids=a,b,c                         welche dieser Level gibt es noch?
  *   POST /api/levels                                         veröffentlichen
- *        { name, author, theme, music, difficulty, rows, replay, authorKey }
+ *        { name, author, theme, music, difficulty, rows, replay, authorKey, replaces? }
+ *        replaces = eigenes Online-Level, das diese Version ersetzt (Herzen, Spielzahl, Meldungen bleiben)
  *   POST /api/levels/:id/play | like | report                { voterKey }
  *   POST /api/levels/:id/delete                              { authorKey }  (eigenes Level)
  *   GET  /api/admin/levels?filter=gemeldet|neu               Kopfzeile x-admin-token
@@ -176,7 +177,8 @@ function createLevelApi({ store, engine, infinite, originAllowed, adminToken, lo
     let objects = 0;
     for (const r of rows) for (const ch of r) { if (!allowedChars.has(ch)) return { error: 'format' }; if (ch !== '.') objects++; }
     if (w < MIN_COLS || objects < MIN_OBJECTS) return { error: 'small' };
-    const theme = Number(b.theme), music = Number(b.music), difficulty = Number(b.difficulty);
+    const whole = (v) => (typeof v === 'number' || typeof v === 'string' ? Number(v) : NaN);     // Objekte und Listen nie umwandeln
+    const theme = whole(b.theme), music = whole(b.music), difficulty = whole(b.difficulty);
     if (![theme, music].every((n) => Number.isInteger(n) && n >= 0 && n < THEMES)) return { error: 'format' };
     if (!Number.isInteger(difficulty) || difficulty < 1 || difficulty > 4) return { error: 'format' };
     if (!validKey(b.authorKey)) return { error: 'format' };
@@ -326,6 +328,14 @@ function createLevelApi({ store, engine, infinite, originAllowed, adminToken, lo
         if (!limitTry(ip) || limitPublish.full(who) || limitPublishIp.full(ip)) { fail(res, 429, 'rate', corsOrigin); return true; }
         const c = checkLevel(body);
         if (c.error) { fail(res, 400, c.error, corsOrigin); return true; }
+        const old = typeof body.replaces === 'string' ? await store.get(body.replaces.slice(0, 20), true) : null;
+        if (old && safeEqual(c.rec.author_hash, old.author_hash)) {
+          await store.update(old.id, c.rec);
+          limitPublish(who); limitPublishIp(ip);
+          log('Level ' + old.id + ' „' + c.rec.name + '“ aktualisiert');
+          send(res, 200, { id: old.id, updated: true, hidden: !!old.hidden }, corsOrigin);
+          return true;
+        }
         const dup = await store.findDuplicate(c.rec.author_hash, c.rec.data);
         if (dup) { send(res, 200, { id: dup, duplicate: true }, corsOrigin); return true; }
         const rec = Object.assign({ id: newId(), created_at: Date.now() }, c.rec);

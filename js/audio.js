@@ -95,6 +95,7 @@
   }
 
   function unlock() {
+    if (document.hidden) return;      // im Hintergrund nie Musik starten
     if (!ensure()) return;
     if (ctx.state !== 'running') ctx.resume();     // auch 'interrupted' (iPhone nach einem Anruf)
   }

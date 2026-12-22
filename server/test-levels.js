@@ -145,6 +145,8 @@ async function suite(label, store) {
     ok(r.status === 400 && r.json.error === 'format', 'Lauf nicht aufsteigend -> ungültig');
     r = await pub(Object.assign({}, base, { rows: COINS, authorKey: 'kurz', replay: { h0: false, t: [] } }));
     ok(r.status === 400, 'zu kurzer Autor-Schlüssel -> ungültig');
+    r = await pub(Object.assign({}, base, { rows: COINS, theme: { toString: 0 }, replay: { h0: false, t: [] } }));
+    ok(r.status === 400 && r.json.error === 'format', 'absurde Werte -> ungültig, kein Datenbank-Fehler');
     r = await pub('{kaputt');
     ok(r.status === 413 || r.status === 400, 'kaputtes JSON -> abgelehnt');
     r = await pub('x'.repeat(70000));
@@ -169,6 +171,21 @@ async function suite(label, store) {
     r = await request(port, 'GET', '/api/levels?seite=1.5');
     ok(r.status === 200 && r.json.page === 1, 'krumme Seitenzahl ist kein Datenbank-Fehler');
 
+    // Neue Version eines eigenen Levels: gleiche Kennung, Herzen und Meldungen bleiben, versteckt bleibt versteckt
+    {
+      const one = (await pub(Object.assign(variant(26, 'autor-ersetzen-aaaaaaaa'), { name: 'Version 1' }))).json.id;
+      await request(port, 'POST', '/api/levels/' + one + '/like', { voterKey: 'waehler-ersetzen-aaaaaa' }, fresh());
+      for (let i = 0; i < 4; i++) await request(port, 'POST', '/api/levels/' + one + '/report', { voterKey: 'melder-ersetzen-000000' + i }, fresh());
+      let u = await pub(Object.assign(variant(27, 'autor-ersetzen-aaaaaaaa'), { name: 'Version 2', replaces: one }));
+      const now = (await request(port, 'GET', '/api/levels/' + one)).json;
+      ok(u.status === 200 && u.json.updated && u.json.id === one && now.name === 'Version 2' && now.likes === 1, 'neue Version ersetzt die alte, Herzen bleiben');
+      await request(port, 'POST', '/api/levels/' + one + '/report', { voterKey: 'melder-ersetzen-0000009' }, fresh());
+      u = await pub(Object.assign(variant(28, 'autor-ersetzen-aaaaaaaa'), { name: 'Version 3', replaces: one }));
+      ok(u.json.hidden === true && (await request(port, 'GET', '/api/levels/' + one)).status === 404, 'ein verstecktes Level wird durch eine neue Version nicht wieder sichtbar');
+      u = await pub(Object.assign(variant(29, 'fremder-ersetzen-bbbbbbbb'), { name: 'Fremd', replaces: one }));
+      ok(u.status === 201 && u.json.id !== one, 'fremde Level lassen sich nicht ersetzen');
+      for (const id of [one, u.json.id]) await request(port, 'POST', '/api/admin/levels/' + id + '/delete', {}, { 'x-admin-token': 'admin-geheim-123' });
+    }
     // Liste, Suche, einzelnes Level
     r = await request(port, 'GET', '/api/levels?sort=neu');
     ok(r.json.items.length === 2 && r.json.items[0].id === idSpikes && Array.isArray(r.json.items[0].rows), 'Liste neueste zuerst, mit Level-Daten');
@@ -252,8 +269,8 @@ async function smokeRealServer() {
 (async () => {
   // Namensfilter: harmlose Namen erlaubt, zerlegte Schimpfwörter nicht
   const { isBlocked } = require('./filter');
-  const good = ['Anna Zimmer', 'Lena Ziegler', 'Arena Zickzack', 'Eine Gerade', 'Open Island', 'Neonwelle3', 'Level 455', 'Winter2026', 'Pro 100', 'Tim & Tom', 'Go go go', 'N A S A'];
-  const bad = ['Fick dich', 'f u c k', 'f.u.c.k', 'f1ck', 'fi ck', 'a$$', 'a r s c h', 'n a z i', 'p0rn', 'F-U-C-K', 'fuck3r', 'www.spam.ch', '079 123 45 67', 'a7k2m9x4'];
+  const good = ['Anna Zimmer', 'Lena Ziegler', 'Arena Zickzack', 'Eine Gerade', 'Open Island', 'Neonwelle3', 'Level 455', 'Winter2026', 'Pro 100', 'Tim & Tom', 'Go go go', 'N A S A', '4 5 5', 'Bit Chaos'];
+  const bad = ['Fick dich', 'f u c k', 'f.u.c.k', 'f1ck', 'fi ck', 'a$$', 'a r s c h', 'n a z i', 'p0rn', 'F-U-C-K', 'fuck3r', 'www.spam.ch', '079 123 45 67', 'a7k2m9x4', 'fi cken', 'Hit ler'];
   ok(!good.filter(isBlocked).length, 'harmlose Namen sind erlaubt ' + good.filter(isBlocked));
   ok(bad.every(isBlocked), 'verbotene Namen werden erkannt ' + bad.filter((x) => !isBlocked(x)));
   // Datenbank wacht gerade auf: alle Anfragen warten auf denselben Versuch, statt sofort zu scheitern

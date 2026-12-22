@@ -88,6 +88,11 @@ class MemoryStore {
   async create(rec) {
     this.levels.set(rec.id, Object.assign({ plays: 0, likes: 0, reports: 0, hidden: false }, rec));
   }
+  /** Neue Version eines Levels: Inhalt ersetzen, Zahlen und Meldungen bleiben. */
+  async update(id, rec) {
+    const l = this.levels.get(id);
+    if (l) ['name', 'author', 'theme', 'music', 'difficulty', 'data', 'length', 'objects'].forEach((k) => { l[k] = rec[k]; });
+  }
   async list({ sort, q, page }) {
     let arr = [...this.levels.values()].filter((l) => !l.hidden);
     if (q) {
@@ -262,6 +267,10 @@ class PgStore {
     await this.q(`insert into levels (id, name, author, author_hash, theme, music, difficulty, data, length, objects, created_at)
       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
     [rec.id, rec.name, rec.author, rec.author_hash, rec.theme, rec.music, rec.difficulty, rec.data, rec.length, rec.objects, rec.created_at]);
+  }
+  async update(id, rec) {
+    await this.q('update levels set name = $2, author = $3, theme = $4, music = $5, difficulty = $6, data = $7, length = $8, objects = $9 where id = $1',
+      [id, rec.name, rec.author, rec.theme, rec.music, rec.difficulty, rec.data, rec.length, rec.objects]);
   }
   async list({ sort, q, page }) {
     const order = SORTS[sort] || SORTS.neu;   // nur feste Werte, nie Nutzereingaben

@@ -524,6 +524,7 @@
     const seen = [];
 
     // Blöcke
+    let push = null;     // bewegter Block, der die Figur gerade verschoben hat
     for (let c = c0; c <= c1; c++) {
       const col = level.cols[c];
       for (let k = 0; k < col.length; k++) {
@@ -534,13 +535,18 @@
         if (!overlap(s.x, s.y, s.x + z, s.y + z, b)) continue;
         const top = b[3];
         const bottom = b[1];
-        if ((s.gs === 1 || ship) && s.vy <= 0 && y0 >= top - C.SNAP) {
+        // Bewegt sich der Block, zählt das Tempo dazu: wer langsamer wegfliegt, als der Lift nachkommt, wird
+        // mitgenommen statt zerquetscht. Bei festen Blöcken ist mv = 0.
+        const mv = o.ax === undefined ? 0 : (rise(o, s.x) - rise(o, x0)) / dt;
+        if ((s.gs === 1 || ship) && s.vy <= Math.max(0, mv) && y0 >= top - C.SNAP) {
           s.y = top;
-          s.vy = 0;
+          if (s.vy <= 0) s.vy = 0;
+          if (o.ax !== undefined) push = o;
           if (s.gs === 1) { s.onGround = true; if (o.ax !== undefined) s.ride = o; }
-        } else if ((s.gs === -1 || ship) && s.vy >= 0 && y0 + z <= bottom + C.SNAP) {
+        } else if ((s.gs === -1 || ship) && s.vy >= Math.min(0, mv) && y0 + z <= bottom + C.SNAP) {
           s.y = bottom - z;
-          s.vy = 0;
+          if (s.vy >= 0) s.vy = 0;
+          if (o.ax !== undefined) push = o;
           if (s.gs === -1) { s.onGround = true; if (o.ax !== undefined) s.ride = o; }
         } else if (overlap(s.x + C.INNER * z, s.y + C.INNER * z, s.x + z - C.INNER * z, s.y + z - C.INNER * z, b)) {
           s.dead = true;
@@ -562,6 +568,13 @@
       s.y = C.ROOF - z;
       if (s.vy > 0) s.vy = 0;
       if (s.gs === -1) s.onGround = true;
+    }
+
+    // Kein Platz mehr zwischen Lift und Decke, Boden oder einem festen Block: zerquetscht
+    if (push && overlap(s.x + C.INNER * z, s.y + C.INNER * z, s.x + z - C.INNER * z, s.y + z - C.INNER * z, boxAt(push, s.x))) {
+      s.dead = true;
+      s.events.push('die');
+      return s;
     }
 
     // Alles andere
@@ -747,13 +760,15 @@
     Object.keys(FX[t]).forEach((k) => { out[k] = FX[t][k][2]; });
     return out;
   }
+  /** Zahl aus fremden Daten; Objekte und Listen werden nie umgewandelt (das kann Fehler werfen). */
+  function plain(v) { return typeof v === 'number' || typeof v === 'string' ? Number(v) : NaN; }
   function cleanExtras(list, maxX) {
     if (!Array.isArray(list)) return [];
     const out = [];
     const seen = new Set();
     for (const e of list.slice(0, MAX_EXTRAS)) {
-      if (!e || typeof e !== 'object' || !FX[e.t]) continue;
-      const x = Math.floor(Number(e.x)), y = Math.floor(Number(e.y));
+      if (!e || typeof e !== 'object' || typeof e.t !== 'string' || !Object.prototype.hasOwnProperty.call(FX, e.t)) continue;
+      const x = Math.floor(plain(e.x)), y = Math.floor(plain(e.y));
       if (!isFinite(x) || !isFinite(y) || x < 0 || x > (maxX || 1012) || y < 0 || y > 9) continue;
       if (seen.has(x + ',' + y)) continue;
       seen.add(x + ',' + y);
@@ -761,7 +776,7 @@
       const src = e.p && typeof e.p === 'object' ? e.p : {};
       Object.keys(FX[e.t]).forEach((k) => {
         const [lo, hi, def, int] = FX[e.t][k];
-        let v = Number(src[k]);
+        let v = plain(src[k]);
         if (!isFinite(v)) v = def;
         v = Math.max(lo, Math.min(hi, v));
         p[k] = int ? Math.round(v) : Math.round(v * 100) / 100;
