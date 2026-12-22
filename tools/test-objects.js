@@ -209,6 +209,30 @@ ok(Object.keys(E.MODE_PORTALS).every((t) => {
   ok(ship.s.vy > 0 && ship.s.twin.vy < 0 && Math.abs(ship.s.vy + ship.s.twin.vy) < 1e-9, 'Doppel-Rakete fliegt gespiegelt');
   ok(run(rowsWith(40, two.concat([['Z', 14, 1]])), 20).s.twin.twin === null, 'zweites Doppel-Portal macht keine dritte Figur');
 }
+// ---- Aufwind und Wechsel-Blöcke ----
+{
+  const field = (ch, x, y, w, h) => { const out = []; for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) out.push([ch, x + i, y + j]); return out; };
+  const g = run(rowsWith(40, field('A', 8, 0, 5, 9)), 13);
+  ok(g.maxY > 2.5 && !g.s.dead, 'Aufwind hebt den Würfel vom Boden (' + g.maxY.toFixed(2) + ')');
+  ok(run(rowsWith(40, field('A', 8, 0, 5, 9)), 30).s.y === 0, 'danach fällt er wieder');
+  const calm = run(rowsWith(60, [['S', 2, 1]]), 14, (s) => s.x < 9), wind = run(rowsWith(60, [['S', 2, 1]].concat(field('V', 9, 0, 6, 10))), 14, (s) => s.x < 9);
+  ok(wind.s.y < calm.s.y - 0.3, 'Fallwind drückt die Rakete nach unten (' + wind.s.y.toFixed(2) + ' statt ' + calm.s.y.toFixed(2) + ')');
+  const w1 = run(rowsWith(40, [['W', 2, 1]].concat(field('A', 8, 0, 5, 9))), 13), w0 = run(rowsWith(40, [['W', 2, 1]]), 13);
+  ok(w1.s.y === w0.s.y, 'die Welle spürt den Wind nicht');
+  // Wechsel-Blöcke
+  ok(run(rowsWith(40, field('a', 12, 0, 2, 3)), 20).s.dead && !run(rowsWith(40, field('e', 12, 0, 2, 3)), 20).s.dead, 'am Anfang ist Farbe A fest, Farbe B durchlässig');
+  const q = [['q', 6, 0]];
+  ok(!run(rowsWith(40, q.concat(field('a', 12, 0, 2, 3))), 20).s.dead && run(rowsWith(40, q.concat(field('e', 12, 0, 2, 3))), 20).s.dead, 'Wechsel-Feld vertauscht die Farben');
+  ok(!run(rowsWith(60, q.concat([['q', 9, 0]], field('e', 14, 0, 2, 3))), 25).s.dead, 'zweimal schalten hebt sich auf');
+  const orb = run(rowsWith(60, [['w', 10, 2]].concat(field('a', 16, 0, 2, 3))), 24, (s) => (s.x > 6.0 && s.x < 6.05) || (s.x > 9.4 && s.x < 9.45));
+  ok(orb.s.sw === 1 && orb.maxY > 2.6 && !orb.s.dead, 'Wechsel-Ring schaltet und springt (' + orb.maxY.toFixed(2) + ')');
+  const two = run(rowsWith(60, [['Z', 3, 1], ['q', 10, 9]].concat(field('a', 16, 0, 2, 3))), 24);
+  ok(!two.s.dead && two.s.sw === 1, 'die zweite Figur schaltet für beide');
+  const land = run(rowsWith(60, field('a', 9, 0, 12, 1)), 15, (s) => s.x > 6.6 && s.x < 6.7);
+  ok(land.s.onGround && Math.abs(land.s.y - 1) < 1e-9, 'auf festen Wechsel-Blöcken kann man laufen');
+  const sp = run(rowsWith(40, [['P', 2, 1]].concat(field('e', 4, 5, 12, 1))), 12, (s) => s.x > 6 && s.x < 6.05);
+  ok(sp.s.y + 1 === E.C.ROOF, 'die Spinne springt durch durchlässige Wechsel-Blöcke');
+}
 ok(run(rowsWith(40, [['Q', 10, 0]]), 20).s.dead && !run(rowsWith(40, [['Q', 10, 3]]), 20).s.dead, 'Geschoss trifft nur auf seiner Höhe');
 
 // Nachspielen mit neuen Objekten

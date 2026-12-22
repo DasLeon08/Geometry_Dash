@@ -35,7 +35,7 @@ function key(s, level, q) {
   }
   return [
     Math.round(s.y * 40 / q), Math.round(s.vy * 4 / q), s.gs, s.mode, s.size, s.speed, Math.round(s.boost * 100),
-    s.prevHeld ? 1 : 0, s.onGround ? 1 : 0, s.buffer > 0 ? 1 : 0, Math.round(s.dash * 30), twin,
+    s.prevHeld ? 1 : 0, s.onGround ? 1 : 0, s.buffer > 0 ? 1 : 0, Math.round(s.dash * 30), s.sw, s.wind, twin,
     s.coins.size, used.join('.'),
   ].join('|');
 }

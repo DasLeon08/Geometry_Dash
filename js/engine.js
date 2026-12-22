@@ -37,11 +37,15 @@
     ROBOT_T: 0.2,       // Roboter: so lange trägt der Schub beim Halten
     SWING_G: 40,        // Schaukel: Beschleunigung Richtung Schwerkraft
     DASH_T: 1.2,        // Sprint-Ring: so lange fliegt man beim Halten höchstens geradeaus
+    WIND: 130,          // Aufwind/Fallwind: Beschleunigung
+    WIND_MAX: 10,       // so schnell trägt der Wind höchstens
   };
   // Spielmodi; die Nummer wird im Mehrspieler verschickt
   const MODES = ['cube', 'ship', 'ball', 'ufo', 'wave', 'robot', 'spider', 'swing'];
   // Flieger gleiten an Blöcken oben und unten entlang
   const FLYERS = { ship: 1, ufo: 1, wave: 1, swing: 1 };
+  // Wind wirkt auf Flieger schwächer (sie sind leichter zu steuern), die Welle spürt ihn nicht
+  const WIND_K = { ship: 0.35, swing: 0.35, ufo: 0.5, wave: 0 };
   // Tempo-Portale: langsam, normal, schnell, sehr schnell
   const SPEEDS = { speed1: 0.8, speed2: 1, speed3: 1.3, speed4: 1.6 };
 
@@ -82,6 +86,12 @@
     'Z': 'twinPortal',
     'E': 'soloPortal',
     'Q': 'shot',
+    'A': 'windUp',
+    'V': 'windDown',
+    'a': 'blockA',
+    'e': 'blockB',
+    'w': 'orbSwitch',
+    'q': 'padSwitch',
   };
 
   const HAZARDS = { spike: 1, spikeDown: 1, mini: 1, saw: 1, shot: 1 };
@@ -101,7 +111,11 @@
   function hitbox(type, x, y) {
     if (FULL_PORTALS[type]) return [x + 0.1, 0, x + 0.9, C.ROOF];
     switch (type) {
-      case 'block': return [x, y, x + 1, y + 1];
+      case 'block':
+      case 'blockA':
+      case 'blockB':
+      case 'windUp':
+      case 'windDown': return [x, y, x + 1, y + 1];
       case 'spike': return [x + 0.3, y, x + 0.7, y + 0.55];
       case 'spikeDown': return [x + 0.3, y + 0.45, x + 0.7, y + 1];
       case 'mini': return [x + 0.3, y, x + 0.7, y + 0.3];
@@ -109,16 +123,30 @@
       case 'shot': return [x + 0.2, y + 0.2, x + 0.8, y + 0.8];
       case 'pad':
       case 'padPink':
+      case 'padSwitch':
       case 'padBlue': return [x + 0.05, y, x + 0.95, y + 0.3];
       case 'orb':
       case 'orbPink':
       case 'orbGreen':
       case 'orbBlack':
       case 'orbDash':
+      case 'orbSwitch':
       case 'gorb': return [x - 0.1, y - 0.1, x + 1.1, y + 1.1];
       case 'coin': return [x + 0.1, y + 0.1, x + 0.9, y + 0.9];
       default: return [x + 0.1, y - 1, x + 0.9, y + 2]; // Portale: 3 Kacheln hoch
     }
+  }
+
+  const BLOCKS = { block: 1, blockA: 1, blockB: 1, windUp: 1, windDown: 1 };
+  /** Gleichartige Nachbarn von Blöcken und Windfeldern merken (für schönere Umrisse beim Zeichnen). */
+  function markNeighbours(list) {
+    const at = new Set();
+    list.forEach((o) => { if (BLOCKS[o.type]) at.add(o.type + o.x + ',' + o.y); });
+    list.forEach((o) => {
+      if (!BLOCKS[o.type]) return;
+      const has = (x, y) => at.has(o.type + x + ',' + y);
+      o.n = { up: has(o.x, o.y + 1), down: has(o.x, o.y - 1), left: has(o.x - 1, o.y), right: has(o.x + 1, o.y) };
+    });
   }
 
   /**
@@ -159,16 +187,7 @@
     });
 
     // Nachbarn von Blöcken merken (für schönere Umrisse beim Zeichnen)
-    const blockAt = new Set(objects.filter((o) => o.type === 'block').map((o) => o.x + ',' + o.y));
-    objects.forEach((o) => {
-      if (o.type !== 'block') return;
-      o.n = {
-        up: blockAt.has(o.x + ',' + (o.y + 1)),
-        down: blockAt.has(o.x + ',' + (o.y - 1)),
-        left: blockAt.has((o.x - 1) + ',' + o.y),
-        right: blockAt.has((o.x + 1) + ',' + o.y),
-      };
-    });
+    markNeighbours(objects);
 
     const length = offset;
     const cols = [];
@@ -209,16 +228,10 @@
       }
     });
     fresh.sort((a, b) => a.x - b.x || a.y - b.y);
-    const blockAt = new Set(fresh.filter((o) => o.type === 'block').map((o) => o.x + ',' + o.y));
+    markNeighbours(fresh);
     fresh.forEach((o) => {
       o.id = level.objects.length;
       level.objects.push(o);
-      if (o.type === 'block') {
-        o.n = {
-          up: blockAt.has(o.x + ',' + (o.y + 1)), down: blockAt.has(o.x + ',' + (o.y - 1)),
-          left: blockAt.has((o.x - 1) + ',' + o.y), right: blockAt.has((o.x + 1) + ',' + o.y),
-        };
-      }
       if (o.type === 'teleIn') {
         const out = fresh.find((q) => q.type === 'teleOut' && q.x >= o.x);
         if (out) { o.dest = out.y; o.destX = out.x; }
@@ -246,6 +259,8 @@
       mode: 'cube',       // siehe MODES
       boost: 0,           // Roboter: verbleibende Schub-Zeit
       dash: 0,            // Sprint-Ring: verbleibende Zeit geradeaus
+      wind: 0,            // 1 = im Aufwind, -1 = im Fallwind
+      sw: 0,              // Wechsel-Blöcke: 0 = Farbe A fest, 1 = Farbe B fest
       size: 1,            // 1 = normal, 0.5 = Mini
       speed: 1,           // Tempo-Faktor (Tempo-Portale)
       onGround: true,
@@ -280,7 +295,7 @@
     const t = createState();
     t.isTwin = true;
     t.x = s.x; t.y = C.ROOF - s.size - s.y; t.vy = -s.vy; t.gs = -s.gs;
-    t.mode = s.mode; t.boost = s.boost; t.dash = s.dash; t.size = s.size; t.speed = s.speed;
+    t.mode = s.mode; t.boost = s.boost; t.dash = s.dash; t.sw = s.sw; t.size = s.size; t.speed = s.speed;
     t.onGround = s.onGround; t.prevHeld = s.prevHeld; t.buffer = 0; t.time = s.time;
     t.coins = s.coins;    // Münzen zählen gemeinsam
     return t;
@@ -290,6 +305,9 @@
     const e = 1e-6;
     return ax0 < b[2] - e && ax1 > b[0] + e && ay0 < b[3] - e && ay1 > b[1] + e;
   }
+
+  /** Ist das Objekt gerade ein fester Block? */
+  function solid(type, s) { return type === 'block' || (type === 'blockA' && !s.sw) || (type === 'blockB' && !!s.sw); }
 
   /**
    * Spinne: springt sofort an die nächste Fläche gegenüber (Unterseite eines
@@ -304,7 +322,7 @@
       const col = level.cols[c];
       for (let k = 0; k < col.length; k++) {
         const b = col[k].hb;
-        if (col[k].type !== 'block' || b[2] <= x0 || b[0] >= x1) continue;
+        if (!solid(col[k].type, s) || b[2] <= x0 || b[0] >= x1) continue;
         if (s.gs === 1 && b[1] >= s.y + z - e && b[1] < target) target = b[1];
         if (s.gs === -1 && b[3] <= s.y + e && b[3] > target) target = b[3];
       }
@@ -329,10 +347,13 @@
       // zweite Figur: gleiche Taste, gleicher Weg nach rechts, eigene Höhe und Schwerkraft
       w.events.length = 0;
       w.x = x0; w.speed = speed0;
+      const sw0 = s.sw;
+      w.sw = sw0;                // Wechsel-Blöcke schalten für beide
       moveBody(w, level, held, dt);
       if (w.dead) { s.dead = true; s.events.push('die'); return s; }
       // ein Tempo-Portal, das nur eine der beiden trifft, gilt für beide
       if (s.speed === speed0) s.speed = w.speed;
+      if (w.sw !== sw0) s.sw = w.sw;
     }
     if (!level.endless && s.x >= level.length) {
       s.won = true;
@@ -420,6 +441,11 @@
       if (s.vy > C.SHIP_MAX) s.vy = C.SHIP_MAX;
       if (s.vy < -C.SHIP_MAX) s.vy = -C.SHIP_MAX;
     }
+    if (s.wind && !(s.dash > 0)) {
+      // Wind aus dem letzten Schritt: beschleunigt bis WIND_MAX, bremst aber nichts Schnelleres ab
+      const k = WIND_K[mode] === undefined ? 1 : WIND_K[mode], v = s.vy * s.wind;
+      if (k && v < C.WIND_MAX) s.vy = s.wind * Math.min(C.WIND_MAX, v + C.WIND * k * dt);
+    }
     s.y += s.vy * dt;
     s.onGround = false;
 
@@ -434,7 +460,7 @@
       const col = level.cols[c];
       for (let k = 0; k < col.length; k++) {
         const o = col[k];
-        if (o.type !== 'block' || seen.indexOf(o) !== -1) continue;
+        if (!solid(o.type, s) || seen.indexOf(o) !== -1) continue;
         seen.push(o);
         const b = o.hb;
         if (!overlap(s.x, s.y, s.x + z, s.y + z, b)) continue;
@@ -469,13 +495,14 @@
     }
 
     // Alles andere
+    let wind = 0;
     const hx0 = s.x + C.HAZ * z, hy0 = s.y + C.HAZ * z, hx1 = s.x + z - C.HAZ * z, hy1 = s.y + z - C.HAZ * z;
     for (let c = c0; c <= c1; c++) {
       const col = level.cols[c];
       for (let k = 0; k < col.length; k++) {
         const o = col[k];
         const t = o.type;
-        if (t === 'block') continue;
+        if (t === 'block' || t === 'blockA' || t === 'blockB') continue;
         if (HAZARDS[t]) {
           if (overlap(hx0, hy0, hx1, hy1, o.hb)) {
             s.dead = true;
@@ -487,6 +514,14 @@
         if (!overlap(s.x, s.y, s.x + z, s.y + z, o.hb)) continue;
         if (t === 'coin') {
           if (!s.coins.has(o.id)) { s.coins.add(o.id); s.events.push('coin'); }
+        } else if (t === 'windUp' || t === 'windDown') {
+          wind = t === 'windUp' ? 1 : -1;
+        } else if (t === 'padSwitch') {
+          if (!s.used.has(o.id)) {
+            s.used.add(o.id);
+            s.sw = s.sw ? 0 : 1;
+            s.events.push('switch');
+          }
         } else if (t === 'padBlue') {
           if (!s.used.has(o.id)) {
             s.used.add(o.id);
@@ -511,7 +546,7 @@
             s.dash = 0;
             s.events.push('pad');
           }
-        } else if (t === 'orb' || t === 'orbPink' || t === 'gorb' || t === 'orbGreen' || t === 'orbBlack' || t === 'orbDash') {
+        } else if (t === 'orb' || t === 'orbPink' || t === 'gorb' || t === 'orbGreen' || t === 'orbBlack' || t === 'orbDash' || t === 'orbSwitch') {
           if (!s.used.has(o.id) && s.buffer > 0) {
             s.used.add(o.id);
             s.buffer = 0;
@@ -521,6 +556,10 @@
               s.dash = C.DASH_T;
               s.vy = 0;
               s.boost = 0;
+            } else if (t === 'orbSwitch') {
+              s.sw = s.sw ? 0 : 1;
+              s.vy = s.gs * C.ORB_V * (air ? 0.6 : 1);
+              s.events.push('switch');
             } else if (t === 'orb' || t === 'orbPink') {
               s.vy = s.gs * C.ORB_V * (air ? 0.6 : 1) * (t === 'orbPink' ? C.PINK : 1);
             } else if (t === 'orbGreen') {
@@ -564,6 +603,7 @@
       }
     }
 
+    s.wind = wind;
     return s;
   }
 
@@ -603,12 +643,12 @@
    *   glitch: Bildstörung (power, dur)   blur: Zoom-Unschärfe (power, dur)
    *   camera: Kamera hoch/runter (y −3…3 Kacheln, dur s)
    *   area: Einflug der Objekte ab hier (style 0 aus, 1 von unten, 2 von oben, 3 Zoom, 4 Drehen, 5 Einblenden)
-   *   bg: Hintergrund (style 0–8) und Boden (ground 0–4)
-   *   particles: Umgebung (kind 0 aus, 1 Funken, 2 Schnee, 3 Blasen, 4 Glühwürmchen)
+   *   bg: Hintergrund (style 0–10) und Boden (ground 0–6)
+   *   particles: Umgebung (kind 0 aus, 1 Funken, 2 Schnee, 3 Blasen, 4 Glühwürmchen, 5 Glut, 6 Daten)
    *   boss: Boss fliegt mit (kind 0 weg, 1–3 Art; hp Lebenspunkte, 0 = er zerspringt)
    */
   const FX = {
-    color: { theme: [0, 61, 0, true], fade: [0, 3, 1] },
+    color: { theme: [0, 86, 0, true], fade: [0, 3, 1] },
     shake: { power: [1, 3, 2, true], dur: [0.1, 2, 0.6] },
     flash: { color: [0, 5, 0, true], dur: [0.1, 1.5, 0.5] },
     pulse: { power: [1, 3, 2, true], dur: [0.5, 10, 4] },
@@ -622,8 +662,8 @@
     blur: { power: [1, 3, 2, true], dur: [0.1, 3, 0.8] },
     camera: { y: [-3, 3, 1], dur: [0, 3, 1] },
     area: { style: [0, 5, 1, true] },
-    bg: { style: [0, 8, 1, true], ground: [0, 4, 0, true] },
-    particles: { kind: [0, 4, 1, true] },
+    bg: { style: [0, 10, 1, true], ground: [0, 6, 0, true] },
+    particles: { kind: [0, 6, 1, true] },
     boss: { kind: [0, 3, 1, true], hp: [0, 9, 3, true] },
   };
   const MAX_EXTRAS = 200;
@@ -656,7 +696,7 @@
     return out.sort((a, b) => a.x - b.x || a.y - b.y);
   }
 
-  const Engine = { C, MODES, FLYERS, MODE_PORTALS, FULL_PORTALS, parseLevel, extendLevel, endlessLevel, createState, cloneState, step, runReplay, CHAR_TYPES, SPEEDS, FX, fxDefaults, cleanExtras, MAX_EXTRAS };
+  const Engine = { C, MODES, FLYERS, MODE_PORTALS, FULL_PORTALS, solid, parseLevel, extendLevel, endlessLevel, createState, cloneState, step, runReplay, CHAR_TYPES, SPEEDS, FX, fxDefaults, cleanExtras, MAX_EXTRAS };
   if (typeof module !== 'undefined' && module.exports) module.exports = Engine;
   else root.Engine = Engine;
 })(this);
