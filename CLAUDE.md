@@ -39,6 +39,15 @@
   `def.look`, Effekt-Drehbuch im Takt `autoFx2` in `js/levels.js`. Fortschritt zurücksetzen nur über
   einen neuen Schlüssel `SAVE_KEY` (`neonhop.save.vN`) in `js/game.js`, nie über Felder im alten
   Stand (alte Versionen schreiben sie ohne das Feld zurück, Toki synchronisiert das).
+- Neue Fortschritts-Felder gehören in `neonhop.stats.v1` (`stats` in `js/game.js`), nicht in den
+  Spielstand v2: alte Versionen schreiben unbekannte Felder sonst weg. Erfolge, Spuren und
+  Todes-Effekte: `js/collect.js`. Landschaften und Bosse (nur Zeichnung): `js/scenery.js`.
+- Welt 5 in `js/world5.js`. Doppel-Portal = `s.twin` (zweiter Körper im selben `step`), Sprint-Ring =
+  `s.dash`. Nach Änderungen an der Physik: `node tools/compare-engine.js <alte engine.js>`.
+- Browser-Tests: `node tools/browser/run.js [gruppe …]` (Spiel, echter Server, Toki-Nachbau), vor jedem
+  Push laufen lassen. Jeder Push geht sofort live; Render startet nur bei Server-Dateien neu
+  (`buildFilter` in `render.yaml`; neue vom Server benutzte `js/`-Dateien dort eintragen).
+- Infinity-Generator hat Versionen: bestehende Muster/Stufen nie ändern, neue `VERSION` anlegen.
 - Infinity: Bausteine in `js/kit.js`, Generator `js/infinite.js` (eigener Zufall aus dem Seed,
   deterministisch), `Engine.extendLevel`; Rangliste `server/infinity.js`. Nach Änderungen an
   Mustern: `node tools/verify-infinite.js`. Toki-Score = bester Infinity-Lauf.

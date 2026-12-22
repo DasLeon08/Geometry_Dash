@@ -1,26 +1,26 @@
 {
   "title": "Neon Hop",
   "slug": "neon-hop",
-  "description": "A rhythm runner full of neon. Your cube runs by itself: jump at the right moment and master 8 abilities: cube, rocket, ball, UFO, wave, robot, spider and swing. 62 levels in five worlds, including a winter world with a boss fight, with show-style effects synced to the music, 3 coins per level and unlockable designs. Infinity mode: an endless, always new course that gets harder and harder, with a daily and all-time leaderboard. Build your own levels in the editor and publish them once you have beaten them. Race up to 3 friends with a 5-character room code.",
-  "description_de": "Ein Rhythmus-Runner voller Neon. Dein Würfel läuft von selbst: Spring im richtigen Moment und meistere 8 Fähigkeiten: Würfel, Rakete, Kugel, Ufo, Welle, Roboter, Spinne und Schaukel. 62 Level in fünf Welten, darunter eine Winter-Welt mit Boss-Kampf, mit Show-Effekten im Takt der Musik, 3 Münzen pro Level und freischaltbaren Designs. Infinity-Modus: eine endlose, immer neue Strecke, die immer schwerer wird, mit Tages- und Allzeit-Rangliste. Bau eigene Level im Editor und veröffentliche sie, sobald du sie geschafft hast. Mit bis zu 3 Freunden um die Wette per 5-stelligem Raumcode.",
+  "description": "A rhythm runner full of neon. Your cube runs by itself: jump at the right moment and master 8 abilities, from rocket to spider. 62 levels in five worlds with show-style effects synced to the music, including a winter world with a boss fight. Infinity mode with leaderboards and a daily course that is the same for everyone. 33 achievements unlock trails, effects and faces. Build your own levels in the editor and publish them once you have beaten them. Race up to 3 friends with a 5-character room code.",
+  "description_de": "Ein Rhythmus-Runner voller Neon. Dein Würfel läuft von selbst: Spring im richtigen Moment und meistere 8 Fähigkeiten, von der Rakete bis zur Spinne. 62 Level in fünf Welten mit Show-Effekten im Takt der Musik, darunter eine Winter-Welt mit Boss-Kampf. Infinity-Modus mit Ranglisten und jeden Tag eine Tages-Strecke, für alle gleich. 33 Erfolge schalten Spuren, Effekte und Gesichter frei. Bau eigene Level und veröffentliche sie. Mit bis zu 3 Freunden um die Wette per 5-stelligem Raumcode.",
   "controls": "Space / Up / W, click or tap: jump or use the ability (hold: rocket flies up, wave goes up, robot jumps higher; tap: ball and spider flip, UFO hops, swing turns). Esc: pause. R: restart. Practice: Z place checkpoint, X remove it. Menu: scroll with swipe, mouse wheel or arrow keys.",
   "category": "other",
   "engine": "HTML/JavaScript (Canvas, Web Audio)",
-  "version": "4.0",
-  "update_title": "Winter-Welt mit 12 neuen Leveln und dem ersten Boss",
+  "version": "4.1",
+  "update_title": "Winter-Welt mit Boss, Tages-Strecke und Erfolge",
   "notes": [
-    "Welt 5 „Frostnacht“: 12 neue Level mit Schnee, Nordlicht und Lichterketten",
-    "Boss-Kampf: Besiege den Frostkönig in Level 62",
-    "Neu: Sprint-Ring (halten und geradeaus fliegen) und Doppel-Portal (zwei Figuren, eine Taste)",
-    "Infinity-Bestwerte und Rangliste werden jetzt zuverlässig gespeichert",
-    "Name für die Rangliste direkt nach dem Lauf eingeben"
+    "Welt 5 „Frostnacht“: 12 neue Level und der Boss Frostkönig",
+    "Sprint-Ring (halten = geradeaus) und Doppel-Portal (zwei Figuren, eine Taste)",
+    "Tages-Strecke mit eigener Rangliste und Infinity-Rennen mit Freunden",
+    "33 Erfolge, 8 Spuren, 6 Todes-Effekte und neue Gesichter",
+    "Bestwerte zuverlässig gespeichert, flüssiger auf dem Handy"
   ],
   "cover_image": "assets/promo/Neon-Hop-Titelbild.png",
   "screenshots": [
     "assets/promo/Screenshot-1-Menue.png",
-    "assets/promo/Screenshot-2-Sprung.png",
-    "assets/promo/Screenshot-3-Rakete.png",
-    "assets/promo/Screenshot-4-Schwerkraft.png"
+    "assets/promo/Screenshot-2-Boss.png",
+    "assets/promo/Screenshot-3-Doppel.png",
+    "assets/promo/Screenshot-4-Rakete.png"
   ],
   "multiplayer": true,
   "max_players": 4,

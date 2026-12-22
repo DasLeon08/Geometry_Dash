@@ -4,6 +4,7 @@
  *
  *   node tools/browser/shots.js ordner 51:30 62:20,45,70      # Level:Prozent[,Prozent…]
  *   W=1280 H=720 SCALE=2 node tools/browser/shots.js ordner 53:40
+ *   LOOK='{"color":2,"icon":16,"trail":2}' …   # anderes Design, Anzeige wie im normalen Spiel
  */
 'use strict';
 const fs = require('fs');
@@ -40,12 +41,15 @@ if (require.main !== module) return;
   await Promise.all([0, 1, 2].map(async () => {
     const ctx = await env.device({ viewport: { width: Number(process.env.W || 960), height: Number(process.env.H || 540) }, deviceScaleFactor: Number(process.env.SCALE || 1) });
     const page = await env.open(ctx);
+    const look = process.env.LOOK ? JSON.parse(process.env.LOOK) : null;
+    if (look) await page.evaluate((l) => { NeonHop.save.color = l.color || 0; NeonHop.save.icon = l.icon || 0; NeonHop.stats.trail = l.trail || 0; }, look);
     while (queue.length) {
       const job = queue.shift();
       const rep = solve(LEVELS[job.i]);
       for (const p of job.pcts) {
         await seek(page, job.i, rep, p);
-        await page.evaluate(() => { document.getElementById('hud').classList.add('hidden'); document.getElementById('practiceBar').classList.add('hidden'); });
+        if (look) await page.evaluate(() => { NeonHop.game.practice = false; NeonHop.game.attempts = 3; });
+        await page.evaluate(() => { document.getElementById('hud').classList.add('hidden'); document.getElementById('practiceBar').classList.add('hidden'); document.getElementById('toast').classList.add('hidden'); });
         await page.screenshot({ path: path.join(out, String(job.i + 1).padStart(2, '0') + '-' + p + '.png') });
       }
     }

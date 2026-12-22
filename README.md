@@ -8,7 +8,7 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 
 ## Features
 
-- 50 Level in vier Welten, jede von Leicht bis Extrem (Tabs „Welt 1–4“ im Menü):
+- 62 Level in fünf Welten, jede von Leicht bis Extrem (Tabs im Menü):
   - Welt 1: *Erster Sprung*, *Sonnenpfad*, *Kristallhöhle*, *Erster Flug*, *Neon-Himmel*,
     *Tiefsee*, *Vulkan*, *Polarlicht*, *Turbo-Tunnel*, *Umkehr*, *Schattenwerk*,
     *Sternenstaub*, *Glitch*, *Nachtschicht*, *Neon-Kern*
@@ -19,14 +19,22 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
     *Lichtjahr*, *Schwerelos*, *Donnerhall*, *Supernova*
   - Welt 4: *Nordlicht*, *Zeitsprung*, *Polarwirbel*, *Leuchtfeuer*, *Fraktal*, *Hyperraum*,
     *Sturmflut*, *Quantensprung*, *Ereignishorizont*, *Neon-Ewigkeit*
+  - Welt 5 „Frostnacht“ (Winter, Sprint-Ring, Doppel-Portal, Boss): *Erster Schnee*, *Rodelbahn*,
+    *Zwillingssterne*, *Eiszapfenwald*, *Laternenweg*, *Schneekugel*, *Lawine*, *Zuckerstange*,
+    *Spiegeleis*, *Raunacht*, *Nordwind*, *Frostkönig*
 - **Infinity-Modus**: eine endlose, jedes Mal neue Strecke, die alle 300 Kacheln schwerer
-  wird; Rangliste „Heute“ und „Allzeit“ auf dem eigenen Server, Bestwert auch auf Toki
+  wird (8 Stufen); Rangliste „Heute“ und „Allzeit“ auf dem eigenen Server, Bestwert auch auf Toki
+- **Tages-Strecke**: jeden Tag eine neue endlose Strecke, für alle gleich, mit eigener Rangliste
+  und Serie („5 Tage in Folge“)
+- **Boss**: Der Frostkönig fliegt mit und schiesst; pro Runde verliert er ein Leben
+- **33 Erfolge** mit Fortschritt, die Spuren, Todes-Effekte, Gesichter und Farben freischalten
 - Optik im Stil grosser Showcase-Level: Objekte fliegen ins Bild, wechselnde Hintergründe
-  (Quadrate, Ringe, Dreiecke, Gitter, Waben, Tunnel) mit Silhouetten-Ebene, Boden-Stile,
+  (Quadrate, Ringe, Dreiecke, Gitter, Waben, Tunnel, Nordlicht, Berge, Stadt) mit Silhouetten-Ebene, Boden-Stile,
   Schockwellen, Farbversatz, Glitch, Unschärfe, Kamera-Fahrten, Partikel – in allen Leveln
   im Takt der Musik (Intro, Drop, Break, zweiter Drop)
 - 8 Spielmodi: Würfel, Rakete, Kugel, Ufo, Welle, Roboter, Spinne, Schaukel
   (Modus-Portale wirken über die ganze Höhe, man kann sie nicht umfliegen)
+- Sprint-Ring (halten = geradeaus fliegen) und Doppel-Portal (zwei Figuren, eine Taste)
 - Sprungfelder (gelb, rosa, blau), Ringe (gelb, rosa, blau, grün, schwarz),
   Schwerkraft-, Tempo- (4 Stufen), Mini- und Teleport-Portale, Sägeblätter
 - 3 Münzen pro Level, Bestwerte in % (Normal und Übung)
@@ -35,20 +43,21 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
   Intro, Drop, Break und zweitem Drop, Stereo-Echo, Hall und „pumpendem“ Bass;
   schwerere Level klingen energiegeladener, dazu eine ruhige Menü-Musik
 - Scroll-Menü: Level per Wischen, Mausrad, Ziehen oder Pfeiltasten durchblättern
-- Mehrspieler-Rennen für bis zu 4 Spieler mit Raumcode (siehe unten)
-- Level-Editor: eigene Level bauen, testen und – wenn man sie geschafft hat – online
+- Mehrspieler-Rennen für bis zu 4 Spieler mit Raumcode, auch als Infinity-Rennen (siehe unten)
+- Level-Editor mit 21 fertigen Bausteinen: eigene Level bauen, testen und – wenn man sie geschafft hat – online
   veröffentlichen; Online-Level anderer Spieler entdecken, spielen, liken und melden
-- Designs: 16 Würfel-Gesichter und 12 Farben; die meisten schaltet man mit Münzen und
-  geschafften Leveln frei (Knopf „Designs“ im Menü). Das Gesicht sieht man in jedem
+- Designs: 24 Würfel-Gesichter, 18 Farben, 8 Spuren und 6 Todes-Effekte; die meisten schaltet
+  man mit Münzen, geschafften Leveln und Erfolgen frei (Knopf „Designs“ im Menü). Das Gesicht sieht man in jedem
   Modus, auch bei den Mitspielern
 - Effekt-Trigger (auch im Editor): Farbwechsel, Blitz, Wackeln, Puls, Zoom, Neigen, Spiegeln,
-  Dunkel, Schockwelle, Farbversatz, Glitch, Unschärfe, Kamera, Einflug, Hintergrund, Partikel
+  Dunkel, Schockwelle, Farbversatz, Glitch, Unschärfe, Kamera, Einflug, Hintergrund, Partikel, Boss
 - Grafik-Effekte: Sterne und Formen im Hintergrund (Parallax, pulsieren im Takt), leuchtende
   Spur, Staub beim Landen, Schockwellen an Ringen/Sprungfeldern/Portalen, glitzernde Münzen,
   Würfel zerspringt beim Tod, Konfetti und kurze Zeitlupe im Ziel. Im Menü umschaltbar auf
   **Effekte: reduziert** (weniger Teilchen, Blitze und Wackeln – für ältere Handys und
   lichtempfindliche Spieler)
-- Läuft auf PC (Tastatur/Maus) und Handy/Tablet (Touch, Querformat)
+- Läuft auf PC (Tastatur/Maus) und Handy/Tablet (Touch, Querformat); auf langsamen Geräten senkt
+  das Spiel von selbst die Grafik-Qualität
 - Fortschritt wird lokal im Browser gespeichert (`localStorage`)
 - Keine Abhängigkeiten, kein Build-Schritt – reines HTML/CSS/JavaScript
 - Arcade-Look mit der Schrift *Fredoka* (liegt in `assets/fonts/`, SIL Open Font License)
@@ -109,7 +118,7 @@ Bilder für die Toki-Spielseite liegen in `assets/promo/`:
 | --- | --- |
 | `Neon-Hop-Titelbild.png` | Titelbild (Pixel-Art, 4:3, 1280×960) |
 | `Neon-Hop-Banner.png` | Banner für die Startseite (2:1, 1600×800) |
-| `Screenshot-1…4-*.png` | Screenshots unter dem Spiel (1280×720) |
+| `Screenshot-1…4-*.png` | Screenshots unter dem Spiel (1280×720, mit `tools/browser/shots.js` gemacht) |
 
 Titelbild und Banner werden mit `python3 tools/promo/titelbild.py <ordner>` bzw.
 `python3 tools/promo/banner.py <ordner>` erzeugt (benötigt Pillow). Als
@@ -124,18 +133,28 @@ Das Spiel funktioniert auch in einem `<iframe>`:
 
 ## Toki-Bestenliste und Infinity-Rangliste
 
-Das Spiel meldet `toki.score(punkte)` mit dem **besten Infinity-Lauf** (Distanz in Kacheln),
-sobald ein neuer Bestwert erreicht ist. Die Level zählen nicht mehr für die Toki-Bestenliste.
+Das Spiel meldet `toki.score(punkte)` nach jedem Infinity-Lauf mit dem **besten Infinity-Lauf**
+(Distanz in Kacheln). Die Level und die Tages-Strecke zählen nicht mehr für die Toki-Bestenliste.
 
 Dazu gibt es eine eigene Rangliste auf dem Server (Pokal im Menü oder „Rangliste“ nach einem
 Lauf), mit „Heute“ (neuer Tag um Mitternacht UTC) und „Allzeit“, Top 50 und eigenem Rang:
 
 - Vor dem Lauf holt das Spiel beim Server einen Seed und eine Lauf-ID
-  (`POST /api/infinity/start`). Ohne Server läuft Infinity trotzdem, zählt aber nur lokal.
+  (`POST /api/infinity/start`). Die Lauf-ID ist vom Server signiert (Schlüssel aus `ADMIN_TOKEN`)
+  und bleibt darum auch nach einem Neustart gültig. Schläft der Server noch, leitet das Spiel den
+  Seed selbst aus Spieler-Schlüssel, Zeit und Zufall ab; der Server rechnet das nach.
 - Nach dem Tod schickt es die Tastendrücke (`POST /api/infinity/submit`). Der Server spielt
   den Lauf mit `js/infinite.js` nach und bestimmt die Distanz selbst; jede Lauf-ID zählt
   einmal und verfällt nach 2 Stunden. Pro Spieler (geheimer Schlüssel im Browser, der Server
-  speichert nur einen Hash) zählt der beste Lauf. Namen werden gefiltert.
+  speichert nur einen Hash) zählt der beste Lauf. Namen werden gefiltert; ändern kann man den
+  Namen direkt im Ergebnis-Fenster.
+- **Selbstheilung:** Das Spiel merkt sich den besten Lauf samt Tastendrücken (`neonhop.inf.v1`) und
+  reicht ihn nach, wenn der Server ihn nicht kennt (z.B. nach einem Neustart ohne Datenbank).
+- **Tages-Strecke:** Der Seed steht im Datum (`Infinite.daySeed`), die Liste beginnt um Mitternacht
+  UTC neu. Derselbe Lauf kann nicht von einem anderen Spieler nochmal eingetragen werden.
+- **Generator-Versionen:** Läufe tragen die Version des Generators. Muster und Stufen einer
+  Version nie ändern, sondern `VERSION` in `js/infinite.js` erhöhen; `tools/verify-infinite.js`
+  prüft das mit Prüfsummen.
 - Unter `/admin` lassen sich Einträge entfernen.
 
 **Fortschritt zurückgesetzt:** Wegen der umgebauten Level beginnen Bestwerte, Münzen und
@@ -169,6 +188,10 @@ Toki-Anbindung (Toki-Skript v6 im `<head>`):
   - **Alle spielen weiter** (Standard): Wer im Ziel ist, bekommt seinen Platz und kann
     weiterspielen oder in die Lobby gehen. Für die anderen läuft das Rennen weiter.
   - **Rennen endet**: Beim ersten Zieleinlauf geht es für alle mit der Rangliste in die Lobby.
+- **Infinity-Rennen** (links vor Level 1): alle auf derselben endlosen Strecke, ein Leben. Wer raus
+  ist, schaut dem Weitesten zu; am Ende zählt die Distanz.
+- Auf den Level-Namen tippen springt zur nächsten Welt. Haben Host und Gast verschiedene
+  Spielversionen, erscheint ein Hinweis zum Neuladen.
 
 ### Mehrspieler-Server
 
@@ -224,6 +247,10 @@ Im Menü auf **Bauen** tippen. Unter **Meine Level** baut man bis zu 20 eigene L
   Effekt öffnet seine Einstellungen. Sie lösen aus, sobald die Spielfigur ihre Spalte erreicht
   (gestrichelte Linie), sind im Spiel unsichtbar und ändern die Physik nicht – ein geschafftes
   Level bleibt deshalb geschafft, wenn man nur Effekte ändert.
+- **Bausteine** fügt fertige Stücke (Treppen, Ringketten, Tunnel, Doppel-Strecken …) ab der
+  aktuellen Stelle ein; der Rest rückt nach hinten.
+- **Boss:** Boss-Effekt setzen (Art, Leben) und Geschosse als Objekte verteilen. Weitere
+  Boss-Effekte mit weniger Leben ziehen ihm eins ab, bei 0 zerspringt er.
 - **Testen** spielt von Anfang an, **Ab hier** ab der aktuellen Stelle (zählt nicht).
 - **Veröffentlichen** geht erst, wenn man das Level im Test von Anfang an bis ins Ziel
   geschafft hat (mindestens 5 Objekte, 30 Spalten). Jede Änderung setzt das zurück.
@@ -236,7 +263,8 @@ Im Menü auf **Bauen** tippen. Unter **Meine Level** baut man bis zu 20 eigene L
 ### Datenbank einrichten (kostenlos, einmalig)
 
 Ohne Datenbank speichert der Server Online-Level nur im Arbeitsspeicher – sie sind nach
-jedem Neustart weg (die Gesundheitsseite `/health` zeigt das an).
+jedem Neustart weg, und der Gratis-Server startet nach jeder Pause neu (`/health` und `/admin`
+zeigen das an). „Meine Level“ merkt das und bietet an, sie wieder zu veröffentlichen.
 
 1. Auf [neon.tech](https://neon.tech) ein kostenloses Konto anlegen und ein Projekt erstellen.
 2. Unter **Connection string** die Adresse kopieren (beginnt mit `postgresql://`).
@@ -252,12 +280,12 @@ Infinity-Rangliste (Allzeit, Top 100); einzelne Einträge kannst du entfernen.
 
 ## Level bearbeiten
 
-Die Level stehen in [`js/levels.js`](js/levels.js), entweder als Text-Karten
+Die Level stehen in [`js/levels.js`](js/levels.js) (Welt 5 in [`js/world5.js`](js/world5.js)), entweder als Text-Karten
 (`#` Block, `^` Stachel, `o` Ring, `S` Raketen-Portal …, die Legende steht oben
 in der Datei) oder zusammengesetzt aus Bausteinen wie `pillars`, `stairs`,
 `padTower`, `orbChain`, `ship`, `grav` und `blue`, für Welt 2 `flyer` (Rakete, Ufo,
 Welle, Schaukel), `roller` (Kugel, Spinne), `robot`, `tele`, `greens`, `saws` und
-`gate`. Effekte setzt man mit `fx('color', { theme: 3 })` zwischen die Abschnitte;
+`gate`, für Welt 5 `dashOver`, `dashChain` und `dual`. Effekte setzt man mit `fx('color', { theme: 3 })` zwischen die Abschnitte;
 Level ohne eigene Effekte bekommen sie automatisch aus ihrem Aufbau (`autoFx`).
 Die Reihenfolge im Menü legt die Liste `ORDER` am Ende der Datei fest; neue Level
 kommen ans Ende, weil Farb-Trigger und Editor-Entwürfe die Nummern der Level benutzen. Nach jeder Änderung prüfen, ob das Level noch schaffbar ist:
@@ -274,6 +302,21 @@ Das Skript probiert per Breitensuche alle Eingabefolgen durch (mit höchstens
 Stelle, an der kein Weg mehr weiterführt. Es prüft auch, ob alle Münzen
 erreichbar sind.
 
+`node tools/compare-engine.js <alte engine.js>` vergleicht nach Änderungen an der Physik jeden
+Schritt mit einer älteren Version: gespeicherte Läufe müssen gleich bleiben.
+
+## Browser-Tests
+
+```bash
+node tools/browser/run.js            # alle Gruppen, oder z.B. nur: infinity toki
+```
+
+Startet das Spiel, den echten Server und einen Toki-Nachbau und prüft Ablauf, Spielstand,
+Bestenliste, Rangliste (auch mit Neustart des Servers), Tages-Strecke, Online-Level, Editor,
+Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und einmal
+`npm ci` in `server/`. `tools/browser/shots.js` macht Bilder aus Läufen des Lösers,
+`tools/browser/perf.js` misst das Tempo.
+
 ## Aufbau
 
 | Datei | Inhalt |
@@ -281,8 +324,11 @@ erreichbar sind.
 | `js/engine.js` | Physik und Kollisionen (läuft auch in Node) |
 | `js/kit.js` | Bausteine für Level-Abschnitte (Level und Infinity) |
 | `js/levels.js` | Level-Daten und Effekt-Drehbuch (`autoFx2`) |
+| `js/world5.js` | Welt 5 „Frostnacht“ |
 | `js/infinite.js` | Infinity-Generator (Seed → endlose Strecke) und Nachspielen |
 | `js/audio.js` | Musik-Sequenzer und Soundeffekte |
+| `js/scenery.js` | Landschaften (Nordlicht, Berge, Stadt, Schnee) und Bosse |
+| `js/collect.js` | Erfolge, Spuren, Todes-Effekte, neue Gesichter |
 | `js/game.js` | Grafik, Eingabe, Menüs, Speicherstand, Mehrspieler-Lobby und Rennen |
 | `js/multiplayer.js` | Verbindung zum Mehrspieler-Server |
 | `js/config.js` | Einstellungen (Adresse des Mehrspieler-Servers) |
@@ -295,6 +341,7 @@ erreichbar sind.
 | `server/filter.js` | Filter für Namen |
 | `tools/verify-levels.js` | Prüft, ob alle Level schaffbar sind |
 | `tools/verify-infinite.js` | Prüft alle Infinity-Muster und viele Seeds |
+| `tools/browser/` | Browser-Tests, Bildschirmfotos, Tempo-Messung |
 
 ## Hinweis
 
