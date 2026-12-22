@@ -68,7 +68,7 @@ async function suite(label, store) {
 
   // Lauf holen und ohne Eingabe abgeben
   let r = await request(port, 'POST', '/api/infinity/start', {}, fresh());
-  ok(r.status === 200 && /^[a-f0-9]{18}$/.test(r.json.run) && Number.isInteger(r.json.seed), 'Start liefert Lauf und Seed');
+  ok(r.status === 200 && /^i1\.[a-z0-9.]+$/.test(r.json.run) && Number.isInteger(r.json.seed) && r.json.v === 1, 'Start ohne Angaben (alte Spielversion) liefert Lauf und Seed für Generator 1');
   const runA = r.json;
   const none = infinite.runReplay(runA.seed, { h0: false, t: [] });
   r = await request(port, 'POST', '/api/infinity/submit', { run: runA.run, replay: { h0: false, t: [] }, name: 'Anna', playerKey: KEY_A, distance: 99999 }, fresh());
@@ -124,7 +124,30 @@ async function suite(label, store) {
   r = await request(port, 'POST', '/api/infinity/start', {}, Object.assign({ origin: 'https://toki.example' }, fresh()));
   ok(r.status === 200, 'Toki darf');
 
+  // Lauf-ID: gefälscht, fremder Spieler
+  r = await request(port, 'POST', '/api/infinity/start', { v: 99, player: KEY_B }, fresh());
+  const runD = r.json;
+  ok(r.json.v === infinite.VERSION && r.json.best === Math.max(best.distance, 0), 'Start kennt den Bestwert des Spielers und gibt die neuste Version');
+  const seedPart = runD.run.split('.');
+  seedPart[1] = '1';
+  r = await request(port, 'POST', '/api/infinity/submit', { run: seedPart.join('.'), replay: { h0: false, t: [] }, name: 'Ben', playerKey: KEY_B }, fresh());
+  ok(r.status === 409, 'Lauf mit gefälschtem Seed wird abgelehnt');
+  r = await request(port, 'POST', '/api/infinity/submit', { run: runD.run, replay: { h0: false, t: [] }, name: 'Anna', playerKey: KEY_A }, fresh());
+  ok(r.status === 409, 'Lauf eines anderen Spielers wird abgelehnt');
+
+  // Name ändern
+  r = await request(port, 'POST', '/api/infinity/name', { playerKey: KEY_B, name: '  Ben  2 ' }, fresh());
+  ok(r.status === 200 && r.json.name === 'Ben 2', 'Name ändern');
+  r = await request(port, 'GET', '/api/infinity/top?range=day', undefined, fresh());
+  ok(r.json.items.some((x) => x.name === 'Ben 2') && !r.json.items.some((x) => x.name === 'Benjamin'), 'neuer Name steht in der Rangliste');
+  r = await request(port, 'POST', '/api/infinity/name', { playerKey: KEY_B, name: 'fuck' }, fresh());
+  ok(r.status === 400 && r.json.error === 'name', 'Schimpfwort beim Umbenennen abgelehnt');
+  r = await request(port, 'POST', '/api/infinity/name', { name: 'Ohne' }, fresh());
+  ok(r.status === 400, 'Umbenennen ohne Schlüssel abgelehnt');
+
   // Verwaltung
+  r = await request(port, 'GET', '/api/admin/status', undefined, Object.assign({ 'x-admin-token': 'admin-geheim-123' }, fresh()));
+  ok(r.status === 200 && r.json.store === store.kind, 'Verwaltung sieht, ob eine Datenbank verbunden ist (' + (r.json && r.json.store) + ')');
   r = await request(port, 'GET', '/api/admin/infinity', undefined, fresh());
   ok(r.status === 403, 'Verwaltung ohne Token gesperrt');
   r = await request(port, 'GET', '/api/admin/infinity', undefined, Object.assign({ 'x-admin-token': 'admin-geheim-123' }, fresh()));
@@ -145,12 +168,76 @@ async function suite(label, store) {
   await suite('Postgres (pg-mem)', new PgStore(new Pool()));
 
   // Läufe verfallen nach 2 Stunden
-  let t = 1000000;
-  const api = createInfinityApi({ store: new MemoryStore(), infinite, log: () => {}, now: () => t });
-  const s = api.start().body;
-  t += 3 * 60 * 60 * 1000;
-  const r = await api.submit({ run: s.run, replay: { h0: false, t: [] }, name: 'Zu spät', playerKey: KEY_A });
-  ok(r.status === 409, 'abgelaufener Lauf wird abgelehnt');
+  let t = Date.parse('2026-12-22T10:00:00Z');
+  const HOUR = 60 * 60 * 1000;
+  const make = (store, secret) => createInfinityApi({ store, infinite, log: () => {}, now: () => t, secret });
+  const none = { h0: false, t: [] };
+  {
+    const api = make(new MemoryStore(), 'geheim');
+    const s = (await api.start()).body;
+    t += 3 * HOUR;
+    let r = await api.submit({ run: s.run, replay: none, name: 'Zu spät', playerKey: KEY_A });
+    ok(r.status === 409, 'abgelaufener Lauf wird abgelehnt');
+    r = await api.submit({ run: s.run, replay: none, name: 'Zu spät', playerKey: KEY_A, late: true });
+    ok(r.status === 409, 'Nachreichen geht nur mit einem Lauf, der auf den Spieler ausgestellt ist');
+  }
+  {
+    // Server schlief beim Start: das Spiel hat den Seed selbst abgeleitet
+    const api = make(new MemoryStore(), 'geheim');
+    const run = 'o1.' + Math.floor(t / 1000).toString(36) + '.zufall1234';
+    const mine = infinite.runReplay(infinite.seedFor(KEY_A + ':' + run), none);
+    let r = await api.submit({ run, replay: none, name: 'Anna', playerKey: KEY_A });
+    ok(r.status === 200 && r.body.distance === mine.distance && r.body.rankDay === 1, 'Lauf ohne Server-Start zählt (' + mine.distance + ' m)');
+    r = await api.submit({ run, replay: none, name: 'Anna', playerKey: KEY_A });
+    ok(r.status === 409, 'auch er zählt nur einmal');
+    const theirs = infinite.runReplay(infinite.seedFor(KEY_B + ':' + run), none);
+    ok(infinite.seedFor(KEY_B + ':' + run) !== infinite.seedFor(KEY_A + ':' + run), 'für einen anderen Spieler ergibt dieselbe Lauf-ID eine andere Strecke');
+    r = await api.submit({ run, replay: none, name: 'Ben', playerKey: KEY_B });
+    ok(r.status === 200 && r.body.distance === theirs.distance, 'kopierte Läufe werden auf der eigenen Strecke nachgespielt');
+    r = await api.submit({ run: 'o1.' + Math.floor((t + 9 * HOUR) / 1000).toString(36) + '.zufall1234', replay: none, name: 'Anna', playerKey: KEY_A });
+    ok(r.status === 409, 'Lauf aus der Zukunft wird abgelehnt');
+    r = await api.submit({ run: 'o' + (infinite.VERSION + 1) + '.' + Math.floor(t / 1000).toString(36) + '.zufall1234', replay: none, name: 'Anna', playerKey: KEY_A });
+    ok(r.status === 409, 'unbekannte Generator-Version wird abgelehnt');
+    r = await api.start({ player: KEY_A });
+    ok(r.body.best === mine.distance && r.body.bestDay === mine.distance, 'Start nennt Bestwert insgesamt und heute');
+  }
+  // Server-Neustart: der Lauf bleibt gültig, Bestwert lässt sich nachreichen
+  for (const [label, store2] of [['Arbeitsspeicher', () => new MemoryStore()], ['Postgres', () => { const d = newDb(); return new PgStore(new (d.adapters.createPg().Pool)()); }]]) {
+    console.log('--- Neustart (' + label + ')');
+    t = Date.parse('2026-12-22T10:00:00Z');
+    const first = store2(); await first.init();
+    let api = make(first, 'geheim');
+    const s = (await api.start({ v: 1, player: KEY_A })).body;
+    const best = bestReplay(s.seed, 60);
+    t += 0.5 * HOUR;
+    const second = store2(); await second.init();
+    api = make(second, 'geheim');                      // neuer Prozess, leerer Speicher
+    let r = await api.submit({ run: s.run, replay: best.replay, name: 'Anna', playerKey: KEY_A });
+    ok(r.status === 200 && r.body.distance === best.distance, 'Lauf übersteht einen Neustart des Servers');
+    r = await api.submit({ run: s.run, replay: best.replay, name: 'Anna', playerKey: KEY_A });
+    ok(r.status === 409, 'zählt danach trotzdem nur einmal');
+    t += 5 * HOUR;
+    const third = store2(); await third.init();
+    api = make(third, 'geheim');
+    r = await api.start({ v: 1, player: KEY_A });
+    ok(r.body.best === 0, 'nach dem Verlust kennt der Server den Bestwert nicht');
+    r = await api.submit({ run: s.run, replay: best.replay, name: 'Anna', playerKey: KEY_A, late: true });
+    ok(r.status === 200 && r.body.distance === best.distance && r.body.rankDay === 1 && r.body.rankAll === 1, 'Bestwert nachgereicht (gleicher Tag: auch Tages-Rangliste)');
+    r = await api.submit({ run: s.run, replay: best.replay, name: 'Ben', playerKey: KEY_B, late: true });
+    ok(r.status === 409, 'ein anderer Spieler kann ihn nicht nachreichen');
+    t += 48 * HOUR;
+    const fourth = store2(); await fourth.init();
+    api = make(fourth, 'geheim');
+    r = await api.submit({ run: s.run, replay: best.replay, name: 'Anna', playerKey: KEY_A, late: true });
+    ok(r.status === 200 && r.body.rankAll === 1 && r.body.rankDay === null, 'zwei Tage später zählt er nur für die Allzeit-Liste');
+    const id = (await api.adminList()).body.items[0].id;
+    await api.adminDelete(id);
+    r = await api.submit({ run: s.run, replay: best.replay, name: 'Anna', playerKey: KEY_A, late: true });
+    ok(r.status === 409, 'von der Verwaltung entfernt: lässt sich nicht wieder nachreichen');
+    const other = make(fourth, 'anderes-geheimnis');
+    r = await other.submit({ run: s.run, replay: best.replay, name: 'Anna', playerKey: KEY_A, late: true });
+    ok(r.status === 409, 'mit anderem Server-Geheimnis ungültig');
+  }
 
   console.log(failed ? failed + ' Test(s) fehlgeschlagen' : 'Alle Infinity-Tests bestanden');
   process.exit(failed ? 1 : 0);

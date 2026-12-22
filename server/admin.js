@@ -19,6 +19,7 @@
   async function load() {
     $('status').textContent = 'Lade …';
     try {
+      api('/api/admin/status').then((s) => { $('warn').hidden = s.store !== 'memory'; }).catch(() => {});
       const data = await api('/api/admin/levels?filter=' + filter);
       const tb = $('list');
       tb.textContent = '';

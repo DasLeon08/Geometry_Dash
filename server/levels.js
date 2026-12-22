@@ -3,12 +3,14 @@
  *
  *   GET  /api/levels?sort=neu|beliebt|gespielt&q=&seite=1   Liste (8 pro Seite)
  *   GET  /api/levels/:id                                     ein Level
+ *   GET  /api/levels/known?ids=a,b,c                         welche dieser Level gibt es noch?
  *   POST /api/levels                                         veröffentlichen
  *        { name, author, theme, music, difficulty, rows, replay, authorKey }
  *   POST /api/levels/:id/play | like | report                { voterKey }
  *   POST /api/levels/:id/delete                              { authorKey }  (eigenes Level)
  *   GET  /api/admin/levels?filter=gemeldet|neu               Kopfzeile x-admin-token
  *   POST /api/admin/levels/:id/hide | show | delete
+ *   GET  /api/admin/status                                   Datenbank verbunden?
  *   GET  /admin                                              Verwaltungsseite
  *   /api/infinity/…                                          Infinity-Rangliste (server/infinity.js)
  *
@@ -69,10 +71,12 @@ function limiter(max, windowMs) {
 }
 
 function createLevelApi({ store, engine, infinite, originAllowed, adminToken, log }) {
-  const inf = infinite ? createInfinityApi({ store, infinite, log }) : null;
+  const inf = infinite ? createInfinityApi({ store, infinite, log, secret: adminToken }) : null;
+  const started = Date.now();
   const limitInfStart = limiter(30, 60 * 1000);
   const limitInfSubmit = limiter(10, 60 * 1000);   // mehrere Spieler im selben WLAN teilen eine Adresse
   const limitInfDay = limiter(300, 24 * 60 * 60 * 1000);
+  const limitInfName = limiter(10, 60 * 1000);
   const allowedChars = new Set(Object.keys(engine.CHAR_TYPES).concat('.'));
   const limitPublish = limiter(5, 60 * 60 * 1000);
   const limitGeneral = limiter(120, 60 * 1000);
@@ -208,6 +212,10 @@ function createLevelApi({ store, engine, infinite, originAllowed, adminToken, lo
           send(res, 200, { items: await store.adminList(url.searchParams.get('filter') === 'gemeldet' ? 'gemeldet' : 'neu') }, corsOrigin);
           return true;
         }
+        if (req.method === 'GET' && parts[2] === 'status') {
+          send(res, 200, { store: store.kind, started }, corsOrigin);
+          return true;
+        }
         if (inf && parts[2] === 'infinity') {
           const r = req.method === 'GET' && !parts[3] ? await inf.adminList()
             : req.method === 'POST' && parts[3] && parts[4] === 'delete' ? await inf.adminDelete(parts[3].slice(0, 24)) : { status: 404, error: 'notfound' };
@@ -232,7 +240,12 @@ function createLevelApi({ store, engine, infinite, originAllowed, adminToken, lo
       if (inf && parts[1] === 'infinity') {
         if (req.method === 'POST' && parts[2] === 'start') {
           if (!limitInfStart(ip)) { fail(res, 429, 'rate', corsOrigin); return true; }
-          reply(res, inf.start(), corsOrigin);
+          reply(res, await inf.start(await readBody(req)), corsOrigin);
+          return true;
+        }
+        if (req.method === 'POST' && parts[2] === 'name') {
+          if (!limitInfName(ip)) { fail(res, 429, 'rate', corsOrigin); return true; }
+          reply(res, await inf.rename(await readBody(req)), corsOrigin);
           return true;
         }
         if (req.method === 'GET' && parts[2] === 'top') {
@@ -263,6 +276,14 @@ function createLevelApi({ store, engine, infinite, originAllowed, adminToken, lo
         const page = Math.max(1, Math.min(500, Number(url.searchParams.get('seite')) || 1));
         const r = await store.list({ sort, q, page });
         send(res, 200, { items: r.items, page, pages: Math.max(1, Math.ceil(r.total / 8)), total: r.total }, corsOrigin);
+        return true;
+      }
+      if (req.method === 'GET' && parts[2] === 'known') {
+        // für "Meine Level": ohne Datenbank gehen Level beim Neustart verloren
+        const ids = (url.searchParams.get('ids') || '').split(',').filter((x) => /^[a-z0-9]{1,20}$/.test(x)).slice(0, 30);
+        const found = [];
+        for (const id of ids) if (await store.get(id, true)) found.push(id);
+        send(res, 200, { ids: found }, corsOrigin);
         return true;
       }
       if (req.method === 'GET' && parts[2] && !parts[3]) {

@@ -41,12 +41,15 @@ class MemoryStore {
     this.votes = new Set();
     this.infAll = new Map();   // Spieler -> { player, name, distance, created_at }
     this.infDay = new Map();   // Tag|Spieler -> { player, day, name, distance, created_at }
+    this.infRemoved = new Map();   // von der Verwaltung entfernte Spieler -> Zeitpunkt
   }
   // ----- Infinity-Rangliste (pro Spieler zählt der beste Lauf, je Tag und insgesamt) -----
+  /** day = null: nur insgesamt eintragen */
   async infSave({ player, name, distance, day, at }) {
     const a = this.infAll.get(player);
     if (!a || distance > a.distance) this.infAll.set(player, { player, name, distance, created_at: at });
     else a.name = name;
+    if (!day) return;
     const k = day + '|' + player, d = this.infDay.get(k);
     if (!d || distance > d.distance) this.infDay.set(k, { player, day, name, distance, created_at: at });
     else d.name = name;
@@ -64,7 +67,15 @@ class MemoryStore {
     // bei gleicher Distanz liegt der frühere Lauf vorne (wie in der Liste)
     return { rank: 1 + rows.filter((r) => r.distance > me.distance || (r.distance === me.distance && r.created_at < me.created_at)).length, distance: me.distance };
   }
-  async infRemove(player) {
+  async infRename(player, name) {
+    const a = this.infAll.get(player);
+    if (a) a.name = name;
+    for (const d of this.infDay.values()) if (d.player === player) d.name = name;
+  }
+  /** Wann wurde der Spieler zuletzt aus der Rangliste entfernt? (0 = nie) */
+  async infRemovedAt(player) { return this.infRemoved.get(player) || 0; }
+  async infRemove(player, at) {
+    this.infRemoved.set(player, at || Date.now());
     const had = this.infAll.delete(player);
     for (const k of [...this.infDay.keys()]) if (k.endsWith('|' + player)) this.infDay.delete(k);
     return had;
@@ -179,6 +190,10 @@ class PgStore {
       created_at bigint not null,
       primary key (player, day)
     )`);
+    await this.q(`create table if not exists infinity_removed (
+      player text primary key,
+      at bigint not null
+    )`);
     await this.q(`create table if not exists level_votes (
       level_id text not null,
       voter text not null,
@@ -192,6 +207,7 @@ class PgStore {
     if (!a.rows.length) await this.q('insert into infinity_best (player, name, distance, created_at) values ($1, $2, $3, $4)', [player, name, distance, at]);
     else if (distance > Number(a.rows[0].distance)) await this.q('update infinity_best set name = $2, distance = $3, created_at = $4 where player = $1', [player, name, distance, at]);
     else await this.q('update infinity_best set name = $2 where player = $1', [player, name]);
+    if (!day) return;
     const d = await this.q('select distance from infinity_day where player = $1 and day = $2', [player, day]);
     if (!d.rows.length) await this.q('insert into infinity_day (player, day, name, distance, created_at) values ($1, $2, $3, $4, $5)', [player, day, name, distance, at]);
     else if (distance > Number(d.rows[0].distance)) await this.q('update infinity_day set name = $3, distance = $4, created_at = $5 where player = $1 and day = $2', [player, day, name, distance, at]);
@@ -215,7 +231,17 @@ class PgStore {
       : await this.q('select count(*) as n from infinity_best where distance > $1 or (distance = $1 and created_at < $2)', [dist, at]);
     return { rank: 1 + Number(n.rows[0].n), distance: dist };
   }
-  async infRemove(player) {
+  async infRename(player, name) {
+    await this.q('update infinity_best set name = $2 where player = $1', [player, name]);
+    await this.q('update infinity_day set name = $2 where player = $1', [player, name]);
+  }
+  async infRemovedAt(player) {
+    const r = await this.q('select at from infinity_removed where player = $1', [player]);
+    return r.rows.length ? Number(r.rows[0].at) : 0;
+  }
+  async infRemove(player, at) {
+    await this.q('delete from infinity_removed where player = $1', [player]);
+    await this.q('insert into infinity_removed (player, at) values ($1, $2)', [player, at || Date.now()]);
     const r = await this.q('delete from infinity_best where player = $1', [player]);
     await this.q('delete from infinity_day where player = $1', [player]);
     return r.rowCount > 0;

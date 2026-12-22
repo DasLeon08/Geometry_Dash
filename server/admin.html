@@ -20,11 +20,18 @@
     td.n { text-align: right; }
     tr.hidden td { opacity: .6; }
     #status { min-height: 22px; margin: 8px 0; color: #ffe066; }
+    #warn { background: #ff6b8b; color: #1d1442; border-radius: 12px; padding: 12px 16px; margin: 0 0 14px; }
+    #warn[hidden] { display: none; }
   </style>
 </head>
 <body>
   <main>
     <h1>Neon Hop – Online-Level verwalten</h1>
+    <div id="warn" hidden>
+      <b>Keine Datenbank verbunden.</b> Online-Level und Rangliste gehen verloren, sobald der Server schläft oder neu startet.
+      So geht es: kostenlose Postgres-Datenbank anlegen (z.B. neon.tech), Verbindungs-Adresse kopieren, bei Render im Dienst
+      unter „Environment“ als <code>DATABASE_URL</code> eintragen und speichern.
+    </div>
     <div class="bar">
       <input id="token" type="password" placeholder="ADMIN_TOKEN (steht bei Render unter Environment)" autocomplete="off">
       <button id="reported">Gemeldete</button>

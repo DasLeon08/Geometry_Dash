@@ -125,6 +125,8 @@ async function suite(label, store) {
       extras: [{ x: 5, y: 2, t: 'color', p: { theme: 3, fade: 1 } }, { x: 9, y: 2, t: 'zoom', p: { zoom: 9 } }, { x: 9, y: 3, t: 'kaputt' }] }))).json.id;
     r = await request(port, 'GET', '/api/levels/' + fxId);
     ok(r.json.extras.length === 2 && r.json.extras[1].p.zoom === 1.3 && r.json.rows.length === 10, 'Effekte gespeichert und geprüft (unbekannte entfernt, Werte begrenzt)');
+    r = await request(port, 'GET', '/api/levels/known?ids=' + fxId + ',gibtsnicht,../x');
+    ok(r.status === 200 && JSON.stringify(r.json.ids) === JSON.stringify([fxId]), 'Server sagt, welche Level er (noch) kennt');
     await request(port, 'POST', '/api/admin/levels/' + fxId + '/delete', {}, { 'x-admin-token': 'admin-geheim-123' });
     await request(port, 'POST', '/api/admin/levels/' + newObjId + '/delete', {}, { 'x-admin-token': 'admin-geheim-123' });
 

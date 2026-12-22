@@ -119,7 +119,7 @@
     const verified = d.verified && typeof d.verified.hash === 'string' && cleanReplay(d.verified.replay)
       ? { hash: d.verified.hash.slice(0, 20), replay: cleanReplay(d.verified.replay) } : null;
     const published = d.published && typeof d.published.id === 'string'
-      ? { id: d.published.id.slice(0, 40), hash: String(d.published.hash || '').slice(0, 20) } : null;
+      ? { id: d.published.id.slice(0, 40), hash: String(d.published.hash || '').slice(0, 20), lost: d.published.lost === true } : null;
     return {
       id: typeof d.id === 'string' && /^[a-z0-9]{4,16}$/.test(d.id) ? d.id : newId(),
       name: cleanText(d.name, 24) || 'Mein Level',
@@ -184,7 +184,7 @@
     return h.toString(36);
   }
   function isVerified(d) { return !!(d.verified && d.verified.hash === levelHash(d)); }
-  function isPublished(d) { return !!(d.published && d.published.hash === contentHash(d)); }
+  function isPublished(d) { return !!(d.published && !d.published.lost && d.published.hash === contentHash(d)); }
   /** Was noch fehlt, um zu veröffentlichen (leer = alles ok). */
   function publishProblem(d) {
     if (!cleanText(d.name, 24)) return 'Gib dem Level einen Namen.';
@@ -388,16 +388,14 @@
       }
       case 'K': portal('#ff9b3b'); c.fillStyle = '#5ee6ff'; c.fillRect(13, 13, 6, 6); break;
       case 'N': portal('#5ee6ff'); c.fillStyle = '#5ee6ff'; c.fillRect(11, 11, 10, 10); break;
-      case 'fx:color': case 'fx:shake': case 'fx:flash': case 'fx:pulse': case 'fx:zoom': {
-        const look = FX_LOOK[t.fx];
-        circle(12, look.col, ink);
-        c.fillStyle = ink; c.font = 'bold 16px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-        c.fillText(look.sym, 16, 17);
-        break;
-      }
       case '.': c.strokeStyle = '#e03a5f'; c.lineWidth = 4; c.beginPath(); c.moveTo(8, 8); c.lineTo(24, 24); c.moveTo(24, 8); c.lineTo(8, 24); c.stroke(); break;
       case 'hand': c.fillStyle = ink; c.font = '20px sans-serif'; c.textAlign = 'center'; c.fillText('✋', 16, 24); break;
       default:
+        if (!t.fx) break;
+        // Effekt-Trigger: farbiger Kreis mit dem Zeichen aus FX_LOOK
+        circle(12, FX_LOOK[t.fx].col, ink);
+        c.fillStyle = t.fx === 'dark' ? '#ffffff' : ink; c.font = 'bold 16px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(FX_LOOK[t.fx].sym, 16, 17);
     }
   }
   function buildPalette() {
@@ -796,7 +794,11 @@
     show('cmFind', tab === 'find');
     show('cmMine', tab === 'mine');
     $('cmStatus').textContent = '';
-    if (tab === 'mine') renderMine();
+    if (tab === 'mine') {
+      renderMine();
+      // im Hintergrund nachsehen, ob der Server die eigenen Level noch hat
+      if (window.NeonCommunity) window.NeonCommunity.checkPublished(drafts).then((changed) => { if (changed && !$('cmMine').classList.contains('hidden')) renderMine(); });
+    }
     else if (window.NeonCommunity && window.NeonCommunity.showFind) window.NeonCommunity.showFind();
     else $('cmFindList').innerHTML = '<div class="cm-empty">Online-Level kommen bald.</div>';
   }
@@ -850,7 +852,9 @@
       name.textContent = d.name;
       const meta = document.createElement('div');
       meta.className = 'cm-meta';
+      const lost = !!(d.published && d.published.lost);
       if (isPublished(d)) meta.appendChild(chip('Online', 'pub'));
+      else if (lost) meta.appendChild(chip('Nicht mehr online', 'lost'));
       else if (d.published) meta.appendChild(chip('Online (ältere Version)', 'pub'));
       if (!isPublished(d)) meta.appendChild(isVerified(d) ? chip('✔ Geschafft', 'ok') : chip('Entwurf'));
       const facts = document.createElement('span');
@@ -860,7 +864,15 @@
       const actions = document.createElement('div');
       actions.className = 'cm-actions';
       actions.appendChild(iconBtn('edit', 'Bearbeiten', () => openEditor(d), 'go'));
-      if (d.published && window.NeonCommunity) {
+      if (lost && !publishProblem(d) && window.NeonCommunity) {
+        const again = iconBtn('upload', 'Wieder veröffentlichen', async () => {
+          again.disabled = true;
+          await window.NeonCommunity.publish(d);
+          renderMine();
+        });
+        actions.appendChild(again);
+      }
+      if (d.published && !lost && window.NeonCommunity) {
         let armedOnline = false;
         const off = iconBtn('globe', 'Online entfernen', async () => {
           if (!armedOnline) {

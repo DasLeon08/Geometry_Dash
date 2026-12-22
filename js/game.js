@@ -66,7 +66,7 @@
     try { const v = JSON.parse(localStorage.getItem(key)); return v && typeof v === 'object' ? v : null; } catch (e) { return null; }
   }
   function loadSave() {
-    const data = { levels: {}, color: 0, icon: 0, muted: false, name: '', seen: null };
+    const data = { levels: {}, color: 0, icon: 0, muted: false, name: '', nameTyped: false, fxReduced: false, infBest: 0, seen: null };
     let raw = readJson(SAVE_KEY);
     if (!raw) {
       // Erster Start nach dem Umbau (oder ganz neu): Fortschritt beginnt neu,
@@ -88,7 +88,7 @@
     data.color = clampInt(raw.color, PLAYER_COLORS.length - 1);
     data.infBest = clampInt(raw.infBest, 1e7);
     data.icon = clampInt(raw.icon, FACE_COUNT - 1);
-    data.seen = Array.isArray(raw.seen) ? raw.seen.filter((k) => typeof k === 'string' && /^(face|color)\d{1,2}$/.test(k)).slice(0, 40) : null;
+    data.seen = Array.isArray(raw.seen) ? raw.seen.filter((k) => typeof k === 'string' && /^[a-z]{3,8}\d{1,2}$/.test(k)).slice(0, 200) : null;
     const levels = raw.levels && typeof raw.levels === 'object' ? raw.levels : {};
     // eingebaute Level plus höchstens 200 Online-Level ("online:<id>")
     const ids = window.LEVELS.map((def) => def.id)
@@ -109,14 +109,15 @@
   }
   // ----- Designs freischalten ---------------------------------------------
   function designStats() {
-    const st = { coins: 0, levels: 0, world1: 0, world2: 0, extreme: 0 };
+    const st = { coins: 0, levels: 0, extreme: 0 };
+    for (let w = 1; w <= WORLDS; w++) st['world' + w] = 0;
     window.LEVELS.forEach((def) => {
       const sv = save.levels[def.id];
       if (!sv) return;
       st.coins += sv.coins.length;
       if (!sv.done) return;
       st.levels++;
-      if (def.world === 2) st.world2++; else st.world1++;
+      st['world' + def.world]++;
       if (def.difficulty === 4) st.extreme++;
     });
     return st;
@@ -124,6 +125,8 @@
   function unlocked(kind, i, st) {
     const req = UNLOCKS[kind][i];
     if (!req) return true;
+    // einmal freigeschaltet bleibt frei, auch wenn später neue Level dazukommen
+    if (save.seen && save.seen.indexOf(kind + i) !== -1) return true;
     st = st || designStats();
     return Object.keys(req).every((k) => st[k] >= req[k]);
   }
@@ -600,11 +603,15 @@
 
   function blurActive() { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
 
+  /** Alle Fenster über dem Menü schliessen (z.B. wenn eine Toki-Einladung kommt). */
+  function closeWindows() {
+    ['editor', 'edSettings', 'edFx', 'community', 'designs', 'board'].forEach((id) => { if ($(id)) show(id, false); });
+  }
   function goMenu() {
     if (game.level && game.levelIndex >= 0) focusLevel = game.levelIndex;
     // auch aus dem Editor oder einem eigenen Level heraus sauber ins Menü (z.B. bei einer Toki-Einladung)
     if (game.scene === 'editor' && window.NeonEditor) NeonEditor.saveNow();
-    ['editor', 'edSettings', 'edFx', 'community'].forEach((id) => { if ($(id)) show(id, false); });
+    closeWindows();
     game.groundOverride = null;
     game.custom = null;
     game.infinite = null;
@@ -717,6 +724,7 @@
     N.wake();
     if (!$('mpName').value) $('mpName').value = save.name || ('Spieler ' + (10 + Math.floor(Math.random() * 90)));
     if (!mp.inRoom) mpStatus('');
+    if (game.scene === 'menu') closeWindows();
     renderLobby();
     show('mp', true);
   }
@@ -758,7 +766,8 @@
     $('mpModeGo').classList.toggle('on', mp.mode === 'go');
     $('mpModeEnd').classList.toggle('on', mp.mode === 'end');
     show('mpStart2', mp.host);
-    if (!mp.host) mpStatus('Warte, bis der Host das Rennen startet …', false, 'mpLobbyStatus');
+    if (!mp.host && mp.tooOld) mpStatus(OLD_VERSION, true, 'mpLobbyStatus');
+    else if (!mp.host) mpStatus('Warte, bis der Host das Rennen startet …', false, 'mpLobbyStatus');
     else mpStatus(mp.players.length < 2 ? 'Warte auf Freunde – oder starte schon allein.' : '', false, 'mpLobbyStatus');
     renderResults();
   }
@@ -831,8 +840,17 @@
 
   // ----- Nachrichten -------------------------------------------------------
   function broadcastRoom() {
-    N.send({ t: 'room', players: mp.players, level: mp.level, mode: mp.mode });
+    N.send({ t: 'room', players: mp.players, level: mp.level, lid: window.LEVELS[mp.level].id, mode: mp.mode });
   }
+  /**
+   * Level aus einer Nachricht des Hosts. Zusätzlich zur Nummer kommt die Kennung (lid): so merkt
+   * man, wenn der Host eine neuere Spielversion mit anderen Leveln hat (dann -1).
+   */
+  function readLevel(m) {
+    if (typeof m.lid !== 'string') return clampInt(m.level, window.LEVELS.length - 1);
+    return window.LEVELS.findIndex((d) => d.id === m.lid);
+  }
+  const OLD_VERSION = 'Der Host hat eine neuere Spielversion. Bitte lade das Spiel neu.';
   /** Spielstand eines Mitspielers prüfen (kommt von aussen!). */
   function readState(m) {
     const x = num(m.x, 0, 100000), y = num(m.y, -2, 12), r = num(m.r, -1000, 1000);
@@ -913,11 +931,15 @@
       mp.players = m.players.slice(0, MAX_PLAYERS)
         .filter((p) => p && typeof p.id === 'string')
         .map((p) => ({ id: p.id.slice(0, 80), name: cleanName(p.name), color: clampInt(p.color, PLAYER_COLORS.length - 1), icon: clampInt(p.icon, FACE_COUNT - 1) }));
-      mp.level = clampInt(m.level, window.LEVELS.length - 1);
+      const lv = readLevel(m);
+      mp.tooOld = lv < 0;
+      if (lv >= 0) mp.level = lv;
       mp.mode = m.mode === 'end' ? 'end' : 'go';
       renderLobby();
     } else if (m.t === 'start') {
-      beginRace(clampInt(m.level, window.LEVELS.length - 1), m.mode, clampInt(m.race, 1e9));
+      const lv = readLevel(m);
+      if (lv < 0) { mp.tooOld = true; renderLobby(); toast(OLD_VERSION); return; }
+      beginRace(lv, m.mode, clampInt(m.race, 1e9));
     } else if (m.t === 's') {
       if (typeof m.id !== 'string' || m.id === mp.me) return;
       const st = readState(m);
@@ -935,7 +957,7 @@
     if (!mp.host) return;
     mp.raceId++;
     mp.results = [];
-    N.send({ t: 'start', level: mp.level, mode: mp.mode, race: mp.raceId });
+    N.send({ t: 'start', level: mp.level, lid: window.LEVELS[mp.level].id, mode: mp.mode, race: mp.raceId });
     beginRace(mp.level, mp.mode, mp.raceId);
   }
   function beginRace(level, mode, raceId) {
@@ -1170,24 +1192,85 @@
   // ---------------------------------------------------------------------
   const INF = window.NeonInfinite;
   const INF_MUSIC = { bpm: 150, root: 43, scale: [0, 2, 3, 5, 7, 8, 10], prog: [0, 5, 3, 4], lead: [0, 2, 4, 6, 5, 4, 2, 1] };
-  let infTicket = null;   // vom Server vergebener Lauf (Seed + Lauf-ID), im Voraus geholt
+  const TICKET_AGE = 90 * 60 * 1000;   // der Server nimmt Läufe bis 2 Stunden nach dem Start an
+  let infTicket = null;   // vom Server vergebener Lauf { run, seed, v, at }, im Voraus geholt
+  let infAsking = false;
   function cleanInf(list) { return E.cleanExtras(list || [], 1e9).concat([]); }
   /** Beim Öffnen des Menüs schon einen Lauf beim Server holen (weckt ihn auch auf). */
   function prefetchInfinity() {
-    if (infTicket || !window.NeonCommunity || !NeonCommunity.infinityStart) return;
-    NeonCommunity.infinityStart().then((t) => { infTicket = t; }).catch(() => {});
+    if (infAsking || (infTicket && Date.now() - infTicket.at < TICKET_AGE)) return;
+    if (!window.NeonCommunity || !NeonCommunity.infinityStart) return;
+    infAsking = true;
+    NeonCommunity.infinityStart(INF.VERSION).then((t) => {
+      infAsking = false;
+      if (!t || typeof t.run !== 'string' || !Number.isInteger(t.seed)) return;
+      infTicket = { run: t.run, seed: t.seed >>> 0, v: clampInt(t.v, INF.VERSION) || 1, at: Date.now() };
+      restoreRuns(t);
+    }).catch(() => { infAsking = false; });
   }
-  function localSeed() {
-    const b = new Uint32Array(1);
+  /** Schläft der Server noch: Lauf selbst ausstellen, der Server rechnet den Seed später nach. */
+  function ownTicket() {
+    const b = new Uint32Array(2);
     (window.crypto || window.msCrypto).getRandomValues(b);
-    return b[0] >>> 0;
+    const run = 'o' + INF.VERSION + '.' + Math.floor(Date.now() / 1000).toString(36) + '.' + (b[0].toString(36) + b[1].toString(36) + '00000000').slice(0, 12);
+    const seed = window.NeonCommunity ? INF.seedFor(NeonCommunity.playerKey() + ':' + run) : b[0] >>> 0;
+    return { run: window.NeonCommunity && NeonCommunity.apiBase() ? run : null, seed, v: INF.VERSION, at: Date.now() };
+  }
+
+  // ----- Beste Läufe merken und nachreichen ---------------------------------
+  // Ohne Datenbank vergisst der Server beim Einschlafen die Rangliste. Darum merkt sich das
+  // Spiel den besten Lauf (insgesamt und heute) samt Eingaben und schickt ihn nochmal, wenn
+  // der Server ihn nicht kennt. Der Server spielt ihn wie jeden anderen Lauf nach.
+  const RUN_KEY = 'neonhop.inf.v1';
+  const utcDay = () => new Date().toISOString().slice(0, 10);
+  function readRuns() {
+    const raw = readJson(RUN_KEY) || {}, out = {};
+    ['all', 'day'].forEach((k) => {
+      const r = raw[k];
+      if (r && typeof r.run === 'string' && typeof r.t === 'string' && r.t.length < 60000 && r.d > 0) {
+        out[k] = { run: r.run.slice(0, 120), h0: r.h0 === true, t: r.t, d: clampInt(r.d, 1e7), date: String(r.date || '').slice(0, 10) };
+      }
+    });
+    return out;
+  }
+  function writeRuns(runs) { try { localStorage.setItem(RUN_KEY, JSON.stringify(runs)); } catch (e) { /* egal */ } }
+  /** Schritte als Abstände zur Basis 36 speichern (viel kürzer). */
+  function packSteps(t) { let last = 0; return t.map((n) => { const d = n - last; last = n; return d.toString(36); }).join(','); }
+  function unpackSteps(str) { let n = 0; return str ? str.split(',').map((x) => (n += parseInt(x, 36) || 0)) : []; }
+  function rememberRun(run, rep, dist) {
+    if (!/^[io]\d/.test(run)) return;   // Lauf-ID eines älteren Servers: lässt sich nicht nachreichen
+    const t = packSteps(rep.t);
+    if (t.length >= 60000) return;
+    const runs = readRuns(), one = { run, h0: rep.h0, t, d: dist, date: utcDay() };
+    let changed = false;
+    if (!runs.all || dist > runs.all.d) { runs.all = one; changed = true; }
+    if (!runs.day || runs.day.date !== one.date || dist > runs.day.d) { runs.day = one; changed = true; }
+    if (changed) writeRuns(runs);
+  }
+  let restoring = false;
+  async function restoreRuns(known) {
+    if (restoring || typeof known.bestDay !== 'number') return;   // älterer Server kann das nicht
+    const runs = readRuns(), todo = [];
+    if (runs.all && runs.all.d > known.best) todo.push('all');
+    if (runs.day && runs.day.date === utcDay() && runs.day.d > known.bestDay && !(todo.length && runs.all.run === runs.day.run)) todo.push('day');
+    if (!todo.length) return;
+    restoring = true;
+    for (const k of todo) {
+      const r = runs[k];
+      try { await NeonCommunity.infinitySubmit(r.run, { h0: r.h0, t: unpackSteps(r.t) }, true); } catch (e) {
+        if (e.status !== 409) break;       // Server gerade nicht erreichbar: beim nächsten Mal
+        const now = readRuns();            // endgültig abgelehnt: vergessen
+        if (now[k] && now[k].run === r.run) { delete now[k]; writeRuns(now); }
+      }
+    }
+    restoring = false;
   }
   function startInfinity() {
     A.unlock();
     A.stopMusic();
-    const ticket = infTicket;
+    const ticket = infTicket && Date.now() - infTicket.at < TICKET_AGE ? infTicket : ownTicket();
     infTicket = null;
-    const seed = ticket ? ticket.seed : localSeed();
+    const seed = ticket.seed;
     game.race = false;
     game.countdown = 0;
     game.custom = null;
@@ -1198,10 +1281,10 @@
       look: { bg: 1, ground: 2, area: 1, particles: 1 },
     };
     const level = E.endlessLevel(def);
-    const gen = INF.create(seed);
+    const gen = INF.create(seed, ticket.v);
     INF.fill(gen, level, INF.AHEAD + 40, def.extras);
     game.level = level;
-    game.infinite = { seed, run: ticket ? ticket.run : null, gen, shown: false, result: null };
+    game.infinite = { seed, run: ticket.run, gen, shown: false, result: null };
     show('infResult', false);
     startPrepared(false);
     prefetchInfinity();   // gleich den nächsten Lauf vorbereiten
@@ -1218,14 +1301,19 @@
     const dist = Math.floor(game.state.x);
     inf.distance = dist;
     inf.newBest = dist > save.infBest;
-    if (inf.newBest) { save.infBest = dist; writeSave(); reportScore(); }
+    if (inf.newBest) { save.infBest = dist; writeSave(); }
+    reportScore();   // immer den Bestwert melden: holt auch eine verpasste Meldung nach
     // Lauf an die Rangliste schicken (der Server spielt ihn nach)
     const r = game.rec;
     if (inf.run && r && window.NeonCommunity && NeonCommunity.infinitySubmit) {
+      const rep = { h0: r.h0, t: r.t.slice() };
+      rememberRun(inf.run, rep, dist);
       inf.result = 'pending';
-      NeonCommunity.infinitySubmit(inf.run, { h0: r.h0, t: r.t.slice() }, dist)
+      inf.sentAt = Date.now();
+      setTimeout(() => { if (inf.result === 'pending' && inf.shown) renderInfResult(); }, 5000);
+      NeonCommunity.infinitySubmit(inf.run, rep)
         .then((res) => { inf.result = res; if (inf.shown) renderInfResult(); })
-        .catch((e) => { inf.result = { error: e && e.message }; if (inf.shown) renderInfResult(); });
+        .catch((e) => { inf.result = { error: e && e.message, status: e && e.status }; if (inf.shown) renderInfResult(); });
     }
   }
   function showInfResult() {
@@ -1241,12 +1329,47 @@
     $('infBest').textContent = inf.newBest ? 'Neuer Bestwert!' : 'Bestwert: ' + save.infBest + ' m';
     $('infBest').classList.toggle('new', !!inf.newBest);
     let rank = '';
-    if (!inf.run) rank = 'Ohne Verbindung zur Rangliste – dieser Lauf zählt nur für dich.';
-    else if (inf.result === 'pending') rank = 'Wird in der Rangliste eingetragen …';
+    if (!inf.run) rank = 'Ohne Rangliste – dieser Lauf zählt nur für dich.';
+    else if (inf.result === 'pending') rank = Date.now() - inf.sentAt < 4500 ? 'Wird in der Rangliste eingetragen …' : 'Der Server wacht gerade auf, dein Lauf wird eingetragen …';
+    else if (inf.result && inf.result.error && !inf.result.status) rank = 'Keine Verbindung – dein bester Lauf wird später nachgereicht.';
     else if (inf.result && inf.result.error) rank = inf.result.error;
-    else if (inf.result) rank = 'Rang heute: ' + inf.result.rankDay + ' · insgesamt: ' + inf.result.rankAll;
+    else if (inf.result) rank = 'Rang heute: ' + (inf.result.rankDay || '–') + ' · insgesamt: ' + (inf.result.rankAll || '–');
     $('infRank').textContent = rank;
+    renderInfName(inf.result && inf.result.error && inf.result.status === 400);
   }
+  // ----- Name für die Rangliste direkt im Ergebnis-Fenster -------------------
+  let nameOpen = false;
+  function hasName() { return !!save.name && !/^Spieler( \d+)?$/.test(save.name); }
+  function renderInfName(blocked) {
+    const edit = nameOpen || blocked || !hasName();
+    show('infNameEdit', edit);
+    show('infNameShow', !edit);
+    $('infNameText').textContent = 'In der Rangliste als ' + save.name;
+    if (edit && document.activeElement !== $('infNameInput')) $('infNameInput').value = hasName() ? save.name : '';
+  }
+  function saveInfName() {
+    const n = String($('infNameInput').value || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+    if (!n) { toast('Bitte gib einen Namen ein.'); return; }
+    blurActive();
+    const old = save.name;
+    const done = () => { save.name = n; save.nameTyped = true; writeSave(); $('mpName').value = n; nameOpen = false; renderInfName(false); A.sfx('coin'); };
+    const inf = game.infinite;
+    const retry = inf && inf.result && inf.result.status === 400;   // Name war gesperrt: Lauf nochmal abgeben
+    NeonCommunity.infinityName(n).then(() => {
+      done();
+      toast('Du heisst jetzt ' + n + '.');
+      if (retry && game.rec) {
+        inf.result = 'pending'; inf.sentAt = Date.now(); renderInfResult();
+        NeonCommunity.infinitySubmit(inf.run, { h0: game.rec.h0, t: game.rec.t.slice() })
+          .then((res) => { inf.result = res; renderInfResult(); }).catch((e) => { inf.result = { error: e.message, status: e.status }; renderInfResult(); });
+      }
+    }).catch((e) => {
+      if (e.status === 400) { save.name = old; toast(e.message); } else done();   // Server nicht da: Name gilt ab dem nächsten Lauf
+    });
+  }
+  $('infNameSave').onclick = saveInfName;
+  $('infNameChange').onclick = () => { nameOpen = true; renderInfName(false); $('infNameInput').value = save.name; };
+  $('infNameInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveInfName(); });
   $('infBtn').onclick = () => { A.sfx('click'); startInfinity(); };
   $('infAgain').onclick = () => { A.sfx('click'); startInfinity(); };
   $('infMenu').onclick = () => { A.sfx('click'); goMenu(); };
@@ -1445,7 +1568,7 @@
         particles.push({ x: s.x + 0.1, y: s.y + 0.5 + (Math.random() - 0.5) * 0.3, vx: -4 - Math.random() * 3, vy: (Math.random() - 0.5) * 2,
           life: 0.4, max: 0.4, size: 0.18, color: Math.random() < 0.5 ? '#ffb03b' : cols[1], square: false });
       } else if (s.onGround) {
-        const gy = s.gs === 1 ? s.y : s.y + 1;
+        const gy = s.gs === 1 ? s.y : s.y + s.size;
         particles.push({ x: s.x + 0.1, y: gy, vx: -3 - Math.random() * 2, vy: s.gs * (1 + Math.random() * 2),
           life: 0.35, max: 0.35, size: 0.12, color: cols[0], square: true });
       }

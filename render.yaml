@@ -9,6 +9,17 @@ services:
     buildCommand: cd server && npm ci --omit=dev
     startCommand: node server/server.js
     healthCheckPath: /health
+    # Nur neu starten, wenn sich etwas am Server ändert (ein Neustart trennt alle Räume).
+    # Reine Spiel-Änderungen holt sich Toki direkt aus dem Repo.
+    buildFilter:
+      paths:
+        - server/**
+        - js/engine.js
+        - js/kit.js
+        - js/infinite.js
+        - render.yaml
+      ignoredPaths:
+        - server/test*.js
     envVars:
       # Komma-Liste der Seiten, von denen aus gespielt werden darf ("*" = ein Namensteil).
       # Toki-Spiele laufen unter <slug>.playtoki.app.

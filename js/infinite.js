@@ -18,6 +18,8 @@
   const K = isNode ? require('./kit.js') : root.NeonKit;
   const { seg, run, pillars, stairs, padTower, orbOver, orbChain, ship, grav, blue, flyer, roller, robot, tele, greens, saws, gate } = K;
 
+  // Version des Generators. Der Server spielt Läufe mit der Version nach, mit der sie gespielt wurden.
+  const VERSION = 1;
   const TIER_LEN = 300;      // alle 300 Kacheln wird es eine Stufe schwerer
   const MAX_TIER = 4;
   const AHEAD = 120;         // so weit vor der Spielfigur muss die Strecke schon stehen
@@ -35,6 +37,18 @@
       pick(list) { return list[next() % list.length]; },
       chance(pct) { return next() % 100 < pct; },
     };
+  }
+
+  /**
+   * Seed für einen Lauf ohne Server (z.B. er schläft noch): aus Spieler-Schlüssel, Zeit und
+   * Zufall. Der Server rechnet ihn nach, so gehört der Lauf genau diesem Spieler.
+   */
+  function seedFor(text) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    h = Math.imul(h ^ (h >>> 16), 0x85ebca6b) >>> 0;
+    h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35) >>> 0;
+    return (h ^ (h >>> 16)) >>> 0;
   }
 
   // ---------------------------------------------------------------------
@@ -176,10 +190,11 @@
 
   /**
    * Lauf nachspielen (Server): replay = { h0, t: [Schritte, vor denen die Taste wechselt] }.
-   * Liefert die erreichte Distanz (ganze Kacheln) beim Tod oder nach maxSteps.
+   * advance(n) rechnet höchstens n Schritte weiter und meldet, ob der Lauf zu Ende ist;
+   * result ist dann die erreichte Distanz (ganze Kacheln) beim Tod oder nach maxSteps.
    */
-  function runReplay(seed, replay, maxSteps) {
-    const gen = create(seed);
+  function replayer(seed, replay, maxSteps, version) {
+    const gen = create(seed, version);
     const level = E.endlessLevel({ id: 'infinity' });
     fill(gen, level, AHEAD + 40);
     const s = E.createState();
@@ -188,17 +203,31 @@
     s.prevHeld = held;
     let ti = 0;
     const limit = maxSteps || 240 * 60 * 30;   // höchstens 30 Minuten
-    for (let i = 0; i < limit; i++) {
-      while (ti < t.length && t[ti] === i) { held = !held; ti++; }
-      if (s.x > level.length - AHEAD) fill(gen, level, s.x + AHEAD + 40);
-      E.step(s, level, held, E.C.DT);
-      s.events.length = 0;
-      if (s.dead) return { distance: Math.floor(s.x), dead: true, steps: i + 1 };
-    }
-    return { distance: Math.floor(s.x), dead: false, steps: limit };
+    let i = 0;
+    const api = {
+      result: null,
+      advance(n) {
+        for (const end = Math.min(limit, i + n); i < end && !api.result; i++) {
+          while (ti < t.length && t[ti] === i) { held = !held; ti++; }
+          if (s.x > level.length - AHEAD) fill(gen, level, s.x + AHEAD + 40);
+          E.step(s, level, held, E.C.DT);
+          s.events.length = 0;
+          if (s.dead) api.result = { distance: Math.floor(s.x), dead: true, steps: i + 1 };
+        }
+        if (!api.result && i >= limit) api.result = { distance: Math.floor(s.x), dead: false, steps: limit };
+        return !!api.result;
+      },
+    };
+    return api;
+  }
+  /** Ganzen Lauf am Stück nachspielen. */
+  function runReplay(seed, replay, maxSteps, version) {
+    const r = replayer(seed, replay, maxSteps, version);
+    while (!r.advance(1e6)) { /* weiter */ }
+    return r.result;
   }
 
-  const Infinite = { create, fill, runReplay, rng, AHEAD, TIER_LEN, PATTERNS: P, TIERS };
+  const Infinite = { VERSION, create, fill, replayer, runReplay, rng, seedFor, AHEAD, TIER_LEN, PATTERNS: P, TIERS };
   if (isNode) module.exports = Infinite;
   else root.NeonInfinite = Infinite;
 })(this);

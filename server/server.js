@@ -209,6 +209,9 @@ const heartbeat = setInterval(() => {
 wss.on('close', () => clearInterval(heartbeat));
 
 levelApi.init();
+if (store.kind === 'memory') {
+  console.log('ACHTUNG: keine Datenbank eingerichtet (DATABASE_URL fehlt). Online-Level und Rangliste gehen bei jedem Neustart verloren.');
+}
 server.listen(PORT, HOST, () => {
   console.log('Neon Hop Mehrspieler-Server läuft auf ' + HOST + ':' + PORT +
     (ALLOWED_ORIGINS.length ? ' (erlaubt: ' + ALLOWED_ORIGINS.join(', ') + ')' : ' (alle Seiten erlaubt)'));

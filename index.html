@@ -292,6 +292,12 @@
     .inf-best { margin: 2px 0 4px; font-weight: 700; color: var(--sub); }
     .inf-best.new { color: #1fa85a; }
     .inf-rank { margin: 0 0 12px; font-size: 14px; color: var(--sub); min-height: 1.2em; }
+    .inf-name { display: flex; gap: 8px; align-items: center; margin: 0 0 14px; }
+    .inf-name .input { height: 46px; font-size: 16px; }
+    .inf-name .icon-btn { width: 46px; height: 46px; flex: none; background: var(--sun); }
+    .inf-named { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--sub); }
+    .inf-named button { text-decoration: underline; font-weight: 700; color: var(--ink); }
+    .chip.lost { background: #ffd0d8; }
     .worlds button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
     .menu-actions { display: flex; align-items: center; gap: 10px; }
     .pager { display: flex; align-items: center; gap: 8px; margin-right: 6px; }
@@ -963,6 +969,11 @@
       <div class="title" id="infDist">0 m</div>
       <p class="inf-best" id="infBest"></p>
       <p class="inf-rank" id="infRank"></p>
+      <div class="inf-name hidden" id="infNameEdit">
+        <input class="input" id="infNameInput" maxlength="16" placeholder="Dein Name für die Rangliste" aria-label="Dein Name für die Rangliste" autocomplete="off" spellcheck="false">
+        <button class="icon-btn" id="infNameSave" aria-label="Name speichern" title="Name speichern"><svg class="i"><use href="#i-check"/></svg></button>
+      </div>
+      <p class="inf-named hidden" id="infNameShow"><span id="infNameText"></span> <button id="infNameChange">Ändern</button></p>
       <button class="btn-go" id="infAgain"><svg class="i"><use href="#i-restart"/></svg>Nochmal</button>
       <div class="tiles" style="grid-template-columns: 1fr 1fr">
         <button class="tile" id="infBoard"><svg class="i"><use href="#i-trophy"/></svg>Rangliste</button>

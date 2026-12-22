@@ -69,7 +69,11 @@
     }
     let data = {};
     try { data = await res.json(); } catch (e) { data = {}; }
-    if (!res.ok) throw new Error(data.message || 'Der Server hat einen Fehler gemeldet (' + res.status + ').');
+    if (!res.ok) {
+      const err = new Error(data.message || 'Der Server hat einen Fehler gemeldet (' + res.status + ').');
+      err.status = res.status;   // fehlt, wenn der Server gar nicht erreichbar war
+      throw err;
+    }
     return data;
   }
 
@@ -295,10 +299,33 @@
   // ---------------------------------------------------------------------
   // Infinity-Rangliste
   // ---------------------------------------------------------------------
-  function infinityStart() { return api('/api/infinity/start', 'POST', {}); }
-  function infinitySubmit(run, replay) {
+  function playerKey() { return keys().player; }
+  /** Neuen Lauf holen; v = neuste Generator-Version, die dieses Spiel kennt. */
+  function infinityStart(v) { return api('/api/infinity/start', 'POST', { v, player: playerKey() }); }
+  /** Lauf abgeben. late = Bestwert nachreichen, den der Server nicht (mehr) kennt. */
+  function infinitySubmit(run, replay, late) {
     const name = (NH.save.name || '').trim() || 'Spieler';
-    return api('/api/infinity/submit', 'POST', { run, replay, name, playerKey: keys().player });
+    return api('/api/infinity/submit', 'POST', { run, replay, name, playerKey: playerKey(), late: late === true });
+  }
+  function infinityName(name) { return api('/api/infinity/name', 'POST', { name, playerKey: playerKey() }); }
+
+  /**
+   * "Meine Level": Welche veröffentlichten Level kennt der Server noch? Ohne Datenbank verliert er
+   * sie beim Neustart. Verlorene werden markiert, damit man sie wieder veröffentlichen kann.
+   */
+  async function checkPublished(drafts) {
+    const online = drafts.filter((d) => d.published && /^[a-z0-9]{1,20}$/.test(d.published.id));
+    if (!online.length || !apiBase()) return false;
+    let known;
+    try { known = await api('/api/levels/known?ids=' + online.map((d) => d.published.id).join(',')); } catch (e) { return false; }
+    if (!Array.isArray(known.ids)) return false;
+    let changed = false;
+    online.forEach((d) => {
+      const lost = known.ids.indexOf(d.published.id) === -1;
+      if (!!d.published.lost !== lost) { d.published.lost = lost; changed = true; }
+    });
+    if (changed) ED.saveNow();
+    return changed;
   }
   let boardRange = 'day';
   async function showBoard(range) {
@@ -334,6 +361,6 @@
   $('infBoard').onclick = () => { A.sfx('click'); showBoard(); };
   $('boardBtn').onclick = () => { A.sfx('click'); showBoard(); };
 
-  window.NeonCommunity = { showFind, publish, unpublish, apiBase, infinityStart, infinitySubmit, showBoard };
+  window.NeonCommunity = { showFind, publish, unpublish, checkPublished, apiBase, playerKey, infinityStart, infinitySubmit, infinityName, showBoard };
   if (NH.prefetchInfinity) NH.prefetchInfinity();
 })();
