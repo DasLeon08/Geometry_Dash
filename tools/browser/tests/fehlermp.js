@@ -80,6 +80,44 @@ module.exports = async (t) => {
   await until(() => a.evaluate(() => NeonHop.game.scene === 'menu'), 9000, 'Rennen zu Ende');
   t.ok(true, 'Infinity-Rennen endet, auch wenn der letzte Läufer die Verbindung verliert');
 
+  // Weitere Rennen zu zweit
+  const c = await env.open(await env.device(small));
+  await c.evaluate(() => { NeonHop.save.name = 'Cleo'; NeonHop.save.nameTyped = true; NeonHop.writeSave(); });
+  await c.evaluate((k) => NeonHop.joinRoom(k), code);
+  await until(() => host.evaluate(() => NeonHop.mp.players.some((p) => p.name === 'Cleo')), 6000, 'Cleo ist da');
+  // Design und Name im Raum ändern: die anderen sehen es
+  await c.evaluate(() => { document.getElementById('mpBack').click(); document.getElementById('designBtn').click(); const s = [...document.querySelectorAll('#dsColors .swatch:not(.locked), #designs .swatch:not(.locked)')]; s[3].click(); document.getElementById('dsDone').click(); });
+  await until(() => a.evaluate(() => (NeonHop.mp.players.find((p) => p.name === 'Cleo') || {}).color === 3), 5000, 'neue Farbe bei Anna');
+  t.ok(true, 'neues Design im Raum kommt bei allen an');
+  // Ergebnis kommt erst, wenn die Gewinnerin schon in der Lobby ist; im Countdown pausiert: nur ein Sieg
+  await host.evaluate(() => { NeonHop.mp.level = 0; document.getElementById('mpLvlNext').click(); document.getElementById('mpModeGo').click(); });
+  await wait(300);
+  const w0 = await Promise.all([host, a, c].map(wins));
+  await host.click('#mpStart2');
+  await until(() => c.evaluate(() => NeonHop.game.scene === 'play' && NeonHop.game.race), 5000, 'Rennen zu dritt');
+  await a.evaluate(() => document.getElementById('pauseBtn').click());
+  await until(() => host.evaluate(() => NeonHop.game.countdown === 0), 9000, 'los');
+  await finish(host);
+  await until(() => host.evaluate(() => NeonHop.mp.finishedMs !== null), 6000, 'Host im Ziel');
+  await a.evaluate(() => document.getElementById('resumeBtn').click());
+  await until(() => a.evaluate(() => NeonHop.game.countdown === 0), 9000, 'Anna los');
+  await finish(a); await finish(c);
+  await until(() => host.evaluate(() => NeonHop.mp.results.length === 3), 9000, 'alle im Ziel');
+  await wait(400);
+  const w1 = await Promise.all([host, a, c].map(wins));
+  t.eq(w1.map((x, i) => x - w0[i]), [1, 0, 0], 'im Countdown pausiert: die Uhr läuft weiter, nur der Erste gewinnt');
+  for (const p of [host, a, c]) await tap(p, 'mpToLobby');
+  // Infinity: „fin“ geht verloren und ein Gast mit alter Version läuft nicht mit – das Rennen endet trotzdem
+  await host.evaluate(() => { NeonHop.mp.level = 0; document.getElementById('mpLvlPrev').click(); });
+  await wait(300);
+  await c.evaluate(() => { const send = window.Net.send; window.Net.send = (m, e) => { if (m && (m.t === 's' || m.t === 'fin')) return; send(m, e); }; });      // schickt nichts, wie eine alte Version
+  await a.evaluate(() => { const send = window.Net.send; let lost = 0; window.Net.send = (m, e) => { if (m && m.t === 'fin' && lost++ < 1) return; send(m, e); }; });
+  await host.click('#mpStart2');
+  await until(() => a.evaluate(() => NeonHop.game.scene === 'play' && !!NeonHop.game.infinite), 5000, 'Infinity zu dritt');
+  await until(() => a.evaluate(() => NeonHop.game.scene === 'menu' && NeonHop.mp.results.length >= 2), 40000, 'Infinity-Rennen endet');
+  t.ok(true, 'Infinity-Rennen endet, auch wenn ein Ergebnis verloren geht oder jemand gar nicht mitläuft');
+  await c.context().close();
+
   // 6. Allein spielen, während der Raum offen ist: bricht der Server weg, läuft der Lauf weiter
   await a.evaluate(() => { document.getElementById('mpBack').click(); NeonHop.startLevel(0, true); window.said.length = 0; });
   await env.stopServer();

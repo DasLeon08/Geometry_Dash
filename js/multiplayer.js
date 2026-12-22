@@ -29,6 +29,7 @@
   let attempt = 0;             // zählt Verbindungsversuche: leave() macht laufende ungültig
   function cancelled() { const e = new Error('Abgebrochen.'); e.cancelled = true; return e; }
   let pingTimer = null;
+  let unanswered = 0;          // Pings ohne jede Nachricht seither: nach dreien gilt die Verbindung als tot
   const handlers = {};
 
   function on(event, fn) { handlers[event] = fn; }
@@ -85,7 +86,9 @@
 
   function attach(s) {
     ws = s;
+    unanswered = 0;
     s.onmessage = (ev) => {
+      unanswered = 0;
       let m;
       try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (m && typeof m === 'object') onServer(m);
@@ -99,7 +102,11 @@
       emit(wasHost ? 'disconnected' : 'hostLeft', { lost: true });
     };
     clearInterval(pingTimer);
-    pingTimer = setInterval(() => raw({ op: 'ping' }), 20000);   // hält die Verbindung wach
+    // hält die Verbindung wach und merkt, wenn sie tot ist (Handy im Funkloch: der Browser meldet das oft minutenlang nicht)
+    pingTimer = setInterval(() => {
+      if (++unanswered > 3) { try { s.close(); } catch (e) { /* egal */ } if (s.onclose) { const gone = s.onclose; s.onclose = null; gone(); } return; }
+      raw({ op: 'ping' });
+    }, 15000);
   }
 
   function onServer(m) {

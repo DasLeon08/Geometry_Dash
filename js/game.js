@@ -95,7 +95,38 @@
     return out;
   }
   const stats = loadStats();
-  function writeStats() { try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) { /* privat / blockiert */ } }
+  // ----- Zwei Tabs, ein Spielstand ------------------------------------------------
+  // Jeder Tab hält den Stand im Speicher. Hat ein anderer Tab inzwischen geschrieben, wird vor dem eigenen
+  // Schreiben zusammengeführt (Bestwerte, Münzen, Zähler: das Höhere gewinnt), sonst ginge dessen Fortschritt verloren.
+  const written = {};       // zuletzt selbst geschriebener Text pro Schlüssel
+  function store(key, data, merge) {
+    try {
+      const now = localStorage.getItem(key);
+      if (now && now !== written[key]) merge();
+      const text = JSON.stringify(data);
+      localStorage.setItem(key, text);
+      written[key] = text;
+    } catch (e) { /* privat / blockiert */ }
+  }
+  function mergeStats() {
+    const o = loadStats();
+    STAT_NUMS.forEach((k) => { if (k !== 'streak') stats[k] = Math.max(stats[k], o[k]); });
+    Object.keys(o.ach).forEach((k) => { stats.ach[k] = 1; });
+    if (o.streakLast > stats.streakLast) { stats.streakLast = o.streakLast; stats.streak = o.streak; }
+    else if (o.streakLast === stats.streakLast) stats.streak = Math.max(stats.streak, o.streak);
+    if (o.tag.date === stats.tag.date && o.tag.v === stats.tag.v) stats.tag.best = Math.max(stats.tag.best, o.tag.best);
+    else if (o.tag.date > stats.tag.date || (o.tag.date === stats.tag.date && o.tag.v > stats.tag.v)) stats.tag = o.tag;
+    [o.today, o.otherDay].forEach((d) => {
+      if (!d.date) return;
+      const mine = [stats.today, stats.otherDay].find((x) => x.date === d.date);
+      if (mine) {
+        CO.TASKS.forEach((t) => { mine.n[t.key] = Math.max(mine.n[t.key] || 0, d.n[t.key] || 0); });
+        mine.done = [0, 1, 2].filter((i) => mine.done.indexOf(i) !== -1 || d.done.indexOf(i) !== -1);
+      } else if (d.date > stats.today.date) { stats.otherDay = stats.today; stats.today = d; } else if (d.date > stats.otherDay.date) stats.otherDay = d;
+    });
+    return o;
+  }
+  function writeStats() { store(STATS_KEY, stats, mergeStats); }
   /** Bestwert der heutigen Tages-Strecke (0 = heute noch nicht gespielt). */
   function tagBest() { return stats.tag.date === utcDay() && stats.tag.v === window.NeonInfinite.VERSION ? stats.tag.best : 0; }
   // ----- Tagesaufgaben -----
@@ -283,9 +314,35 @@
     noteTimer = setTimeout(nextNote, 3400);
   }
 
-  function writeSave() {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* privat / blockiert */ }
+  function mergeSave() {
+    if (!readJson(SAVE_KEY)) return null;
+    const o = loadSave();
+    Object.keys(o.levels).forEach((id) => {
+      const b = o.levels[id], a = save.levels[id];
+      if (!a) { save.levels[id] = b; return; }
+      ['best', 'practice', 'attempts'].forEach((k) => { a[k] = Math.max(a[k] || 0, b[k]); });
+      a.done = a.done || b.done;
+      b.coins.forEach((c) => { if (a.coins.indexOf(c) === -1) a.coins.push(c); });
+    });
+    save.infBest = Math.max(save.infBest, o.infBest);
+    if (save.seen && o.seen) o.seen.forEach((k) => { if (save.seen.indexOf(k) === -1) save.seen.push(k); });
+    return o;
   }
+  function writeSave() { store(SAVE_KEY, save, mergeSave); }
+  // Anderer Tab hat geschrieben: gleich übernehmen, auch Design, Name und Ton (dort zuletzt geändert)
+  window.addEventListener('storage', (e) => {
+    if (e.newValue === null) return;
+    if (e.key === SAVE_KEY) {
+      const o = mergeSave();
+      if (!o) return;
+      ['color', 'icon', 'name', 'nameTyped', 'fxReduced', 'muted'].forEach((k) => { save[k] = o[k]; });
+      A.setMuted(save.muted); updateSoundBtn(); updateFxBtn();
+    } else if (e.key === STATS_KEY) {
+      const o = mergeStats();
+      stats.trail = o.trail; stats.boom = o.boom;
+    } else return;
+    if (game.scene === 'menu') buildMenu();
+  });
   const scratchStats = {};   // Test-Läufe im Editor: Werte nur im Speicher
   function levelSave(id) {
     if (String(id).indexOf('draft:') === 0) {
@@ -451,7 +508,22 @@
   });
   window.addEventListener('keyup', (e) => { keysDown.delete(e.code); setHeld(); });
   window.addEventListener('blur', () => { keysDown.clear(); pointers.clear(); setHeld(); if (game.scene === 'play' && !game.paused && !runOver()) togglePause(); });
+  window.addEventListener('pagehide', () => bankRun(true));
+  // Nach längerer Pause zurück (in Toki): dort könnte auf einem anderen Gerät weitergespielt worden sein. Toki gibt
+  // den neusten Stand nur beim Laden, darum neu laden, solange man im Menü ist und nichts offen hat.
+  const AWAY = 5 * 60000;
+  let lastUse = Date.now();
+  function cameBack() {
+    const away = Date.now() - lastUse;
+    lastUse = Date.now();
+    if (away < AWAY || document.hidden || window.parent === window || !window.toki || game.scene !== 'menu' || mp.inRoom || mp.busy) return;
+    if (['editor', 'community', 'mp'].some((id) => !$(id).classList.contains('hidden'))) return;
+    location.reload();
+  }
+  window.addEventListener('focus', cameBack);
+  ['pointerdown', 'keydown'].forEach((t) => window.addEventListener(t, () => { lastUse = Date.now(); }, true));
   document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { bankRun(true); lastUse = Date.now(); } else cameBack();
     if (document.hidden && game.scene === 'play' && !game.paused && !runOver()) togglePause();
     else if (document.hidden) A.pauseAll();
     else if (game.scene !== 'play' || runOver()) A.resumeAll();
@@ -809,7 +881,7 @@
       if (!ok) { const l = document.createElement('span'); l.className = 'ds-lock'; l.textContent = isAch('face', i) ? CO.ACHIEVEMENTS.find((x) => x.id === UNLOCKS.face[i].ach).name : unlockText('face', i); b.appendChild(l); }
       b.onclick = () => {
         if (!ok) { toast('Gesperrt: ' + unlockText('face', i)); return; }
-        save.icon = i; writeSave(); A.sfx('click'); renderDesigns();
+        save.icon = i; writeSave(); A.sfx('click'); renderDesigns(); tellProfile();
       };
       faces.appendChild(b);
     }
@@ -823,7 +895,7 @@
       b.setAttribute('aria-label', b.title);
       b.onclick = () => {
         if (!ok) { toast('Gesperrt: ' + unlockText('color', i)); return; }
-        save.color = i; writeSave(); A.sfx('click'); renderDesigns();
+        save.color = i; writeSave(); A.sfx('click'); renderDesigns(); tellProfile();
       };
       colors.appendChild(b);
     });
@@ -952,8 +1024,29 @@
   function closeWindows() {
     ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'board', 'achieve'].forEach((id) => { if ($(id)) show(id, false); });
   }
+  /**
+   * Ein laufender Versuch wird verlassen (Menü, Neustart, Einladung, Seite geschlossen): was bis hierher
+   * geschafft ist, zählt. Infinity zählt so weit, wie der Lauf ohne weitere Eingabe käme (genau das rechnet
+   * auch der Server nach). keep = Seite geht vielleicht nur in den Hintergrund: merken, aber noch nicht abgeben.
+   */
+  function bankRun(keep) {
+    const s = game.state;
+    if (game.scene !== 'play' || !s || s.dead || s.won || game.auto || !game.level) return;
+    if (game.infinite) {
+      const inf = game.infinite, rec = game.rec;
+      if (inf.mode === 'mp' || s.x < 20 || !rec) return;
+      const here = Math.floor(s.x);
+      infinityDeath(keep ? here : Math.max(here, INF.runReplay(inf.seed, { h0: rec.h0, t: rec.t }, 0, inf.v).distance), keep);
+      return;
+    }
+    if (game.custom && game.custom.startX > 0) return;
+    const sv = levelSave(game.level.def.id), pct = progress(), k = game.practice ? 'practice' : 'best';
+    if (pct > sv[k]) { sv[k] = pct; writeSave(); }
+    writeStats();
+  }
   /** Alles schliessen, was gerade offen ist (Editor speichert vorher), z.B. bei einer Toki-Einladung oder einem Rennen. */
   function leaveScreens() {
+    bankRun();
     if (game.scene === 'editor' && window.NeonEditor) NeonEditor.saveNow();
     closeWindows();
     game.groundOverride = null;
@@ -1033,7 +1126,8 @@
     mode: 'go',   // 'go' = alle spielen weiter, 'end' = Rennen endet beim Ersten
     racing: false, raceId: 0, raceStart: 0, finishedMs: null,
     results: [], remote: {}, lastSend: 0, busy: false,
-    raceMode: 'go', told: {}, decided: false, wonRace: false,   // gelten nur für das laufende Rennen
+    // gelten nur für das laufende Rennen
+    raceMode: 'go', told: {}, decided: false, wonRace: false, placed: 0, waitPlace: false, racers: [],
   };
 
   function cleanName(n) {
@@ -1063,6 +1157,14 @@
     save.name = cleanName($('mpName').value);
     $('mpName').value = save.name;
     writeSave();
+  }
+  /** Name oder Design geändert, während man in einem Raum ist: den anderen sagen. */
+  function tellProfile() {
+    if (!mp.inRoom) return;
+    const me = { name: save.name, color: save.color, icon: save.icon };
+    if (!mp.host) { N.send(Object.assign({ t: 'hello' }, me)); return; }
+    const p = mp.players.find((q) => q.id === mp.me);
+    if (p) { Object.assign(p, me); broadcastRoom(); renderLobby(); }
   }
   function setBusy(on) {
     mp.busy = on;
@@ -1172,7 +1274,7 @@
     mpStatus('Verbinde mit Raum ' + code + ' …');
     try {
       await N.join(code);
-      Object.assign(mp, { inRoom: true, host: false, code, me: N.id, players: [], results: [], remote: {}, racing: false });
+      Object.assign(mp, { inRoom: true, host: false, code, me: N.id, players: [], results: [], remote: {}, racing: false, raceId: -1 });
       N.send({ t: 'hello', name: save.name, color: save.color, icon: save.icon });
       tokiRoom(code);
       mpStatus('');
@@ -1193,6 +1295,7 @@
   }
   function leaveRoom() {
     const wasRacing = game.race;
+    game.race = false;
     N.leave();
     tokiRoom(null);
     Object.assign(mp, { inRoom: false, host: false, code: null, players: [], results: [], remote: {}, racing: false });
@@ -1265,7 +1368,12 @@
 
   function hostMessage(from, m) {
     if (m.t === 'hello') {
-      if (mp.players.some((p) => p.id === from)) return;
+      const known = mp.players.find((p) => p.id === from);
+      if (known) {      // Name oder Design im Raum geändert
+        Object.assign(known, { name: cleanName(m.name), color: clampInt(m.color, PLAYER_COLORS.length - 1), icon: clampInt(m.icon, FACE_COUNT - 1) });
+        broadcastRoom(); renderLobby();
+        return;
+      }
       if (mp.players.length >= MAX_PLAYERS) { N.sendTo(from, { t: 'full' }); N.kick(from); return; }
       const p = { id: from, name: cleanName(m.name), color: clampInt(m.color, PLAYER_COLORS.length - 1), icon: clampInt(m.icon, FACE_COUNT - 1) };
       mp.players.push(p);
@@ -1281,6 +1389,7 @@
       // an die anderen weitergeben (nur die geprüften Felder)
       N.send({ t: 's', id: from, race: st.race, x: st.x, y: st.y, r: st.r, m: st.m, g: st.g, d: st.d, w: st.w, z: st.z, k: st.k, v: st.v === null ? undefined : st.v }, from);
       storeRemote(from, st);
+      if (mp.inf && st.d) recordDistance(from, st.x, st.race);      // falls die Nachricht „fin“ verloren ging
     } else if (m.t === 'fin') {
       if (mp.inf) recordDistance(from, num(m.d, 0, 1e6), num(m.race, 0, 1e9));
       else recordFinish(from, num(m.ms, 0, 36e5), num(m.race, 0, 1e9));
@@ -1334,7 +1443,9 @@
     leaveScreens();      // Editor, Infinity-Ergebnis und andere Fenster würden das Rennen verdecken
     // raceMode gilt für dieses Rennen, auch wenn der Host in der Lobby schon das nächste einstellt
     Object.assign(mp, { racing: true, raceId, level, mode: mode === 'end' ? 'end' : 'go', raceMode: mode === 'end' ? 'end' : 'go', finishedMs: null, results: [], remote: {},
-      told: {}, decided: false, wonRace: false,
+      told: {}, decided: false, wonRace: false, placed: 0, waitPlace: false,
+      // Die Uhr läuft für alle ab demselben Moment, auch wenn jemand im Countdown pausiert
+      raceStart: performance.now() + COUNTDOWN * 1000,
       inf: level < 0, out: false, racers: mp.players.map((p) => p.id) });
     show('mp', false); show('finishBar', false);
     stats.races++; writeStats();
@@ -1347,7 +1458,12 @@
     if (!mp.racing || mp.out) return;
     mp.out = true;
     if (mp.host) recordDistance(mp.me, dist, mp.raceId);
-    else N.send({ t: 'fin', d: dist, race: mp.raceId });
+    else sendFin({ t: 'fin', d: dist, race: mp.raceId }, 0);
+  }
+  /** Gast: Ergebnis an den Host; solange er es nicht bestätigt (Netz hakt), nochmal schicken. */
+  function sendFin(msg, tries) {
+    N.send(msg);
+    if (tries < 8) setTimeout(() => { if (mp.inRoom && mp.raceId === msg.race && !mp.decided && !mp.results.some((r) => r.id === mp.me)) sendFin(msg, tries + 1); }, 2500);
   }
   /** Host: Distanz eintragen; sind alle raus, ist das Rennen zu Ende. */
   function recordDistance(id, d, raceId) {
@@ -1363,7 +1479,8 @@
     sendDistances();
   }
   function sendDistances() {
-    const end = mp.racers.filter((id) => mp.players.some((p) => p.id === id)).every((id) => mp.results.some((r) => r.id === id));
+    // fertig, wenn alle raus sind; wer nie etwas geschickt hat (ältere Spielversion), läuft gar nicht mit
+    const end = mp.racers.filter((id) => mp.players.some((p) => p.id === id)).every((id) => mp.results.some((r) => r.id === id) || (id !== mp.me && !mp.remote[id]));
     N.send({ t: 'results', race: mp.raceId, list: mp.results, end });
     handleResults(mp.results, end, mp.raceId);
   }
@@ -1392,9 +1509,9 @@
   /** Eigener Zieleinlauf. */
   function mpFinished() {
     if (mp.finishedMs !== null || !mp.racing) return;
-    mp.finishedMs = Math.round(performance.now() - mp.raceStart);
+    mp.finishedMs = Math.max(0, Math.round(performance.now() - mp.raceStart));
     if (mp.host) recordFinish(mp.me, mp.finishedMs, mp.raceId);
-    else N.send({ t: 'fin', ms: mp.finishedMs, race: mp.raceId });
+    else sendFin({ t: 'fin', ms: mp.finishedMs, race: mp.raceId }, 0);
   }
   /** Host: Zeit eintragen und an alle schicken. */
   function recordFinish(id, ms, raceId) {
@@ -1419,7 +1536,9 @@
     if (list.length && list[0].d !== undefined) { handleDistances(list, end, raceId); return; }
     mp.results = list;
     renderResults();
-    if (!mp.racing || raceId !== mp.raceId || mp.decided) return;
+    if (raceId !== mp.raceId || mp.decided) return;
+    ownPlace(list);              // zählt auch, wenn man schon wieder in der Lobby ist
+    if (!mp.racing) return;
     list.forEach((r, i) => {
       if (mp.told[r.id]) return;
       mp.told[r.id] = true;
@@ -1428,24 +1547,35 @@
     if (end && list.length) {
       mp.decided = true;
       toast(list[0].name + (list[0].id === mp.me ? ' – du hast gewonnen!' : ' hat gewonnen!'));
-      if (list[0].id === mp.me && mp.players.length > 1) countWin();
       setTimeout(() => { if (mp.racing && mp.raceId === raceId) toLobby(); }, 1600);
     }
   }
+  /** Eigener Platz, sobald das Ergebnis da ist (bei langsamem Netz erst nach der Feier). Erster = Sieg. */
+  function ownPlace(list) {
+    if (mp.placed || mp.finishedMs === null) return;
+    mp.placed = list.findIndex((r) => r.id === mp.me) + 1;
+    if (!mp.placed) return;
+    if (mp.placed === 1 && mp.racers.length > 1) countWin();
+    if (mp.waitPlace) toast(placeText());
+  }
+  const placeText = () => 'Platz ' + mp.placed + '! (' + (mp.finishedMs / 1000).toFixed(1) + ' s)';
   function handleDistances(list, end, raceId) {
     mp.results = list;
     renderResults();
-    if (!mp.racing || raceId !== mp.raceId || mp.decided) return;
-    list.forEach((r) => {
+    if (raceId !== mp.raceId || mp.decided) return;
+    if (mp.racing) list.forEach((r) => {
       if (mp.told[r.id]) return;
       mp.told[r.id] = true;
       if (r.id !== mp.me && !end) toast(r.name + ' ist raus: ' + r.d + ' m');
     });
     if (!end) return;
     mp.decided = true;
-    const won = list[0].id === mp.me;
-    if (won && list.length > 1) countWin();
-    toast(won ? 'Du hast gewonnen! ' + list[0].d + ' m' : list[0].name + ' gewinnt mit ' + list[0].d + ' m');
+    // gleich weit = unentschieden; das zählt nur als Sieg, wenn man damit jemanden geschlagen hat
+    const best = list[0].d, first = list.filter((r) => r.d === best), won = first.some((r) => r.id === mp.me);
+    if (won && mp.racers.length > 1 && (first.length === 1 || list.length > first.length)) countWin();
+    toast(first.length > 1 ? 'Unentschieden mit ' + best + ' m: ' + first.map((r) => r.name).join(' und ')
+      : won ? 'Du hast gewonnen! ' + best + ' m' : list[0].name + ' gewinnt mit ' + best + ' m');
+    if (!mp.racing) return;
     setTimeout(() => { if (mp.racing && mp.raceId === raceId) toLobby(); }, 2600);
   }
   /** Nach dem eigenen Zieleinlauf (Modus "Alle spielen weiter"). */
@@ -1457,9 +1587,8 @@
       if (mp.decided) toLobby(); else setTimeout(() => { if (mp.racing && mp.raceId === id) toLobby(); }, 6000);
       return;
     }
-    const place = mp.results.findIndex((r) => r.id === mp.me) + 1;
-    if (place === 1 && mp.players.length > 1) countWin();
-    toast(place ? 'Platz ' + place + '! (' + (mp.finishedMs / 1000).toFixed(1) + ' s)' : 'Im Ziel!');
+    mp.waitPlace = !mp.placed;
+    toast(mp.placed ? placeText() : 'Im Ziel!');
     show('mpAgain', true);
     show('finishBar', true);
   }
@@ -1499,6 +1628,7 @@
           save.name = n;
           writeSave();
           $('mpName').value = n;
+          tellProfile();
         });
       }
     } catch (e) { /* egal */ }
@@ -1597,6 +1727,7 @@
   // Spielablauf
   // ---------------------------------------------------------------------
   function startLevel(index, practice, race, noCountdown) {
+    bankRun();
     A.unlock();
     A.stopMusic();
     game.race = !!race;
@@ -1614,6 +1745,7 @@
    * opts: { startX, onExit(result), label } – result = { won, replay, fromStart }
    */
   function startCustom(def, opts) {
+    bankRun();
     A.unlock();
     A.stopMusic();
     game.race = false;
@@ -1626,6 +1758,7 @@
     startPrepared(false);
   }
   function leaveCustom(result) {
+    bankRun();
     const c = game.custom;
     game.custom = null;
     A.stopMusic(true);
@@ -1761,6 +1894,7 @@
    */
   function startInfinity(opts) {
     const mode = (opts && opts.mode) || 'inf';
+    bankRun();
     A.unlock();
     A.stopMusic();
     let ticket;
@@ -1799,12 +1933,16 @@
     game.level.objects.slice(from).forEach((o) => { if (o.type === 'windUp') game.level.windAt.add(o.x + ',' + o.y); });
     game.level.deco = game.level.deco.filter((d) => d.x > x - 40).concat(buildDeco(game.level, from));   // nur die neuen Stücke
   }
-  function infinityDeath() {
+  function infinityDeath(until, keep) {
     const inf = game.infinite;
-    const dist = Math.floor(game.state.x);
+    const dist = until === undefined ? Math.floor(game.state.x) : until;
+    // schon einmal gezählt (Seite war im Hintergrund, dann ging es weiter)? Dann nur den Rest dazuzählen
+    const before = inf.banked || 0, first = !inf.banked;
+    inf.banked = Math.max(before, dist);
     inf.distance = dist;
-    stats.runs++; stats.meters += dist;
-    bump('meters', dist);
+    if (first) stats.runs++;
+    stats.meters += Math.max(0, dist - before);
+    bump('meters', Math.max(0, dist - before));
     if (inf.mode === 'mp') { writeStats(); mpOut(dist); return; }
     if (inf.mode === 'tag') {
       // Serie: jeden Tag mindestens ein Lauf
@@ -1814,8 +1952,8 @@
         stats.streakLast = inf.day;
         stats.streakBest = Math.max(stats.streakBest, stats.streak);
       }
-      stats.tagRuns++;
-      bump('tagRuns'); peak('tagMax', dist);
+      if (first) { stats.tagRuns++; bump('tagRuns'); }
+      peak('tagMax', dist);
       inf.newBest = dist > stats.tag.best;
       if (inf.newBest) stats.tag.best = dist;
     } else {
@@ -1832,6 +1970,7 @@
       const rep = { h0: r.h0, t: r.t.slice() };
       inf.rep = rep;
       rememberRun(inf.run, rep, dist);
+      if (keep) return;       // abgegeben wird beim nächsten Start, falls die Seite wirklich zu ist
       inf.result = 'pending';
       inf.sentAt = Date.now();
       setTimeout(() => { if (inf.result === 'pending' && inf.shown) renderInfResult(); }, 5000);
@@ -1880,7 +2019,7 @@
     if (!n) { toast('Bitte gib einen Namen ein.'); return; }
     blurActive();
     const old = save.name;
-    const done = () => { save.name = n; save.nameTyped = true; writeSave(); $('mpName').value = n; nameOpen = false; renderInfName(false); A.sfx('coin'); };
+    const done = () => { save.name = n; save.nameTyped = true; writeSave(); $('mpName').value = n; tellProfile(); nameOpen = false; renderInfName(false); A.sfx('coin'); };
     const inf = game.infinite;
     const retry = inf && inf.result && inf.result.status === 400;   // Name war gesperrt: Lauf nochmal abgeben
     NeonCommunity.infinityName(n).then(() => {
@@ -1905,6 +2044,7 @@
   $('infMenu').onclick = () => { A.sfx('click'); goMenu(); };
 
   function restartLevel() {
+    bankRun();
     if (game.infinite) { if (!game.race) startInfinity({ mode: game.infinite.mode }); return; }
     game.checkpoints = [];
     restartAttempt();
@@ -1997,12 +2137,18 @@
     checkAch();
   }
 
+  /** Ergebnis eines geschafften eigenen Levels. */
+  function customResult() {
+    const r = game.rec;
+    return { won: true, fromStart: !!r, replay: r ? { h0: r.h0, t: r.t.slice(), steps: r.steps } : null, coins: game.state.coins.size };
+  }
   function onWin() {
     const s = game.state;
     A.stopMusic(true);
     A.sfx('win');
     game.scene = 'win';
     game.winShown = false;
+    if (game.custom && game.custom.onWon) game.custom.onWon(customResult());     // gleich festhalten, nicht erst nach der Feier
     game.winTimer = 1.3;
     game.flash = 1;
     confetti();
@@ -3726,7 +3872,6 @@
       if (game.countdown <= 0) {
         game.countdown = 0;
         game.goFlash = 0.8;
-        mp.raceStart = performance.now();
         A.playMusic(game.level.def.music, game.level.def.difficulty);
         A.sfx('portal');
       } else if (Math.ceil(game.countdown) !== before) A.sfx('checkpoint');
@@ -3747,8 +3892,7 @@
         game.winShown = true;
         if (game.race) mpAfterFinish();
         else if (game.custom) {
-          const r = game.rec;
-          leaveCustom({ won: true, fromStart: !!r, replay: r ? { h0: r.h0, t: r.t.slice(), steps: r.steps } : null, coins: game.state.coins.size });
+          leaveCustom(customResult());
         } else show('win', true);
       }
     }

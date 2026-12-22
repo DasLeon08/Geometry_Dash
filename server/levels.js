@@ -7,6 +7,7 @@
  *   POST /api/levels                                         veröffentlichen
  *        { name, author, theme, music, difficulty, rows, replay, authorKey, replaces? }
  *        replaces = eigenes Online-Level, das diese Version ersetzt (Herzen, Spielzahl, Meldungen bleiben)
+ *   POST /api/levels/mine                                    { authorKey }  eigene Online-Level (auch ohne Entwurf)
  *   POST /api/levels/:id/play | like | report                { voterKey }
  *   POST /api/levels/:id/delete                              { authorKey }  (eigenes Level)
  *   GET  /api/admin/levels?filter=gemeldet|neu               Kopfzeile x-admin-token
@@ -346,6 +347,12 @@ function createLevelApi({ store, engine, infinite, originAllowed, adminToken, lo
         return true;
       }
 
+      if (parts[2] === 'mine' && !parts[3]) {
+        if (!body || !validKey(body.authorKey)) { fail(res, 400, 'format', corsOrigin); return true; }
+        const mine = await store.byAuthor(hash(body.authorKey));
+        send(res, 200, { items: mine.map((l) => ({ id: l.id, name: l.name, likes: l.likes, plays: l.plays, hidden: l.hidden })) }, corsOrigin);
+        return true;
+      }
       // ----- Aktionen zu einem Level -----
       const id = parts[2].slice(0, 20);
       const action = parts[3];

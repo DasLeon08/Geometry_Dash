@@ -260,10 +260,10 @@
   // ---------------------------------------------------------------------
   // Veröffentlichen (aus dem Editor) und eigenes Online-Level entfernen
   // ---------------------------------------------------------------------
-  let publishing = false;
+  let publishing = false, sending = null;      // sending = Entwurf, der gerade unterwegs ist
   async function publish(draft) {
     if (publishing) return;
-    publishing = true;
+    publishing = true; sending = draft;
     $('edPublish').disabled = true;
     NH.toast('Wird veröffentlicht …');
     try {
@@ -280,6 +280,7 @@
       });
       const id = String(r.id).slice(0, 40);
       draft.published = { id, hash };
+      draft.updated = Date.now();
       ED.saveNow();
       if (!r.updated && !r.duplicate) NH.stats.published++;
       NH.writeStats(); NH.checkAch();
@@ -288,7 +289,7 @@
     } catch (e) {
       NH.toast(e.message);
     } finally {
-      publishing = false;
+      publishing = false; sending = null;
       ED.refresh();
     }
   }
@@ -300,8 +301,22 @@
       if (!/gibt es nicht/.test(e.message)) throw e;   // schon weg: auch gut
     }
     draft.published = null;
+    draft.updated = Date.now();
     ED.saveNow();
   }
+  /**
+   * Eigene Online-Level, zu denen hier kein Entwurf mehr gehört (gelöscht, während des Veröffentlichens
+   * neu geladen, anderes Gerät): so lassen sie sich trotzdem noch entfernen.
+   */
+  async function orphans(drafts) {
+    if (!apiBase()) return [];
+    let r;
+    try { r = await api('/api/levels/mine', 'POST', { authorKey: keys().author }); } catch (e) { return []; }
+    const have = new Set(drafts.filter((d) => d.published).map((d) => d.published.id));
+    return (Array.isArray(r.items) ? r.items : []).filter((l) => l && /^[a-z0-9]{1,20}$/.test(l.id) && !have.has(l.id))
+      .map((l) => ({ id: l.id, name: String(l.name || 'Level').slice(0, 24), likes: Number(l.likes) || 0, plays: Number(l.plays) || 0 }));
+  }
+  const removeOnline = (id) => api('/api/levels/' + encodeURIComponent(id) + '/delete', 'POST', { authorKey: keys().author });
 
   // Server früh wecken, wenn das Community-Fenster aufgeht
   $('cmBtn').addEventListener('click', () => {
@@ -379,6 +394,9 @@
   $('infBoard').onclick = () => { const inf = NH.game.infinite; A.sfx('click'); showBoard(inf && inf.mode === 'tag' ? 'tag' : boardRange === 'tag' ? 'day' : undefined); };
   $('boardBtn').onclick = () => { A.sfx('click'); showBoard(); };
 
-  window.NeonCommunity = { showFind, publish, unpublish, checkPublished, apiBase, playerKey, infinityStart, infinitySubmit, infinityName, showBoard };
+  // anderer Tab hat Schlüssel angelegt oder geändert: neu lesen, damit beide dieselben benutzen
+  window.addEventListener('storage', (e) => { if (e.key === KEYS && e.newValue) ownKeys = null; });
+
+  window.NeonCommunity = { showFind, publish, unpublish, orphans, removeOnline, isSending: (d) => sending === d, checkPublished, apiBase, playerKey, infinityStart, infinitySubmit, infinityName, showBoard };
   if (NH.prefetchInfinity) NH.prefetchInfinity();
 })();

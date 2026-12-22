@@ -46,7 +46,8 @@ const ORIGIN_PATTERNS = ALLOWED_ORIGINS.map((o) =>
 const MAX_PLAYERS = 4;          // Host + 3 Gäste
 const MAX_ROOMS = 5000;
 const MAX_MESSAGE_BYTES = 4096;
-const MESSAGES_PER_SECOND = 80; // pro Verbindung, danach wird verworfen
+const MESSAGES_PER_SECOND = 80; // pro Verbindung im Schnitt, danach wird verworfen
+const BURST = 1000;             // so viele dürfen auf einmal kommen: hakt das Netz, staut sich alles und kommt im Schwall
 const MAX_WAITING = 256 * 1024; // so viel darf für eine Verbindung warten, die nichts mehr abholt
 const CODE_LEN = 5;
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // ohne 0/O und 1/I
@@ -110,7 +111,7 @@ const wss = new WebSocketServer({
 wss.on('connection', (ws) => {
   const client = {
     ws, id: crypto.randomBytes(6).toString('hex'), room: null, isHost: false,
-    alive: true, tokens: MESSAGES_PER_SECOND, last: Date.now(),
+    alive: true, tokens: BURST, last: Date.now(),
   };
   ws.client = client;
   ws.on('pong', () => { client.alive = true; });
@@ -118,7 +119,7 @@ wss.on('connection', (ws) => {
     if (isBinary) return;
     // einfache Begrenzung, damit niemand den Server mit Nachrichten flutet
     const now = Date.now();
-    client.tokens = Math.min(MESSAGES_PER_SECOND, client.tokens + (now - client.last) / 1000 * MESSAGES_PER_SECOND);
+    client.tokens = Math.min(BURST, client.tokens + (now - client.last) / 1000 * MESSAGES_PER_SECOND);
     client.last = now;
     if (client.tokens < 1) return;
     client.tokens -= 1;

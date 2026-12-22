@@ -145,11 +145,44 @@
   }
   let drafts = loadDrafts();
   let saveTimer = null;
+  // Zwei Tabs: was der andere inzwischen gespeichert hat, wird übernommen statt überschrieben
+  let written = null;                                   // zuletzt bekannter Text im Speicher
+  let known = new Set(drafts.map((d) => d.id));         // Entwürfe, die dort schon einmal standen
+  try { written = localStorage.getItem(STORE_KEY); } catch (e) { /* egal */ }
+  function mergeDrafts() {
+    const theirs = loadDrafts(), ids = new Set(theirs.map((d) => d.id));
+    // fehlt dort, war aber schon gespeichert: im anderen Tab gelöscht (ausser er ist hier gerade offen)
+    const mine = drafts.filter((d) => ids.has(d.id) || !known.has(d.id) || d === cur);
+    theirs.forEach((t) => {
+      const i = mine.findIndex((d) => d.id === t.id);
+      if (i === -1) { if (!known.has(t.id)) mine.push(t); } else if (mine[i] !== cur && t.updated > mine[i].updated) mine[i] = t;
+      else if (mine[i] === cur && !cur.published && t.published) cur.published = t.published;
+    });
+    drafts = mine.slice(0, MAX_DRAFTS);
+    ids.forEach((id) => known.add(id));
+  }
   function saveNow() {
     clearTimeout(saveTimer);
     saveTimer = null;
-    try { localStorage.setItem(STORE_KEY, JSON.stringify({ drafts })); } catch (e) { NH.toast('Speichern nicht möglich – ist der Speicher voll?'); }
+    try {
+      const now = localStorage.getItem(STORE_KEY);
+      if (now && now !== written) mergeDrafts();
+      const text = JSON.stringify({ drafts });
+      localStorage.setItem(STORE_KEY, text);
+      written = text;
+      drafts.forEach((d) => known.add(d.id));
+    } catch (e) { NH.toast('Speichern nicht möglich – ist der Speicher voll?'); }
   }
+  window.addEventListener('storage', (e) => {
+    if (e.key !== STORE_KEY || e.newValue === null) return;
+    mergeDrafts();
+    written = e.newValue;
+    if (!$('community').classList.contains('hidden') && !$('cmMine').classList.contains('hidden')) renderMine();
+  });
+  // Seite geht zu oder in den Hintergrund: ausstehendes Speichern sofort erledigen
+  const flushDrafts = () => { if (saveTimer) saveNow(); };
+  window.addEventListener('pagehide', flushDrafts);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flushDrafts(); });
   function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 400); }
 
   // ---------------------------------------------------------------------
@@ -711,20 +744,19 @@
     const keep = cam;
     show('editor', false);
     game.groundOverride = null;
+    let won = false;
     NH.startCustom(def, {
       startX,
       label: 'Editor',
+      // sofort im Ziel festhalten: wer gleich danach neu lädt oder eingeladen wird, hat es trotzdem geschafft
+      onWon: (r) => { won = confirmRun(d, def, r); },
       onExit: (r) => {
         openEditor(d, true);
         setCam(keep);
         fitGround();
         A.playMenuMusic();
         if (r && r.won && r.fromStart && r.replay) {
-          // Zur Sicherheit selbst nachspielen – genau so prüft es später der Server
-          const check = E.runReplay(def, r.replay);
-          if (check.won) {
-            d.verified = { hash: levelHash(d), replay: { h0: r.replay.h0, t: r.replay.t } };
-            saveNow();
+          if (won) {
             NH.toast('Geschafft! Jetzt kannst du dein Level veröffentlichen.');
             A.sfx('coin');
           } else {
@@ -736,6 +768,14 @@
         updateUI();
       },
     });
+  }
+  /** Lauf im Ziel selbst nachspielen (genau so prüft es später der Server) und als geschafft merken. */
+  function confirmRun(d, def, r) {
+    if (!r.fromStart || !r.replay || !E.runReplay(def, r.replay).won) return false;
+    d.verified = { hash: levelHash(d), replay: { h0: r.replay.h0, t: r.replay.t } };
+    d.updated = Date.now();
+    saveNow();
+    return true;
   }
   $('edTest').onclick = () => test(false);
   $('edTestHere').onclick = () => test(true);
@@ -944,6 +984,7 @@
       renderMine();
       // im Hintergrund nachsehen, ob der Server die eigenen Level noch hat
       if (window.NeonCommunity) window.NeonCommunity.checkPublished(drafts).then((changed) => { if (changed && !$('cmMine').classList.contains('hidden')) renderMine(); });
+      loadOrphans();
     }
     else if (window.NeonCommunity && window.NeonCommunity.showFind) window.NeonCommunity.showFind();
     else $('cmFindList').innerHTML = '<div class="cm-empty">Online-Level kommen bald.</div>';
@@ -979,11 +1020,38 @@
     c.textContent = text;
     return c;
   }
+  let orphans = [];       // eigene Online-Level ohne Entwurf auf diesem Gerät
+  function loadOrphans() {
+    if (window.NeonCommunity) window.NeonCommunity.orphans(drafts).then((l) => { const had = orphans.length; orphans = l; if ((had || l.length) && !$('cmMine').classList.contains('hidden')) renderMine(); });
+  }
+  function orphanItem(l) {
+    const item = document.createElement('div'), info = document.createElement('div'), name = document.createElement('b'), meta = document.createElement('div'), actions = document.createElement('div'), facts = document.createElement('span');
+    item.className = 'cm-item'; info.className = 'cm-info'; meta.className = 'cm-meta'; actions.className = 'cm-actions';
+    name.textContent = l.name;
+    facts.textContent = 'kein Entwurf auf diesem Gerät · ♥ ' + l.likes + ' · ▶ ' + l.plays;
+    meta.append(chip('Online', 'pub'), facts);
+    info.append(name, meta);
+    let armed = false;
+    const off = iconBtn('globe', 'Online entfernen', async () => {
+      if (!armed) {
+        armed = true; off.style.background = '#ff6b8b';
+        $('cmStatus').textContent = 'Nochmal tippen, um „' + l.name + '“ aus der Online-Liste zu entfernen.';
+        setTimeout(() => { armed = false; off.style.background = ''; }, 3000);
+        return;
+      }
+      try { await window.NeonCommunity.removeOnline(l.id); $('cmStatus').textContent = '„' + l.name + '“ ist nicht mehr online.'; orphans = orphans.filter((x) => x !== l); } catch (e) { $('cmStatus').textContent = e.message; }
+      renderMine();
+    });
+    actions.appendChild(off);
+    item.append(info, actions);
+    return item;
+  }
   function renderMine() {
     const list = $('cmMineList');
     list.textContent = '';
     if (!drafts.length) {
       list.innerHTML = '<div class="cm-empty">Noch keine eigenen Level. Bau dein erstes!</div>';
+      orphans.forEach((l) => list.appendChild(orphanItem(l)));
       return;
     }
     drafts.sort((a, b) => b.updated - a.updated);
@@ -1038,6 +1106,7 @@
       }
       let armed = false;
       const del = iconBtn('trash', 'Löschen', () => {
+        if (window.NeonCommunity && window.NeonCommunity.isSending(d)) { $('cmStatus').textContent = '„' + d.name + '“ wird gerade veröffentlicht. Bitte kurz warten.'; return; }
         if (!armed) {
           armed = true;
           del.style.background = '#ff6b8b';
@@ -1050,12 +1119,14 @@
         saveNow();
         $('cmStatus').textContent = '„' + d.name + '“ gelöscht.';
         renderMine();
+        if (d.published) loadOrphans();
       });
       actions.appendChild(del);
       item.append(cv, info, actions);
       list.appendChild(item);
       arts.push([cv, d]);
     });
+    orphans.forEach((l) => list.appendChild(orphanItem(l)));
     requestAnimationFrame(() => arts.forEach(([cv, d]) => {
       const def = buildDef(d);
       NH.drawCardArt(cv, def, E.parseLevel(def));

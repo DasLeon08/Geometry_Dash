@@ -93,6 +93,9 @@ class MemoryStore {
     const l = this.levels.get(id);
     if (l) ['name', 'author', 'theme', 'music', 'difficulty', 'data', 'length', 'objects'].forEach((k) => { l[k] = rec[k]; });
   }
+  async byAuthor(authorHash) {
+    return [...this.levels.values()].filter((l) => l.author_hash === authorHash).sort((a, b) => b.created_at - a.created_at).slice(0, 50).map(adminLevel);
+  }
   async list({ sort, q, page }) {
     let arr = [...this.levels.values()].filter((l) => !l.hidden);
     if (q) {
@@ -271,6 +274,10 @@ class PgStore {
   async update(id, rec) {
     await this.q('update levels set name = $2, author = $3, theme = $4, music = $5, difficulty = $6, data = $7, length = $8, objects = $9 where id = $1',
       [id, rec.name, rec.author, rec.theme, rec.music, rec.difficulty, rec.data, rec.length, rec.objects]);
+  }
+  async byAuthor(authorHash) {
+    const r = await this.q('select * from levels where author_hash = $1 order by created_at desc limit 50', [authorHash]);
+    return r.rows.map(adminLevel);
   }
   async list({ sort, q, page }) {
     const order = SORTS[sort] || SORTS.neu;   // nur feste Werte, nie Nutzereingaben

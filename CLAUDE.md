@@ -56,7 +56,13 @@
   aufgehen (sonst Sackgasse): `switchWalls`/`switchBridge` benutzen. Neue Level: `THEMES` in
   `server/levels.js`, `FX.color.theme` in `js/engine.js` und `WORLDS` in `js/game.js` mitziehen. Doppel-Portal = `s.twin` (zweiter Körper im selben `step`), Sprint-Ring =
   `s.dash`. Nach Änderungen an der Physik: `node tools/compare-engine.js <alte engine.js>`.
-- Behobene Fehler bleiben als Test: `tools/browser/tests/fehler.js` (allein) und `fehlermp.js` (Mehrspieler); neue
+- Spielstand: immer über `writeSave()`/`writeStats()` bzw. `saveNow()` (Editor) schreiben. Die führen mit dem Stand
+  aus anderen Tabs zusammen (`store`, `mergeSave`, `mergeStats`, `mergeDrafts`); neue Felder dort mit aufnehmen.
+  Wer einen laufenden Versuch abbricht, ruft vorher `bankRun()` (Bestwert und Meter zählen dann trotzdem).
+- Mehrspieler-Ergebnisse: Zeit läuft ab `beginRace` (nicht ab „LOS“), Siege nur über `countWin()`, Gast schickt sein
+  Ergebnis über `sendFin()` (wiederholt bis zur Bestätigung). Online-Level werden mit `replaces` ersetzt, nie gelöscht
+  und neu angelegt.
+- Behobene Fehler bleiben als Test (`stand.js` = Fortschritt bleibt erhalten): `tools/browser/tests/fehler.js` (allein) und `fehlermp.js` (Mehrspieler); neue
   dort ergänzen. Zeitangaben für Läufe und Tageswechsel im Spiel immer über `nowMs()`/`utcDay()` (Serveruhr).
   Fenster vor einem Rennen/Menü über `leaveScreens()` schliessen. Server: Begrenzungen pro Spieler-Schlüssel
   eng, pro Adresse weit (`limiter` in `server/levels.js`).
