@@ -39,6 +39,8 @@
     DASH_T: 1.2,        // Sprint-Ring: so lange fliegt man beim Halten höchstens geradeaus
     WIND: 130,          // Aufwind/Fallwind: Beschleunigung
     WIND_MAX: 10,       // so schnell trägt der Wind höchstens
+    LIFT_H: 3,          // bewegte Blöcke und Sägen: so hoch fahren sie
+    LIFT_P: 16,         // … und nach so vielen Kacheln Weg sind sie wieder am selben Ort
     PORTAL_DROP: 22,    // verdreht ins Würfel-Portal: so schnell geht es zurück auf den Boden
   };
   // Spielmodi; die Nummer wird im Mehrspieler verschickt
@@ -93,9 +95,16 @@
     'e': 'blockB',
     'w': 'orbSwitch',
     'q': 'padSwitch',
+    'M': 'liftUp',
+    'L': 'liftDown',
+    'Y': 'sawUp',
+    'y': 'sawDown',
   };
 
-  const HAZARDS = { spike: 1, spikeDown: 1, mini: 1, saw: 1, shot: 1 };
+  const HAZARDS = { spike: 1, spikeDown: 1, mini: 1, saw: 1, shot: 1, sawUp: 1, sawDown: 1 };
+  // Bewegte Objekte: Startpunkt im Auf und Ab, wenn man sie erreicht (0 = unten und steigt, 0.5 = oben und sinkt,
+  // 0.75 = halb oben und sinkt: die Säge saust herab, während man unter ihr durchläuft)
+  const MOVERS = { liftUp: 0, liftDown: 0.5, sawUp: 0, sawDown: 0.75 };
   const PORTALS = {
     ship: 1, cube: 1, ball: 1, ufo: 1, wave: 1, robot: 1, spider: 1, swing: 1,
     gravUp: 1, gravDown: 1, speed1: 1, speed2: 1, speed3: 1, speed4: 1, miniPortal: 1, bigPortal: 1,
@@ -119,11 +128,15 @@
       case 'block':
       case 'blockA':
       case 'blockB':
+      case 'liftUp':
+      case 'liftDown':
       case 'windUp':
       case 'windDown': return [x, y, x + 1, y + 1];
       case 'spike': return [x + 0.3, y, x + 0.7, y + 0.55];
       case 'spikeDown': return [x + 0.3, y + 0.45, x + 0.7, y + 1];
       case 'mini': return [x + 0.3, y, x + 0.7, y + 0.3];
+      case 'sawUp':
+      case 'sawDown':
       case 'saw': return [x + 0.15, y + 0.15, x + 0.85, y + 0.85];
       case 'shot': return [x + 0.2, y + 0.2, x + 0.8, y + 0.8];
       case 'pad':
@@ -142,7 +155,45 @@
     }
   }
 
-  const BLOCKS = { block: 1, blockA: 1, blockB: 1, windUp: 1, windDown: 1 };
+  /**
+   * Bewegte Blöcke und Sägen. Zusammenhängende Stücke derselben Art bewegen sich gemeinsam; ax = linke
+   * Kante des Stücks. Die Höhe hängt nur davon ab, wie weit die Spielfigur (x) davon entfernt ist, nicht
+   * von der Zeit: so ist jeder Lauf nachspielbar, auch ab einem Checkpoint oder mitten im Level.
+   */
+  function markMovers(list) {
+    const at = new Map();
+    list.forEach((o) => { if (MOVERS[o.type] !== undefined) at.set(o.type + o.x + ',' + o.y, o); });
+    at.forEach((first) => {
+      if (first.ax !== undefined) return;
+      const group = [], open = [first];
+      first.ax = first.x;
+      while (open.length) {
+        const o = open.pop();
+        group.push(o);
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
+          const n = at.get(o.type + (o.x + dx) + ',' + (o.y + dy));
+          if (n && n.ax === undefined) { n.ax = 0; open.push(n); }
+        });
+      }
+      const ax = group.reduce((m, o) => Math.min(m, o.x), Infinity);
+      group.forEach((o) => { o.ax = ax; });
+    });
+  }
+  /** Wie hoch ist das bewegte Objekt gerade über seinem Platz (0 bis LIFT_H), wenn die Figur bei x ist? */
+  function rise(o, x) {
+    let p = (x - o.ax) / C.LIFT_P + MOVERS[o.type];
+    p -= Math.floor(p);
+    const u = p < 0.5 ? 2 * p : 2 - 2 * p;
+    return C.LIFT_H * u * u * (3 - 2 * u);     // unten und oben sanft umkehren
+  }
+  /** Trefferfläche jetzt (bewegte Objekte sind verschoben). */
+  function boxAt(o, x) {
+    if (o.ax === undefined) return o.hb;
+    const up = rise(o, x), b = o.hb;
+    return [b[0], b[1] + up, b[2], b[3] + up];
+  }
+
+  const BLOCKS = { block: 1, blockA: 1, blockB: 1, windUp: 1, windDown: 1, liftUp: 1, liftDown: 1 };
   /** Gleichartige Nachbarn von Blöcken und Windfeldern merken (für schönere Umrisse beim Zeichnen). */
   function markNeighbours(list) {
     const at = new Set();
@@ -196,6 +247,7 @@
 
     // Nachbarn von Blöcken merken (für schönere Umrisse beim Zeichnen)
     markNeighbours(objects);
+    markMovers(objects);
 
     const length = offset;
     const cols = [];
@@ -237,6 +289,7 @@
     });
     fresh.sort((a, b) => a.x - b.x || a.y - b.y);
     markNeighbours(fresh);
+    markMovers(fresh);
     fresh.forEach((o) => {
       o.id = level.objects.length;
       level.objects.push(o);
@@ -269,6 +322,7 @@
       dash: 0,            // Sprint-Ring: verbleibende Zeit geradeaus
       wind: 0,            // 1 = im Aufwind, -1 = im Fallwind
       sw: 0,              // Wechsel-Blöcke: 0 = Farbe A fest, 1 = Farbe B fest
+      ride: null,         // bewegter Block, auf dem die Figur gerade steht (sie fährt mit)
       size: 1,            // 1 = normal, 0.5 = Mini
       speed: 1,           // Tempo-Faktor (Tempo-Portale)
       onGround: true,
@@ -315,7 +369,7 @@
   }
 
   /** Ist das Objekt gerade ein fester Block? */
-  function solid(type, s) { return type === 'block' || (type === 'blockA' && !s.sw) || (type === 'blockB' && !!s.sw); }
+  function solid(type, s) { return type === 'block' || type === 'liftUp' || type === 'liftDown' || (type === 'blockA' && !s.sw) || (type === 'blockB' && !!s.sw); }
 
   /**
    * Spinne: springt sofort an die nächste Fläche gegenüber (Unterseite eines
@@ -329,7 +383,7 @@
     for (let c = c0; c <= c1; c++) {
       const col = level.cols[c];
       for (let k = 0; k < col.length; k++) {
-        const b = col[k].hb;
+        const b = boxAt(col[k], s.x);
         if (!solid(col[k].type, s) || b[2] <= x0 || b[0] >= x1) continue;
         if (s.gs === 1 && b[1] >= s.y + z - e && b[1] < target) target = b[1];
         if (s.gs === -1 && b[3] <= s.y + e && b[3] > target) target = b[3];
@@ -377,9 +431,15 @@
     s.buffer = pressed ? C.BUFFER : Math.max(0, s.buffer - dt);
     s.time += dt;
 
-    const y0 = s.y;
-    const z = s.size;
+    const z = s.size, x0 = s.x;
     s.x += C.SPEED * s.speed * dt;
+    // auf einem bewegten Block mitfahren
+    const ride = s.ride;
+    if (ride) {
+      if (s.onGround) s.y += rise(ride, s.x) - rise(ride, x0);
+      s.ride = null;
+    }
+    const y0 = s.y;
 
     const mini = z < 1 ? C.MINI_JUMP : 1;
     const mode = s.mode;
@@ -470,18 +530,18 @@
         const o = col[k];
         if (!solid(o.type, s) || seen.indexOf(o) !== -1) continue;
         seen.push(o);
-        const b = o.hb;
+        const b = boxAt(o, s.x);
         if (!overlap(s.x, s.y, s.x + z, s.y + z, b)) continue;
         const top = b[3];
         const bottom = b[1];
         if ((s.gs === 1 || ship) && s.vy <= 0 && y0 >= top - C.SNAP) {
           s.y = top;
           s.vy = 0;
-          if (s.gs === 1) s.onGround = true;
+          if (s.gs === 1) { s.onGround = true; if (o.ax !== undefined) s.ride = o; }
         } else if ((s.gs === -1 || ship) && s.vy >= 0 && y0 + z <= bottom + C.SNAP) {
           s.y = bottom - z;
           s.vy = 0;
-          if (s.gs === -1) s.onGround = true;
+          if (s.gs === -1) { s.onGround = true; if (o.ax !== undefined) s.ride = o; }
         } else if (overlap(s.x + C.INNER * z, s.y + C.INNER * z, s.x + z - C.INNER * z, s.y + z - C.INNER * z, b)) {
           s.dead = true;
           s.events.push('die');
@@ -489,6 +549,8 @@
         }
       }
     }
+
+    if (s.ride && (!ride || ride.ax !== s.ride.ax)) s.events.push('lift');
 
     // Boden und Decke
     if (s.y < 0) {
@@ -510,9 +572,9 @@
       for (let k = 0; k < col.length; k++) {
         const o = col[k];
         const t = o.type;
-        if (t === 'block' || t === 'blockA' || t === 'blockB') continue;
+        if (t === 'block' || t === 'blockA' || t === 'blockB' || t === 'liftUp' || t === 'liftDown') continue;
         if (HAZARDS[t]) {
-          if (overlap(hx0, hy0, hx1, hy1, o.hb)) {
+          if (overlap(hx0, hy0, hx1, hy1, boxAt(o, s.x))) {
             s.dead = true;
             s.events.push('die');
             return s;
@@ -656,12 +718,12 @@
    *   glitch: Bildstörung (power, dur)   blur: Zoom-Unschärfe (power, dur)
    *   camera: Kamera hoch/runter (y −3…3 Kacheln, dur s)
    *   area: Einflug der Objekte ab hier (style 0 aus, 1 von unten, 2 von oben, 3 Zoom, 4 Drehen, 5 Einblenden)
-   *   bg: Hintergrund (style 0–10) und Boden (ground 0–6)
-   *   particles: Umgebung (kind 0 aus, 1 Funken, 2 Schnee, 3 Blasen, 4 Glühwürmchen, 5 Glut, 6 Daten)
-   *   boss: Boss fliegt mit (kind 0 weg, 1–3 Art; hp Lebenspunkte, 0 = er zerspringt)
+   *   bg: Hintergrund (style 0–11) und Boden (ground 0–7)
+   *   particles: Umgebung (kind 0 aus, 1 Funken, 2 Schnee, 3 Blasen, 4 Glühwürmchen, 5 Glut, 6 Daten, 7 Dampf)
+   *   boss: Boss fliegt mit (kind 0 weg, 1–4 Art; hp Lebenspunkte, 0 = er zerspringt)
    */
   const FX = {
-    color: { theme: [0, 86, 0, true], fade: [0, 3, 1] },
+    color: { theme: [0, 99, 0, true], fade: [0, 3, 1] },
     shake: { power: [1, 3, 2, true], dur: [0.1, 2, 0.6] },
     flash: { color: [0, 5, 0, true], dur: [0.1, 1.5, 0.5] },
     pulse: { power: [1, 3, 2, true], dur: [0.5, 10, 4] },
@@ -675,9 +737,9 @@
     blur: { power: [1, 3, 2, true], dur: [0.1, 3, 0.8] },
     camera: { y: [-3, 3, 1], dur: [0, 3, 1] },
     area: { style: [0, 5, 1, true] },
-    bg: { style: [0, 10, 1, true], ground: [0, 6, 0, true] },
-    particles: { kind: [0, 6, 1, true] },
-    boss: { kind: [0, 3, 1, true], hp: [0, 9, 3, true] },
+    bg: { style: [0, 11, 1, true], ground: [0, 7, 0, true] },
+    particles: { kind: [0, 7, 1, true] },
+    boss: { kind: [0, 4, 1, true], hp: [0, 9, 3, true] },
   };
   const MAX_EXTRAS = 200;
   function fxDefaults(t) {
@@ -709,7 +771,7 @@
     return out.sort((a, b) => a.x - b.x || a.y - b.y);
   }
 
-  const Engine = { C, MODES, FLYERS, MODE_PORTALS, FULL_PORTALS, solid, parseLevel, extendLevel, endlessLevel, createState, cloneState, step, runReplay, CHAR_TYPES, SPEEDS, FX, fxDefaults, cleanExtras, MAX_EXTRAS };
+  const Engine = { C, MODES, FLYERS, MODE_PORTALS, FULL_PORTALS, solid, rise, boxAt, parseLevel, extendLevel, endlessLevel, createState, cloneState, step, runReplay, CHAR_TYPES, SPEEDS, FX, fxDefaults, cleanExtras, MAX_EXTRAS };
   if (typeof module !== 'undefined' && module.exports) module.exports = Engine;
   else root.Engine = Engine;
 })(this);

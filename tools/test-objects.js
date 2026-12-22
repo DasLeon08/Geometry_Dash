@@ -256,6 +256,39 @@ ok(Object.keys(E.MODE_PORTALS).every((t) => {
   const sp = run(rowsWith(40, [['P', 2, 1]].concat(field('e', 4, 5, 12, 1))), 12, (s) => s.x > 6 && s.x < 6.05);
   ok(sp.s.y + 1 === E.C.ROOF, 'die Spinne springt durch durchlässige Wechsel-Blöcke');
 }
+// ---- Bewegte Blöcke (Lifte) und Sägen ----
+{
+  const field = (ch, x, y, w, h) => { const out = []; for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) out.push([ch, x + i, y + j]); return out; };
+  const hop = (x) => (s) => s.x > x && s.x < x + 0.1;
+  const lv = E.parseLevel({ map: [rowsWith(60, field('M', 10, 0, 8, 1).concat(field('L', 30, 2, 4, 1), [['Y', 40, 0], ['Y', 42, 0], ['y', 50, 0]]))] });
+  const at = (type, x) => lv.objects.find((o) => o.type === type && (x === undefined || o.x === x));
+  ok(lv.objects.filter((o) => o.type === 'liftUp').every((o) => o.ax === 10) && at('sawUp', 40).ax === 40 && at('sawUp', 42).ax === 42, 'zusammenhängende Blöcke bewegen sich gemeinsam');
+  ok(E.rise(at('liftUp'), 10) === 0 && E.rise(at('liftUp'), 18) === E.C.LIFT_H && Math.abs(E.rise(at('liftUp'), 26)) < 1e-9 && E.rise(at('liftDown'), 30) === E.C.LIFT_H && E.rise(at('liftUp'), -6) === 0, 'Lift: unten beim Erreichen, nach halbem Weg oben');
+  // aufspringen, hochfahren, nie den Boden unter den Füssen verlieren
+  const lift = E.parseLevel({ map: [rowsWith(60, field('M', 10, 0, 9, 1))] }), s = E.createState(); let air = 0, top = 0, on = 0;
+  while (s.x < 18.8) { E.step(s, lift, hop(8)(s), E.C.DT); if (s.x > 12.5) { if (!s.onGround) air++; on++; top = Math.max(top, s.y); } }
+  ok(on > 100 && air === 0 && top > 3.9 && !s.dead, 'auf dem Lift fährt man mit nach oben (y=' + top.toFixed(2) + ', ' + air + ' Schritte in der Luft)');
+  const down = E.parseLevel({ map: [rowsWith(60, field('#', 4, 0, 5, 1).concat(field('#', 9, 0, 5, 2), field('#', 14, 0, 4, 4), field('L', 18, 0, 12, 1)))] }), d = E.createState(); let gap = 0;
+  d.x = 14.5; d.y = 4; while (d.x < 26) { E.step(d, down, false, E.C.DT); if (d.x > 19.5 && !d.onGround) gap++; }
+  ok(gap === 0 && !d.dead && d.y < 1.3, 'auch abwärts bleibt man auf dem Lift stehen (y=' + d.y.toFixed(2) + ', ' + gap + ' Schritte in der Luft)');
+  const jump = run(rowsWith(60, field('M', 10, 0, 9, 1)), 17, (q) => hop(8)(q) || hop(14)(q));
+  ok(jump.maxY > 4.2, 'vom fahrenden Lift kann man abspringen (' + jump.maxY.toFixed(2) + ')');
+  ok(run(rowsWith(60, field('M', 10, 0, 4, 1)), 20).s.dead, 'gegen die Seite des Lifts laufen ist tödlich');
+  // Decke: umgekehrte Schwerkraft fährt genauso mit
+  const roof = E.parseLevel({ map: [rowsWith(60, [['U', 3, 1]].concat(field('L', 10, 6, 9, 1)))] }), r = E.createState(); let off = 0;
+  while (r.x < 18) { E.step(r, roof, hop(7.6)(r), E.C.DT); if (r.x > 13 && r.x < 17 && !r.onGround) off++; }
+  ok(!r.dead && off === 0, 'an der Unterseite des Lifts hängt man auch (y=' + r.y.toFixed(2) + ')');
+  // Sägen: Y ist beim Vorbeilaufen unten (springen), y oben (drunter durch)
+  ok(run(rowsWith(60, [['Y', 20, 0]]), 30).s.dead && !run(rowsWith(60, [['Y', 20, 0]]), 30, hop(17.6)).s.dead, 'Säge Y: unten, man muss springen');
+  ok(!run(rowsWith(60, [['y', 20, 0]]), 30).s.dead && run(rowsWith(60, [['y', 20, 0]]), 30, hop(17.6)).s.dead, 'Säge y: saust herab, wer springt, trifft sie');
+  // Endlos-Strecke und Nachspielen
+  const rows = rowsWith(60, field('M', 10, 0, 8, 1).concat([['Y', 30, 0]])), endless = E.endlessLevel({ id: 'e' });
+  E.extendLevel(endless, rowsWith(20, [])); E.extendLevel(endless, rows);
+  ok(endless.objects.filter((o) => o.type === 'liftUp').every((o) => o.ax === 30), 'auch auf endlosen Strecken');
+  const spot = (level, x0) => { const q = E.createState(); q.x = x0; const ys = []; while (q.x < x0 + 18) { E.step(q, level, q.x - x0 > 8 && q.x - x0 < 8.1, E.C.DT); ys.push(Math.round(q.y * 1e6)); } return ys.join(); };
+  ok(spot(E.parseLevel({ map: [rows] }), 0) === spot(E.parseLevel({ map: [rowsWith(32, []), rows] }), 32), 'gleiches Verhalten an jeder Stelle im Level');
+  const kept = E.cloneState(s); E.step(kept, lift, false, E.C.DT); ok(kept.y !== undefined && s.ride && kept !== s, 'Checkpoint-Kopie merkt sich den Lift');
+}
 ok(run(rowsWith(40, [['Q', 10, 0]]), 20).s.dead && !run(rowsWith(40, [['Q', 10, 3]]), 20).s.dead, 'Geschoss trifft nur auf seiner Höhe');
 
 // Nachspielen mit neuen Objekten

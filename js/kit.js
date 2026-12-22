@@ -144,6 +144,7 @@
     (o.wind || []).forEach((b) => s.fill(b[0], b[1], b[2], b[3], b[4]));       // ['A' oder 'V', x, y, Breite, Höhe]
     (o.switches || []).forEach((b) => s.fill(b[0], b[1], b[2], b[3], b[4]));   // ['a' oder 'e', x, y, Breite, Höhe]
     (o.blocks || []).forEach((b) => s.fill('#', b[0], b[1], b[2], b[3]));
+    (o.movers || []).forEach((b) => s.fill(b[0], b[1], b[2], b[3], b[4]));     // ['M' oder 'L', x, y, Breite, Höhe]
     (o.spikes || []).forEach((p) => s.put(p[0], p[1], p[2]));
     s.ceil(o.w - 12, 12, 7);
     s.put('D', o.w - 10, 1);
@@ -342,12 +343,57 @@
     if (extras.length) def.extras = (def.extras || []).concat(extras);
   }
 
+  // ====================================================================
+  // Bausteine mit bewegten Teilen (Welt 8): M steigt, L sinkt, während man darauf steht (3 Kacheln in
+  // 8 Kacheln Weg). Y = Säge unten (springen), y = Säge saust herab (unten bleiben). Jedes Stück bewegt
+  // sich nach seiner eigenen linken Kante, darum verhält sich ein Baustein überall gleich.
+  // ====================================================================
+  /** Aufzug auf einen Turm der Höhe 4: aufspringen, hochfahren, weiterlaufen. o.spikes = Stacheln auf dem Turm. */
+  function hoist(o = {}) {
+    const len = o.len || 8, s = seg(16 + len + 14);
+    s.fill('M', 8, 0, 8, 1).floor(16, len, 4);
+    (o.spikes || []).forEach((x) => s.put('^', 16 + x, 4));
+    s.fill('^', 16 + len + 2, 0, o.after || 0, 1);
+    return finish(s, o);
+  }
+  /** Kette aus n Liften über einem Stachelfeld: abwechselnd hinauf und hinunter. */
+  function hoists(n, o = {}) {
+    const w = o.w || 7, step = w + (o.gap || 2), from = 9, end = from + n * step;
+    const s = seg(end + 14);
+    s.floor(5, 3, 1).fill('^', 8, 0, n * step, 1);
+    for (let i = 0; i < n; i++) s.fill(i % 2 ? 'L' : 'M', from + i * step, 1, w, 1);
+    (o.high || []).forEach((r) => s.fill('v', r[0], 9, r[1], 1));
+    return finish(s, o);
+  }
+  /** Pendelsägen: Folge aus 'Y' (springen) und 'y' (unten bleiben). */
+  function pendulums(list, o = {}) {
+    const step = o.step || 11, s = seg(8 + list.length * step + 4);
+    list.split('').forEach((ch, i) => { s.put(ch, 10 + i * step, 0); });
+    return finish(s, o);
+  }
+  /** Pressen: offen, wenn man ankommt, und zu, wenn man durch ist. Dazwischen Stacheln; unter der Presse nicht springen. */
+  function presses(n, o = {}) {
+    const step = o.step || 12, s = seg(8 + n * step + 8);
+    for (let i = 0; i < n; i++) {
+      s.fill('L', 9 + i * step, 0, 2, 7);
+      if (i < n - 1 || o.last) s.fill('^', 9 + i * step + 7, 0, o.spikes || 1, 1);
+    }
+    return finish(s, o);
+  }
+  /** Ein langer Lift (w Kacheln) schaukelt auf und ab; hang = feste Stacheln darüber [x, y, Anzahl]. */
+  function swell(w, hang, o = {}) {
+    const s = seg(9 + w + 12);
+    s.fill('M', 8, 0, w, 1);
+    (hang || []).forEach((r) => s.fill('v', r[0], r[1], r[2], 1));
+    return finish(s, o);
+  }
+
   const START = run('..................');
   const END = run('................................');
 
   const Kit = {
     seg, finish, run, pillars, stairs, padTower, orbOver, orbChain, plats, ship, grav, blue,
-    flyer, roller, robot, tele, greens, saws, gate, dashOver, dashChain, dual, volley, lift, geysers, switchWalls, switchBridge, segs, fx, takeFx, START, END,
+    flyer, roller, robot, tele, greens, saws, gate, dashOver, dashChain, dual, volley, lift, geysers, switchWalls, switchBridge, hoist, hoists, pendulums, presses, swell, segs, fx, takeFx, START, END,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kit;
   else root.NeonKit = Kit;
