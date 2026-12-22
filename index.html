@@ -284,6 +284,21 @@
     .worlds .board-btn svg.i { width: 18px; height: 18px; color: #d49a00; }
     #board .panel { width: min(440px, 100%); max-height: 100%; display: flex; flex-direction: column; }
     #board { z-index: 30; }
+    #achieve .panel { width: min(560px, 100%); max-height: 100%; display: flex; flex-direction: column; }
+    #achieve .eyebrow, #board .eyebrow { align-self: center; }
+    .ac-list { list-style: none; margin: 8px 0 14px; padding: 0 4px 0 0; overflow-y: auto; max-height: 54vh; text-align: left; touch-action: pan-y; }
+    .ac-list li { display: grid; grid-template-columns: 38px 1fr minmax(84px, auto); gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px; }
+    .ac-list li:nth-child(odd) { background: rgba(0,0,0,0.04); }
+    .ac-list b, .ac-list small { display: block; }
+    .ac-list small { font-size: 12px; color: var(--sub); font-weight: 600; }
+    .ac-list .track { height: 8px; margin-top: 5px; }
+    .ac-list .track > div { background: var(--sun-dark); }
+    .ac-ic { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--sand); color: var(--sub); border: 3px solid var(--ink); }
+    .ac-ic svg.i { width: 17px; height: 17px; }
+    .ac-list li.done .ac-ic { background: var(--sun); color: var(--ink); }
+    .ac-list li.done .track { display: none; }
+    .ac-right { text-align: right; }
+    .ac-right em { font-style: normal; font-weight: 700; font-size: 13px; }
     .bd-tabs { display: flex; gap: 8px; justify-content: center; margin: 4px 0 10px; }
     .bd-tabs button { height: 34px; padding: 0 16px; border-radius: 999px; font-weight: 700; color: var(--ink); background: #fff; border: 3px solid var(--ink); }
     .bd-tabs button.on { background: var(--sun); }
@@ -384,6 +399,9 @@
     }
     .design-btn canvas { width: 40px; height: 40px; }
     .design-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+    .design-btn.ach { padding-left: 12px; }
+    .design-btn.ach svg.i { width: 20px; height: 20px; color: #d49a00; }
+    .design-btn small { font-size: 13px; color: var(--sub); }
     .new-dot { position: absolute; top: -10px; right: -8px; padding: 2px 7px; border-radius: 999px; font-size: 11px; color: #fff; background: var(--rose); border: 2px solid var(--ink); }
     #designs .panel { width: min(560px, 100%); max-height: 100%; overflow-y: auto; }
     .ds-head { display: flex; align-items: center; gap: 14px; margin: 6px 0 8px; }
@@ -553,6 +571,11 @@
     .ed-pos { font-size: 11px; font-weight: 700; color: var(--sub); text-align: center; }
     #edSettings .panel { width: min(520px, 100%); }
     #edFx .panel { width: min(460px, 100%); }
+    #edStamps .panel { width: min(620px, 100%); }
+    .st-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+    .st-item { display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 12px; border: 3px solid var(--ink); background: #fff; color: var(--ink); font-size: 12px; font-weight: 700; box-shadow: 0 3px 0 var(--ink); }
+    .st-item:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+    .st-item canvas { width: 100%; height: 40px; border-radius: 7px; display: block; }
     .fx-row { display: flex; align-items: center; gap: 10px; margin: 12px 0; text-align: left; }
     .fx-row > span { width: 110px; font-size: 13px; font-weight: 700; color: var(--sub); flex: none; }
     .fx-row input[type=range] { flex: 1; accent-color: #b980ff; }
@@ -732,6 +755,7 @@
       <div id="levels" class="levels"></div>
       <div class="menu-bottom">
         <button class="design-btn" id="designBtn"><canvas id="designPrev"></canvas><span>Designs</span><b class="new-dot hidden" id="designNew">Neu</b></button>
+        <button class="design-btn ach" id="achBtn"><svg class="i"><use href="#i-trophy"/></svg><span>Erfolge <small id="achCount"></small></span></button>
         <button class="fx-toggle" id="fxBtn"><svg class="i"><use href="#i-spark"/></svg><span>Effekte: voll</span></button>
         <div class="controls">
           <span><kbd>Leertaste</kbd> / Klick / Tippen: springen</span>
@@ -797,6 +821,7 @@
       <button class="icon-btn" id="edUndo" title="Rückgängig (Strg+Z)" aria-label="Rückgängig"><svg class="i"><use href="#i-undo"/></svg></button>
       <button class="icon-btn" id="edRedo" title="Wiederholen (Strg+Y)" aria-label="Wiederholen"><svg class="i"><use href="#i-redo"/></svg></button>
       <button class="icon-btn" id="edSettingsBtn" title="Einstellungen" aria-label="Einstellungen"><svg class="i"><use href="#i-gear"/></svg></button>
+      <button class="pill-btn" id="edStampBtn" title="Fertige Stücke einfügen"><svg class="i"><use href="#i-plus"/></svg>Bausteine</button>
       <button class="pill-btn" id="edTestHere" title="Ab der aktuellen Stelle testen (zählt nicht)">Ab hier</button>
       <button class="btn-go" id="edTest" title="Von Anfang an testen"><svg class="i"><use href="#i-play"/></svg>Testen</button>
       <button class="btn-go secondary" id="edPublish" title="Erst möglich, wenn du das Level von Anfang an geschafft hast"><svg class="i"><use href="#i-upload"/></svg>Veröffentlichen</button>
@@ -835,6 +860,15 @@
     </div>
   </div>
 
+  <div id="edStamps" class="overlay dim hidden">
+    <div class="panel">
+      <div class="eyebrow">Bausteine</div>
+      <p class="fx-hint" id="edStampPos"></p>
+      <div id="edStampList"></div>
+      <button class="btn-go secondary" id="edStampClose" style="margin-top: 14px">Schliessen</button>
+    </div>
+  </div>
+
   <div id="edFx" class="overlay dim hidden">
     <div class="panel">
       <div class="eyebrow">Effekt</div>
@@ -858,8 +892,22 @@
       <div class="ds-faces" id="dsFaces"></div>
       <div class="ds-label">Farbe</div>
       <div class="ds-colors" id="dsColors"></div>
-      <p class="ds-hint">Neue Designs schaltest du mit Münzen und geschafften Leveln frei. Das Gesicht siehst du in jedem Modus, auch im Mehrspieler.</p>
+      <div class="ds-label">Spur</div>
+      <div class="ds-faces" id="dsTrails"></div>
+      <div class="ds-label">Todes-Effekt</div>
+      <div class="ds-faces" id="dsBooms"></div>
+      <p class="ds-hint">Neue Designs schaltest du mit Münzen, geschafften Leveln und Erfolgen frei. Gesicht und Farbe sehen auch die anderen im Mehrspieler.</p>
       <button class="btn-go" id="dsDone"><svg class="i"><use href="#i-check"/></svg>Fertig</button>
+    </div>
+  </div>
+
+  <div id="achieve" class="overlay dim hidden">
+    <div class="panel">
+      <div class="eyebrow">Sammlung</div>
+      <div class="title">Erfolge</div>
+      <p class="bd-status" id="acStats"></p>
+      <ul class="ac-list" id="acList"></ul>
+      <button class="btn-go" id="acClose"><svg class="i"><use href="#i-check"/></svg>Schliessen</button>
     </div>
   </div>
 
@@ -1012,6 +1060,7 @@
   <script src="js/config.js"></script>
   <script src="js/multiplayer.js"></script>
   <script src="js/scenery.js"></script>
+  <script src="js/collect.js"></script>
   <script src="js/game.js"></script>
   <script src="js/editor.js"></script>
   <script src="js/community.js"></script>

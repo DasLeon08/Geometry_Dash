@@ -40,6 +40,7 @@
     { ch: 'R', name: 'Roboter' }, { ch: 'P', name: 'Spinne' }, { ch: 'X', name: 'Schaukel' },
     { ch: 'g', name: 'Grüner Ring' }, { ch: 'n', name: 'Schwarzer Ring' }, { ch: 'u', name: 'Blaues Feld' },
     { ch: 'T', name: 'Teleport' }, { ch: 't', name: 'Ausgang' }, { ch: 'z', name: 'Säge' },
+    { ch: 'd', name: 'Sprint-Ring' }, { ch: 'Z', name: 'Doppel' }, { ch: 'E', name: 'Einzel' }, { ch: 'Q', name: 'Geschoss' },
     { ch: 'fx:color', name: 'Farbe', fx: 'color' }, { ch: 'fx:shake', name: 'Wackeln', fx: 'shake' },
     { ch: 'fx:flash', name: 'Blitz', fx: 'flash' }, { ch: 'fx:pulse', name: 'Puls', fx: 'pulse' },
     { ch: 'fx:zoom', name: 'Zoom', fx: 'zoom' },
@@ -49,6 +50,7 @@
     { ch: 'fx:glitch', name: 'Glitch', fx: 'glitch' }, { ch: 'fx:blur', name: 'Unschärfe', fx: 'blur' },
     { ch: 'fx:camera', name: 'Kamera', fx: 'camera' }, { ch: 'fx:area', name: 'Einflug', fx: 'area' },
     { ch: 'fx:bg', name: 'Hintergrund', fx: 'bg' }, { ch: 'fx:particles', name: 'Partikel', fx: 'particles' },
+    { ch: 'fx:boss', name: 'Boss', fx: 'boss' },
     { ch: '.', name: 'Radierer', erase: true }, { ch: 'hand', name: 'Hand', hand: true },
   ];
   const FX_LOOK = {
@@ -66,11 +68,12 @@
     blur: { col: '#b6c8ff', sym: '◍', title: 'Unschärfe', hint: 'Das Bild verschwimmt kurz nach aussen.' },
     camera: { col: '#ffd84a', sym: '↕', title: 'Kamera', hint: 'Schiebt die Kamera hoch (+) oder runter (−), 0 = normal.' },
     area: { col: '#7dffea', sym: '⇱', title: 'Einflug', hint: 'Wie Objekte ab hier ins Bild kommen: 0 normal, 1 von unten, 2 von oben, 3 Zoom, 4 Drehen, 5 Einblenden.' },
-    bg: { col: '#9d7dff', sym: '▦', title: 'Hintergrund', hint: 'Hintergrund 0 Quadrate, 1 Ringe, 2 Dreiecke, 3 Gitter, 4 Waben, 5 Tunnel. Boden 0 Kacheln, 1 Streifen, 2 Gitter, 3 glatt.' },
-    particles: { col: '#ffb347', sym: '∴', title: 'Partikel', hint: 'Umgebung: 0 aus, 1 Funken, 2 Schnee, 3 Blasen.' },
+    bg: { col: '#9d7dff', sym: '▦', title: 'Hintergrund', hint: 'Hintergrund 0 Quadrate, 1 Ringe, 2 Dreiecke, 3 Gitter, 4 Waben, 5 Tunnel, 6 Nordlicht, 7 Berge, 8 Stadt. Boden 0 Kacheln, 1 Streifen, 2 Gitter, 3 glatt, 4 Schnee.' },
+    particles: { col: '#ffb347', sym: '∴', title: 'Partikel', hint: 'Umgebung: 0 aus, 1 Funken, 2 Schnee, 3 Blasen, 4 Glühwürmchen.' },
+    boss: { col: '#ff5a78', sym: '☠', title: 'Boss', hint: 'Ein Boss fliegt mit und feuert die Geschosse ab, die du setzt. Art 1 Frostkönig, 2 Glutkern, 3 Störbild, 0 verschwindet. Setze später weitere Boss-Effekte mit weniger Leben; bei 0 zerspringt er.' },
   };
   const FLASH_SWATCHES = ['#ffffff', '#ffe066', '#5ee6ff', '#ff5ec8', '#7dff9a', '#ff5a5a'];
-  const FX_LABELS = { fade: 'Übergang (s)', power: 'Stärke', dur: 'Dauer (s)', zoom: 'Zoom', angle: 'Winkel (°)', on: 'An (1) / Aus (0)', y: 'Höhe (Kacheln)', style: 'Stil', ground: 'Boden', kind: 'Art' };
+  const FX_LABELS = { fade: 'Übergang (s)', power: 'Stärke', dur: 'Dauer (s)', zoom: 'Zoom', angle: 'Winkel (°)', on: 'An (1) / Aus (0)', y: 'Höhe (Kacheln)', style: 'Stil', ground: 'Boden', kind: 'Art', hp: 'Leben' };
 
   // ---------------------------------------------------------------------
   // Entwürfe speichern und laden (alles wird geprüft, es kommt aus dem Speicher)
@@ -290,7 +293,8 @@
   function undo() {
     const st = undoStack.pop();
     if (!st) return;
-    for (let i = st.length - 1; i >= 0; i--) {
+    if (st.snap) restore(st.before);
+    else for (let i = st.length - 1; i >= 0; i--) {
       const c = st[i];
       if (c.fx) setFx(c.x, c.y, c.old, false);
       else { ensureWidth(c.x); setCell(c.x, c.y, c.old); }
@@ -302,7 +306,8 @@
   function redo() {
     const st = redoStack.pop();
     if (!st) return;
-    st.forEach((c) => {
+    if (st.snap) restore(st.after);
+    else st.forEach((c) => {
       if (c.fx) setFx(c.x, c.y, c.now, false);
       else { ensureWidth(c.x); setCell(c.x, c.y, c.ch); }
     });
@@ -367,6 +372,14 @@
         c.closePath(); c.fillStyle = ink; c.fill(); c.strokeStyle = '#7fd3ff'; c.lineWidth = 2; c.stroke();
         break;
       }
+      case 'd':
+        circle(9, '#ff8a3b', ink);
+        c.strokeStyle = ink; c.lineWidth = 3; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(13, 11); c.lineTo(19, 16); c.lineTo(13, 21); c.stroke();
+        break;
+      case 'Z': portal('#ff8ae0'); c.fillStyle = ink; c.fillRect(13, 8, 6, 6); c.fillRect(13, 18, 6, 6); break;
+      case 'E': portal('#8ad8ff'); c.fillStyle = ink; c.fillRect(13, 13, 6, 6); break;
+      case 'Q': c.save(); c.translate(16, 16); window.NeonScenery.shot(c, 1, 11, 0.2, 0, '#fff'); c.restore(); break;
       case 'B': case 'F': case 'W': case 'R': case 'P': case 'X': {
         const look = { B: ['#ff5a3b', 'K'], F: ['#c77dff', 'U'], W: ['#2fffd0', 'W'], R: ['#c9c9ff', 'R'], P: ['#6f7dff', 'S'], X: ['#ffb347', 'S'] }[t.ch];
         portal(look[0]);
@@ -523,6 +536,94 @@
     closeFx();
   };
 
+  // ----- Bausteine: fertige Stücke aus js/kit.js ab der aktuellen Stelle einfügen ---------
+  const K = window.NeonKit;
+  const flat = (out) => (typeof out[0] === 'string' ? [out] : out.reduce((a, x) => a.concat(flat(x)), []));
+  const STAMPS = [
+    ['Würfel', [
+      ['Säulen', () => K.pillars([1, 2, 3, 2])], ['Treppe', () => K.stairs([1, 2, 3], { spikes: 2 })],
+      ['Sprungfeld-Turm', () => K.padTower({ coin: true })], ['Ring über Stacheln', () => K.orbOver(4)],
+      ['Ringkette', () => K.orbChain(4, { coin: true })], ['Sägen', () => K.saws({ w: 36, saws: [[8, 0], [9, 0], [18, 0], [27, 0], [28, 0]] })],
+      ['Teleport', () => K.tele({ len: 16, top: [14], coin: true })], ['An der Decke', () => K.grav({ w: 64, v: [18, 30, 31] })],
+      ['Grüne Ringe', () => K.greens({ coin: true })],
+    ]],
+    ['Fähigkeiten', [
+      ['Rakete', () => K.flyer('S', { w: 80, floor: [[16, 3, 3], [36, 3, 4]], ceil: [[26, 3, 4], [46, 3, 3]], put: [['c', 31, 5]] })],
+      ['Ufo', () => K.flyer('F', { w: 76, floor: [[16, 3, 2], [36, 3, 3]], ceil: [[26, 3, 4], [46, 3, 4]] })],
+      ['Welle', () => K.flyer('W', { w: 76, floor: [[16, 4, 3], [38, 4, 3]], ceil: [[27, 4, 3], [49, 4, 3]] })],
+      ['Schaukel', () => K.flyer('X', { w: 70, floor: [[14, 3, 4], [34, 3, 4]], ceil: [[24, 3, 4], [44, 3, 4]] })],
+      ['Kugel', () => K.roller('B', { w: 70, low: [[14, 6], [36, 8]], high: [[24, 8]] })],
+      ['Spinne', () => K.roller('P', { w: 70, low: [[14, 10]], high: [[28, 10]] })],
+      ['Roboter', () => K.robot({ w: 60, walls: [[14, 3, 1], [21, 3, 2], [28, 3, 3]], low: [[17, 4], [24, 4], [31, 5]] })],
+    ]],
+    ['Neu', [
+      ['Sprint', () => K.dashOver(9)], ['Sprint-Kette', () => K.dashChain([2, 2])],
+      ['Doppel-Würfel', () => K.dual({ w: 66, both: [[20, 1], [32, 2]] })],
+      ['Doppel-Rakete', () => K.dual({ w: 88, mode: 'S', walls: [[20, 3, 1], [34, 3, 2], [50, 3, 1]], blocks: [[27, 4, 3, 2], [42, 4, 3, 2]] })],
+      ['Geschosse', () => { const s = K.seg(60); [[8, 0], [18, 0], [19, 0], [28, 2], [38, 0], [46, 2]].forEach((p) => s.put('Q', p[0], p[1])); return s.rows(); }],
+    ]],
+  ];
+  /** Baustein an der aktuellen Stelle einfügen; alles rechts davon rückt nach hinten. */
+  function insertStamp(make) {
+    const parts = flat(make());
+    const w = parts.reduce((n, r) => n + Math.max.apply(null, r.map((x) => x.length)), 0);
+    const at = Math.max(0, Math.min(width(), Math.floor(cam + 3)));
+    const last = canonicalRows(cur.rows)[0].length - END_PAD;   // hinter dem letzten Objekt darf Leeres wegfallen
+    if (Math.max(at, last) + w > MAX_COLS) { NH.toast('Kein Platz mehr: höchstens ' + MAX_COLS + ' Spalten.'); return; }
+    const before = { rows: cur.rows.slice(), extras: (cur.extras || []).slice() };
+    const piece = emptyRows(0);
+    parts.forEach((rows) => {
+      const pw = Math.max.apply(null, rows.map((x) => x.length));
+      for (let i = 0; i < ROWS; i++) { const src = rows[i - (ROWS - rows.length)] || ''; piece[i] += (src + '.'.repeat(pw)).slice(0, pw); }
+    });
+    cur.rows = cur.rows.map((r, i) => (r.slice(0, at) + piece[i] + r.slice(at)).slice(0, MAX_COLS));
+    cur.extras = (cur.extras || []).map((x) => (x.x >= at ? Object.assign({}, x, { x: x.x + w }) : x)).filter((x) => x.x < MAX_COLS);
+    undoStack.push({ snap: true, before, after: { rows: cur.rows.slice(), extras: cur.extras.slice() } });
+    if (undoStack.length > 200) undoStack.shift();
+    redoStack.length = 0;
+    show('edStamps', false);
+    A.sfx('coin');
+    changed();
+  }
+  function openStamps() {
+    const box = $('edStampList');
+    box.textContent = '';
+    STAMPS.forEach(([title, list]) => {
+      const h = document.createElement('div'); h.className = 'ds-label'; h.textContent = title;
+      const grid = document.createElement('div'); grid.className = 'st-grid';
+      list.forEach(([name, make]) => {
+        const b = document.createElement('button'); b.className = 'st-item';
+        const cv = document.createElement('canvas');
+        const lb = document.createElement('span'); lb.textContent = name;
+        b.append(cv, lb);
+        b.onclick = () => insertStamp(make);
+        grid.appendChild(b);
+        drawStamp(cv, flat(make()));
+      });
+      box.append(h, grid);
+    });
+    $('edStampPos').textContent = 'Wird ab Spalte ' + Math.max(0, Math.floor(cam + 3)) + ' eingefügt, der Rest rückt nach hinten.';
+    show('edStamps', true);
+  }
+  /** Mini-Karte eines Bausteins. */
+  function drawStamp(cv, parts) {
+    const lvl = E.parseLevel({ id: 'baustein', map: parts }), W = 150, H = 46, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = W * dpr; cv.height = H * dpr;
+    const c = cv.getContext('2d'); c.scale(dpr, dpr);
+    const k = Math.min(W / lvl.length, H / 11), y0 = H - 3, col = LEVELS[cur.theme].colors;
+    c.fillStyle = col.bgBottom; c.fillRect(0, 0, W, H);
+    c.fillStyle = col.accent; c.fillRect(0, y0, W, 1);
+    lvl.objects.forEach((o) => {
+      const t = o.type, x = o.x * k, y = y0 - (o.y + 1) * k;
+      c.fillStyle = t === 'block' ? col.accent : /spike|mini|saw|shot/.test(t) ? '#ffffff' : t === 'coin' ? '#ffd84a' : /orb/i.test(t) ? '#ffe14a' : /pad/.test(t) ? '#ff6fd1' : '#ff5ec8';
+      if (E.FULL_PORTALS[t]) c.fillRect(x + k * 0.3, y0 - 10 * k, Math.max(1, k * 0.4), 10 * k);
+      else c.fillRect(x, y, Math.max(1, k - 0.3), Math.max(1, k - 0.3));
+    });
+  }
+  $('edStampBtn').onclick = () => { A.sfx('click'); openStamps(); };
+  $('edStampClose').onclick = () => show('edStamps', false);
+  function restore(snap) { cur.rows = snap.rows.slice(); cur.extras = snap.extras.slice(); }
+
   // ----- Editor öffnen / schliessen ------------------------------------
   function openEditor(d, keepCam) {
     cur = d;
@@ -546,6 +647,7 @@
     show('editor', false);
     show('edSettings', false);
     show('edFx', false);
+    show('edStamps', false);
     cur = null;
     NH.goMenu();
     openCommunity('mine');
@@ -660,6 +762,7 @@
     if (game.scene !== 'editor' || !cur) return;
     if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'SELECT')) return;
     if (!$('edSettings').classList.contains('hidden')) { if (ev.code === 'Escape') closeSettings(); return; }
+    if (!$('edStamps').classList.contains('hidden')) { if (ev.code === 'Escape') show('edStamps', false); return; }
     if (!$('edFx').classList.contains('hidden')) { if (ev.code === 'Escape') closeFx(); return; }
     const ctrl = ev.ctrlKey || ev.metaKey;
     if (ctrl && ev.code === 'KeyZ') { ev.preventDefault(); if (ev.shiftKey) redo(); else undo(); return; }

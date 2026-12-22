@@ -7,6 +7,7 @@
   const E = window.Engine;
   const A = window.GameAudio;
   const SC = window.NeonScenery;   // Landschaften und Bosse (js/scenery.js)
+  const CO = window.NeonCollect;   // Erfolge, Spuren, Todes-Effekte, neue Gesichter (js/collect.js)
   const C = E.C;
   const TS = 40;                 // Pixel pro Kachel (logisch)
   const WORLDS = 5;             // Welten im Menü (Tabs)
@@ -29,8 +30,11 @@
     // freischaltbar
     ['#ffe14a', '#7a3cff'], ['#2fffd0', '#ff4fd8'], ['#ff4f4f', '#ffe14a'],
     ['#4a7cff', '#7dffea'], ['#2a2a3a', '#5ee6ff'], ['#a0ff3b', '#ff9b3b'],
+    // über Erfolge
+    ['#bfeaff', '#3a7cff'], ['#ff5a1f', '#4a0f08'], ['#ffcf3a', '#fff6d0'],
+    ['#9dffd6', '#16423a'], ['#1b1440', '#ff8ae0'], ['#c2183a', '#ffd0d8'],
   ];
-  const FACE_COUNT = 16;
+  const FACE_COUNT = 24;
   /**
    * Bedingungen zum Freischalten (null = von Anfang an frei).
    * coins: Münzen in den eingebauten Leveln, levels: geschaffte Level,
@@ -40,11 +44,39 @@
     face: [null, null, { coins: 3 }, { levels: 3 }, { coins: 10 }, { levels: 6 }, { coins: 20 }, { world2: 1 },
       { levels: 10 }, { coins: 30 }, { world1: 15 }, { coins: 45 }, { world2: 5 }, { coins: 60 }, { extreme: window.LEVELS.filter((d) => d.difficulty === 4).length }, { levels: window.LEVELS.length }],
     color: [null, null, null, null, null, null, { coins: 5 }, { levels: 4 }, { coins: 15 }, { levels: 8 }, { coins: 40 }, { levels: 20 }],
+    trail: [null], boom: [null],
   };
+  // Belohnungen für Erfolge: { ach: Kennung }
+  Object.keys(CO.REWARDS).forEach((kind) => Object.keys(CO.REWARDS[kind]).forEach((i) => { UNLOCKS[kind][i] = { ach: CO.REWARDS[kind][i] }; }));
 
   // ---------------------------------------------------------------------
   // Speicherstand (nur im Browser des Spielers)
   // ---------------------------------------------------------------------
+  // ----- Statistik, Tages-Strecke, Erfolge ----------------------------------
+  // Eigener Schlüssel: ältere Spielversionen kennen ihn nicht und können ihn darum nicht löschen.
+  const STATS_KEY = 'neonhop.stats.v1';
+  const STAT_NUMS = ['jumps', 'deaths', 'wins', 'runs', 'meters', 'races', 'raceWins', 'tagRuns', 'streak', 'streakBest', 'published', 'dashes', 'twins', 'bosses', 'noDeath'];
+  const utcDay = (ms) => new Date(ms === undefined ? Date.now() : ms).toISOString().slice(0, 10);
+  const cleanDay = (d) => (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '');
+  function loadStats() {
+    const raw = readJson(STATS_KEY) || {}, out = { ach: {} };
+    STAT_NUMS.forEach((k) => { out[k] = clampInt(raw[k], 1e9); });
+    out.streakLast = cleanDay(raw.streakLast);
+    const tag = raw.tag && typeof raw.tag === 'object' ? raw.tag : {};
+    // Spur und Todes-Effekt gehören zum Design, liegen aber hier (alte Versionen kennen sie nicht)
+    out.trail = clampInt(raw.trail, CO.TRAILS.length - 1);
+    out.boom = clampInt(raw.boom, CO.BOOMS.length - 1);
+    out.tag = { date: cleanDay(tag.date), best: clampInt(tag.best, 1e7) };
+    if (raw.ach && typeof raw.ach === 'object') Object.keys(raw.ach).slice(0, 200).forEach((k) => { if (/^[a-z0-9-]{2,24}$/.test(k)) out.ach[k] = 1; });
+    return out;
+  }
+  const stats = loadStats();
+  function writeStats() { try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) { /* privat / blockiert */ } }
+  /** Bestwert der heutigen Tages-Strecke (0 = heute noch nicht gespielt). */
+  function tagBest() { return stats.tag.date === utcDay() ? stats.tag.best : 0; }
+  /** Tage in Folge mit Tages-Strecke; gestern gespielt zählt noch als laufende Serie. */
+  function streakNow() { return stats.streakLast === utcDay() || stats.streakLast === utcDay(Date.now() - 864e5) ? stats.streak : 0; }
+
   let saveIsNew = false;     // true, wenn der Spielstand gerade erst angelegt wurde
   const save = loadSave();
   // gewähltes Design muss freigeschaltet sein; bekannte Freischaltungen merken (ohne Meldung beim ersten Mal).
@@ -53,6 +85,8 @@
     let changed = saveIsNew;
     if (!unlocked('face', save.icon)) { save.icon = 0; changed = true; }
     if (!unlocked('color', save.color)) { save.color = 0; changed = true; }
+    if (!unlocked('trail', stats.trail)) stats.trail = 0;
+    if (!unlocked('boom', stats.boom)) stats.boom = 0;
     if (!save.seen) { save.seen = unlockedKeys(); changed = true; }
     if (changed) writeSave();
   })();
@@ -108,31 +142,9 @@
     });
     return data;
   }
-  // ----- Statistik, Tages-Strecke, Erfolge ----------------------------------
-  // Eigener Schlüssel: ältere Spielversionen kennen ihn nicht und können ihn darum nicht löschen.
-  const STATS_KEY = 'neonhop.stats.v1';
-  const STAT_NUMS = ['jumps', 'deaths', 'wins', 'runs', 'meters', 'races', 'raceWins', 'tagRuns', 'streak', 'streakBest', 'published', 'dashes', 'twins', 'bosses', 'noDeath'];
-  const utcDay = (ms) => new Date(ms === undefined ? Date.now() : ms).toISOString().slice(0, 10);
-  const cleanDay = (d) => (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '');
-  function loadStats() {
-    const raw = readJson(STATS_KEY) || {}, out = { ach: {} };
-    STAT_NUMS.forEach((k) => { out[k] = clampInt(raw[k], 1e9); });
-    out.streakLast = cleanDay(raw.streakLast);
-    const tag = raw.tag && typeof raw.tag === 'object' ? raw.tag : {};
-    out.tag = { date: cleanDay(tag.date), best: clampInt(tag.best, 1e7) };
-    if (raw.ach && typeof raw.ach === 'object') Object.keys(raw.ach).slice(0, 200).forEach((k) => { if (/^[a-z0-9-]{2,24}$/.test(k)) out.ach[k] = 1; });
-    return out;
-  }
-  const stats = loadStats();
-  function writeStats() { try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) { /* privat / blockiert */ } }
-  /** Bestwert der heutigen Tages-Strecke (0 = heute noch nicht gespielt). */
-  function tagBest() { return stats.tag.date === utcDay() ? stats.tag.best : 0; }
-  /** Tage in Folge mit Tages-Strecke; gestern gespielt zählt noch als laufende Serie. */
-  function streakNow() { return stats.streakLast === utcDay() || stats.streakLast === utcDay(Date.now() - 864e5) ? stats.streak : 0; }
-
   // ----- Designs freischalten ---------------------------------------------
   function designStats() {
-    const st = { coins: 0, levels: 0, extreme: 0 };
+    const st = { coins: 0, levels: 0, extreme: 0, perfect: 0 };
     for (let w = 1; w <= WORLDS; w++) st['world' + w] = 0;
     window.LEVELS.forEach((def) => {
       const sv = save.levels[def.id];
@@ -142,12 +154,14 @@
       st.levels++;
       st['world' + def.world]++;
       if (def.difficulty === 4) st.extreme++;
+      if (sv.coins.length >= 3) st.perfect++;
     });
     return st;
   }
   function unlocked(kind, i, st) {
     const req = UNLOCKS[kind][i];
     if (!req) return true;
+    if (req.ach) return !!stats.ach[req.ach];
     // einmal freigeschaltet bleibt frei, auch wenn später neue Level dazukommen
     if (save.seen && save.seen.indexOf(kind + i) !== -1) return true;
     st = st || designStats();
@@ -156,6 +170,7 @@
   function unlockText(kind, i) {
     const req = UNLOCKS[kind][i];
     if (!req) return 'Frei';
+    if (req.ach) return 'Erfolg „' + CO.ACHIEVEMENTS.find((x) => x.id === req.ach).name + '“';
     const k = Object.keys(req)[0], n = req[k];
     if (k === 'coins') return n + ' Münzen sammeln';
     if (k === 'levels') return n === window.LEVELS.length ? 'Alle ' + n + ' Level schaffen' : n + ' Level schaffen';
@@ -163,10 +178,12 @@
     if (k === 'world2') return n === 1 ? 'Ein Level aus Welt 2 schaffen' : n + ' Level aus Welt 2 schaffen';
     return 'Alle Extrem-Level schaffen';
   }
+  function isAch(kind, i) { return !!(UNLOCKS[kind][i] && UNLOCKS[kind][i].ach); }
+  /** Freigeschaltete Designs, die an Münzen und Leveln hängen (Erfolge merken sich das selbst). */
   function unlockedKeys() {
     const st = designStats(), out = [];
-    for (let i = 0; i < FACE_COUNT; i++) if (unlocked('face', i, st)) out.push('face' + i);
-    for (let i = 0; i < PLAYER_COLORS.length; i++) if (unlocked('color', i, st)) out.push('color' + i);
+    for (let i = 0; i < FACE_COUNT; i++) if (!isAch('face', i) && unlocked('face', i, st)) out.push('face' + i);
+    for (let i = 0; i < PLAYER_COLORS.length; i++) if (!isAch('color', i) && unlocked('color', i, st)) out.push('color' + i);
     return out;
   }
   /** Nach einem geschafften Level: neue Designs melden. */
@@ -181,6 +198,29 @@
     }
   }
   let newDesigns = false;
+
+  // ----- Erfolge -------------------------------------------------------------
+  const KIND_NAMES = { face: 'Gesicht', color: 'Farbe', trail: 'Spur', boom: 'Todes-Effekt' };
+  /** Was schaltet dieser Erfolg frei? [{ kind, i }] */
+  function rewardsOf(id) {
+    const out = [];
+    Object.keys(CO.REWARDS).forEach((kind) => Object.keys(CO.REWARDS[kind]).forEach((i) => { if (CO.REWARDS[kind][i] === id) out.push({ kind, i: Number(i) }); }));
+    return out;
+  }
+  /** Neue Erfolge eintragen und melden. quiet = beim Start (aus dem bisherigen Spielstand). */
+  function checkAch(quiet) {
+    const st = designStats();
+    const fresh = CO.ACHIEVEMENTS.filter((x) => !stats.ach[x.id] && x.value(st, stats, save) >= x.goal);
+    if (!fresh.length) return;
+    fresh.forEach((x) => { stats.ach[x.id] = 1; });
+    writeStats();
+    const prize = fresh.reduce((n, x) => n + rewardsOf(x.id).length, 0);
+    if (prize) newDesigns = true;
+    const text = quiet ? fresh.length + ' Erfolge aus deinem bisherigen Spielstand – schau unter „Erfolge“!'
+      : fresh.length === 1 ? 'Erfolg: ' + fresh[0].name + (prize ? ' – neu: ' + rewardsOf(fresh[0].id).map((r) => KIND_NAMES[r.kind]).join(', ') : '')
+        : fresh.length + ' neue Erfolge: ' + fresh.slice(0, 3).map((x) => x.name).join(', ') + (fresh.length > 3 ? ' …' : '');
+    setTimeout(() => { toast(text); if (!quiet) A.sfx('coin'); }, quiet ? 1200 : 700);
+  }
 
   function writeSave() {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* privat / blockiert */ }
@@ -554,6 +594,7 @@
     });
 
     drawDesignPreview($('designPrev'), 40);
+    $('achCount').textContent = achCount() + '/' + CO.ACHIEVEMENTS.length;
     $('infBtnBest').textContent = save.infBest ? save.infBest + ' m' : '';
     $('dayBtnBest').textContent = tagBest() ? tagBest() + ' m' : 'neu';
     $('dayBtn').title = 'Jeden Tag eine neue Strecke, für alle gleich' + (streakNow() > 1 ? ' · ' + streakNow() + ' Tage in Folge' : '');
@@ -571,7 +612,7 @@
     c.clearRect(-px, -px, px * 2, px * 2);
     const f = face === undefined ? save.icon : face, col = color === undefined ? save.color : color;
     // Ohren und Krone ragen nach oben: diese Gesichter etwas kleiner und tiefer zeichnen
-    const tall = f === 13 || f === 15;
+    const tall = !!CO.TALL[f];
     if (tall) c.translate(0, px * 0.08);
     cubeOn(c, px * (tall ? 0.66 : 0.8), PLAYER_COLORS[col], f);
   }
@@ -590,7 +631,7 @@
       const cv = document.createElement('canvas');
       b.appendChild(cv);
       drawDesignPreview(cv, 44, i, ok ? save.color : 5);
-      if (!ok) { const l = document.createElement('span'); l.className = 'ds-lock'; l.textContent = unlockText('face', i); b.appendChild(l); }
+      if (!ok) { const l = document.createElement('span'); l.className = 'ds-lock'; l.textContent = isAch('face', i) ? CO.ACHIEVEMENTS.find((x) => x.id === UNLOCKS.face[i].ach).name : unlockText('face', i); b.appendChild(l); }
       b.onclick = () => {
         if (!ok) { toast('Gesperrt: ' + unlockText('face', i)); return; }
         save.icon = i; writeSave(); A.sfx('click'); renderDesigns();
@@ -611,7 +652,68 @@
       };
       colors.appendChild(b);
     });
+    // Spur und Todes-Effekt
+    const pick = (box, kind, names, cur, paint, set) => {
+      $(box).textContent = '';
+      names.forEach((name, i) => {
+        const ok = unlocked(kind, i, st);
+        const b = document.createElement('button');
+        b.className = 'ds-item' + (cur === i ? ' on' : '') + (ok ? '' : ' locked');
+        b.title = name + (ok ? '' : ' – gesperrt: ' + unlockText(kind, i));
+        b.setAttribute('aria-label', b.title);
+        const cv = document.createElement('canvas'), dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cv.width = cv.height = 44 * dpr;
+        const c = cv.getContext('2d');
+        c.scale(dpr, dpr);
+        paint(c, i, ok);
+        b.appendChild(cv);
+        if (!ok) { const l = document.createElement('span'); l.className = 'ds-lock'; l.textContent = CO.ACHIEVEMENTS.find((x) => x.id === UNLOCKS[kind][i].ach).name; b.appendChild(l); }
+        b.onclick = () => {
+          if (!ok) { toast('Gesperrt: ' + unlockText(kind, i)); return; }
+          set(i); writeStats(); A.sfx('click'); renderDesigns();
+        };
+        $(box).appendChild(b);
+      });
+    };
+    const mine = PLAYER_COLORS[save.color];
+    pick('dsTrails', 'trail', CO.TRAILS, stats.trail, (c, i) => {
+      const pts = [];
+      for (let k = 0; k < 24; k++) pts.push({ x: 2 + k * 1.2, y: 22 + Math.sin(k * 0.28) * 8 });
+      CO.trail(c, pts, 22, i, mine, 1.3, (x, y, al) => { c.save(); c.globalAlpha = al + 0.1; c.translate(x, y); cubeOn(c, 13, mine, save.icon); c.restore(); });
+      c.save(); c.translate(33, 22 + Math.sin(24 * 0.28) * 8); cubeOn(c, 14, mine, save.icon); c.restore();
+    }, (i) => { stats.trail = i; });
+    pick('dsBooms', 'boom', CO.BOOMS, stats.boom, (c, i) => { c.translate(22, 22); CO.boomIcon(c, i, 18, mine); }, (i) => { stats.boom = i; });
   }
+
+  // ----- Fenster "Erfolge" --------------------------------------------------
+  function achCount() { return CO.ACHIEVEMENTS.filter((x) => stats.ach[x.id]).length; }
+  function renderAch() {
+    const st = designStats(), list = $('acList');
+    list.textContent = '';
+    $('acStats').textContent = achCount() + ' von ' + CO.ACHIEVEMENTS.length + ' geschafft · ' + stats.jumps.toLocaleString('de-CH') + ' Sprünge · ' + (stats.meters / 1000).toFixed(1) + ' km endlos gelaufen';
+    const rows = CO.ACHIEVEMENTS.map((x) => ({ x, done: !!stats.ach[x.id], v: Math.min(x.goal, Math.floor(x.value(st, stats, save) || 0)) }));
+    // zuerst, was fast geschafft ist, Erledigtes ans Ende
+    rows.sort((p, q) => p.done - q.done || q.v / q.x.goal - p.v / p.x.goal);
+    rows.forEach(({ x, done, v }) => {
+      const li = document.createElement('li');
+      if (done) li.className = 'done';
+      const ic = document.createElement('span'); ic.className = 'ac-ic'; ic.innerHTML = icon(done ? 'check' : 'trophy');
+      const mid = document.createElement('div');
+      const name = document.createElement('b'); name.textContent = x.name;
+      const text = document.createElement('small'); text.textContent = x.text;
+      const bar = document.createElement('div'); bar.className = 'track';
+      const fill = document.createElement('div'); fill.style.width = (done ? 100 : v / x.goal * 100) + '%'; bar.appendChild(fill);
+      mid.append(name, text, bar);
+      const right = document.createElement('div'); right.className = 'ac-right';
+      const num = document.createElement('em'); num.textContent = done ? 'Geschafft' : v.toLocaleString('de-CH') + ' / ' + x.goal.toLocaleString('de-CH');
+      const prize = document.createElement('small'); prize.textContent = rewardsOf(x.id).map((r) => KIND_NAMES[r.kind] + (r.kind === 'trail' ? ' „' + CO.TRAILS[r.i] + '“' : r.kind === 'boom' ? ' „' + CO.BOOMS[r.i] + '“' : '')).join(', ');
+      right.append(num, prize);
+      li.append(ic, mid, right);
+      list.appendChild(li);
+    });
+  }
+  $('achBtn').onclick = () => { A.sfx('click'); checkAch(); renderAch(); show('achieve', true); };
+  $('acClose').onclick = () => { A.sfx('click'); show('achieve', false); buildMenu(); };
   $('designBtn').onclick = () => { A.sfx('click'); newDesigns = false; renderDesigns(); show('designs', true); };
   $('dsDone').onclick = () => { A.sfx('click'); show('designs', false); buildMenu(); };
 
@@ -638,7 +740,7 @@
 
   /** Alle Fenster über dem Menü schliessen (z.B. wenn eine Toki-Einladung kommt). */
   function closeWindows() {
-    ['editor', 'edSettings', 'edFx', 'community', 'designs', 'board'].forEach((id) => { if ($(id)) show(id, false); });
+    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'board', 'achieve'].forEach((id) => { if ($(id)) show(id, false); });
   }
   function goMenu() {
     if (game.level && game.levelIndex >= 0) focusLevel = game.levelIndex;
@@ -1092,7 +1194,7 @@
     if (newFinisher && newFinisher.id !== mp.me) toast(newFinisher.name + ' ist im Ziel! (Platz ' + list.length + ')');
     if (end && list.length) {
       toast(list[0].name + (list[0].id === mp.me ? ' – du hast gewonnen!' : ' hat gewonnen!'));
-      if (list[0].id === mp.me && mp.players.length > 1) { stats.raceWins++; writeStats(); }
+      if (list[0].id === mp.me && mp.players.length > 1) { stats.raceWins++; writeStats(); checkAch(); }
       setTimeout(() => { if (mp.racing && mp.raceId === raceId) toLobby(); }, 1600);
     }
   }
@@ -1108,7 +1210,7 @@
     });
     if (!end) return;
     const won = list[0].id === mp.me;
-    if (won && list.length > 1) { stats.raceWins++; writeStats(); }
+    if (won && list.length > 1) { stats.raceWins++; writeStats(); checkAch(); }
     toast(won ? 'Du hast gewonnen! ' + list[0].d + ' m' : list[0].name + ' gewinnt mit ' + list[0].d + ' m');
     setTimeout(() => { if (mp.racing && mp.raceId === raceId) toLobby(); }, 2600);
   }
@@ -1117,7 +1219,7 @@
     if (!mp.racing) return;
     if (mp.mode === 'end') { toLobby(); return; }
     const place = mp.results.findIndex((r) => r.id === mp.me) + 1;
-    if (place === 1 && mp.players.length > 1) { stats.raceWins++; writeStats(); }
+    if (place === 1 && mp.players.length > 1) { stats.raceWins++; writeStats(); checkAch(); }
     toast(place ? 'Platz ' + place + '! (' + (mp.finishedMs / 1000).toFixed(1) + ' s)' : 'Im Ziel!');
     show('mpAgain', true);
     show('finishBar', true);
@@ -1468,6 +1570,7 @@
       reportScore();   // immer den Bestwert melden: holt auch eine verpasste Meldung nach
     }
     writeStats();
+    checkAch();
     // Lauf an die Rangliste schicken (der Server spielt ihn nach)
     const r = game.rec;
     if (inf.run && r && window.NeonCommunity && NeonCommunity.infinitySubmit) {
@@ -1612,9 +1715,9 @@
     if (!game.practice) A.stopMusic(false);
     game.deathTimer = 1.0;
     game.shake = 0.35;
-    burst(s.x + s.size / 2, s.y + s.size / 2, PLAYER_COLORS[save.color], 20, 9);
-    shatter(s.x, s.y, s.size, PLAYER_COLORS[save.color]);
-    if (s.twin) { burst(s.twin.x + s.twin.size / 2, s.twin.y + s.twin.size / 2, PLAYER_COLORS[save.color], 14, 8); shatter(s.twin.x, s.twin.y, s.twin.size, PLAYER_COLORS[save.color]); }
+    explode(s);
+    if (s.twin) explode(s.twin);
+    if (!game.practice) stats.deaths++;
     game.flash = Math.max(game.flash, 0.3);
     game.trail.length = 0; game.trail2.length = 0;
     if (game.infinite) { infinityDeath(); return; }
@@ -1623,6 +1726,8 @@
     if (game.practice) sv.practice = Math.max(sv.practice, pct);
     else sv.best = Math.max(sv.best, pct);
     writeSave();
+    writeStats();
+    checkAch();
   }
 
   function onWin() {
@@ -1647,7 +1752,13 @@
       });
     }
     writeSave();
-    if (!game.practice && game.levelIndex >= 0) checkUnlocks();
+    if (!game.practice && game.levelIndex >= 0) {
+      stats.wins++;
+      if (game.attempts === 1) stats.noDeath++;
+      checkUnlocks();
+    }
+    writeStats();
+    if (!game.practice) checkAch();
     for (let i = 0; i < 6; i++) {
       setTimeout(() => burst(s.x - 2 + Math.random() * 4, 3 + Math.random() * 5,
         ['#ffd84a', '#5ee6ff', '#ff5ec8'], 24, 7), i * 160);
@@ -1691,6 +1802,7 @@
     return rot + (target - rot) * Math.min(1, dt * 20);
   }
 
+  function countJump() { game.jumps++; if (!game.auto) stats.jumps++; }
   function simulate(dt) {
     const s = game.state;
     if (s.dead) {
@@ -1721,12 +1833,13 @@
     E.step(s, game.level, held, dt);
     for (let i = 0; i < s.events.length; i++) {
       const ev = s.events[i];
-      if (ev === 'jump') game.jumps++;
+      if (ev === 'jump') countJump();
       else if (ev === 'die') onDeath();
       else if (ev === 'win') { onWin(); if (game.race) mpFinished(); }
-      else if (ev === 'orb' || ev === 'pad') { game.jumps++; A.sfx(ev); shock(s.x + s.size / 2, s.y + s.size / 2, ev === 'pad' ? '#ffd84a' : '#ffffff', 10); }
-      else if (ev === 'dash') { game.jumps++; A.sfx('dash'); shock(s.x + s.size / 2, s.y + s.size / 2, '#ff8a3b', 12); }
+      else if (ev === 'orb' || ev === 'pad') { countJump(); A.sfx(ev); shock(s.x + s.size / 2, s.y + s.size / 2, ev === 'pad' ? '#ffd84a' : '#ffffff', 10); }
+      else if (ev === 'dash') { countJump(); stats.dashes++; A.sfx('dash'); shock(s.x + s.size / 2, s.y + s.size / 2, '#ff8a3b', 12); }
       else if (ev === 'twin' || ev === 'solo') {
+        if (ev === 'twin') stats.twins++;
         A.sfx(ev);
         game.flash = 0.35; game.rot2 = -game.rot; game.trail2.length = 0;
         shock(s.x + s.size / 2, s.y + s.size / 2, '#ff8ae0', 14);
@@ -1927,6 +2040,33 @@
       }
     }
   }
+  /** Todes-Effekt nach Wahl (Fenster „Designs“). */
+  function explode(b) {
+    const cols = PLAYER_COLORS[save.color], x = b.x + b.size / 2, y = b.y + b.size / 2, half = save.fxReduced ? 0.5 : 1;
+    const style = stats.boom;
+    if (style === 1) {
+      [[0.9, cols[0]], [0.65, '#ffffff'], [0.4, cols[1]]].forEach(([l, color]) => particles.push({ ring: true, x, y, life: l, max: l, color, big: true, far: 1.6 }));
+      burst(x, y, cols, 10, 6);
+    } else if (style === 2) {
+      const pal = ['#ffe066', '#5ee6ff', '#ff5ec8', '#7dff9a', '#b980ff', '#ff9b3b'];
+      for (let i = 0; i < 46 * half; i++) {
+        const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 9;
+        particles.push({ conf: true, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 3, life: 1.3 + Math.random() * 0.6, max: 1.9, w: 0.2, h: 0.11, rot: Math.random() * 6, spin: (Math.random() - 0.5) * 16, ph: Math.random() * 6, color: pal[i % 6] });
+      }
+    } else if (style === 3) {
+      for (let i = 0; i < 64 * half; i++) particles.push({ x: b.x + (i % 8) / 8 * b.size, y: b.y + Math.floor(i / 8) / 8 * b.size, vx: (Math.random() - 0.35) * 5, vy: 3 + Math.random() * 7, life: 1 + Math.random() * 0.4, max: 1.4, size: b.size / 8, color: i % 3 ? cols[0] : cols[1], square: true, heavy: true });
+    } else if (style === 4) {
+      for (let i = 0; i < 26 * half; i++) { const a = Math.random() * Math.PI * 2, v = 1 + Math.random() * 6; particles.push({ flake: true, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1.2 + Math.random() * 0.6, max: 1.8, size: 0.14 + Math.random() * 0.18, rot: Math.random() * 3, spin: (Math.random() - 0.5) * 4, color: i % 3 ? '#e8f8ff' : cols[0] }); }
+      particles.push({ ring: true, x, y, life: 0.5, max: 0.5, color: '#bfe9ff', big: true });
+    } else if (style === 5) {
+      for (let i = 0; i < 26 * half; i++) { const a = i * Math.PI * 2 / (26 * half), v = 14 + (i % 3) * 6; particles.push({ ray: true, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.5 + (i % 3) * 0.1, max: 0.7, size: 0.1, color: i % 2 ? '#ffe14a' : '#ff7a1f' }); }
+      particles.push({ ring: true, x, y, life: 0.7, max: 0.7, color: '#fff6c4', big: true, far: 1.8 });
+      if (!save.fxReduced) game.flash = Math.max(game.flash, 0.6);
+    } else {
+      burst(x, y, cols, 20, 9);
+      shatter(b.x, b.y, b.size, cols);
+    }
+  }
   /** Konfetti von oben über den ganzen Bildschirm. */
   function confetti() {
     const cols = ['#ffe066', '#5ee6ff', '#ff5ec8', '#7dff9a', '#b980ff', '#ff9b3b'];
@@ -2041,7 +2181,12 @@
       if (p.life <= 0) { particles.splice(i, 1); continue; }
       if (p.streak) {
         /* bleibt stehen und verblasst */
+      } else if (p.flake || p.ray) {
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        const dr = 1 - dt * (p.ray ? 3 : 2.5); p.vx *= dr; p.vy = p.vy * dr - (p.flake ? 1.2 * dt : 0);
+        p.rot = (p.rot || 0) + (p.spin || 0) * dt;
       } else if (p.conf) {
+        if (p.drag) { const dr = 1 - dt * p.drag; p.vx *= dr; p.vy = p.vy * dr - 5 * dt; }
         p.x += (p.vx + Math.sin(time * 4 + p.ph) * 0.8) * dt; p.y += p.vy * dt;
         p.rot += p.spin * dt;
       } else if (p.float) {
@@ -2474,7 +2619,7 @@
   function drawCubeShape(size, cols, face) {
     cubeOn(ctx, size, cols, face === undefined ? avatarFace : face);
   }
-  /** Würfel mit einem der 16 Gesichter auf einen Canvas zeichnen (Mitte = 0,0). */
+  /** Würfel mit einem der 24 Gesichter auf einen Canvas zeichnen (Mitte = 0,0). */
   function cubeOn(c, size, cols, face) {
     const h = size / 2, lw = Math.max(1.5, size / 14);
     c.fillStyle = cols[0];
@@ -2566,7 +2711,9 @@
         c.fillStyle = '#000'; eyes(-size * 0.12, e * 1.6);
         c.fillRect(-size * 0.16, size * 0.14, size * 0.32, e * 0.7);
         break;
-      default:  // klassisch
+      default:
+        if (face >= 16) { CO.face(c, face, size, cols, h, lw, e, eyes); break; }
+        // klassisch
         eyes(-size * 0.12, e * 1.6);
         c.fillRect(-size * 0.16, size * 0.14, size * 0.32, e * 0.7);
     }
@@ -2590,13 +2737,13 @@
       ctx.restore();
       return;
     }
-    for (let i = 1; i < t.length; i++) {
-      const k = i / t.length;
-      ctx.globalAlpha = 0.35 * k;
-      ctx.lineWidth = TS * s.size * 0.5 * k;
-      ctx.beginPath(); ctx.moveTo(wx(t[i - 1].x), wy(t[i - 1].y)); ctx.lineTo(wx(t[i].x), wy(t[i].y)); ctx.stroke();
-    }
     ctx.restore();
+    const px = t.map((q) => ({ x: wx(q.x), y: wy(q.y) }));
+    CO.trail(ctx, px, TS * s.size, stats.trail, cols, time, (x, y, alpha) => {
+      ctx.save(); ctx.globalAlpha = alpha;
+      drawAvatar(x / TS + camX - s.size / 2, (groundY - y) / TS - s.size / 2, 0, s.mode, s.gs, cols, false, s.size, save.icon);
+      ctx.restore();
+    });
   }
 
   function drawPlayer() {
@@ -2737,8 +2884,17 @@
         ctx.strokeStyle = p.color;
         ctx.lineWidth = p.big ? 5 * a + 1 : 3;
         ctx.beginPath();
-        ctx.arc(wx(p.x), wy(p.y), TS * (0.4 + (1 - a) * (p.big ? 2.6 : 1.8)), 0, Math.PI * 2);
+        ctx.arc(wx(p.x), wy(p.y), TS * (0.4 + (1 - a) * (p.big ? 2.6 : 1.8) * (p.far || 1)), 0, Math.PI * 2);
         ctx.stroke();
+      } else if (p.flake) {
+        const r = p.size * TS, x = wx(p.x), y = wy(p.y);
+        ctx.strokeStyle = p.color; ctx.lineWidth = Math.max(1.5, r * 0.22); ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (let k = 0; k < 3; k++) { const w = p.rot + k * Math.PI / 3; ctx.moveTo(x - Math.cos(w) * r, y - Math.sin(w) * r); ctx.lineTo(x + Math.cos(w) * r, y + Math.sin(w) * r); }
+        ctx.stroke();
+      } else if (p.ray) {
+        ctx.strokeStyle = p.color; ctx.lineWidth = p.size * TS * (0.4 + a); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(wx(p.x), wy(p.y)); ctx.lineTo(wx(p.x - p.vx * 0.06), wy(p.y - p.vy * 0.06)); ctx.stroke();
       } else if (p.conf) {
         ctx.save();
         ctx.translate(wx(p.x), wy(p.y)); ctx.rotate(p.rot); ctx.scale(1, Math.abs(Math.cos(p.rot * 0.7)) + 0.2);
@@ -3171,10 +3327,11 @@
     if (game.scene === 'play' && !game.paused && game.state && !game.state.dead) {
       const s = game.state;
       game.trail.push({ x: s.x + s.size / 2, y: s.y + s.size / 2 });
-      while (game.trail.length > (s.mode === 'wave' ? 60 : s.dash > 0 ? 26 : 14)) game.trail.shift();
+      const tl = (b) => (b.mode === 'wave' ? 60 : CO.TRAIL_LEN[stats.trail] + (b.dash > 0 ? 12 : 0));
+      while (game.trail.length > tl(s)) game.trail.shift();
       if (s.twin) {
         game.trail2.push({ x: s.twin.x + s.twin.size / 2, y: s.twin.y + s.twin.size / 2 });
-        while (game.trail2.length > (s.twin.mode === 'wave' ? 60 : s.twin.dash > 0 ? 26 : 14)) game.trail2.shift();
+        while (game.trail2.length > tl(s.twin)) game.trail2.shift();
       }
     }
     // kurze Zeitlupe direkt nach dem Ziel
@@ -3190,6 +3347,7 @@
     requestAnimationFrame(frame);
   }
 
+  checkAch(true);
   buildMenu();
   A.playMenuMusic();   // startet hörbar beim ersten Klick / Tastendruck
   N.wake();            // schlafenden Mehrspieler-Server schon mal wecken
@@ -3197,7 +3355,7 @@
 
   // für Tests / Einbettung
   window.NeonHop = {
-    game, startLevel, startCustom, startInfinity, prefetchInfinity, goMenu, mp, save, writeSave, stats, writeStats, toast, show, drawCardArt, setTheme,
+    game, startLevel, startCustom, startInfinity, prefetchInfinity, goMenu, mp, save, writeSave, stats, writeStats, checkAch, toast, show, drawCardArt, setTheme,
     joinRoom: (code) => mpJoinCode(code),
     /** Level mit einer Lösung aus tools/verify-levels.js (solve) vorspielen. */
     demo(index, rep) { startLevel(index, true); game.auto = { h0: rep.h0, t: rep.t, step: 0, k: 0, held: rep.h0 }; game.state.prevHeld = rep.h0; },

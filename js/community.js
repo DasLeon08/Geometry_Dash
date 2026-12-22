@@ -270,6 +270,7 @@
       });
       draft.published = { id: String(r.id).slice(0, 40), hash: ED.contentHash(draft) };
       ED.saveNow();
+      NH.stats.published++; NH.writeStats(); NH.checkAch();
       NH.toast(r.duplicate ? 'Dieses Level ist schon online.' : 'Veröffentlicht! Jetzt können alle „' + draft.name + '“ spielen.');
       A.sfx('win');
     } catch (e) {

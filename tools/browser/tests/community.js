@@ -28,6 +28,18 @@ module.exports = async (t) => {
   t.ok(await page.evaluate(() => NeonEditor.current.rows[5][20] === '.'), 'Rückgängig');
   t.eq(await page.evaluate(() => [...document.querySelectorAll('.ed-tool canvas')].filter((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4) if (d[i]) return false; return true; }).length), 0, 'jedes Werkzeug hat ein Symbol');
   await t.shot(page, 'editor');
+  // Bausteine: einfügen (Rest rückt nach hinten), rückgängig
+  const rowsNow = () => page.evaluate(() => NeonEditor.current.rows.join('/'));
+  const before = await rowsNow();
+  await page.click('#edStampBtn');
+  await wait(200);
+  await t.shot(page, 'bausteine');
+  const names = await page.locator('.st-item').count();
+  await page.locator('.st-item', { hasText: 'Doppel-Würfel' }).click();
+  t.ok(names === 21 && /Z/.test(await rowsNow()) && (await rowsNow()).split('/')[9].endsWith(before.split('/')[9].slice(1)), 'Baustein eingefügt, Rest nach hinten gerückt (' + names + ' Bausteine)');
+  await t.shot(page, 'mit-baustein');
+  await page.click('#edUndo');
+  t.eq(await rowsNow(), before, 'Einfügen lässt sich rückgängig machen');
   await page.click('#edTest');
   await until(() => vis('editor'), 15000, 'Test geschafft');
   await until(() => page.evaluate(() => !document.getElementById('edPublish').disabled), 3000, 'veröffentlichen erlaubt');
