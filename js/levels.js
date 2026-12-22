@@ -32,7 +32,8 @@
     flyer, roller, robot, tele, greens, saws, gate, segs, fx, takeFx, START, END,
   } = Kit;
 
-  const WORLD5 = typeof module !== 'undefined' && module.exports ? require('./world5.js') : root.NeonWorld5;   // Winter-Welt
+  const WORLD5 = typeof module !== 'undefined' && module.exports ? require('./world5.js') : root.NeonWorld5;     // Winter-Welt
+  const WORLD67 = typeof module !== 'undefined' && module.exports ? require('./world67.js') : root.NeonWorld67;  // Glutland und Störzone
 
   const LEVELS = [
     // ------------------------------------------------------------------
@@ -847,7 +848,8 @@
     'nordlicht', 'zeitsprung', 'polarwirbel', 'leuchtfeuer', 'fraktal',
     'hyperraum', 'sturmflut', 'quantensprung', 'ereignishorizont', 'neon-ewigkeit',
     // Welt 5 (js/world5.js)
-  ].concat(WORLD5.map((l) => l.id));
+    // Welt 6 und 7 (js/world67.js)
+  ].concat(WORLD5.map((l) => l.id), WORLD67.map((l) => l.id));
   // ====================================================================
   // Welt 3 und Welt 4 (Effekte kommen vor allem aus autoFx2)
   // ====================================================================
@@ -1084,7 +1086,7 @@
     const look = def.look;
     const bar = 4 * 10.4 * 60 / def.music.bpm;
     const hard = def.difficulty;
-    const snow = look.ground === 4;      // Winter-Level bleiben verschneit
+    const own2 = look.ground >= 4;       // Schnee, Lava und Platine bleiben im ganzen Level
     // Intro
     at(1, 'area', { style: look.area });
     at(1, 'bg', { style: look.bg, ground: look.ground });
@@ -1097,7 +1099,7 @@
       at(d1, 'shock', { power: 3 });
       at(d1, 'flash', { color: own % 6, dur: 0.5 });
       at(d1, 'pulse', { power: Math.min(3, hard), dur: Math.min(10, bar * 8 / 10.4) });
-      at(d1, 'bg', { style: look.bg2, ground: snow ? 4 : (look.ground + 2) % 4 });
+      at(d1, 'bg', { style: look.bg2, ground: own2 ? look.ground : (look.ground + 2) % 4 });
       at(d1, 'area', { style: look.area2 });
       if (hard >= 2) at(d1, 'glitch', { power: 1, dur: 0.3 });
       for (let k = 2; k < 8; k += 2) {
@@ -1109,7 +1111,7 @@
       if (br < len - 40) {
         at(br, 'blur', { power: 2, dur: 1 });
         at(br, 'zoom', { zoom: 1.1, dur: 1.5 });
-        at(br, 'particles', { kind: look.particles === 2 && !snow ? 3 : 2 });
+        at(br, 'particles', { kind: own2 ? look.particles : look.particles === 2 ? 3 : 2 });
         at(br, 'bg', { style: look.bg, ground: look.ground });
         if (hard >= 2) at(br, 'dark', { power: 0.45, dur: 1.2 });
       }
@@ -1121,9 +1123,9 @@
         at(d2, 'glitch', { power: 2, dur: 0.4 });
         at(d2, 'chroma', { power: 2, dur: 0.5 });
         at(d2, 'pulse', { power: 3, dur: Math.min(10, bar * 8 / 10.4) });
-        at(d2, 'particles', { kind: snow ? 2 : 1 });
+        at(d2, 'particles', { kind: own2 ? look.particles : 1 });
         at(d2, 'area', { style: look.area });
-        at(d2, 'bg', { style: snow ? look.bg : (look.bg2 + 2) % 6, ground: look.ground });
+        at(d2, 'bg', { style: own2 ? look.bg : (look.bg2 + 2) % 6, ground: look.ground });
       }
     }
     // Modus- und Schwerkraft-Wechsel
@@ -1171,12 +1173,14 @@
     return out;
   }
 
-  const ALL = LEVELS.concat(MORE, WORLD2, WORLD34, WORLD5);
-  // Partner-Farbe beim Moduswechsel: ein Level aus derselben Gruppe (Welt 5 bleibt winterlich)
-  const partner = (i) => (i < 50 ? (i + 5) % 50 : 50 + (i - 50 + 5) % WORLD5.length);
+  const ALL = LEVELS.concat(MORE, WORLD2, WORLD34, WORLD5, WORLD67);
+  const W5 = 50, W6 = W5 + WORLD5.length, W7 = W6 + WORLD67.filter((l) => l.glut).length;
+  // Partner-Farbe beim Moduswechsel: ein Level aus derselben Gruppe (Welt 5–7 behalten ihre Farbwelt)
+  const within = (i, from, to) => from + (i - from + 5) % (to - from);
+  const partner = (i) => (i < W5 ? (i + 5) % 50 : i < W6 ? within(i, W5, W6) : i < W7 ? within(i, W6, W7) : within(i, W7, SORTED.length));
   const SORTED = ORDER.map((id) => ALL.find((l) => l.id === id));
   SORTED.forEach((def, i) => {
-    def.world = i < 15 ? 1 : i < 30 ? 2 : i < 40 ? 3 : i < 50 ? 4 : 5;
+    def.world = i < 15 ? 1 : i < 30 ? 2 : i < 40 ? 3 : i < W5 ? 4 : i < W6 ? 5 : i < W7 ? 6 : 7;
     takeFx(def);
     // Grundstimmung: Hintergrund, Boden, Einflug, Partikel (für jedes Level anders)
     const bg = [1, 3, 4, 2, 5, 0][i % 6];

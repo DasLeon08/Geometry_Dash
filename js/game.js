@@ -10,7 +10,7 @@
   const CO = window.NeonCollect;   // Erfolge, Spuren, Todes-Effekte, neue Gesichter (js/collect.js)
   const C = E.C;
   const TS = 40;                 // Pixel pro Kachel (logisch)
-  const WORLDS = 5;             // Welten im Menü (Tabs)
+  const WORLDS = 7;             // Welten im Menü (Tabs)
   const PLAYER_SCREEN_X = 7;     // Spieler steht so viele Kacheln vom linken Rand
   // Spielstand. Für einen Neustart des Fortschritts (grosser Level-Umbau) einen neuen Schlüssel
   // nehmen statt alte Stände zu löschen: alte Spielversionen (Cache, anderes Gerät) schreiben
@@ -33,8 +33,10 @@
     // über Erfolge
     ['#bfeaff', '#3a7cff'], ['#ff5a1f', '#4a0f08'], ['#ffcf3a', '#fff6d0'],
     ['#9dffd6', '#16423a'], ['#1b1440', '#ff8ae0'], ['#c2183a', '#ffd0d8'],
+    ['#ff7a1f', '#ffe08a'], ['#0a1a14', '#2bffa0'], ['#7a2aff', '#2bf0ff'],
+    ['#f2e6d0', '#8a4a2a'], ['#ff2bd6', '#0a0018'], ['#5a6a7a', '#ffe14a'],
   ];
-  const FACE_COUNT = 24;
+  const FACE_COUNT = 32;
   /**
    * Bedingungen zum Freischalten (null = von Anfang an frei).
    * coins: Münzen in den eingebauten Leveln, levels: geschaffte Level,
@@ -55,7 +57,7 @@
   // ----- Statistik, Tages-Strecke, Erfolge ----------------------------------
   // Eigener Schlüssel: ältere Spielversionen kennen ihn nicht und können ihn darum nicht löschen.
   const STATS_KEY = 'neonhop.stats.v1';
-  const STAT_NUMS = ['jumps', 'deaths', 'wins', 'runs', 'meters', 'races', 'raceWins', 'tagRuns', 'streak', 'streakBest', 'published', 'dashes', 'twins', 'bosses', 'noDeath'];
+  const STAT_NUMS = ['jumps', 'deaths', 'wins', 'runs', 'meters', 'races', 'raceWins', 'tagRuns', 'streak', 'streakBest', 'published', 'dashes', 'twins', 'bosses', 'noDeath', 'switches', 'tasks', 'taskDays'];
   const utcDay = (ms) => new Date(ms === undefined ? Date.now() : ms).toISOString().slice(0, 10);
   const cleanDay = (d) => (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '');
   function loadStats() {
@@ -440,6 +442,7 @@
     }
     c.fillStyle = def.colors.ground; c.fillRect(0, gy, w, h - gy);
     c.fillStyle = def.colors.accent; c.fillRect(0, gy - 1, w, 2);
+    if (def.look && def.look.ground === 5) { c.fillStyle = '#ff7a1f'; c.fillRect(0, gy + 5, w, h); c.fillStyle = '#1a0a0c'; c.fillRect(0, gy, w, 6); }
     if (def.look && def.look.ground === 4) {
       // Winter-Level: Schneedecke und Flocken
       c.fillStyle = '#eef6ff'; c.fillRect(0, gy, w, 4);
@@ -449,9 +452,10 @@
     lvl.objects.forEach((o) => {
       if (o.x < bestX - 1 || o.x > bestX + cols || o.y > maxY) return;
       const x = (o.x - bestX) * ts, y = gy - (o.y + 1) * ts;
-      if (o.type === 'block') {
+      if (o.type === 'windUp') { c.fillStyle = 'rgba(255,190,110,0.25)'; c.fillRect(x, y, ts, ts); }
+      if (o.type === 'block' || o.type === 'blockA' || o.type === 'blockB') {
         c.fillStyle = 'rgba(0,0,0,0.45)'; c.fillRect(x, y, ts, ts);
-        c.strokeStyle = def.colors.accent; c.lineWidth = 1.5; c.strokeRect(x + 0.75, y + 0.75, ts - 1.5, ts - 1.5);
+        c.strokeStyle = SWITCH[o.type] || def.colors.accent; c.lineWidth = 1.5; c.strokeRect(x + 0.75, y + 0.75, ts - 1.5, ts - 1.5);
       } else if (o.type === 'spike' || o.type === 'mini') {
         const sh = o.type === 'mini' ? ts * 0.45 : ts * 0.95;
         c.beginPath(); c.moveTo(x + 1, y + ts); c.lineTo(x + ts / 2, y + ts - sh); c.lineTo(x + ts - 1, y + ts); c.closePath();
@@ -1453,6 +1457,7 @@
 
   function startPrepared(practice) {
     if (!game.level.deco) game.level.deco = buildDeco(game.level);
+    if (!game.level.windAt) game.level.windAt = new Set(game.level.objects.filter((o) => o.type === 'windUp').map((o) => o.x + ',' + o.y));
     setTheme(game.level.def);
     game.practice = practice;
     game.checkpoints = [];
@@ -1605,6 +1610,7 @@
     const from = game.level.objects.length;
     INF.fill(game.infinite.gen, game.level, x + INF.AHEAD + 40, fresh);
     cleanInf(fresh).forEach((e) => fx.list.push(e));
+    game.level.objects.slice(from).forEach((o) => { if (o.type === 'windUp') game.level.windAt.add(o.x + ',' + o.y); });
     game.level.deco = game.level.deco.filter((d) => d.x > x - 40).concat(buildDeco(game.level, from));   // nur die neuen Stücke
   }
   function infinityDeath() {
@@ -1841,6 +1847,7 @@
       const x = w.x + w.size / 2, y = w.y + w.size / 2;
       if (ev === 'orb' || ev === 'pad' || ev === 'dash') { A.sfx(ev); shock(x, y, ev === 'pad' ? '#ffd84a' : ev === 'dash' ? '#ff8a3b' : '#ffffff', 8); }
       else if (ev === 'coin') { A.sfx('coin'); burst(x, y, ['#ffd84a', '#fff3b0'], 16, 5); }
+      else if (ev === 'switch') { A.sfx('switch'); ring(x, y, w.sw ? SWITCH.blockB : SWITCH.blockA); }
       else if (ev === 'portal' || ev === 'teleport') shock(x, y, fxColors().accent, 10);
       else if (ev === 'flip') ring(x, y, PLAYER_COLORS[save.color][1]);
       else if (ev === 'spider') particles.push({ streak: true, x, y: Math.min(w.spiderFrom, w.y), y1: Math.max(w.spiderFrom, w.y) + w.size, life: 0.25, max: 0.25, color: PLAYER_COLORS[save.color][1] });
@@ -1900,6 +1907,7 @@
       else if (ev === 'win') { onWin(); if (game.race) mpFinished(); }
       else if (ev === 'orb' || ev === 'pad') { countJump(); A.sfx(ev); shock(s.x + s.size / 2, s.y + s.size / 2, ev === 'pad' ? '#ffd84a' : '#ffffff', 10); }
       else if (ev === 'dash') { countJump(); stats.dashes++; A.sfx('dash'); shock(s.x + s.size / 2, s.y + s.size / 2, '#ff8a3b', 12); }
+      else if (ev === 'switch') { stats.switches++; A.sfx('switch'); ring(s.x + s.size / 2, s.y + s.size / 2, s.sw ? SWITCH.blockB : SWITCH.blockA); }
       else if (ev === 'twin' || ev === 'solo') {
         if (ev === 'twin') stats.twins++;
         A.sfx(ev);
@@ -2124,6 +2132,17 @@
       for (let i = 0; i < 26 * half; i++) { const a = i * Math.PI * 2 / (26 * half), v = 14 + (i % 3) * 6; particles.push({ ray: true, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.5 + (i % 3) * 0.1, max: 0.7, size: 0.1, color: i % 2 ? '#ffe14a' : '#ff7a1f' }); }
       particles.push({ ring: true, x, y, life: 0.7, max: 0.7, color: '#fff6c4', big: true, far: 1.8 });
       if (!save.fxReduced) game.flash = Math.max(game.flash, 0.6);
+    } else if (style === 6) {
+      // Vulkan: Glutbrocken schiessen nach oben und fallen wieder
+      for (let i = 0; i < 34 * half; i++) particles.push({ x, y, vx: (Math.random() - 0.5) * 9, vy: 8 + Math.random() * 10, life: 1.1 + Math.random() * 0.5, max: 1.6, size: 0.1 + Math.random() * 0.16, color: i % 3 === 0 ? '#ffe08a' : i % 3 === 1 ? '#ff7a1f' : '#3a0c08', square: false, glow: i % 3 !== 2, heavy: true });
+      particles.push({ ring: true, x, y, life: 0.5, max: 0.5, color: '#ff7a1f', big: true });
+    } else if (style === 7) {
+      // Systemfehler: waagrechte Streifen reissen auseinander, das Bild zuckt
+      for (let i = 0; i < 18 * half; i++) particles.push({ bar: true, x, y: b.y + (i % 9) / 9 * b.size, vx: (i % 2 ? 1 : -1) * (4 + Math.random() * 12), vy: 0, life: 0.5 + Math.random() * 0.4, max: 0.9, w: 0.4 + Math.random() * 0.9, h: b.size / 11, color: ['#2bf0ff', '#ff2bd6', '#ffffff'][i % 3] });
+      if (!save.fxReduced) fx.glitch = { t0: time, until: time + 0.45, power: 3 };
+    } else if (style === 8) {
+      for (let i = 0; i < 20 * half; i++) { const a = Math.random() * Math.PI * 2, v = 1 + Math.random() * 5; particles.push({ heart: true, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v + 2, life: 1.1 + Math.random() * 0.6, max: 1.7, size: 0.12 + Math.random() * 0.16, color: i % 2 ? '#ff8ab0' : '#e0314f' }); }
+      particles.push({ ring: true, x, y, life: 0.5, max: 0.5, color: '#ff8ab0', big: true });
     } else {
       burst(x, y, cols, 20, 9);
       shatter(b.x, b.y, b.size, cols);
@@ -2232,6 +2251,8 @@
     const col = fxColors().accent;
     if (kind === 1) particles.push({ x, y: 0.2, vx: -1 - Math.random() * 2, vy: 4 + Math.random() * 5, life: 1.2, max: 1.2, size: 0.06 + Math.random() * 0.06, color: col, square: false, glow: true, float: true });
     else if (kind === 2) particles.push({ x, y: C.ROOF + 0.5, vx: -1.5 - Math.random(), vy: -1.5 - Math.random() * 1.5, life: 5, max: 5, size: 0.05 + Math.random() * 0.06, color: 'rgba(255,255,255,0.85)', square: false, float: true });
+    else if (kind === 5) particles.push({ x, y: 0.1, vx: -1.2 - Math.random() * 2, vy: 2.5 + Math.random() * 4, life: 1.8, max: 1.8, size: 0.05 + Math.random() * 0.07, color: Math.random() < 0.5 ? '#ff7a1f' : '#ffd070', square: false, glow: true, float: true, sway: true, ph: Math.random() * 6 });
+    else if (kind === 6) particles.push({ x: x + 6, y: 0.4 + Math.random() * 9, vx: -4 - Math.random() * 5, vy: 0, life: 2.4, max: 2.4, size: 0.07 + Math.random() * 0.08, color: Math.random() < 0.3 ? '#ff2bd6' : col, square: true, float: true });
     else if (kind === 4) particles.push({ x, y: 0.5 + Math.random() * 6, vx: -0.6, vy: 0.3 + Math.random() * 0.6, life: 3.5, max: 3.5, size: 0.07 + Math.random() * 0.05, color: Math.random() < 0.5 ? '#fff3a0' : col, square: false, glow: true, float: true, ring2: false, ph: Math.random() * 6, sway: true });
     else if (kind === 3) particles.push({ x, y: 0, vx: -0.5, vy: 1.5 + Math.random() * 2, life: 4, max: 4, size: 0.08 + Math.random() * 0.1, color: col, ring2: true, float: true, ph: Math.random() * 6 });
   }
@@ -2243,6 +2264,10 @@
       if (p.life <= 0) { particles.splice(i, 1); continue; }
       if (p.streak) {
         /* bleibt stehen und verblasst */
+      } else if (p.bar) {
+        p.x += p.vx * dt; p.vx *= 1 - dt * 4;
+      } else if (p.heart) {
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - dt * 2; p.vy += (1.6 - p.vy) * dt * 2;
       } else if (p.flake || p.ray) {
         p.x += p.vx * dt; p.y += p.vy * dt;
         const dr = 1 - dt * (p.ray ? 3 : 2.5); p.vx *= dr; p.vy = p.vy * dr - (p.flake ? 1.2 * dt : 0);
@@ -2298,10 +2323,12 @@
     }
     ctx.restore();
     if (style >= 6) {
-      // Landschaften: 6 Nordlicht über Tannen, 7 Berge, 8 Stadt
+      // Landschaften: 6 Nordlicht über Tannen, 7 Berge, 8 Stadt, 9 Vulkane, 10 Datenstrom
       const v = sceneView();
       if (style === 6) { SC.aurora(ctx, v, colors, pulse); SC.pines(ctx, v, colors); }
       else if (style === 7) SC.mountains(ctx, v, colors, pulse);
+      else if (style === 9) SC.volcanoes(ctx, v, colors, pulse);
+      else if (style === 10) SC.dataRain(ctx, v, colors, pulse);
       else SC.city(ctx, v, colors, pulse);
       return;
     }
@@ -2430,6 +2457,8 @@
     ctx.fillRect(0, groundY - 1, viewW, 3);
     ctx.shadowBlur = 0;
     if (style === 4) SC.snowGround(ctx, sceneView(), pulse || 0);
+    else if (style === 5) SC.lavaGround(ctx, sceneView(), pulse || 0);
+    else if (style === 6) SC.circuitGround(ctx, sceneView(), colors, pulse || 0);
 
     // Decke (nur sichtbar in Rakete / umgekehrter Schwerkraft)
     if (game.roofAlpha > 0.01) {
@@ -2490,7 +2519,10 @@
     ctx.stroke();
   }
 
-  const ORB_COLORS = { orb: '#ffe14a', orbPink: '#ff6fd1', gorb: '#4aa8ff', orbGreen: '#5dff6a', orbBlack: '#ffffff', orbDash: '#ff8a3b' };
+  const ORB_COLORS = { orb: '#ffe14a', orbPink: '#ff6fd1', gorb: '#4aa8ff', orbGreen: '#5dff6a', orbBlack: '#ffffff', orbDash: '#ff8a3b', orbSwitch: '#ffffff' };
+  // Wechsel-Blöcke: Farbe A (am Anfang fest) und Farbe B
+  const SWITCH = { blockA: '#ff9b3b', blockB: '#3bd8ff' };
+  const switchState = () => (game.scene !== 'editor' && game.state ? game.state.sw : 0);
   /** Ring oder Sprungfeld schon benutzt (von einer der beiden Figuren)? */
   function isUsed(o) { const s = game.state; return !!s && (s.used.has(o.id) || (!!s.twin && s.twin.used.has(o.id))); }
   function drawOrb(o, pulse) {
@@ -2509,6 +2541,15 @@
     ctx.strokeStyle = col;
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(cx, cy, TS * (0.5 + pulse * 0.12), 0, Math.PI * 2); ctx.stroke();
+    if (o.type === 'orbSwitch') {
+      // Wechsel-Ring: zwei Hälften, die aktive Farbe leuchtet stärker
+      const on = switchState();
+      [[SWITCH.blockA, Math.PI / 2, 0], [SWITCH.blockB, -Math.PI / 2, 1]].forEach(([c1, from, k]) => {
+        ctx.fillStyle = c1; ctx.globalAlpha = used ? 0.35 : on === k ? 1 : 0.55;
+        ctx.beginPath(); ctx.arc(cx, cy, TS * 0.32, from, from + Math.PI); ctx.fill();
+      });
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, cy - TS * 0.32); ctx.lineTo(cx, cy + TS * 0.32); ctx.stroke();
+    }
     if (o.type === 'orbDash') {
       // Sprint-Ring: Pfeile zeigen, dass es geradeaus geht
       const k = (time * 2) % 1;
@@ -2538,6 +2579,62 @@
     ctx.fillStyle = pink ? 'rgba(255,111,209,0.25)' : o.type === 'padBlue' ? 'rgba(74,168,255,0.3)' : 'rgba(255,225,74,0.25)';
     const h = (time * 2 % 1) * TS * 0.8;
     ctx.fillRect(cx - TS * 0.3, by - h, TS * 0.6, 3);
+  }
+
+  /** Wechsel-Block: fest = gefüllt, durchlässig = nur gestrichelter Umriss. */
+  function drawSwitchBlock(o, pulse) {
+    const x = wx(o.x), y = wy(o.y + 1), col = SWITCH[o.type], on = E.solid(o.type, { sw: switchState() });
+    ctx.save();
+    if (on) {
+      ctx.fillStyle = 'rgba(8,6,20,0.75)'; ctx.fillRect(x, y, TS, TS);
+      ctx.globalAlpha = 0.45 + pulse * 0.2; ctx.fillStyle = col;
+      ctx.beginPath(); ctx.moveTo(x + TS / 2, y + 7); ctx.lineTo(x + TS - 7, y + TS / 2); ctx.lineTo(x + TS / 2, y + TS - 7); ctx.lineTo(x + 7, y + TS / 2); ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 1; ctx.lineWidth = 3;
+    } else { ctx.globalAlpha = 0.45; ctx.lineWidth = 2; ctx.setLineDash([6, 7]); }
+    ctx.strokeStyle = col;
+    ctx.beginPath();
+    if (!o.n.up) { ctx.moveTo(x, y + 1.5); ctx.lineTo(x + TS, y + 1.5); }
+    if (!o.n.down) { ctx.moveTo(x, y + TS - 1.5); ctx.lineTo(x + TS, y + TS - 1.5); }
+    if (!o.n.left) { ctx.moveTo(x + 1.5, y); ctx.lineTo(x + 1.5, y + TS); }
+    if (!o.n.right) { ctx.moveTo(x + TS - 1.5, y); ctx.lineTo(x + TS - 1.5, y + TS); }
+    ctx.stroke();
+    ctx.restore();
+  }
+  /** Wechsel-Feld: flacher Schalter in beiden Farben. */
+  function drawSwitchPad(o) {
+    const x = wx(o.x + 0.08), y = wy(o.y), w = TS * 0.84, used = isUsed(o), h = used ? 4 : 9, on = switchState();
+    ctx.save();
+    [[SWITCH.blockA, 0], [SWITCH.blockB, 1]].forEach(([c1, k]) => {
+      ctx.fillStyle = c1; ctx.globalAlpha = on === k ? 1 : 0.55;
+      ctx.shadowColor = c1; ctx.shadowBlur = on === k ? 14 : 0;
+      ctx.fillRect(x + k * w / 2, y - h, w / 2, h);
+    });
+    ctx.shadowBlur = 0; ctx.globalAlpha = 1; ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.strokeRect(x, y - h, w, h);
+    ctx.restore();
+  }
+  /** Aufwind (Geysir) oder Fallwind: aufsteigende Streifen, unten eine Düse. */
+  function drawWind(o, colors) {
+    const up = o.type === 'windUp', x = wx(o.x), y = wy(o.y + 1), hot = fx.groundStyle === 5 && game.scene !== 'editor';
+    const col = up ? (hot ? '#ffb347' : '#bff4ff') : '#b9a0ff';
+    ctx.save();
+    ctx.globalAlpha = 0.13; ctx.fillStyle = col; ctx.fillRect(x, y, TS, TS);
+    ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.rect(x, y, TS, TS); ctx.clip();
+    ctx.globalAlpha = 0.6;
+    ctx.beginPath();
+    for (let i = 0; i < 3; i++) {
+      const px = x + TS * (0.18 + i * 0.32), t = ((time * (1.7 + i * 0.35) + (o.x * 3 + i * 5) * 0.137 + (up ? -o.y : o.y)) % 1 + 1) % 1;
+      const py = up ? y + TS * (1 - t) : y + TS * t;
+      for (const k of [-1, 0, 1]) { ctx.moveTo(px, py + k * TS); ctx.lineTo(px, py + k * TS + (up ? 13 : -13)); }
+    }
+    ctx.stroke();
+    ctx.restore();
+    if (up && !o.n.down && !o.n.left && game.scene !== 'editor') {
+      // Düse am Boden über die ganze Breite des Windfelds
+      let w = 1; while (game.level.windAt && game.level.windAt.has((o.x + w) + ',' + o.y)) w++;
+      ctx.fillStyle = INK; roundRect(x - 4, wy(o.y) - 6, w * TS + 8, 8, 4); ctx.fill();
+      ctx.fillStyle = col; ctx.globalAlpha = 0.9; roundRect(x + 2, wy(o.y) - 4, w * TS - 4, 3, 1.5); ctx.fill(); ctx.globalAlpha = 1;
+    }
   }
 
   /** Sägeblatt: dreht sich nur in der Zeichnung. */
@@ -2681,7 +2778,7 @@
   function drawCubeShape(size, cols, face) {
     cubeOn(ctx, size, cols, face === undefined ? avatarFace : face);
   }
-  /** Würfel mit einem der 24 Gesichter auf einen Canvas zeichnen (Mitte = 0,0). */
+  /** Würfel mit einem der 32 Gesichter auf einen Canvas zeichnen (Mitte = 0,0). */
   function cubeOn(c, size, cols, face) {
     const h = size / 2, lw = Math.max(1.5, size / 14);
     c.fillStyle = cols[0];
@@ -2954,6 +3051,11 @@
         ctx.beginPath();
         for (let k = 0; k < 3; k++) { const w = p.rot + k * Math.PI / 3; ctx.moveTo(x - Math.cos(w) * r, y - Math.sin(w) * r); ctx.lineTo(x + Math.cos(w) * r, y + Math.sin(w) * r); }
         ctx.stroke();
+      } else if (p.bar) {
+        ctx.fillStyle = p.color; ctx.fillRect(wx(p.x) - p.w * TS / 2, wy(p.y) - p.h * TS, p.w * TS, p.h * TS);
+      } else if (p.heart) {
+        const r = p.size * TS, x = wx(p.x), y = wy(p.y);
+        ctx.fillStyle = p.color; ctx.beginPath(); ctx.moveTo(x, y + r); ctx.bezierCurveTo(x - r * 1.5, y - r * 0.1, x - r * 0.7, y - r * 1.2, x, y - r * 0.4); ctx.bezierCurveTo(x + r * 0.7, y - r * 1.2, x + r * 1.5, y - r * 0.1, x, y + r); ctx.fill();
       } else if (p.ray) {
         ctx.strokeStyle = p.color; ctx.lineWidth = p.size * TS * (0.4 + a); ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(wx(p.x), wy(p.y)); ctx.lineTo(wx(p.x - p.vx * 0.06), wy(p.y - p.vy * 0.06)); ctx.stroke();
@@ -3210,7 +3312,7 @@
   /** Deko ohne Hitbox: Ketten unter schwebenden Blöcken. */
   function buildDeco(level, from) {
     const solid = new Set(), objs = from ? level.objects.slice(from) : level.objects;
-    objs.forEach((o) => { if (o.type !== 'coin') solid.add(o.x + ',' + o.y); });
+    objs.forEach((o) => { if (o.type !== 'coin' && o.type !== 'windUp' && o.type !== 'windDown') solid.add(o.x + ',' + o.y); });
     const deco = [];
     objs.forEach((o) => {
       if (o.type !== 'block' || o.y < 2 || o.n.down) return;
@@ -3239,7 +3341,10 @@
     switch (o.type) {
       case 'block': drawBlock(o, colors, pulse); break;
       case 'spike': case 'spikeDown': case 'mini': drawSpike(o, colors); break;
-      case 'orb': case 'gorb': case 'orbPink': case 'orbGreen': case 'orbBlack': case 'orbDash': drawOrb(o, pulse); break;
+      case 'orb': case 'gorb': case 'orbPink': case 'orbGreen': case 'orbBlack': case 'orbDash': case 'orbSwitch': drawOrb(o, pulse); break;
+      case 'blockA': case 'blockB': drawSwitchBlock(o, pulse); break;
+      case 'padSwitch': drawSwitchPad(o); break;
+      case 'windUp': case 'windDown': drawWind(o, colors); break;
       case 'pad': case 'padPink': case 'padBlue': drawPad(o); break;
       case 'saw': drawSaw(o, colors); break;
       case 'shot': drawShot(o, colors); break;

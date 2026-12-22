@@ -41,6 +41,8 @@
     { ch: 'g', name: 'Grüner Ring' }, { ch: 'n', name: 'Schwarzer Ring' }, { ch: 'u', name: 'Blaues Feld' },
     { ch: 'T', name: 'Teleport' }, { ch: 't', name: 'Ausgang' }, { ch: 'z', name: 'Säge' },
     { ch: 'd', name: 'Sprint-Ring' }, { ch: 'Z', name: 'Doppel' }, { ch: 'E', name: 'Einzel' }, { ch: 'Q', name: 'Geschoss' },
+    { ch: 'A', name: 'Aufwind' }, { ch: 'V', name: 'Fallwind' }, { ch: 'a', name: 'Wechsel A' }, { ch: 'e', name: 'Wechsel B' },
+    { ch: 'w', name: 'Wechsel-Ring' }, { ch: 'q', name: 'Wechsel-Feld' },
     { ch: 'fx:color', name: 'Farbe', fx: 'color' }, { ch: 'fx:shake', name: 'Wackeln', fx: 'shake' },
     { ch: 'fx:flash', name: 'Blitz', fx: 'flash' }, { ch: 'fx:pulse', name: 'Puls', fx: 'pulse' },
     { ch: 'fx:zoom', name: 'Zoom', fx: 'zoom' },
@@ -68,8 +70,8 @@
     blur: { col: '#b6c8ff', sym: '◍', title: 'Unschärfe', hint: 'Das Bild verschwimmt kurz nach aussen.' },
     camera: { col: '#ffd84a', sym: '↕', title: 'Kamera', hint: 'Schiebt die Kamera hoch (+) oder runter (−), 0 = normal.' },
     area: { col: '#7dffea', sym: '⇱', title: 'Einflug', hint: 'Wie Objekte ab hier ins Bild kommen: 0 normal, 1 von unten, 2 von oben, 3 Zoom, 4 Drehen, 5 Einblenden.' },
-    bg: { col: '#9d7dff', sym: '▦', title: 'Hintergrund', hint: 'Hintergrund 0 Quadrate, 1 Ringe, 2 Dreiecke, 3 Gitter, 4 Waben, 5 Tunnel, 6 Nordlicht, 7 Berge, 8 Stadt. Boden 0 Kacheln, 1 Streifen, 2 Gitter, 3 glatt, 4 Schnee.' },
-    particles: { col: '#ffb347', sym: '∴', title: 'Partikel', hint: 'Umgebung: 0 aus, 1 Funken, 2 Schnee, 3 Blasen, 4 Glühwürmchen.' },
+    bg: { col: '#9d7dff', sym: '▦', title: 'Hintergrund', hint: 'Hintergrund 0 Quadrate, 1 Ringe, 2 Dreiecke, 3 Gitter, 4 Waben, 5 Tunnel, 6 Nordlicht, 7 Berge, 8 Stadt, 9 Vulkane, 10 Datenstrom. Boden 0 Kacheln, 1 Streifen, 2 Gitter, 3 glatt, 4 Schnee, 5 Lava, 6 Platine.' },
+    particles: { col: '#ffb347', sym: '∴', title: 'Partikel', hint: 'Umgebung: 0 aus, 1 Funken, 2 Schnee, 3 Blasen, 4 Glühwürmchen, 5 Glut, 6 Daten.' },
     boss: { col: '#ff5a78', sym: '☠', title: 'Boss', hint: 'Ein Boss fliegt mit und feuert die Geschosse ab, die du setzt. Art 1 Frostkönig, 2 Glutkern, 3 Störbild, 0 verschwindet. Setze später weitere Boss-Effekte mit weniger Leben; bei 0 zerspringt er.' },
   };
   const FLASH_SWATCHES = ['#ffffff', '#ffe066', '#5ee6ff', '#ff5ec8', '#7dff9a', '#ff5a5a'];
@@ -377,6 +379,20 @@
         c.strokeStyle = ink; c.lineWidth = 3; c.lineCap = 'round';
         c.beginPath(); c.moveTo(13, 11); c.lineTo(19, 16); c.lineTo(13, 21); c.stroke();
         break;
+      case 'A': case 'V': {
+        const up = t.ch === 'A';
+        c.fillStyle = up ? '#bff4ff' : '#d9c8ff'; c.fillRect(6, 4, 20, 24); c.strokeStyle = ink; c.lineWidth = 2.5; c.lineCap = 'round';
+        c.beginPath(); [11, 16, 21].forEach((x, i) => { const y = 9 + i * 3, d = up ? -1 : 1; c.moveTo(x, y); c.lineTo(x, y + 11); const e = d < 0 ? y : y + 11; c.moveTo(x - 2.5, e - d * 3); c.lineTo(x, e); c.lineTo(x + 2.5, e - d * 3); }); c.stroke();
+        break;
+      }
+      case 'a': case 'e': {
+        const col = t.ch === 'a' ? '#ff9b3b' : '#3bd8ff';
+        c.fillStyle = '#15102e'; c.fillRect(5, 5, 22, 22); c.fillStyle = col; c.beginPath(); c.moveTo(16, 9); c.lineTo(23, 16); c.lineTo(16, 23); c.lineTo(9, 16); c.closePath(); c.fill();
+        c.strokeStyle = col; c.lineWidth = 3; if (t.ch === 'e') c.setLineDash([4, 3]); c.strokeRect(5, 5, 22, 22); c.setLineDash([]);
+        break;
+      }
+      case 'w': [['#ff9b3b', Math.PI / 2], ['#3bd8ff', -Math.PI / 2]].forEach(([col, a]) => { c.fillStyle = col; c.beginPath(); c.arc(16, 16, 9, a, a + Math.PI); c.fill(); }); circle(12, null, ink); break;
+      case 'q': c.fillStyle = '#ff9b3b'; c.fillRect(5, 20, 11, 7); c.fillStyle = '#3bd8ff'; c.fillRect(16, 20, 11, 7); c.strokeStyle = ink; c.lineWidth = 2; c.strokeRect(5, 20, 22, 7); break;
       case 'Z': portal('#ff8ae0'); c.fillStyle = ink; c.fillRect(13, 8, 6, 6); c.fillRect(13, 18, 6, 6); break;
       case 'E': portal('#8ad8ff'); c.fillStyle = ink; c.fillRect(13, 13, 6, 6); break;
       case 'Q': c.save(); c.translate(16, 16); window.NeonScenery.shot(c, 1, 11, 0.2, 0, '#fff'); c.restore(); break;
@@ -560,6 +576,9 @@
       ['Sprint', () => K.dashOver(9)], ['Sprint-Kette', () => K.dashChain([2, 2])],
       ['Doppel-Würfel', () => K.dual({ w: 66, both: [[20, 1], [32, 2]] })],
       ['Doppel-Rakete', () => K.dual({ w: 88, mode: 'S', walls: [[20, 3, 1], [34, 3, 2], [50, 3, 1]], blocks: [[27, 4, 3, 2], [42, 4, 3, 2]] })],
+      ['Geysir-Turm', () => K.lift(5, { spikes: [4], after: 3 })], ['Geysir-Feld', () => K.geysers(3)],
+      ['Wechsel-Tore', () => K.switchWalls('aea')], ['Wechsel-Brücke', () => K.switchBridge(3)],
+      ['Wind-Tunnel', () => K.flyer('S', { w: 84, floor: [[18, 3, 3], [42, 3, 3]], ceil: [[30, 3, 3]], wind: [['A', 22, 0, 6, 10], ['V', 34, 0, 6, 10]] })],
       ['Geschosse', () => { const s = K.seg(60); [[8, 0], [18, 0], [19, 0], [28, 2], [38, 0], [46, 2]].forEach((p) => s.put('Q', p[0], p[1])); return s.rows(); }],
     ]],
   ];
@@ -615,7 +634,7 @@
     c.fillStyle = col.accent; c.fillRect(0, y0, W, 1);
     lvl.objects.forEach((o) => {
       const t = o.type, x = o.x * k, y = y0 - (o.y + 1) * k;
-      c.fillStyle = t === 'block' ? col.accent : /spike|mini|saw|shot/.test(t) ? '#ffffff' : t === 'coin' ? '#ffd84a' : /orb/i.test(t) ? '#ffe14a' : /pad/.test(t) ? '#ff6fd1' : '#ff5ec8';
+      c.fillStyle = t === 'block' ? col.accent : t === 'blockA' || t === 'orbSwitch' || t === 'padSwitch' ? '#ff9b3b' : t === 'blockB' ? '#3bd8ff' : /wind/.test(t) ? 'rgba(191,244,255,0.35)' : /spike|mini|saw|shot/.test(t) ? '#ffffff' : t === 'coin' ? '#ffd84a' : /orb/i.test(t) ? '#ffe14a' : /pad/.test(t) ? '#ff6fd1' : '#ff5ec8';
       if (E.FULL_PORTALS[t]) c.fillRect(x + k * 0.3, y0 - 10 * k, Math.max(1, k * 0.4), 10 * k);
       else c.fillRect(x, y, Math.max(1, k - 0.3), Math.max(1, k - 0.3));
     });

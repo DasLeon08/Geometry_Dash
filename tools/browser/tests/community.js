@@ -36,7 +36,7 @@ module.exports = async (t) => {
   await t.shot(page, 'bausteine');
   const names = await page.locator('.st-item').count();
   await page.locator('.st-item', { hasText: 'Doppel-Würfel' }).click();
-  t.ok(names === 21 && /Z/.test(await rowsNow()) && (await rowsNow()).split('/')[9].endsWith(before.split('/')[9].slice(1)), 'Baustein eingefügt, Rest nach hinten gerückt (' + names + ' Bausteine)');
+  t.ok(names === 26 && /Z/.test(await rowsNow()) && (await rowsNow()).split('/')[9].endsWith(before.split('/')[9].slice(1)), 'Baustein eingefügt, Rest nach hinten gerückt (' + names + ' Bausteine)');
   await t.shot(page, 'mit-baustein');
   await page.click('#edUndo');
   t.eq(await rowsNow(), before, 'Einfügen lässt sich rückgängig machen');

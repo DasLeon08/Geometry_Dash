@@ -119,8 +119,73 @@
     c.restore();
   }
 
+  const CONES = shapes(91, 12, (i, r) => ({ x: i * 240 + r() * 80, h: 130 + r() * 150, w: 260 + r() * 170, d: i % 2 ? 0.14 : 0.28, hot: r() < 0.7, k: r() * 6 }));
+  /** Vulkane mit glühenden Kratern und Lavaströmen, darüber Rauch. */
+  function volcanoes(c, v, colors, pulse) {
+    c.save();
+    // Glut am Horizont
+    const g = c.createLinearGradient(0, v.ground - 170, 0, v.ground);
+    g.addColorStop(0, 'rgba(255,90,20,0)'); g.addColorStop(1, 'rgba(255,110,30,' + (0.28 + pulse * 0.12).toFixed(3) + ')');
+    c.fillStyle = g; c.fillRect(0, v.ground - 170, v.W, 170);
+    [0.14, 0.28].forEach((d) => {
+      for (const p of CONES) {
+        if (p.d !== d) continue;
+        const x = wrap(p.x - v.cam * v.TS * d, 2880) - 260;
+        if (x - p.w > v.W) continue;
+        const y = v.ground, top = y - p.h - (d < 0.2 ? 70 : 0), cr = p.w * 0.09;
+        // Rauch
+        if (p.hot && !v.soft) {
+          c.fillStyle = '#0a0508';
+          for (let k = 0; k < 4; k++) { const t = (v.time * 0.12 + k / 4 + p.k) % 1; c.globalAlpha = 0.22 * (1 - t); c.beginPath(); c.arc(x + Math.sin(t * 5 + p.k) * 16 + t * 34, top - 8 - t * 95, 9 + t * 26, 0, Math.PI * 2); c.fill(); }
+        }
+        c.globalAlpha = d < 0.2 ? 0.5 : 0.85; c.fillStyle = colors.ground;
+        c.beginPath(); c.moveTo(x - p.w / 2, y); c.lineTo(x - cr, top); c.lineTo(x + cr, top); c.lineTo(x + p.w / 2, y); c.closePath(); c.fill();
+        if (!p.hot) continue;
+        // Krater und Lavastrom
+        c.globalAlpha = (d < 0.2 ? 0.5 : 0.9) * (0.75 + pulse * 0.25);
+        c.fillStyle = '#ff7a1f'; c.beginPath(); c.ellipse(x, top, cr, 4, 0, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = '#ff7a1f'; c.lineWidth = d < 0.2 ? 3 : 6; c.lineJoin = 'round';
+        c.beginPath(); c.moveTo(x, top);
+        for (let k = 1; k <= 5; k++) c.lineTo(x + (k % 2 ? 1 : -0.4) * p.w * 0.035 * k * (p.k > 3 ? 1 : -1), top + (y - top) * k * 0.14);
+        c.stroke();
+        c.strokeStyle = '#ffe08a'; c.lineWidth *= 0.35; c.stroke();
+      }
+    });
+    c.restore();
+  }
+
+  const STREAMS = shapes(113, 44, (i, r) => ({ x: i * 34 + r() * 14, v: 60 + r() * 130, n: 5 + Math.floor(r() * 9), o: r() * 900, d: r() < 0.5 ? 0.1 : 0.22, k: Math.floor(r() * 997) }));
+  /** Datenstrom: Spalten aus fallenden Zeichen-Klötzchen, dahinter ein Netz. */
+  function dataRain(c, v, colors, pulse) {
+    c.save();
+    c.strokeStyle = colors.accent; c.lineWidth = 1; c.globalAlpha = 0.09 + pulse * 0.05;
+    const off = wrap(-v.cam * v.TS * 0.06, 60);
+    c.beginPath();
+    for (let x = off - 60; x < v.W; x += 60) { c.moveTo(x, 0); c.lineTo(x, v.ground); }
+    for (let y = v.ground % 60; y < v.ground; y += 60) { c.moveTo(0, y); c.lineTo(v.W, y); }
+    c.stroke();
+    for (const s of STREAMS) {
+      const x = wrap(s.x - v.cam * v.TS * s.d, 1500) - 20;
+      if (x > v.W + 10) continue;
+      const len = s.n * 17, y = wrap(s.o + v.time * s.v, v.ground + len) - len;
+      let q = s.k;
+      for (let i = 0; i < s.n; i++) {
+        q = (q * 73 + 41 + Math.floor(v.time * 3) % 7) % 997;
+        const yy = y + i * 17;
+        if (yy < -14 || yy > v.ground - 10) continue;
+        c.globalAlpha = (i + 1) / s.n * (s.d > 0.2 ? 0.5 : 0.28);
+        c.fillStyle = i === s.n - 1 ? '#ffffff' : q % 11 === 0 ? '#ff2bd6' : colors.accent;
+        // Zeichen aus zwei, drei kleinen Balken
+        if (q % 3) c.fillRect(x, yy, 3, 11);
+        if (q % 2) c.fillRect(x + 6, yy, 3, 11);
+        if (q % 5 < 3) c.fillRect(x, yy + (q % 4) * 3, 9, 2);
+      }
+    }
+    c.restore();
+  }
+
   // ---------------------------------------------------------------------
-  // Schnee
+  // Besondere Böden: Schnee (4), Lava (5), Platine (6)
   // ---------------------------------------------------------------------
   const BULBS = ['#ff5a6e', '#ffd84a', '#5dff9a', '#5ec8ff', '#ff8ae0'];
   /** Verschneiter Boden mit Lichterkette. */
@@ -156,6 +221,48 @@
         c.beginPath(); c.arc(x, y, 5, 0, Math.PI * 2); c.fill();
         c.globalAlpha *= 0.25;
         c.beginPath(); c.arc(x, y, 11, 0, Math.PI * 2); c.fill();
+      }
+    }
+    c.restore();
+  }
+  /** Lavaboden: dunkle Kruste, darunter fliessende Glut mit Blasen. */
+  function lavaGround(c, v, pulse) {
+    const off = v.cam * v.TS, y = v.ground;
+    c.save();
+    const g = c.createLinearGradient(0, y + 10, 0, v.H);
+    g.addColorStop(0, '#ffb03b'); g.addColorStop(0.25, '#ff5a1f'); g.addColorStop(1, '#7a1408');
+    c.fillStyle = g; c.fillRect(0, y + 10, v.W, v.H - y);
+    // Glutwellen
+    c.globalAlpha = 0.35 + pulse * 0.2; c.strokeStyle = '#ffe08a'; c.lineWidth = 3;
+    for (let k = 0; k < (v.soft ? 1 : 3); k++) {
+      c.beginPath();
+      for (let x = 0; x <= v.W + 24; x += 24) { const u = (x + off * (0.7 + k * 0.15)) / 60; const yy = y + 34 + k * 20 + Math.sin(u + v.time * 1.4 + k * 2) * 5; if (x) c.lineTo(x, yy); else c.moveTo(x, yy); }
+      c.stroke();
+    }
+    // Kruste mit gezacktem Rand
+    c.globalAlpha = 1; c.fillStyle = '#1a0a0c';
+    c.beginPath(); c.moveTo(0, y);
+    const first = Math.floor(off / 26);
+    for (let k = first - 1; k * 26 - off < v.W + 40; k++) c.lineTo(k * 26 - off, y + 13 + (wrap(k * 37, 11)) * 1.1);
+    c.lineTo(v.W + 40, y); c.closePath(); c.fill();
+    c.strokeStyle = '#ff8a2b'; c.lineWidth = 2; c.globalAlpha = 0.8; c.stroke();
+    c.restore();
+  }
+  /** Platine: Leiterbahnen, auf denen im Takt Lichtpunkte laufen. */
+  function circuitGround(c, v, colors, pulse) {
+    const off = v.cam * v.TS, y = v.ground, span = 160;
+    c.save();
+    c.strokeStyle = colors.accent; c.lineWidth = 2; c.lineJoin = 'round';
+    for (let k = Math.floor(off / span) - 1; k * span - off < v.W; k++) {
+      const x = k * span - off, h = wrap(k * 53, 4);
+      c.globalAlpha = 0.3;
+      for (let i = 0; i < 3; i++) {
+        const y1 = y + 16 + i * 17, bend = 40 + wrap(k * 31 + i * 17, 60), d = (i + h) % 2 ? 9 : -5;
+        c.beginPath(); c.moveTo(x, y1); c.lineTo(x + bend, y1); c.lineTo(x + bend + 9, y1 + d); c.lineTo(x + span - 12, y1 + d); c.lineTo(x + span, y1); c.stroke();
+        const t = (v.time * (0.35 + i * 0.1) + wrap(k * 7 + i, 5) / 5) % 1, px = x + t * span;
+        c.globalAlpha = 0.55 + pulse * 0.45; c.fillStyle = i === 1 ? '#ff2bd6' : '#ffffff';
+        c.fillRect(px - 3, (px - x < bend ? y1 : px - x > span - 12 ? y1 : y1 + d) - 2.5, 7, 5);
+        c.globalAlpha = 0.3;
       }
     }
     c.restore();
@@ -278,5 +385,5 @@
     c.restore();
   }
 
-  root.NeonScenery = { aurora, pines, mountains, city, snowGround, snowCap, boss, shot, BOSS_NAMES };
+  root.NeonScenery = { aurora, pines, mountains, city, volcanoes, dataRain, snowGround, lavaGround, circuitGround, snowCap, boss, shot, BOSS_NAMES };
 })(this);

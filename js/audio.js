@@ -388,6 +388,25 @@
     bell(t, sg.def.root + 36 + semis(sg.hept, chord + k), sec.name === 'break' || sec.name === 'intro' ? 0.055 : 0.035, s % 4 < 2 ? -0.4 : 0.4);
   }
 
+  /** Glutland: Trommeln und tiefes Grollen zusätzlich zum normalen Schlagzeug. */
+  function scheduleGlut(sg, step, t) {
+    const s = step % 16, bar = Math.floor(step / 16), sec = sectionAt(bar, false);
+    const hits = sec.name === 'break' ? [0, 6, 10] : [0, 3, 6, 8, 11, 14];
+    if (hits.indexOf(s) !== -1) tom(t, s === 0 ? 0.5 : 0.3, s % 8 === 0 ? 110 : s % 3 === 0 ? 165 : 140);
+    if (s === 0 && bar % 2 === 0) { const o = osc('sawtooth', midiToHz(sg.def.root - 12 + semis(sg.hept, sg.def.prog[bar % sg.def.prog.length])), t), f = ctx.createBiquadFilter(), g = env(t, 0.4, 0.09, sg.stepDur * 20, 0.8); f.type = 'lowpass'; f.frequency.value = 220; o.connect(f); f.connect(g); route(g, [duck, [reverb, 0.4]]); o.start(t); o.stop(t + sg.stepDur * 32); }
+  }
+  /** Störzone: schnelle Chip-Läufe und kurze Störgeräusche. */
+  function scheduleChip(sg, step, t) {
+    const s = step % 16, bar = Math.floor(step / 16), sec = sectionAt(bar, false);
+    const chord = sg.def.prog[bar % sg.def.prog.length];
+    if (sec.name !== 'break' || s % 2 === 0) {
+      const seq = [0, 4, 7, 4, 9, 7, 4, 2], m = sg.def.root + 36 + semis(sg.hept, chord + seq[(s + bar * 3) % 8]);
+      const o = osc('square', midiToHz(m), t), g = env(t, 0.001, 0.028, 0.02, 0.05);
+      o.connect(g); route(panned(g, s % 4 < 2 ? -0.6 : 0.6), [duck, [echo, 0.25]]); o.start(t); o.stop(t + 0.12);
+    }
+    if ((sec.name === 'drop2' || sec.name === 'drop') && (s === 7 || (s === 15 && bar % 2))) noise(t, 0.04, 0.16, 'bandpass', 900 + ((step * 733) % 5000), [musicBus], 9);
+  }
+
   function tick() {
     if (!song || !ctx) return;
     const now = ctx.currentTime;
@@ -397,6 +416,8 @@
     while (song.nextTime < ahead) {
       scheduleStep(song, song.step, song.nextTime);
       if (song.def.bells) scheduleBells(song, song.step, song.nextTime);
+      if (song.def.style === 'glut') scheduleGlut(song, song.step, song.nextTime);
+      else if (song.def.style === 'chip') scheduleChip(song, song.step, song.nextTime);
       song.step++;
       song.nextTime += song.stepDur;
     }
@@ -494,6 +515,10 @@
       case 'dash':
         noise(t, 0.28, 0.3, 'bandpass', 2400, [sfxBus], 1.2);
         blip('sawtooth', 300, 900, t, 0.22, 0.1);
+        break;
+      case 'switch':
+        blip('square', 660, 0, t, 0.05, 0.1);
+        blip('square', 990, 0, t + 0.06, 0.09, 0.1);
         break;
       case 'twin':
         blip('sine', 520, 1560, t, 0.3, 0.16);

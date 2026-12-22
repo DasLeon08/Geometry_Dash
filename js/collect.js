@@ -20,8 +20,13 @@
     a('welt-3', 'Sternenreise', 'Schaffe alle Level in Welt 3', count(3), (st) => st.world3),
     a('welt-4', 'Zeitreise', 'Schaffe alle Level in Welt 4', count(4), (st) => st.world4),
     a('welt-5', 'Winterkind', 'Schaffe alle Level in Welt 5', count(5), (st) => st.world5),
+    a('welt-6', 'Feuertaufe', 'Schaffe alle Level in Welt 6', count(6), (st) => st.world6),
+    a('welt-7', 'Systemadmin', 'Schaffe alle Level in Welt 7', count(7), (st) => st.world7),
     a('alle-level', 'Neon-Legende', 'Schaffe alle Level', LEVELS.length, (st) => st.levels),
     a('eisbrecher', 'Eisbrecher', 'Besiege den Frostkönig', 1, (st, s, save) => (save.levels.frostkoenig && save.levels.frostkoenig.done ? 1 : 0)),
+    a('feuerwehr', 'Feuerwehr', 'Besiege den Glutkern', 1, (st, s, save) => (save.levels.glutkern && save.levels.glutkern.done ? 1 : 0)),
+    a('fehlerfrei', 'Fehler behoben', 'Besiege das Störbild', 1, (st, s, save) => (save.levels.stoerbild && save.levels.stoerbild.done ? 1 : 0)),
+    a('koenig', 'Dreifacher Sieger', 'Besiege in der Königsrunde alle drei Bosse', 1, (st, s, save) => (save.levels.koenigsrunde && save.levels.koenigsrunde.done ? 1 : 0)),
     a('extrem', 'Nerven aus Stahl', 'Schaffe ein extremes Level', 1, (st) => st.extreme),
     a('muenzen-25', 'Sparschwein', 'Sammle 25 Münzen', 25, (st) => st.coins),
     a('muenzen-75', 'Schatzsuche', 'Sammle 75 Münzen', 75, (st) => st.coins),
@@ -44,16 +49,20 @@
     a('sprung-1000', 'Hüpfburg', 'Spring 1000 Mal', 1000, (st, s) => s.jumps),
     a('sprung-10000', 'Känguru', 'Spring 10 000 Mal', 10000, (st, s) => s.jumps),
     a('sprint-50', 'Durchstarter', 'Nutze 50 Sprint-Ringe', 50, (st, s) => s.dashes),
+    a('schalter-100', 'Schaltzentrale', 'Schalte 100 Mal Wechsel-Blöcke um', 100, (st, s) => s.switches),
+    a('aufgabe-1', 'Erledigt!', 'Schaffe eine Tagesaufgabe', 1, (st, s) => s.tasks),
+    a('aufgabe-30', 'Fleissig', 'Schaffe 30 Tagesaufgaben', 30, (st, s) => s.tasks),
+    a('aufgabe-tage', 'Volle Woche', 'Schaffe an 7 Tagen alle drei Aufgaben', 7, (st, s) => s.taskDays),
     a('hartnaeckig', 'Hartnäckig', 'Steh 100 Mal wieder auf', 100, (st, s) => s.deaths),
   ];
-  const TRAILS = ['Leuchtspur', 'Punkte', 'Regenbogen', 'Glitzer', 'Eis', 'Feuer', 'Geister', 'Sterne'];
-  const BOOMS = ['Zerspringen', 'Ringe', 'Konfetti', 'Pixelregen', 'Schneeflocken', 'Supernova'];
+  const TRAILS = ['Leuchtspur', 'Punkte', 'Regenbogen', 'Glitzer', 'Eis', 'Feuer', 'Geister', 'Sterne', 'Glut', 'Pixel', 'Blitze', 'Blasen'];
+  const BOOMS = ['Zerspringen', 'Ringe', 'Konfetti', 'Pixelregen', 'Schneeflocken', 'Supernova', 'Vulkan', 'Systemfehler', 'Herzen'];
   // Belohnungen: welcher Erfolg schaltet was frei (Index 0 bei Spur und Effekt ist frei)
   const REWARDS = {
-    face: { 16: 'welt-5', 17: 'eisbrecher', 18: 'hartnaeckig', 19: 'sieg-1', 20: 'inf-600', 21: 'inf-2000', 22: 'serie-3', 23: 'extrem' },
-    color: { 12: 'unterwegs', 13: 'welt-2', 14: 'muenzen-75', 15: 'auf-anhieb', 16: 'halbzeit', 17: 'perfekt-20' },
-    trail: { 1: 'ankommen', 2: 'welt-3', 3: 'muenzen-25', 4: 'tag-1', 5: 'inf-300', 6: 'marathon', 7: 'serie-7' },
-    boom: { 1: 'sprung-1000', 2: 'perfekt-1', 3: 'rennen-1', 4: 'baumeister', 5: 'inf-1200' },
+    face: { 16: 'welt-5', 17: 'eisbrecher', 18: 'hartnaeckig', 19: 'sieg-1', 20: 'inf-600', 21: 'inf-2000', 22: 'serie-3', 23: 'extrem', 24: 'feuerwehr', 25: 'fehlerfrei', 26: 'koenig', 27: 'welt-6', 28: 'welt-7', 29: 'aufgabe-tage', 30: 'sieg-10', 31: 'muenzen-150' },
+    color: { 12: 'unterwegs', 13: 'welt-2', 14: 'muenzen-75', 15: 'auf-anhieb', 16: 'halbzeit', 17: 'perfekt-20', 18: 'welt-1', 19: 'schalter-100', 20: 'sprint-50', 21: 'aufgabe-1', 22: 'sprung-10000', 23: 'welt-4' },
+    trail: { 1: 'ankommen', 2: 'welt-3', 3: 'muenzen-25', 4: 'tag-1', 5: 'inf-300', 6: 'marathon', 7: 'serie-7', 8: 'feuerwehr', 9: 'fehlerfrei', 10: 'aufgabe-30', 11: 'halbzeit' },
+    boom: { 1: 'sprung-1000', 2: 'perfekt-1', 3: 'rennen-1', 4: 'baumeister', 5: 'inf-1200', 6: 'welt-6', 7: 'welt-7', 8: 'sieg-1' },
   };
 
   const HUES = ['#ff5a6e', '#ffb03b', '#ffe14a', '#5dff9a', '#5ec8ff', '#b980ff'];
@@ -67,8 +76,9 @@
     for (let k = 0; k < 3; k++) { const w = rot + k * Math.PI / 3; c.moveTo(x - Math.cos(w) * r, y - Math.sin(w) * r); c.lineTo(x + Math.cos(w) * r, y + Math.sin(w) * r); }
     c.stroke();
   }
+  function heart(c, x, y, r) { c.beginPath(); c.moveTo(x, y + r); c.bezierCurveTo(x - r * 1.5, y - r * 0.1, x - r * 0.7, y - r * 1.2, x, y - r * 0.4); c.bezierCurveTo(x + r * 0.7, y - r * 1.2, x + r * 1.5, y - r * 0.1, x, y + r); c.fill(); }
   /** Länge der Spur in Bildern je nach Stil */
-  const TRAIL_LEN = [14, 24, 28, 26, 24, 20, 22, 26];
+  const TRAIL_LEN = [14, 24, 28, 26, 24, 20, 22, 26, 26, 28, 18, 26];
   /**
    * Spur zeichnen. p = Punkte [{x, y}] in Pixeln (alt -> neu), size = Figurengrösse in Pixeln,
    * ghost(x, y, alpha) zeichnet eine blasse Kopie der Figur (Stil 6).
@@ -106,6 +116,25 @@
       }
     } else if (style === 6 && ghost) {
       for (let i = 0; i < n - 3; i += 5) ghost(p[i].x, p[i].y, 0.08 + 0.3 * i / n);
+    } else if (style === 8) {
+      // Glut: dunkle Schlacke mit hellem Kern
+      for (let i = 0; i < n; i += 2) { const k = i / n, y = p[i].y + Math.sin(i * 2.1) * size * 0.16; c.globalAlpha = 0.85 * k; c.fillStyle = '#3a0c08'; c.beginPath(); c.arc(p[i].x, y, size * 0.24 * k + 1, 0, Math.PI * 2); c.fill(); c.fillStyle = i % 4 ? '#ff7a1f' : '#ffe08a'; c.beginPath(); c.arc(p[i].x, y, size * 0.13 * k * (0.8 + 0.2 * Math.sin(time * 18 + i)), 0, Math.PI * 2); c.fill(); }
+    } else if (style === 9) {
+      // Pixel: Klötzchen auf festem Raster
+      const q = size * 0.2;
+      for (let i = 0; i < n; i += 2) { const k = i / n; for (let b = -1; b <= 1; b++) { if ((i * 7 + b * 5 + Math.floor(p[i].x / q)) % 3 === 0) continue; c.globalAlpha = 0.85 * k; c.fillStyle = (i + b) % 3 ? cols[0] : cols[1]; c.fillRect(Math.round(p[i].x / q) * q, Math.round((p[i].y + b * q * 1.2) / q) * q, q * 0.86, q * 0.86); } }
+    } else if (style === 10) {
+      // Blitze: gezackte Linien, die ständig zucken
+      for (let b = 0; b < 2; b++) {
+        c.strokeStyle = b ? '#ffffff' : '#7df0ff'; c.lineWidth = size * (b ? 0.05 : 0.13); c.globalAlpha = b ? 0.95 : 0.6;
+        c.beginPath(); c.moveTo(p[n - 1].x, p[n - 1].y);
+        for (let i = n - 3; i >= 0; i -= 2) c.lineTo(p[i].x, p[i].y + (((i * 37 + Math.floor(time * 24) * 53) % 19) / 19 - 0.5) * size * 0.9);
+        c.stroke();
+      }
+    } else if (style === 11) {
+      // Blasen
+      c.lineWidth = Math.max(1.2, size * 0.05); c.strokeStyle = cols[0];
+      for (let i = 0; i < n; i += 3) { const k = i / n; c.globalAlpha = 0.9 * k; const r = size * (0.09 + ((i * 5) % 7) * 0.02); c.beginPath(); c.arc(p[i].x, p[i].y + Math.sin(i * 1.3) * size * 0.28 - (1 - k) * size * 0.4, r, 0, Math.PI * 2); c.stroke(); c.fillStyle = '#ffffff'; c.fillRect(p[i].x - r * 0.4, p[i].y + Math.sin(i * 1.3) * size * 0.28 - (1 - k) * size * 0.4 - r * 0.5, r * 0.35, r * 0.35); }
     } else if (style === 7) {
       for (let i = 0; i < n; i += 4) { const k = i / n; c.globalAlpha = 0.95 * k; c.fillStyle = i % 8 ? '#ffe14a' : cols[0]; star(c, p[i].x, p[i].y + Math.sin(i * 1.9) * size * 0.2, size * 0.24 * k + 1.5, time * 3 + i, 5); }
     } else {
@@ -126,14 +155,17 @@
     else if (style === 3) { for (let i = 0; i < 22; i++) { c.fillStyle = cols[i % 2]; const x = ((i * 37) % 19) / 9.5 - 1, y = ((i * 53) % 23) / 11.5 - 1; c.fillRect(x * r * 0.85, y * r * 0.85, r * 0.16, r * 0.16); } }
     else if (style === 4) { c.strokeStyle = '#5ec8ff'; c.lineWidth = r * 0.09; [[-0.4, -0.3, 0.4], [0.45, 0.1, 0.45], [-0.25, 0.5, 0.32], [0.3, -0.6, 0.26]].forEach((f, i) => flake(c, f[0] * r, f[1] * r, f[2] * r, i)); }
     else if (style === 5) { for (let i = 0; i < 12; i++) { const w = i * Math.PI / 6; c.strokeStyle = i % 2 ? '#ffe14a' : '#ff7a1f'; c.lineWidth = r * 0.1; c.beginPath(); c.moveTo(Math.cos(w) * r * 0.35, Math.sin(w) * r * 0.35); c.lineTo(Math.cos(w) * r * (i % 2 ? 0.95 : 0.7), Math.sin(w) * r * (i % 2 ? 0.95 : 0.7)); c.stroke(); } c.fillStyle = '#fff6c4'; c.beginPath(); c.arc(0, 0, r * 0.28, 0, Math.PI * 2); c.fill(); c.strokeStyle = '#1d1442'; c.lineWidth = r * 0.05; c.stroke(); }
+    else if (style === 6) { c.fillStyle = '#3a0c08'; c.beginPath(); c.moveTo(-r * 0.7, r * 0.8); c.lineTo(-r * 0.2, 0); c.lineTo(r * 0.2, 0); c.lineTo(r * 0.7, r * 0.8); c.closePath(); c.fill(); for (let i = 0; i < 9; i++) { const w = -Math.PI / 2 + (i - 4) * 0.22, d = r * (0.35 + (i % 3) * 0.27); c.fillStyle = i % 2 ? '#ff7a1f' : '#ffe08a'; c.beginPath(); c.arc(Math.cos(w) * d, Math.sin(w) * d, r * 0.13, 0, Math.PI * 2); c.fill(); } }
+    else if (style === 7) { for (let i = 0; i < 6; i++) { c.fillStyle = i % 2 ? '#ff2bd6' : '#2bf0ff'; c.fillRect(-r * 0.7 + ((i * 7) % 5 - 2) * r * 0.1, -r * 0.75 + i * r * 0.26, r * 1.3, r * 0.16); } c.fillStyle = '#1d1442'; c.fillRect(-r * 0.09, -r * 0.5, r * 0.18, r * 0.6); c.fillRect(-r * 0.09, r * 0.25, r * 0.18, r * 0.18); }
+    else if (style === 8) { [[0, 0, 0.42], [-0.55, -0.45, 0.22], [0.55, -0.4, 0.26], [0.45, 0.55, 0.2], [-0.5, 0.5, 0.24]].forEach((q, i) => { c.fillStyle = i % 2 ? '#ff8ab0' : '#e0314f'; heart(c, q[0] * r, q[1] * r, q[2] * r); }); }
     else { for (let i = 0; i < 9; i++) { const x = (i % 3) - 1, y = Math.floor(i / 3) - 1; c.save(); c.translate(x * r * 0.62, y * r * 0.62); c.rotate(x * 0.5 + y * 0.4); c.fillStyle = cols[i % 2]; c.fillRect(-r * 0.2, -r * 0.2, r * 0.4, r * 0.4); c.strokeStyle = '#1d1442'; c.lineWidth = r * 0.07; c.strokeRect(-r * 0.2, -r * 0.2, r * 0.4, r * 0.4); c.restore(); } }
     c.restore();
   }
 
   // Gesichter, die oben über den Würfel ragen (in der Auswahl etwas kleiner zeichnen)
-  const TALL = { 13: 1, 15: 1, 16: 1, 21: 1, 22: 1, 23: 1 };
+  const TALL = { 13: 1, 15: 1, 16: 1, 21: 1, 22: 1, 23: 1, 24: 1, 26: 1, 27: 1, 30: 1 };
   /**
-   * Gesichter 16–23 auf den fertigen Würfel zeichnen (Mitte 0,0).
+   * Gesichter 16–31 auf den fertigen Würfel zeichnen (Mitte 0,0).
    * h = halbe Grösse, lw = Linienbreite, e = Augengrösse, eyes(y, höhe) zeichnet zwei Augen.
    */
   function face(c, f, size, cols, h, lw, e, eyes) {
@@ -179,6 +211,45 @@
         c.lineWidth = lw * 2.2; c.strokeStyle = '#1d1442'; c.beginPath(); c.arc(0, -h * 0.35, h * 1.08, Math.PI * 1.02, Math.PI * 1.98); c.stroke();
         c.lineWidth = lw; c.strokeStyle = '#000'; c.fillStyle = '#ff5ec8';
         [-1, 1].forEach((s) => { c.beginPath(); c.rect(s * h * 1.08 - h * 0.2, -h * 0.5, h * 0.4, h * 0.8); c.fill(); c.stroke(); });
+        break;
+      case 24:  // Flamme
+        eyes(-size * 0.06, e * 1.2); c.fillRect(-size * 0.12, size * 0.16, size * 0.24, e * 0.6);
+        [[1.75, '#ff5a1f', 0.95], [1.38, '#ffd84a', 0.6]].forEach(([t, col, w]) => { c.fillStyle = col; c.beginPath(); c.moveTo(-h * w, -h); c.quadraticCurveTo(-h * w, -h * 1.3, -h * w * 0.55, -h * (t - 0.12)); c.quadraticCurveTo(-h * w * 0.35, -h * 1.22, -h * 0.02, -h * t); c.quadraticCurveTo(h * w * 0.25, -h * 1.2, h * w * 0.6, -h * (t - 0.2)); c.quadraticCurveTo(h * w, -h * 1.25, h * w, -h); c.closePath(); c.fill(); if (w > 0.9) c.stroke(); });
+        break;
+      case 25: { // Störung: verrutschte Streifen
+        const q = size * 0.6 / 6;
+        for (let i = 0; i < 6; i++) { c.fillStyle = ['#2bf0ff', '#ff2bd6', '#000', '#fff', '#ff2bd6', '#2bf0ff'][i]; c.fillRect(-size * 0.3 + [0, 3, -4, 2, -2, 4][i] * size * 0.012, -size * 0.3 + i * q, size * 0.6, q * 0.72); }
+        c.fillStyle = '#000'; eyes(-size * 0.14, e * 1.5);
+        break;
+      }
+      case 26:  // Doppelkrone mit Edelsteinen
+        c.fillStyle = '#ffd84a'; c.beginPath(); c.moveTo(-h, -h * 0.8); [[-1.05, -1.5], [-0.62, -1.12], [-0.4, -1.72], [0, -1.18], [0.4, -1.72], [0.62, -1.12], [1.05, -1.5], [1, -0.8]].forEach((q) => c.lineTo(q[0] * h, q[1] * h)); c.closePath(); c.fill(); c.stroke();
+        [['#6cc4ff', -0.55], ['#ff5a1f', 0], ['#ff2bd6', 0.55]].forEach(([col, x]) => { c.fillStyle = col; c.beginPath(); c.arc(x * h, -h * 0.98, h * 0.13, 0, Math.PI * 2); c.fill(); });
+        c.fillStyle = '#000'; eyes(-size * 0.08, e * 1.4); c.lineWidth = lw * 1.2; c.beginPath(); c.arc(0, size * 0.06, size * 0.14, 0.1 * Math.PI, 0.9 * Math.PI); c.stroke();
+        break;
+      case 27:  // Vulkan
+        eyes(-size * 0.04, e * 1.2); c.fillRect(-size * 0.1, size * 0.17, size * 0.2, e * 0.6);
+        c.fillStyle = '#4a2a2a'; c.beginPath(); c.moveTo(-h * 0.8, -h); c.lineTo(-h * 0.3, -h * 1.5); c.lineTo(h * 0.3, -h * 1.5); c.lineTo(h * 0.8, -h); c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = '#ff7a1f'; c.beginPath(); c.moveTo(-h * 0.3, -h * 1.5); c.lineTo(-h * 0.12, -h * 1.22); c.lineTo(h * 0.02, -h * 1.4); c.lineTo(h * 0.16, -h * 1.16); c.lineTo(h * 0.3, -h * 1.5); c.closePath(); c.fill();
+        c.beginPath(); c.arc(0, -h * 1.62, h * 0.1, 0, Math.PI * 2); c.fill();
+        break;
+      case 28:  // Bildschirm mit >_
+        c.fillStyle = '#06140e'; c.fillRect(-size * 0.28, -size * 0.24, size * 0.56, size * 0.48); c.strokeRect(-size * 0.28, -size * 0.24, size * 0.56, size * 0.48);
+        c.strokeStyle = '#2bffa0'; c.lineWidth = lw * 1.4; c.beginPath(); c.moveTo(-size * 0.19, -size * 0.12); c.lineTo(-size * 0.05, 0); c.lineTo(-size * 0.19, size * 0.12); c.moveTo(0, size * 0.13); c.lineTo(size * 0.18, size * 0.13); c.stroke(); c.strokeStyle = '#000';
+        break;
+      case 29:  // Fuchs
+        c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(-size * 0.3, size * 0.02); c.quadraticCurveTo(0, size * 0.1, size * 0.3, size * 0.02); c.lineTo(size * 0.3, size * 0.3); c.lineTo(-size * 0.3, size * 0.3); c.closePath(); c.fill();
+        c.fillStyle = '#000'; [-1, 1].forEach((s) => { c.beginPath(); c.moveTo(s * size * 0.26, -size * 0.12); c.lineTo(s * size * 0.08, -size * 0.02); c.lineTo(s * size * 0.22, size * 0.04); c.closePath(); c.fill(); });
+        c.beginPath(); c.arc(0, size * 0.12, size * 0.06, 0, Math.PI * 2); c.fill();
+        break;
+      case 30:  // Pokal
+        eyes(-size * 0.02, e * 1.1); c.lineWidth = lw * 1.1; c.beginPath(); c.arc(0, size * 0.1, size * 0.12, 0.1 * Math.PI, 0.9 * Math.PI); c.stroke();
+        c.fillStyle = '#ffd84a'; c.lineWidth = lw; c.beginPath(); c.moveTo(-h * 0.42, -h * 1.75); c.lineTo(h * 0.42, -h * 1.75); c.quadraticCurveTo(h * 0.4, -h * 1.25, h * 0.1, -h * 1.2); c.lineTo(h * 0.1, -h * 1.05); c.lineTo(h * 0.3, -h); c.lineTo(-h * 0.3, -h); c.lineTo(-h * 0.1, -h * 1.05); c.lineTo(-h * 0.1, -h * 1.2); c.quadraticCurveTo(-h * 0.4, -h * 1.25, -h * 0.42, -h * 1.75); c.closePath(); c.fill(); c.stroke();
+        break;
+      case 31:  // Schatztruhe
+        c.fillStyle = '#8a4a1f'; c.fillRect(-size * 0.28, -size * 0.2, size * 0.56, size * 0.42); c.strokeRect(-size * 0.28, -size * 0.2, size * 0.56, size * 0.42);
+        c.fillStyle = '#ffd84a'; c.fillRect(-size * 0.28, -size * 0.04, size * 0.56, size * 0.05); c.fillRect(-size * 0.06, -size * 0.08, size * 0.12, size * 0.15); c.strokeRect(-size * 0.06, -size * 0.08, size * 0.12, size * 0.15);
+        c.fillStyle = '#000'; c.fillRect(-size * 0.02, -size * 0.03, size * 0.04, size * 0.06);
         break;
       default:  // 23: Hörnchen
         c.fillStyle = '#ff4f4f';

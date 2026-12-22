@@ -141,6 +141,8 @@
     if (o.speed) s.put(o.speed, 6, 1);
     (o.floor || []).forEach((f) => s.floor(f[0], f[1], f[2]));
     (o.ceil || []).forEach((c) => s.ceil(c[0], c[1], c[2]));
+    (o.wind || []).forEach((b) => s.fill(b[0], b[1], b[2], b[3], b[4]));       // ['A' oder 'V', x, y, Breite, Höhe]
+    (o.switches || []).forEach((b) => s.fill(b[0], b[1], b[2], b[3], b[4]));   // ['a' oder 'e', x, y, Breite, Höhe]
     (o.blocks || []).forEach((b) => s.fill('#', b[0], b[1], b[2], b[3]));
     (o.spikes || []).forEach((p) => s.put(p[0], p[1], p[2]));
     s.ceil(o.w - 12, 12, 7);
@@ -254,6 +256,56 @@
     return finish(s, o);
   }
 
+  // ====================================================================
+  // Bausteine mit Wind und Wechsel-Blöcken (Welt 6 und 7)
+  // ====================================================================
+  /** Geschosse auf freier Strecke: shots = [x, y], dazu low (Stacheln [x, n]), floor, put. */
+  function volley(w, shots, o = {}) {
+    const s = seg(w);
+    shots.forEach((p) => s.put('Q', p[0], p[1]));
+    (o.low || []).forEach((r) => s.fill('^', r[0], 0, r[1], 1));
+    (o.floor || []).forEach((f) => s.floor(f[0], f[1], f[2]));
+    return finish(s, o);
+  }
+  /** Geysir vor einem hohen Turm: er trägt hinauf (h = Höhe 4–6), oben o.spikes = Stacheln [x auf dem Turm]. */
+  function lift(h, o = {}) {
+    const len = o.len || 8, s = seg(len + 26);
+    s.fill('A', 8, 0, 4, h + 2).floor(12, len, h);
+    (o.spikes || []).forEach((x) => s.put('^', 12 + x, h));
+    s.fill('^', 12 + len + 2, 0, o.after === undefined ? 0 : o.after, 1);
+    return finish(s, o);
+  }
+  /** Lavafeld mit n Geysiren: von einem zum nächsten getragen werden. o.high = hängende Stacheln [x, n]. */
+  function geysers(n, o = {}) {
+    const step = o.step || 9, w = o.width || 4, end = 8 + n * step;
+    const s = seg(end + 14);
+    s.fill('^', 8, 0, (n - 1) * step + w + 3, 1);
+    for (let i = 0; i < n; i++) s.fill('A', 8 + i * step, 0, w, o.h || 5);
+    (o.high || []).forEach((r) => s.fill('v', r[0], 9, r[1], 1));
+    return finish(s, o);
+  }
+  /**
+   * Wechsel-Tore: vor jeder farbigen Wand liegt ein Wechsel-Feld. Ist die Wand fest, muss man darüber
+   * laufen, sonst darüber springen. walls = Folge aus 'a' und 'e'. Geht in jedem Schaltzustand auf.
+   */
+  function switchWalls(walls, o = {}) {
+    const step = o.step || 15, s = seg(6 + walls.length * step + 6);
+    walls.split('').forEach((ch, i) => { s.put('q', 8 + i * step, 0).fill(ch, 15 + i * step, 0, 2, o.h || 10); });
+    return finish(s, o);
+  }
+  /**
+   * Brücke aus Wechsel-Blöcken über Stacheln: jeder Wechsel-Ring macht die nächste Platte fest.
+   * Davor steht ein Wechsel-Tor in Farbe B: wer durchkommt, hat sicher Farbe A geschaltet. So geht
+   * die Brücke immer auf, egal was vorher geschaltet wurde. (put zählt ab der Startplatte.)
+   */
+  function switchBridge(n, o = {}) {
+    const P = 14, len = o.len || 5, step = len + 6, s = seg(P + 10 + n * step + 14);
+    s.put('q', 4, 0).fill('e', 11, 0, 2, 10);
+    s.floor(P + 6, 5, 1).fill('^', P + 11, 0, n * step + 2, 1);
+    for (let i = 0; i < n; i++) s.put('w', P + 13 + i * step, 3).fill(i % 2 ? 'a' : 'e', P + 17 + i * step, 1, len, 1);
+    return finish(s, { put: (o.put || []).map((p) => [p[0], p[1] + P, p[2]]) });
+  }
+
   /** Ein einzelnes Portal am Boden (z.B. 'N' = wieder gross, '2' = normales Tempo). */
   function gate(ch) {
     const s = seg(10);
@@ -295,7 +347,7 @@
 
   const Kit = {
     seg, finish, run, pillars, stairs, padTower, orbOver, orbChain, plats, ship, grav, blue,
-    flyer, roller, robot, tele, greens, saws, gate, dashOver, dashChain, dual, segs, fx, takeFx, START, END,
+    flyer, roller, robot, tele, greens, saws, gate, dashOver, dashChain, dual, volley, lift, geysers, switchWalls, switchBridge, segs, fx, takeFx, START, END,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kit;
   else root.NeonKit = Kit;

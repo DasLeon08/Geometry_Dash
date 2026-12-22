@@ -8,23 +8,14 @@
   'use strict';
   const Kit = typeof module !== 'undefined' && module.exports ? require('./kit.js') : root.NeonKit;
   const {
-    seg, run, pillars, stairs, padTower, orbOver, orbChain, flyer, roller, robot, tele, greens, saws, gate,
-    dashOver, dashChain, dual, segs, fx, START, END,
+    run, pillars, stairs, padTower, orbOver, orbChain, flyer, roller, robot, tele, greens, saws, gate,
+    dashOver, dashChain, dual, volley, segs, fx, START, END,
   } = Kit;
   const col = (bgTop, bgBottom, accent, ground) => ({ bgTop, bgBottom, accent, ground });
   const mus = (bpm, rootNote, scale, prog, lead) => ({ bpm, root: rootNote, scale, prog, lead, bells: true });
   const look = (bg, bg2, area, area2) => ({ bg, bg2, ground: 4, area, area2, particles: 2 });
   const MAJ = [0, 2, 4, 7, 9], MIN = [0, 3, 5, 7, 10], DOR = [0, 2, 3, 5, 7, 9, 10], PHR = [0, 1, 3, 5, 7, 8, 10], LYD = [0, 2, 4, 6, 7, 9, 11], HM = [0, 2, 3, 5, 7, 8, 11];
 
-  /** Freie Strecke mit Geschossen des Bosses: shots = [x, y], low = Stachelreihen am Boden. */
-  function volley(w, shots, o = {}) {
-    const s = seg(w);
-    shots.forEach((p) => s.put('Q', p[0], p[1]));
-    (o.low || []).forEach((r) => s.fill('^', r[0], 0, r[1], 1));
-    (o.floor || []).forEach((f) => s.floor(f[0], f[1], f[2]));
-    (o.put || []).forEach((p) => s.put(p[0], p[1], p[2]));
-    return s.rows();
-  }
   const Q = (list) => list.map((p) => ['Q', p[0], p[1]]);
 
   const WORLD5 = [
