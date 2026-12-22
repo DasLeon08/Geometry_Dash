@@ -20,7 +20,8 @@ module.exports = async (t) => {
     d.name = 'Testweg'; NeonEditor.saveNow(); NeonEditor.refresh();
   });
   // ein Klick mit dem Werkzeug setzt ein Objekt an die richtige Stelle (erst wenn der Boden fertig eingepasst ist)
-  const spot = () => page.evaluate(() => { const G = NeonHop.gfx, c = document.getElementById('game').getBoundingClientRect(); const k = c.width / G.viewW; return { x: (G.wx(20) + 20) * k, y: (G.wy(5) + 20) * k }; });
+  const spot = () => page.evaluate(async () => { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));   // erst nach gezeichneten Bildern steht die Kamera richtig
+    const G = NeonHop.gfx, c = document.getElementById('game').getBoundingClientRect(); const k = c.width / G.viewW; return { x: (G.wx(20) + 20) * k, y: (G.wy(5) + 20) * k }; });
   let cell = await spot();
   await until(async () => { await wait(200); const now = await spot(), still = Math.abs(now.x - cell.x) + Math.abs(now.y - cell.y) < 0.5; cell = now; return still; }, 6000, 'Editor-Ansicht steht still');
   await page.mouse.click(cell.x, cell.y);

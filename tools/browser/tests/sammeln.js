@@ -16,12 +16,12 @@ module.exports = async (t) => {
   t.eq(await page.evaluate(() => Object.keys(NeonHop.stats.ach).sort()), ['ankommen', 'inf-300', 'inf-600', 'perfekt-1'], 'Erfolge aus dem alten Spielstand nachgetragen');
   await page.click('#achBtn');
   await wait(300);
-  t.ok(/4 von 42/.test(await txt('acStats')) && await page.locator('#acList li.done').count() === 4, 'Fenster „Erfolge“ zeigt 4 von 42');
+  t.ok(new RegExp('4 von ' + await page.evaluate(() => NeonCollect.ACHIEVEMENTS.length)).test(await txt('acStats')) && await page.locator('#acList li.done').count() === 4, 'Fenster „Erfolge“ zeigt 4 geschaffte');
   await t.shot(page, 'erfolge');
   await page.click('#acClose');
   await page.click('#designBtn');
   await wait(300);
-  t.ok(await page.locator('#dsTrails .ds-item.locked').count() === 9 && await page.locator('#dsBooms .ds-item.locked').count() === 7, 'Spuren und Effekte passend frei oder gesperrt');
+  t.ok(await page.locator('#dsTrails .ds-item.locked').count() === 11 && await page.locator('#dsBooms .ds-item.locked').count() === 8, 'Spuren und Effekte passend frei oder gesperrt');
   await t.shot(page, 'designs');
   await page.locator('#dsTrails .ds-item').nth(5).click();
   await page.locator('#dsBooms .ds-item').nth(5).click();   // gesperrt

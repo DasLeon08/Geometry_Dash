@@ -48,7 +48,10 @@
   Spielstand v2: alte Versionen schreiben unbekannte Felder sonst weg. Erfolge, Spuren und
   Todes-Effekte: `js/collect.js` (Bedingungen bestehender Belohnungen nie ändern, sonst verlieren
   Spieler etwas). Tagesaufgaben: `TASKS` dort, Zähler über `bump`/`peak` in `js/game.js`. Landschaften und Bosse (nur Zeichnung): `js/scenery.js`.
-- Welt 5 in `js/world5.js`, Welt 6/7 in `js/world67.js`. Wind = `s.wind` (Objekte A/V), Wechsel-Blöcke =
+- Bewegte Objekte (`MOVERS` in `js/engine.js`: M/L Lifte, Y/y Sägen): Lage = `rise(o, s.x)`, nur aus dem Abstand
+  zur linken Kante des Stücks (`o.ax`), nie aus der Zeit. Trefferfläche immer über `boxAt(o, s.x)`, mitfahren über
+  `s.ride`. Neue Tagesaufgaben brauchen `from: 'JJJJ-MM-TT'` (sonst wechseln die Aufgaben mitten am Tag).
+- Welt 5 in `js/world5.js`, Welt 6/7 in `js/world67.js`, Welt 8 in `js/world8.js`. Wind = `s.wind` (Objekte A/V), Wechsel-Blöcke =
   `s.sw` (a/e, umgeschaltet mit w/q). Muster mit Wechsel-Blöcken müssen in jedem Schaltzustand
   aufgehen (sonst Sackgasse): `switchWalls`/`switchBridge` benutzen. Neue Level: `THEMES` in
   `server/levels.js`, `FX.color.theme` in `js/engine.js` und `WORLDS` in `js/game.js` mitziehen. Doppel-Portal = `s.twin` (zweiter Körper im selben `step`), Sprint-Ring =

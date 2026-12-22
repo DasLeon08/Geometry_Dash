@@ -68,6 +68,16 @@ module.exports = async (t) => {
     return { up, mode: s.mode, gs: s.gs, dead: s.dead, low: s.y < 1.5, near: s.x < portal + 5 };
   });
   t.eq(swing, { up: true, mode: 'cube', gs: 1, dead: false, low: true, near: true }, 'Schaukel fliegt verdreht ins Würfel-Portal (Level 56) und landet auf dem Boden');
+  // Lift (Welt 8): im echten Spiel aufspringen, mitfahren, Fahrt zählt in der Statistik
+  const ride = await page.evaluate(async () => {
+    NeonHop.startLevel(LEVELS.findIndex((l) => l.id === 'aufgezogen'), false);
+    const g = NeonHop.game, lift = g.level.objects.find((o) => o.type === 'liftUp'), before = NeonHop.stats.lifts, s = g.state;
+    Object.assign(s, { x: lift.x - 1, y: 1.05, vy: 0, onGround: false });
+    let top = 0; const end = performance.now() + 5000;
+    while (performance.now() < end && !s.dead && s.x < lift.x + 6.5) { await new Promise((r) => requestAnimationFrame(r)); if (s.onGround) top = Math.max(top, s.y); }
+    return { dead: s.dead, rode: top > 3, counted: NeonHop.stats.lifts - before };
+  });
+  t.eq(ride, { dead: false, rode: true, counted: 1 }, 'Lift trägt die Figur hinauf und zählt als eine Fahrt');
   // Fortschrittsbalken: bei jedem Level gut sichtbar, im Menü und im Spiel
   await page.evaluate(() => NeonHop.goMenu());
   const pale = await page.evaluate(() => {

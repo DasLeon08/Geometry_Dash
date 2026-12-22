@@ -3453,7 +3453,7 @@
     for (let i = lo; i < objs.length && objs[i].x <= right; i++) {
       const o = objs[i];
       if (o.type === 'shot' && fx.boss && game.scene !== 'editor') { drawBossShot(o, colors); continue; }
-      const k = area ? areaK(o) : 0;
+      const k = area && o.ax === undefined ? areaK(o) : 0;    // Lifte und Pendelsägen nicht einfliegen lassen: man muss ihre Bewegung sehen
       if (k <= 0) { drawObject(o, colors, pulse); continue; }
       if (k >= 1) continue;
       // Einflug: Versatz, Grösse, Drehung und Deckkraft aus dem Abstand zur Bildmitte

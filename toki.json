@@ -1,26 +1,26 @@
 {
   "title": "Neon Hop",
   "slug": "neon-hop",
-  "description": "A rhythm runner full of neon. Your cube runs by itself: jump at the right moment and master 8 abilities, from rocket to spider. 87 levels in seven worlds, from ice to lava, with show-style effects synced to the music and three boss fights. Infinity mode with leaderboards and a daily course that is the same for everyone. Daily tasks and 42 achievements unlock trails, effects and faces. Build your own levels in the editor and publish them once you have beaten them. Race up to 3 friends with a 5-character room code.",
-  "description_de": "Ein Rhythmus-Runner voller Neon. Dein Würfel läuft von selbst: Spring im richtigen Moment und meistere 8 Fähigkeiten, von der Rakete bis zur Spinne. 87 Level in sieben Welten von Eis bis Lava, mit Show-Effekten im Takt der Musik und drei Boss-Kämpfen. Infinity-Modus mit Ranglisten und jeden Tag eine Tages-Strecke, für alle gleich. Tagesaufgaben und 42 Erfolge schalten Spuren, Effekte und Gesichter frei. Bau eigene Level und veröffentliche sie. Mit bis zu 3 Freunden um die Wette per 5-stelligem Raumcode.",
+  "description": "A rhythm runner full of neon. Your cube runs by itself: jump at the right moment and master 8 abilities, from rocket to spider. 100 levels in eight worlds, from ice to clockwork, with show-style effects synced to the music and four boss fights. Infinity mode with leaderboards and a daily course that is the same for everyone. Daily tasks and 48 achievements unlock trails, effects and faces. Build your own levels in the editor and publish them once you have beaten them. Race up to 3 friends with a 5-character room code.",
+  "description_de": "Ein Rhythmus-Runner voller Neon. Dein Würfel läuft von selbst: Spring im richtigen Moment und meistere 8 Fähigkeiten, von der Rakete bis zur Spinne. 100 Level in acht Welten von Eis bis Uhrwerk, mit Show-Effekten im Takt der Musik und vier Boss-Kämpfen. Infinity-Modus mit Ranglisten und jeden Tag eine Tages-Strecke, für alle gleich. Tagesaufgaben und 48 Erfolge schalten Spuren, Effekte und Gesichter frei. Bau eigene Level und veröffentliche sie. Mit bis zu 3 Freunden um die Wette per 5-stelligem Raumcode.",
   "controls": "Space / Up / W, click or tap: jump or use the ability (hold: rocket flies up, wave goes up, robot jumps higher; tap: ball and spider flip, UFO hops, swing turns). Esc: pause. R: restart. Practice: Z place checkpoint, X remove it. Menu: scroll with swipe, mouse wheel or arrow keys.",
   "category": "other",
   "engine": "HTML/JavaScript (Canvas, Web Audio)",
-  "version": "5.2",
-  "update_title": "Grosse Fehlersuche: über 30 Fehler behoben",
+  "version": "6.0",
+  "update_title": "100 Level: neue Welt „Uhrwerk“ mit bewegten Plattformen",
   "notes": [
-    "Im Ziel weitertippen startet das Level nicht mehr aus Versehen neu",
-    "Boss-Kämpfe lassen sich nicht mehr durch Kleben an der Decke umgehen",
-    "Rennen: Siege zählen richtig, Fenster verdecken das Spiel nicht mehr",
-    "Rangliste: Läufe zählen auch bei falscher Uhr und im gleichen WLAN",
-    "Editor: Effekt-Regler speichern jede Änderung, neue Version ersetzt die alte"
+    "Welt 8 „Uhrwerk“: 13 neue Level, jetzt sind es genau 100",
+    "Neu: Lifte zum Mitfahren, Pendelsägen und Pressen",
+    "Neuer Boss Taktgeber, in Level 100 warten alle vier Bosse",
+    "Infinity und Tages-Strecke mit den neuen Hindernissen",
+    "6 neue Erfolge, neue Gesichter, Farben, Spuren und ein Todes-Effekt"
   ],
   "cover_image": "assets/promo/Neon-Hop-Titelbild.png",
   "screenshots": [
     "assets/promo/Screenshot-1-Menue.png",
     "assets/promo/Screenshot-2-Boss.png",
     "assets/promo/Screenshot-3-Doppel.png",
-    "assets/promo/Screenshot-4-Wechsel.png"
+    "assets/promo/Screenshot-4-Uhrwerk.png"
   ],
   "multiplayer": true,
   "max_players": 4,
