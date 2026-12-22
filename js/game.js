@@ -108,6 +108,28 @@
     });
     return data;
   }
+  // ----- Statistik, Tages-Strecke, Erfolge ----------------------------------
+  // Eigener Schlüssel: ältere Spielversionen kennen ihn nicht und können ihn darum nicht löschen.
+  const STATS_KEY = 'neonhop.stats.v1';
+  const STAT_NUMS = ['jumps', 'deaths', 'wins', 'runs', 'meters', 'races', 'raceWins', 'tagRuns', 'streak', 'streakBest', 'published', 'dashes', 'twins', 'bosses', 'noDeath'];
+  const utcDay = (ms) => new Date(ms === undefined ? Date.now() : ms).toISOString().slice(0, 10);
+  const cleanDay = (d) => (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '');
+  function loadStats() {
+    const raw = readJson(STATS_KEY) || {}, out = { ach: {} };
+    STAT_NUMS.forEach((k) => { out[k] = clampInt(raw[k], 1e9); });
+    out.streakLast = cleanDay(raw.streakLast);
+    const tag = raw.tag && typeof raw.tag === 'object' ? raw.tag : {};
+    out.tag = { date: cleanDay(tag.date), best: clampInt(tag.best, 1e7) };
+    if (raw.ach && typeof raw.ach === 'object') Object.keys(raw.ach).slice(0, 200).forEach((k) => { if (/^[a-z0-9-]{2,24}$/.test(k)) out.ach[k] = 1; });
+    return out;
+  }
+  const stats = loadStats();
+  function writeStats() { try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) { /* privat / blockiert */ } }
+  /** Bestwert der heutigen Tages-Strecke (0 = heute noch nicht gespielt). */
+  function tagBest() { return stats.tag.date === utcDay() ? stats.tag.best : 0; }
+  /** Tage in Folge mit Tages-Strecke; gestern gespielt zählt noch als laufende Serie. */
+  function streakNow() { return stats.streakLast === utcDay() || stats.streakLast === utcDay(Date.now() - 864e5) ? stats.streak : 0; }
+
   // ----- Designs freischalten ---------------------------------------------
   function designStats() {
     const st = { coins: 0, levels: 0, extreme: 0 };
@@ -533,6 +555,8 @@
 
     drawDesignPreview($('designPrev'), 40);
     $('infBtnBest').textContent = save.infBest ? save.infBest + ' m' : '';
+    $('dayBtnBest').textContent = tagBest() ? tagBest() + ' m' : 'neu';
+    $('dayBtn').title = 'Jeden Tag eine neue Strecke, für alle gleich' + (streakNow() > 1 ? ' · ' + streakNow() + ' Tage in Folge' : '');
     prefetchInfinity();
     $('designNew').classList.toggle('hidden', !newDesigns);
     updateSoundBtn();
@@ -650,12 +674,13 @@
       if (game.infinite) {
         $('pauseRing').style.setProperty('--p', 0);
         $('pausePct').textContent = Math.floor(game.state.x) + ' m';
-        $('pauseAttempt').textContent = 'Infinity';
-        $('pauseBest').textContent = 'Bestwert ' + save.infBest + ' m';
+        $('pauseAttempt').textContent = INF_NAMES[game.infinite.mode];
+        $('pauseBest').textContent = 'Bestwert ' + (game.infinite.mode === 'tag' ? tagBest() : save.infBest) + ' m';
       }
       show('pausePractice', game.practice);
       $('togglePracticeBtn').querySelector('span').textContent = game.practice ? 'Normal spielen' : 'Übungsmodus';
       $('togglePracticeBtn').classList.toggle('on', game.practice);
+      show('restartBtn', !(game.race && game.infinite));
       show('togglePracticeBtn', !game.race && !game.custom && !game.infinite);
       $('menuBtn').lastChild.textContent = game.race ? 'Lobby' : game.custom ? (game.custom.label || 'Zurück') : 'Menü';
       if (game.custom) $('pauseLevel').textContent = game.level.def.name;
@@ -689,7 +714,8 @@
   const mp = {
     inRoom: false, host: false, code: null, me: null,
     players: [],            // [{ id, name, color }], Host zuerst
-    level: 0, mode: 'go',   // 'go' = alle spielen weiter, 'end' = Rennen endet beim Ersten
+    level: 0,               // -1 = Infinity-Rennen
+    mode: 'go',   // 'go' = alle spielen weiter, 'end' = Rennen endet beim Ersten
     racing: false, raceId: 0, raceStart: 0, finishedMs: null,
     results: [], remote: {}, lastSend: 0, busy: false,
   };
@@ -769,8 +795,10 @@
       }
       wrap.appendChild(el);
     }
-    const def = window.LEVELS[mp.level];
-    $('mpLevel').textContent = (mp.level + 1) + '. ' + def.name;
+    $('mpLevel').textContent = mp.level < 0 ? '∞ Infinity' : (mp.level + 1) + '. ' + window.LEVELS[mp.level].name;
+    $('mpLevel').title = mp.host ? 'Tippen: nächste Welt' : '';
+    show('mpModeRow', mp.level >= 0);
+    show('mpInfHint', mp.level < 0);
     ['mpLvlPrev', 'mpLvlNext', 'mpModeGo', 'mpModeEnd'].forEach((id) => { $(id).disabled = !mp.host; });
     $('mpModeGo').classList.toggle('on', mp.mode === 'go');
     $('mpModeEnd').classList.toggle('on', mp.mode === 'end');
@@ -789,7 +817,7 @@
       row.className = 'result';
       const pl = document.createElement('span'); pl.className = 'place'; pl.textContent = i + 1;
       const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = r.name + (r.id === mp.me ? ' (du)' : '');
-      const tm = document.createElement('span'); tm.className = 'tm'; tm.textContent = (r.ms / 1000).toFixed(1) + ' s';
+      const tm = document.createElement('span'); tm.className = 'tm'; tm.textContent = r.d !== undefined ? r.d + ' m' : (r.ms / 1000).toFixed(1) + ' s';
       row.append(pl, nm, tm);
       box.appendChild(row);
     });
@@ -849,15 +877,19 @@
 
   // ----- Nachrichten -------------------------------------------------------
   function broadcastRoom() {
-    N.send({ t: 'room', players: mp.players, level: mp.level, lid: window.LEVELS[mp.level].id, mode: mp.mode });
+    N.send({ t: 'room', players: mp.players, level: Math.max(0, mp.level), lid: levelId(mp.level), mode: mp.mode });
   }
+  const INF_LID = '@infinity';
+  const levelId = (i) => (i < 0 ? INF_LID : window.LEVELS[i].id);
   /**
    * Level aus einer Nachricht des Hosts. Zusätzlich zur Nummer kommt die Kennung (lid): so merkt
-   * man, wenn der Host eine neuere Spielversion mit anderen Leveln hat (dann -1).
+   * man, wenn der Host eine neuere Spielversion mit anderen Leveln hat (dann null). -1 = Infinity.
    */
   function readLevel(m) {
     if (typeof m.lid !== 'string') return clampInt(m.level, window.LEVELS.length - 1);
-    return window.LEVELS.findIndex((d) => d.id === m.lid);
+    if (m.lid === INF_LID) return m.v === undefined || clampInt(m.v, 99) <= INF.VERSION ? -1 : null;
+    const i = window.LEVELS.findIndex((d) => d.id === m.lid);
+    return i < 0 ? null : i;
   }
   const OLD_VERSION = 'Der Host hat eine neuere Spielversion. Bitte lade das Spiel neu.';
   /** Spielstand eines Mitspielers prüfen (kommt von aussen!). */
@@ -882,6 +914,7 @@
     mp.players = mp.players.filter((q) => q.id !== id);
     delete mp.remote[id];
     if (p) toast(p.name + ' hat den Raum verlassen.');
+    if (mp.racing && mp.inf && mp.results.length) sendDistances();
     broadcastRoom();
     renderLobby();
   });
@@ -927,7 +960,8 @@
       N.send({ t: 's', id: from, race: st.race, x: st.x, y: st.y, r: st.r, m: st.m, g: st.g, d: st.d, w: st.w, z: st.z, k: st.k, v: st.v === null ? undefined : st.v }, from);
       storeRemote(from, st);
     } else if (m.t === 'fin') {
-      recordFinish(from, num(m.ms, 0, 36e5), num(m.race, 0, 1e9));
+      if (mp.inf) recordDistance(from, num(m.d, 0, 1e6), num(m.race, 0, 1e9));
+      else recordFinish(from, num(m.ms, 0, 36e5), num(m.race, 0, 1e9));
     }
   }
 
@@ -942,14 +976,14 @@
         .filter((p) => p && typeof p.id === 'string')
         .map((p) => ({ id: p.id.slice(0, 80), name: cleanName(p.name), color: clampInt(p.color, PLAYER_COLORS.length - 1), icon: clampInt(p.icon, FACE_COUNT - 1) }));
       const lv = readLevel(m);
-      mp.tooOld = lv < 0;
-      if (lv >= 0) mp.level = lv;
+      mp.tooOld = lv === null;
+      if (lv !== null) mp.level = lv;
       mp.mode = m.mode === 'end' ? 'end' : 'go';
       renderLobby();
     } else if (m.t === 'start') {
       const lv = readLevel(m);
-      if (lv < 0) { mp.tooOld = true; renderLobby(); toast(OLD_VERSION); return; }
-      beginRace(lv, m.mode, clampInt(m.race, 1e9));
+      if (lv === null) { mp.tooOld = true; renderLobby(); toast(OLD_VERSION); return; }
+      beginRace(lv, m.mode, clampInt(m.race, 1e9), { seed: clampInt(m.seed, 4294967295), v: Math.max(1, clampInt(m.v, INF.VERSION)) });
     } else if (m.t === 's') {
       if (typeof m.id !== 'string' || m.id === mp.me) return;
       const st = readState(m);
@@ -957,7 +991,8 @@
     } else if (m.t === 'results') {
       if (!Array.isArray(m.list)) return;
       const list = m.list.slice(0, MAX_PLAYERS).filter((r) => r && typeof r.id === 'string')
-        .map((r) => ({ id: r.id.slice(0, 80), name: cleanName(r.name), ms: num(r.ms, 0, 36e5) || 0 }));
+        .map((r) => (r.d !== undefined ? { id: r.id.slice(0, 80), name: cleanName(r.name), d: clampInt(r.d, 1e6) }
+          : { id: r.id.slice(0, 80), name: cleanName(r.name), ms: num(r.ms, 0, 36e5) || 0 }));
       handleResults(list, m.end === true, clampInt(m.race, 1e9));
     }
   }
@@ -967,13 +1002,55 @@
     if (!mp.host) return;
     mp.raceId++;
     mp.results = [];
-    N.send({ t: 'start', level: mp.level, lid: window.LEVELS[mp.level].id, mode: mp.mode, race: mp.raceId });
-    beginRace(mp.level, mp.mode, mp.raceId);
+    const inf = { seed: localSeed(), v: INF.VERSION };
+    const msg = { t: 'start', level: Math.max(0, mp.level), lid: levelId(mp.level), mode: mp.mode, race: mp.raceId };
+    if (mp.level < 0) Object.assign(msg, inf);
+    N.send(msg);
+    beginRace(mp.level, mp.mode, mp.raceId, inf);
   }
-  function beginRace(level, mode, raceId) {
-    Object.assign(mp, { racing: true, raceId, level, mode: mode === 'end' ? 'end' : 'go', finishedMs: null, results: [], remote: {} });
+  function beginRace(level, mode, raceId, inf) {
+    Object.assign(mp, { racing: true, raceId, level, mode: mode === 'end' ? 'end' : 'go', finishedMs: null, results: [], remote: {},
+      inf: level < 0, out: false, racers: mp.players.map((p) => p.id) });
     show('mp', false); show('finishBar', false);
-    startLevel(level, false, true);
+    stats.races++; writeStats();
+    if (level < 0) startInfinity({ mode: 'mp', seed: inf.seed, v: inf.v });
+    else startLevel(level, false, true);
+  }
+  // ----- Infinity-Rennen: gleiche Strecke, ein Leben, wer kommt am weitesten? -----
+  /** Eigener Lauf zu Ende (gestorben oder aufgegeben). */
+  function mpOut(dist) {
+    if (!mp.racing || mp.out) return;
+    mp.out = true;
+    if (mp.host) recordDistance(mp.me, dist, mp.raceId);
+    else N.send({ t: 'fin', d: dist, race: mp.raceId });
+  }
+  /** Host: Distanz eintragen; sind alle raus, ist das Rennen zu Ende. */
+  function recordDistance(id, d, raceId) {
+    if (!mp.host || !mp.inf || raceId !== mp.raceId || d === null) return;
+    const p = mp.players.find((q) => q.id === id);
+    if (!p || mp.results.some((r) => r.id === id)) return;
+    d = Math.floor(d);
+    // nicht weiter, als der Host den Spieler gesehen hat (Nachrichten von aussen!)
+    const seen = mp.remote[id];
+    if (id !== mp.me && seen && d > seen.x + 60) d = Math.floor(seen.x);
+    mp.results.push({ id, name: p.name, d });
+    mp.results.sort((a, b) => b.d - a.d);
+    sendDistances();
+  }
+  function sendDistances() {
+    const end = mp.racers.filter((id) => mp.players.some((p) => p.id === id)).every((id) => mp.results.some((r) => r.id === id));
+    N.send({ t: 'results', race: mp.raceId, list: mp.results, end });
+    handleResults(mp.results, end, mp.raceId);
+  }
+  /** Nach dem eigenen Aus: dem weitesten Mitspieler zuschauen, der noch läuft (sonst null). */
+  function watching() {
+    if (!game.race || !game.infinite || !game.state || !game.state.dead || game.deathTimer > 0) return null;
+    let best = null;
+    mp.players.forEach((p) => {
+      const r = mp.remote[p.id];
+      if (p.id !== mp.me && r && !r.d && performance.now() - r.t < 3000 && (!best || r.x > best.r.x)) best = { p, r };
+    });
+    return best;
   }
   function mpSendState(now) {
     if (!mp.racing || !game.state || now - mp.lastSend < 66) return;
@@ -1007,6 +1084,7 @@
     handleResults(mp.results, end, mp.raceId);
   }
   function handleResults(list, end, raceId) {
+    if (list.length && list[0].d !== undefined) { handleDistances(list, end, raceId); return; }
     const newFinisher = list.length > mp.results.length ? list[list.length - 1] : null;
     mp.results = list;
     renderResults();
@@ -1014,18 +1092,39 @@
     if (newFinisher && newFinisher.id !== mp.me) toast(newFinisher.name + ' ist im Ziel! (Platz ' + list.length + ')');
     if (end && list.length) {
       toast(list[0].name + (list[0].id === mp.me ? ' – du hast gewonnen!' : ' hat gewonnen!'));
+      if (list[0].id === mp.me && mp.players.length > 1) { stats.raceWins++; writeStats(); }
       setTimeout(() => { if (mp.racing && mp.raceId === raceId) toLobby(); }, 1600);
     }
+  }
+  function handleDistances(list, end, raceId) {
+    const known = mp.told || (mp.told = {});
+    mp.results = list;
+    renderResults();
+    if (!mp.racing || raceId !== mp.raceId) return;
+    list.forEach((r) => {
+      if (known[r.id] === raceId) return;
+      known[r.id] = raceId;
+      if (r.id !== mp.me && !end) toast(r.name + ' ist raus: ' + r.d + ' m');
+    });
+    if (!end) return;
+    const won = list[0].id === mp.me;
+    if (won && list.length > 1) { stats.raceWins++; writeStats(); }
+    toast(won ? 'Du hast gewonnen! ' + list[0].d + ' m' : list[0].name + ' gewinnt mit ' + list[0].d + ' m');
+    setTimeout(() => { if (mp.racing && mp.raceId === raceId) toLobby(); }, 2600);
   }
   /** Nach dem eigenen Zieleinlauf (Modus "Alle spielen weiter"). */
   function mpAfterFinish() {
     if (!mp.racing) return;
     if (mp.mode === 'end') { toLobby(); return; }
     const place = mp.results.findIndex((r) => r.id === mp.me) + 1;
+    if (place === 1 && mp.players.length > 1) { stats.raceWins++; writeStats(); }
     toast(place ? 'Platz ' + place + '! (' + (mp.finishedMs / 1000).toFixed(1) + ' s)' : 'Im Ziel!');
+    show('mpAgain', true);
     show('finishBar', true);
   }
   function toLobby() {
+    // Infinity-Rennen verlassen, bevor man raus ist: bis hierher zählt es
+    if (mp.racing && mp.inf && game.state && !mp.out) mpOut(Math.floor(game.state.x));
     mp.racing = false;
     game.race = false;
     show('finishBar', false);
@@ -1078,8 +1177,15 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => toast('Code: ' + text));
     else toast('Code: ' + text);
   };
-  $('mpLvlPrev').onclick = () => { if (!mp.host) return; mp.level = (mp.level + window.LEVELS.length - 1) % window.LEVELS.length; broadcastRoom(); renderLobby(); };
-  $('mpLvlNext').onclick = () => { if (!mp.host) return; mp.level = (mp.level + 1) % window.LEVELS.length; broadcastRoom(); renderLobby(); };
+  function pickLevel(i) { if (!mp.host) return; const n = window.LEVELS.length + 1; mp.level = ((i + 1) % n + n) % n - 1; broadcastRoom(); renderLobby(); }
+  $('mpLvlPrev').onclick = () => pickLevel(mp.level - 1);
+  $('mpLvlNext').onclick = () => pickLevel(mp.level + 1);
+  // auf den Namen tippen: zur nächsten Welt springen
+  $('mpLevel').onclick = () => {
+    if (!mp.host) return;
+    const w = mp.level < 0 ? 0 : window.LEVELS[mp.level].world;
+    pickLevel(window.LEVELS.findIndex((d) => d.world === w + 1));
+  };
   $('mpModeGo').onclick = () => { if (!mp.host) return; mp.mode = 'go'; broadcastRoom(); renderLobby(); };
   $('mpModeEnd').onclick = () => { if (!mp.host) return; mp.mode = 'end'; broadcastRoom(); renderLobby(); };
   $('mpAgain').addEventListener('pointerdown', (e) => {
@@ -1115,7 +1221,7 @@
       if (r.d) return;
       const cols = PLAYER_COLORS[p.color];
       ctx.save();
-      ctx.globalAlpha = 0.5;
+      ctx.globalAlpha = game.infinite && game.state.dead ? 0.95 : 0.5;
       drawAvatar(r.sx, r.sy, r.r, E.MODES[r.m] || 'cube', r.g, cols, false, r.z, p.icon);
       if (r.v !== null) drawAvatar(r.sx, r.v, -r.r, E.MODES[r.m] || 'cube', -r.g, [cols[1], cols[0]], false, r.z, p.icon);
       ctx.restore();
@@ -1204,6 +1310,7 @@
   // Infinity-Modus: endlose, zufällige Strecke (js/infinite.js)
   // ---------------------------------------------------------------------
   const INF = window.NeonInfinite;
+  const INF_NAMES = { inf: 'Infinity', tag: 'Tages-Strecke', mp: 'Infinity-Rennen' };
   const INF_MUSIC = { bpm: 150, root: 43, scale: [0, 2, 3, 5, 7, 8, 10], prog: [0, 5, 3, 4], lead: [0, 2, 4, 6, 5, 4, 2, 1] };
   const TICKET_AGE = 90 * 60 * 1000;   // der Server nimmt Läufe bis 2 Stunden nach dem Start an
   let infTicket = null;   // vom Server vergebener Lauf { run, seed, v, at }, im Voraus geholt
@@ -1221,6 +1328,11 @@
       restoreRuns(t);
     }).catch(() => { infAsking = false; });
   }
+  function localSeed() {
+    const b = new Uint32Array(1);
+    (window.crypto || window.msCrypto).getRandomValues(b);
+    return b[0] >>> 0;
+  }
   /** Schläft der Server noch: Lauf selbst ausstellen, der Server rechnet den Seed später nach. */
   function ownTicket() {
     const b = new Uint32Array(2);
@@ -1230,15 +1342,22 @@
     return { run: window.NeonCommunity && NeonCommunity.apiBase() ? run : null, seed, v: INF.VERSION, at: Date.now() };
   }
 
+  /** Tages-Strecke: der Seed steht im Datum, darum braucht es keinen Lauf vom Server. */
+  function tagTicket() {
+    const day = utcDay(), b = new Uint32Array(2);
+    (window.crypto || window.msCrypto).getRandomValues(b);
+    const run = 't' + INF.VERSION + '.' + day + '.' + Math.floor(Date.now() / 1000).toString(36) + '.' + (b[0].toString(36) + b[1].toString(36) + '00000000').slice(0, 12);
+    return { run: window.NeonCommunity && NeonCommunity.apiBase() ? run : null, seed: INF.daySeed(day), v: INF.VERSION, day };
+  }
+
   // ----- Beste Läufe merken und nachreichen ---------------------------------
   // Ohne Datenbank vergisst der Server beim Einschlafen die Rangliste. Darum merkt sich das
   // Spiel den besten Lauf (insgesamt und heute) samt Eingaben und schickt ihn nochmal, wenn
   // der Server ihn nicht kennt. Der Server spielt ihn wie jeden anderen Lauf nach.
   const RUN_KEY = 'neonhop.inf.v1';
-  const utcDay = () => new Date().toISOString().slice(0, 10);
   function readRuns() {
     const raw = readJson(RUN_KEY) || {}, out = {};
-    ['all', 'day'].forEach((k) => {
+    ['all', 'day', 'tag'].forEach((k) => {
       const r = raw[k];
       if (r && typeof r.run === 'string' && typeof r.t === 'string' && r.t.length < 60000 && r.d > 0) {
         out[k] = { run: r.run.slice(0, 120), h0: r.h0 === true, t: r.t, d: clampInt(r.d, 1e7), date: String(r.date || '').slice(0, 10) };
@@ -1251,11 +1370,16 @@
   function packSteps(t) { let last = 0; return t.map((n) => { const d = n - last; last = n; return d.toString(36); }).join(','); }
   function unpackSteps(str) { let n = 0; return str ? str.split(',').map((x) => (n += parseInt(x, 36) || 0)) : []; }
   function rememberRun(run, rep, dist) {
-    if (!/^[io]\d/.test(run)) return;   // Lauf-ID eines älteren Servers: lässt sich nicht nachreichen
+    if (!/^[iot]\d/.test(run)) return;   // Lauf-ID eines älteren Servers: lässt sich nicht nachreichen
     const t = packSteps(rep.t);
     if (t.length >= 60000) return;
     const runs = readRuns(), one = { run, h0: rep.h0, t, d: dist, date: utcDay() };
     let changed = false;
+    if (run[0] === 't') {
+      if (runs.tag && runs.tag.date === one.date && dist <= runs.tag.d) return;
+      runs.tag = one; writeRuns(runs);
+      return;
+    }
     if (!runs.all || dist > runs.all.d) { runs.all = one; changed = true; }
     if (!runs.day || runs.day.date !== one.date || dist > runs.day.d) { runs.day = one; changed = true; }
     if (changed) writeRuns(runs);
@@ -1266,6 +1390,7 @@
     const runs = readRuns(), todo = [];
     if (runs.all && runs.all.d > known.best) todo.push('all');
     if (runs.day && runs.day.date === utcDay() && runs.day.d > known.bestDay && !(todo.length && runs.all.run === runs.day.run)) todo.push('day');
+    if (runs.tag && typeof known.bestTag === 'number' && runs.tag.date === utcDay() && runs.tag.d > known.bestTag) todo.push('tag');
     if (!todo.length) return;
     restoring = true;
     for (const k of todo) {
@@ -1278,35 +1403,45 @@
     }
     restoring = false;
   }
-  function startInfinity() {
+  /**
+   * Endlose Strecke starten. mode: 'inf' (Rangliste, immer neu), 'tag' (Tages-Strecke, für alle
+   * gleich) oder 'mp' (Mehrspieler: seed und v kommen vom Host, ein Leben).
+   */
+  function startInfinity(opts) {
+    const mode = (opts && opts.mode) || 'inf';
     A.unlock();
     A.stopMusic();
-    const ticket = infTicket && Date.now() - infTicket.at < TICKET_AGE ? infTicket : ownTicket();
-    infTicket = null;
+    let ticket;
+    if (mode === 'tag') ticket = tagTicket();
+    else if (mode === 'mp') ticket = { run: null, seed: opts.seed >>> 0, v: opts.v };
+    else {
+      ticket = infTicket && Date.now() - infTicket.at < TICKET_AGE ? infTicket : ownTicket();
+      infTicket = null;
+    }
     const seed = ticket.seed;
-    game.race = false;
+    game.race = mode === 'mp';
     game.auto = null;
-    game.countdown = 0;
+    game.countdown = mode === 'mp' ? COUNTDOWN : 0;
     game.custom = null;
     game.levelIndex = -1;
     const def = {
-      id: 'infinity', name: 'Infinity', difficulty: 3, endless: true,
-      colors: window.LEVELS[seed % window.LEVELS.length].colors, music: INF_MUSIC, extras: [],
+      id: 'infinity', name: INF_NAMES[mode], difficulty: 3, endless: true,
+      colors: window.LEVELS[seed % window.LEVELS.length].colors, music: mode === 'tag' ? window.LEVELS[seed % window.LEVELS.length].music : INF_MUSIC, extras: [],
       look: { bg: 1, ground: 2, area: 1, particles: 1 },
     };
     const level = E.endlessLevel(def);
     const gen = INF.create(seed, ticket.v);
     INF.fill(gen, level, INF.AHEAD + 40, def.extras);
     game.level = level;
-    game.infinite = { seed, run: ticket.run, gen, shown: false, result: null };
+    game.infinite = { mode, day: ticket.day, v: ticket.v, seed, run: ticket.run, gen, shown: false, result: null };
     show('infResult', false);
     startPrepared(false);
-    prefetchInfinity();   // gleich den nächsten Lauf vorbereiten
+    if (mode !== 'mp') prefetchInfinity();   // gleich den nächsten Lauf vorbereiten
   }
   /** Strecke vor der Spielfigur verlängern, neue Effekte hinten anhängen. */
-  function growInfinity() {
+  function growInfinity(x) {
     const fresh = [];
-    INF.fill(game.infinite.gen, game.level, game.state.x + INF.AHEAD + 40, fresh);
+    INF.fill(game.infinite.gen, game.level, x + INF.AHEAD + 40, fresh);
     cleanInf(fresh).forEach((e) => fx.list.push(e));
     game.level.deco = buildDeco(game.level);
   }
@@ -1314,9 +1449,25 @@
     const inf = game.infinite;
     const dist = Math.floor(game.state.x);
     inf.distance = dist;
-    inf.newBest = dist > save.infBest;
-    if (inf.newBest) { save.infBest = dist; writeSave(); }
-    reportScore();   // immer den Bestwert melden: holt auch eine verpasste Meldung nach
+    stats.runs++; stats.meters += dist;
+    if (inf.mode === 'mp') { writeStats(); mpOut(dist); return; }
+    if (inf.mode === 'tag') {
+      // Serie: jeden Tag mindestens ein Lauf
+      if (stats.tag.date !== inf.day) stats.tag = { date: inf.day, best: 0 };
+      if (stats.streakLast !== inf.day) {
+        stats.streak = stats.streakLast === utcDay(Date.parse(inf.day) - 864e5) ? stats.streak + 1 : 1;
+        stats.streakLast = inf.day;
+        stats.streakBest = Math.max(stats.streakBest, stats.streak);
+      }
+      stats.tagRuns++;
+      inf.newBest = dist > stats.tag.best;
+      if (inf.newBest) stats.tag.best = dist;
+    } else {
+      inf.newBest = dist > save.infBest;
+      if (inf.newBest) { save.infBest = dist; writeSave(); }
+      reportScore();   // immer den Bestwert melden: holt auch eine verpasste Meldung nach
+    }
+    writeStats();
     // Lauf an die Rangliste schicken (der Server spielt ihn nach)
     const r = game.rec;
     if (inf.run && r && window.NeonCommunity && NeonCommunity.infinitySubmit) {
@@ -1339,14 +1490,18 @@
   function renderInfResult() {
     const inf = game.infinite;
     if (!inf) return;
+    const tag = inf.mode === 'tag';
+    $('infTitle').textContent = INF_NAMES[inf.mode];
     $('infDist').textContent = inf.distance + ' m';
-    $('infBest').textContent = inf.newBest ? 'Neuer Bestwert!' : 'Bestwert: ' + save.infBest + ' m';
+    $('infBest').textContent = (inf.newBest ? 'Neuer Bestwert' + (tag ? ' für heute' : '') + '!' : 'Bestwert' + (tag ? ' heute' : '') + ': ' + (tag ? stats.tag.best : save.infBest) + ' m') +
+      (tag && stats.streak > 1 ? ' · ' + stats.streak + ' Tage in Folge' : '');
     $('infBest').classList.toggle('new', !!inf.newBest);
     let rank = '';
     if (!inf.run) rank = 'Ohne Rangliste – dieser Lauf zählt nur für dich.';
     else if (inf.result === 'pending') rank = Date.now() - inf.sentAt < 4500 ? 'Wird in der Rangliste eingetragen …' : 'Der Server wacht gerade auf, dein Lauf wird eingetragen …';
     else if (inf.result && inf.result.error && !inf.result.status) rank = 'Keine Verbindung – dein bester Lauf wird später nachgereicht.';
     else if (inf.result && inf.result.error) rank = inf.result.error;
+    else if (inf.result && tag) rank = 'Rang auf der heutigen Strecke: ' + (inf.result.rankTag || '–');
     else if (inf.result) rank = 'Rang heute: ' + (inf.result.rankDay || '–') + ' · insgesamt: ' + (inf.result.rankAll || '–');
     $('infRank').textContent = rank;
     renderInfName(inf.result && inf.result.error && inf.result.status === 400);
@@ -1385,11 +1540,12 @@
   $('infNameChange').onclick = () => { nameOpen = true; renderInfName(false); $('infNameInput').value = save.name; };
   $('infNameInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveInfName(); });
   $('infBtn').onclick = () => { A.sfx('click'); startInfinity(); };
-  $('infAgain').onclick = () => { A.sfx('click'); startInfinity(); };
+  $('dayBtn').onclick = () => { A.sfx('click'); startInfinity({ mode: 'tag' }); };
+  $('infAgain').onclick = () => { A.sfx('click'); startInfinity({ mode: game.infinite ? game.infinite.mode : 'inf' }); };
   $('infMenu').onclick = () => { A.sfx('click'); goMenu(); };
 
   function restartLevel() {
-    if (game.infinite) { startInfinity(); return; }
+    if (game.infinite) { if (!game.race) startInfinity({ mode: game.infinite.mode }); return; }
     game.checkpoints = [];
     restartAttempt();
   }
@@ -1540,7 +1696,11 @@
     if (s.dead) {
       game.deathTimer -= dt;
       if (game.deathTimer <= 0) {
-        if (!game.infinite) restartAttempt();
+        if (game.race && game.infinite) {
+          if (!game.infinite.shown) { game.infinite.shown = true; show('mpAgain', false); show('finishBar', true); }
+          const w = watching();
+          if (w && w.r.x > game.level.length - INF.AHEAD) growInfinity(w.r.x);
+        } else if (!game.infinite) restartAttempt();
         else if (!game.infinite.shown) { game.infinite.shown = true; showInfResult(); }
       }
       return;
@@ -1557,7 +1717,7 @@
       if (held !== game.rec.last) { game.rec.t.push(game.rec.steps); game.rec.last = held; }
       game.rec.steps++;
     }
-    if (game.infinite && s.x > game.level.length - INF.AHEAD) growInfinity();
+    if (game.infinite && s.x > game.level.length - INF.AHEAD) growInfinity(s.x);
     E.step(s, game.level, held, dt);
     for (let i = 0; i < s.events.length; i++) {
       const ev = s.events[i];
@@ -2694,14 +2854,28 @@
     ctx.textBaseline = 'alphabetic';
   }
 
-  /** Infinity: Distanz gross in der Mitte, darunter Bestwert und Stufe. */
+  /** Infinity: Distanz gross in der Mitte, darunter Bestwert und Stufe; im Rennen die anderen rechts. */
   function drawInfHud() {
-    const d = Math.floor(game.state.x), best = save.infBest;
+    const inf = game.infinite, d = Math.floor(game.state.x);
+    const best = inf.mode === 'tag' ? tagBest() : save.infBest;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    outlinedText(d + ' m', viewW / 2, 34, 30, d > best && best > 0 ? '#7dff9a' : '#fff', 6);
-    const tier = Math.min(4, Math.floor(d / INF.TIER_LEN)) + 1;
-    outlinedText('Bestwert ' + Math.max(best, 0) + ' m  ·  Stufe ' + tier, viewW / 2, 64, 15, '#ffe066', 4);
+    outlinedText(d + ' m', viewW / 2, 34, 30, inf.mode !== 'mp' && d > best && best > 0 ? '#7dff9a' : '#fff', 6);
+    const tier = Math.min(INF.maxTier(inf.v), Math.floor(d / INF.TIER_LEN)) + 1;
+    outlinedText(inf.mode === 'mp' ? 'Wer kommt am weitesten?  ·  Stufe ' + tier
+      : (inf.mode === 'tag' ? 'Tages-Strecke  ·  Bestwert ' : 'Bestwert ') + best + ' m  ·  Stufe ' + tier, viewW / 2, 64, 15, '#ffe066', 4);
+    if (inf.mode === 'mp') {
+      const list = mp.players.map((p) => {
+        const r = mp.remote[p.id], me = p.id === mp.me;
+        return { p, me, x: Math.floor(me ? game.state.x : r ? r.x : 0), out: me ? game.state.dead : !!(r && r.d) };
+      }).sort((a, b) => b.x - a.x);
+      ctx.textAlign = 'left';
+      list.forEach((e, i) => {
+        ctx.globalAlpha = e.out ? 0.55 : 1;
+        outlinedText((i + 1) + '. ' + e.p.name + '  ' + e.x + ' m' + (e.out ? ' ✕' : ''), 18, 30 + i * 22, 15, e.me ? '#ffe066' : PLAYER_COLORS[e.p.color][0], 4);
+      });
+      ctx.globalAlpha = 1;
+    }
     ctx.textBaseline = 'alphabetic';
   }
 
@@ -2878,7 +3052,8 @@
 
     const s = game.state;
     const playColors = fxColors();
-    camX = s.x - PLAYER_SCREEN_X;
+    const other = watching();
+    if (other) { const to = (other.r.sx === undefined ? other.r.x : other.r.sx) - PLAYER_SCREEN_X; camX += Math.abs(to - camX) > 60 ? to - camX : (to - camX) * 0.12; } else if (!(game.race && game.infinite && s.dead && game.deathTimer <= 0)) camX = s.x - PLAYER_SCREEN_X;
     const roofTarget = (s.mode !== 'cube' && s.mode !== 'robot') || s.gs === -1 || s.twin ? 1 : 0;
     game.roofAlpha += (roofTarget - game.roofAlpha) * 0.08;
 
@@ -3022,7 +3197,7 @@
 
   // für Tests / Einbettung
   window.NeonHop = {
-    game, startLevel, startCustom, startInfinity, prefetchInfinity, goMenu, mp, save, writeSave, toast, show, drawCardArt, setTheme,
+    game, startLevel, startCustom, startInfinity, prefetchInfinity, goMenu, mp, save, writeSave, stats, writeStats, toast, show, drawCardArt, setTheme,
     joinRoom: (code) => mpJoinCode(code),
     /** Level mit einer Lösung aus tools/verify-levels.js (solve) vorspielen. */
     demo(index, rep) { startLevel(index, true); game.auto = { h0: rep.h0, t: rep.t, step: 0, k: 0, held: rep.h0 }; game.state.prevHeld = rep.h0; },

@@ -44,10 +44,10 @@ class MemoryStore {
     this.infRemoved = new Map();   // von der Verwaltung entfernte Spieler -> Zeitpunkt
   }
   // ----- Infinity-Rangliste (pro Spieler zählt der beste Lauf, je Tag und insgesamt) -----
-  /** day = null: nur insgesamt eintragen */
-  async infSave({ player, name, distance, day, at }) {
+  /** day = null: nur insgesamt eintragen; best = false: nur für den Tag (Tages-Strecke) */
+  async infSave({ player, name, distance, day, at, best }) {
     const a = this.infAll.get(player);
-    if (!a || distance > a.distance) this.infAll.set(player, { player, name, distance, created_at: at });
+    if (best === false) { /* zählt nicht für die Allzeit-Liste */ } else if (!a || distance > a.distance) this.infAll.set(player, { player, name, distance, created_at: at });
     else a.name = name;
     if (!day) return;
     const k = day + '|' + player, d = this.infDay.get(k);
@@ -202,9 +202,9 @@ class PgStore {
     )`);
   }
   // ----- Infinity-Rangliste -----
-  async infSave({ player, name, distance, day, at }) {
+  async infSave({ player, name, distance, day, at, best }) {
     const a = await this.q('select distance from infinity_best where player = $1', [player]);
-    if (!a.rows.length) await this.q('insert into infinity_best (player, name, distance, created_at) values ($1, $2, $3, $4)', [player, name, distance, at]);
+    if (best === false) { /* nur für den Tag (Tages-Strecke) */ } else if (!a.rows.length) await this.q('insert into infinity_best (player, name, distance, created_at) values ($1, $2, $3, $4)', [player, name, distance, at]);
     else if (distance > Number(a.rows[0].distance)) await this.q('update infinity_best set name = $2, distance = $3, created_at = $4 where player = $1', [player, name, distance, at]);
     else await this.q('update infinity_best set name = $2 where player = $1', [player, name]);
     if (!day) return;

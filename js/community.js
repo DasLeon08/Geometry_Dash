@@ -332,6 +332,7 @@
     if (range) boardRange = range;
     $('bdDay').classList.toggle('on', boardRange === 'day');
     $('bdAll').classList.toggle('on', boardRange === 'all');
+    $('bdTag').classList.toggle('on', boardRange === 'tag');
     const list = $('bdList');
     list.textContent = '';
     $('bdMe').textContent = '';
@@ -339,6 +340,7 @@
     NH.show('board', true);
     try {
       const r = await api('/api/infinity/top?range=' + boardRange + '&player=' + keys().player);
+      if (boardRange === 'tag' && r.range !== 'tag') { $('bdStatus').textContent = 'Die Tages-Rangliste kommt gleich, der Server wird gerade aktualisiert.'; return; }
       $('bdStatus').textContent = r.items.length ? '' : 'Noch niemand eingetragen – sei die oder der Erste!';
       r.items.forEach((e) => {
         const li = document.createElement('li');
@@ -350,15 +352,16 @@
         list.appendChild(li);
       });
       if (r.me) $('bdMe').textContent = 'Dein Rang: ' + r.me.rank + ' (' + r.me.distance + ' m)';
-      else $('bdMe').textContent = boardRange === 'day' ? 'Heute noch kein Lauf von dir.' : 'Noch kein Lauf von dir.';
+      else $('bdMe').textContent = boardRange !== 'all' ? 'Heute noch kein Lauf von dir.' : 'Noch kein Lauf von dir.';
     } catch (e) {
       $('bdStatus').textContent = e.message;
     }
   }
   $('bdDay').onclick = () => { A.sfx('click'); showBoard('day'); };
   $('bdAll').onclick = () => { A.sfx('click'); showBoard('all'); };
+  $('bdTag').onclick = () => { A.sfx('click'); showBoard('tag'); };
   $('bdClose').onclick = () => { A.sfx('click'); NH.show('board', false); };
-  $('infBoard').onclick = () => { A.sfx('click'); showBoard(); };
+  $('infBoard').onclick = () => { const inf = NH.game.infinite; A.sfx('click'); showBoard(inf && inf.mode === 'tag' ? 'tag' : boardRange === 'tag' ? 'day' : undefined); };
   $('boardBtn').onclick = () => { A.sfx('click'); showBoard(); };
 
   window.NeonCommunity = { showFind, publish, unpublish, checkPublished, apiBase, playerKey, infinityStart, infinitySubmit, infinityName, showBoard };

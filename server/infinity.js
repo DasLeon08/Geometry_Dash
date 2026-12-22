@@ -1,11 +1,11 @@
 /*
  * Neon Hop – Infinity-Rangliste.
  *
- *   POST /api/infinity/start    { v?, player?, mode? }  -> { run, seed, v, best, bestDay }   neuer Lauf, Seed vom Server
+ *   POST /api/infinity/start    { v?, player?, mode? }  -> { run, seed, v, best, bestDay, bestTag }   neuer Lauf, Seed vom Server
  *   POST /api/infinity/submit   { run, replay, name, playerKey, late? }
  *                               -> { distance, rankDay, rankAll, bestDay, bestAll }
  *   POST /api/infinity/name     { playerKey, name }      Namen in der Rangliste ändern
- *   GET  /api/infinity/top?range=day|all&player=<Schlüssel>   Top 50 (+ eigener Rang)
+ *   GET  /api/infinity/top?range=day|all|tag&player=<Schlüssel>   Top 50 (+ eigener Rang)
  *   GET  /api/admin/infinity                  Top 100 insgesamt (Kopfzeile x-admin-token)
  *   POST /api/admin/infinity/:player/delete   Spieler aus der Rangliste entfernen
  *
@@ -18,6 +18,9 @@
  *
  * Schläft der Server noch, startet das Spiel ohne ihn: Lauf-ID "o<Version>.<Sekunde>.<Zufall>",
  * der Seed ergibt sich aus Spieler-Schlüssel und Lauf-ID (Infinite.seedFor).
+ *
+ * Tages-Strecke: Lauf-ID "t<Version>.<Tag>.<Sekunde>.<Zufall>", Seed = Infinite.daySeed(Tag), für alle
+ * gleich, beliebig viele Versuche, eigene Rangliste pro Tag (in infinity_day unter "T<Tag>").
  *
  * Nachreichen (late): Kennt der Server den Bestwert eines Spielers nicht mehr (z.B. Neustart
  * ohne Datenbank), schickt das Spiel den besten Lauf nochmal. Er wird genauso nachgespielt und
@@ -52,7 +55,8 @@ function createInfinityApi({ store, infinite, log, now, secret }) {
   // ohne festes Geheimnis (lokal) gelten Läufe nur bis zum Neustart
   const signKey = crypto.createHash('sha256').update('neonhop-lauf:' + (secret || crypto.randomBytes(24).toString('hex'))).digest();
   const used = new Map();   // schon eingetragene Läufe -> verfällt um
-  setInterval(() => { const t = clock(); for (const [k, v] of used) if (v < t) used.delete(k); }, 10 * 60 * 1000).unref();
+  const dayRuns = new Map();   // Tages-Strecke: Tag|Eingaben -> Spieler
+  setInterval(() => { const t = clock(), old = dayOf(t - 36 * 60 * 60 * 1000); for (const k of dayRuns.keys()) if (k.slice(0, 10) <= old) dayRuns.delete(k); for (const [k, v] of used) if (v < t) used.delete(k); }, 10 * 60 * 1000).unref();
 
   const sign = (text) => crypto.createHmac('sha256', signKey).update(text).digest('hex').slice(0, 32);
   const playerId = (key) => hash('infinity:' + key);
@@ -65,6 +69,12 @@ function createInfinityApi({ store, infinite, log, now, secret }) {
   }
   function read(run, playerKey) {
     if (typeof run !== 'string' || run.length > 120) return null;
+    const tag = /^t(\d{1,2})\.(\d{4}-\d{2}-\d{2})\.([a-z0-9]{1,8})\.[a-z0-9]{8,16}$/.exec(run);
+    if (tag) {
+      const v = Number(tag[1]), at = parseInt(tag[3], 36) * 1000;
+      if (v < 1 || v > infinite.VERSION) return null;
+      return { v, seed: infinite.daySeed(tag[2]), at, day: tag[2], player: playerId(playerKey).slice(0, 16) };
+    }
     const own = /^o(\d{1,2})\.([a-z0-9]{1,8})\.[a-z0-9]{8,16}$/.exec(run);
     if (own) {
       const v = Number(own[1]);
@@ -84,8 +94,9 @@ function createInfinityApi({ store, infinite, log, now, secret }) {
     const v = Math.max(1, Math.min(infinite.VERSION || 1, Math.floor(Number(b.v)) || 1));
     const player = validKey(b.player) ? playerId(b.player) : null;
     const seed = crypto.randomBytes(4).readUInt32BE(0);
-    const [all, today] = player ? await Promise.all([store.infRank('all', '', player), store.infRank('day', dayOf(clock()), player)]) : [null, null];
-    return { status: 200, body: { run: issue(v, seed, player), seed, v, best: all ? all.distance : 0, bestDay: today ? today.distance : 0 } };
+    const day = dayOf(clock());
+    const [all, today, tag] = player ? await Promise.all([store.infRank('all', '', player), store.infRank('day', day, player), store.infRank('day', 'T' + day, player)]) : [null, null, null];
+    return { status: 200, body: { run: issue(v, seed, player), seed, v, best: all ? all.distance : 0, bestDay: today ? today.distance : 0, bestTag: tag ? tag.distance : 0 } };
   }
 
   /** Lauf nachspielen, in Häppchen: so ruckeln Mehrspieler-Rennen auf dem kleinen Server nicht. */
@@ -118,9 +129,23 @@ function createInfinityApi({ store, infinite, log, now, secret }) {
     }
     // aus der Rangliste entfernte Spieler können ihren alten Lauf nicht wieder nachreichen
     if (late && (await store.infRemovedAt(player)) >= run.at) return { status: 409, error: 'run', message: MESSAGES.run };
+    const today = dayOf(t);
+    if (run.day) {
+      // Tages-Strecke: heute, oder kurz nach Mitternacht noch ein Lauf von gestern
+      if (dayOf(run.at) !== run.day || (run.day !== today && t - Date.parse(today + 'T00:00:00Z') > RUN_TTL)) return { status: 409, error: 'run', message: MESSAGES.run };
+      // die Strecke ist für alle gleich: denselben Lauf darf nur einer eintragen
+      const same = run.day + '|' + hash(rp.t.join());
+      if (rp.t.length > 12 && dayRuns.has(same) && dayRuns.get(same) !== player) return { status: 409, error: 'run', message: MESSAGES.run };
+      if (rp.t.length > 12) dayRuns.set(same, player);
+      used.set(useKey, run.at + RUN_TTL);
+      const { distance } = await replay(run, rp);
+      await store.infSave({ player, name, distance, day: 'T' + run.day, at: late ? run.at : t, best: false });
+      const rank = await store.infRank('day', 'T' + run.day, player);
+      log('Tages-Strecke ' + run.day + ': ' + name + ' ' + distance + ' m' + (late ? ' (nachgereicht)' : ''));
+      return { status: 200, body: { distance, day: run.day, rankTag: rank ? rank.rank : null, bestTag: rank ? rank.distance : distance } };
+    }
     used.set(run.player ? useKey : b.run, run.at + RUN_TTL);
     const { distance } = await replay(run, rp);
-    const today = dayOf(t);
     const day = late ? dayOf(run.at) : today;
     await store.infSave({ player, name, distance, day: day === today ? day : null, at: late ? run.at : t });
     const [rd, ra] = await Promise.all([store.infRank('day', today, player), store.infRank('all', '', player)]);
@@ -137,12 +162,13 @@ function createInfinityApi({ store, infinite, log, now, secret }) {
   }
 
   async function top(range, playerKey) {
-    range = range === 'day' ? 'day' : 'all';
+    range = range === 'day' || range === 'tag' ? range : 'all';
     const day = dayOf(clock());
     const me = validKey(playerKey) ? playerId(playerKey) : null;
-    const rows = await store.infTop(range, day, TOP);
+    const list = range === 'all' ? 'all' : 'day', key = range === 'tag' ? 'T' + day : day;
+    const rows = await store.infTop(list, key, TOP);
     const items = rows.map((r, i) => ({ rank: i + 1, name: r.name, distance: r.distance, me: r.player === me }));
-    const mine = me ? await store.infRank(range, day, me) : null;
+    const mine = me ? await store.infRank(list, key, me) : null;
     return { status: 200, body: { range, day, items, me: mine } };
   }
 

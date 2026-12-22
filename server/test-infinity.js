@@ -201,6 +201,39 @@ async function suite(label, store) {
     r = await api.start({ player: KEY_A });
     ok(r.body.best === mine.distance && r.body.bestDay === mine.distance, 'Start nennt Bestwert insgesamt und heute');
   }
+  // Tages-Strecke
+  for (const [label, st] of [['Arbeitsspeicher', new MemoryStore()], ['Postgres', new PgStore(new (newDb().adapters.createPg().Pool)())]]) {
+    console.log('--- Tages-Strecke (' + label + ')');
+    t = Date.parse('2026-12-22T10:00:00Z');
+    await st.init();
+    const api = make(st, 'geheim');
+    let n = 0;
+    const id = (day, at) => 't2.' + day + '.' + Math.floor((at || t) / 1000).toString(36) + '.zufall' + String(1000 + n++);
+    const seed = infinite.daySeed('2026-12-22');
+    ok(seed !== infinite.daySeed('2026-12-23'), 'jeden Tag eine andere Strecke');
+    const play = (() => { let best = { distance: -1 }; for (let k = 1; k < 60; k++) { const rp = { h0: false, t: [] }; let s = 60 + k * 3; while (s < 5000) { rp.t.push(s, s + 15); s += 70 + ((k * 37 + s) % 90); } const d = infinite.runReplay(seed, rp, 0, 2).distance; if (d > best.distance) best = { distance: d, rp }; } return best; })();
+    let r = await api.submit({ run: id('2026-12-22'), replay: play.rp, name: 'Anna', playerKey: KEY_A });
+    ok(r.status === 200 && r.body.distance === play.distance && r.body.rankTag === 1, 'Lauf auf der Tages-Strecke (' + play.distance + ' m)');
+    r = await api.submit({ run: id('2026-12-22'), replay: play.rp, name: 'Anna', playerKey: KEY_A });
+    ok(r.status === 200, 'beliebig viele Versuche');
+    r = await api.submit({ run: id('2026-12-22'), replay: play.rp, name: 'Ben', playerKey: KEY_B });
+    ok(r.status === 409, 'kopierter Lauf eines anderen Spielers wird abgelehnt');
+    r = await api.submit({ run: id('2026-12-22'), replay: none, name: 'Ben', playerKey: KEY_B });
+    ok(r.status === 200 && r.body.rankTag === 2, 'zweiter Spieler auf Rang 2');
+    r = await api.top('tag', KEY_B);
+    ok(r.body.items.map((x) => x.name).join() === 'Anna,Ben' && r.body.me.rank === 2, 'eigene Rangliste für die Tages-Strecke');
+    ok((await api.top('all')).body.items.length === 0 && (await api.top('day')).body.items.length === 0, 'zählt nicht für die normalen Infinity-Listen');
+    ok((await api.start({ player: KEY_A })).body.bestTag === play.distance, 'Start nennt den Bestwert der Tages-Strecke');
+    r = await api.submit({ run: id('2026-12-21'), replay: none, name: 'Ben', playerKey: KEY_B });
+    ok(r.status === 409, 'Strecke von gestern zählt nicht mehr');
+    r = await api.submit({ run: id('2026-12-23'), replay: none, name: 'Ben', playerKey: KEY_B });
+    ok(r.status === 409, 'Strecke von morgen zählt noch nicht');
+    const before = Date.parse('2026-12-22T23:50:00Z'), late = id('2026-12-22', before);
+    t = Date.parse('2026-12-23T00:10:00Z');
+    r = await api.submit({ run: late, replay: none, name: 'Cara', playerKey: 'spieler-schluessel-cccccccc' });
+    ok(r.status === 200 && r.body.day === '2026-12-22' && r.body.rankTag === 3, 'über Mitternacht gespielt: zählt für den alten Tag');
+    ok((await api.top('tag')).body.items.length === 0, 'am neuen Tag beginnt die Liste leer');
+  }
   // Server-Neustart: der Lauf bleibt gültig, Bestwert lässt sich nachreichen
   for (const [label, store2] of [['Arbeitsspeicher', () => new MemoryStore()], ['Postgres', () => { const d = newDb(); return new PgStore(new (d.adapters.createPg().Pool)()); }]]) {
     console.log('--- Neustart (' + label + ')');

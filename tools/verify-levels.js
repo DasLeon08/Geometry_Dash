@@ -40,6 +40,11 @@ function key(s, level, q) {
   ].join('|');
 }
 
+/** Benutzte Ringe, die weit hinter der Figur liegen, vergessen (macht lange Strecken viel schneller). */
+function forget(used, level, x) {
+  if (used.size) used.forEach((id) => { if (level.objects[id].hb[2] < x - 1) used.delete(id); });
+}
+
 function verify(def) {
   const quick = search(def, QUICK_STATES);
   if (quick.ok && quick.coins === quick.coinCount) return quick;
@@ -49,7 +54,7 @@ function verify(def) {
 /** Lösung als abspielbarer Lauf { h0, t } (für Engine.runReplay oder NeonHop.demo). */
 function solve(def) {
   for (const max of [QUICK_STATES, MAX_STATES]) {
-    const r = search(def, max);
+    const r = search(def, max, true);
     if (r.ok && (r.coins === r.coinCount || max === MAX_STATES)) {
       const keys = [];
       for (let p = r.path; p; p = p.prev) keys.push(p.held);
@@ -61,7 +66,7 @@ function solve(def) {
   }
   return null;
 }
-function search(def, maxStates) {
+function search(def, maxStates, track) {
   const level = E.parseLevel(def);
   let frontier = [E.createState()];
   let furthest = 0;
@@ -72,10 +77,12 @@ function search(def, maxStates) {
     for (const st of frontier) {
       for (const held of [false, true]) {
         const s = E.cloneState(st);
-        s.path = { prev: st.path || null, held };
+        if (track) s.path = { prev: st.path || null, held };
         for (let i = 0; i < SUBSTEPS && !s.dead && !s.won; i++) E.step(s, level, held, E.C.DT);
         if (s.dead) continue;
         furthest = Math.max(furthest, s.x);
+        forget(s.used, level, s.x);
+        if (s.twin) forget(s.twin.used, level, s.x);
         if (s.won) {
           if (!best || s.coins.size > best.coins.size) best = s;
           continue;

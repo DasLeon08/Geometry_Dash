@@ -5,7 +5,7 @@
  *  2. viele zufällige Seeds sind auf einer langen Strecke schaffbar,
  *  3. derselbe Seed ergibt dieselbe Strecke, und runReplay ist deterministisch.
  *
- *   node tools/verify-infinite.js            # 12 Seeds × 2000 Kacheln
+ *   node tools/verify-infinite.js            # alle Muster und 8 Seeds
  *   SEEDS=200 LEN=3000 node tools/verify-infinite.js
  */
 'use strict';
@@ -13,7 +13,7 @@ const path = require('path');
 const I = require(path.join(__dirname, '..', 'js', 'infinite.js'));
 const { verify, snippet } = require('./verify-levels.js');
 
-const SEEDS = Number(process.env.SEEDS || 12);
+const SEEDS = Number(process.env.SEEDS || 8);
 const LEN = Number(process.env.LEN || 2000);
 const flat = (out) => (typeof out[0] === 'string' ? [out] : out.reduce((a, x) => a.concat(x && x.length ? flat(x) : []), []));
 
@@ -32,33 +32,44 @@ function pattern(name) {
   return { ok: !lines.length, text: lines.length ? lines.join('\n') : 'OK     Muster ' + name + ' (' + seen.size + ' Varianten)' };
 }
 /** 2. Ein Seed auf langer Strecke. */
-function course(seed) {
-  const gen = I.create(seed);
+function course(seed, version) {
+  const gen = I.create(seed, version);
   const map = [];
-  while (gen.length < LEN) gen.next().rows.forEach((rows) => map.push(rows));
+  while (gen.length < (version > 1 ? LEN + 800 : LEN)) gen.next().rows.forEach((rows) => map.push(rows));
   const t0 = Date.now();
   const r = verify({ id: 'seed' + seed, map });
-  if (!r.ok) return { ok: false, text: 'FEHLER Seed ' + seed + ': weiteste Position ' + r.furthest.toFixed(2) + ' von ' + r.length + '\n' + snippet({ id: 's', map }, r.furthest) };
-  return { ok: true, text: 'OK     Seed ' + seed + ' (' + r.length + ' Kacheln, ' + (Date.now() - t0) + ' ms)' };
+  if (!r.ok) return { ok: false, text: 'FEHLER Seed ' + seed + ' (v' + version + '): weiteste Position ' + r.furthest.toFixed(2) + ' von ' + r.length + '\n' + snippet({ id: 's', map }, r.furthest) };
+  return { ok: true, text: 'OK     Seed ' + seed + ' v' + version + ' (' + r.length + ' Kacheln, ' + (Date.now() - t0) + ' ms)' };
 }
-function job(j) { return j.pattern ? pattern(j.pattern) : course(j.seed); }
+function job(j) { return j.pattern ? pattern(j.pattern) : course(j.seed, j.v); }
 module.exports = { job };
 if (require.main !== module) return;
 
 (async () => {
   const jobs = Object.keys(I.PATTERNS).map((p) => ({ pattern: p }));
-  for (let i = 0; i < SEEDS; i++) jobs.push({ seed: (i * 2654435761) >>> 0 || 1 });
+  // Version 1 ist eingefroren (siehe unten), darum reichen dort wenige Seeds
+  for (let i = 0; i < SEEDS; i++) jobs.push({ seed: (i * 2654435761) >>> 0 || 1, v: i % 4 === 3 ? 1 : 2 });
   const results = await require('./pool.js').map(__filename, 'job', jobs);
   results.forEach((r) => console.log(r.text));
   let failed = results.filter((r) => !r.ok).length;
 
   // 3. Gleicher Seed = gleiche Strecke; Nachspielen ist deterministisch
-  const a = I.create(123), b = I.create(123);
+  const a = I.create(123, 2), b = I.create(123, 2);
   let same = true;
   for (let i = 0; i < 60; i++) if (JSON.stringify(a.next()) !== JSON.stringify(b.next())) same = false;
   const rep = { h0: false, t: [100, 140, 400, 430, 900, 940] };
-  const r1 = I.runReplay(5, rep), r2 = I.runReplay(5, rep);
+  const r1 = I.runReplay(5, rep, 0, 2), r2 = I.runReplay(5, rep, 0, 2);
   if (!same || r1.distance !== r2.distance) { failed++; console.log('FEHLER Determinismus'); } else console.log('OK     gleicher Seed = gleiche Strecke, Nachspielen gleich (' + r1.distance + ')');
+
+  // 4. Alte Versionen dürfen sich nie ändern: der Server spielt alte Läufe damit nach
+  const FROZEN = { 1: 'd6df3a9c9380eab714160529', 2: '743928efdd8ce2da13421e4c' };
+  Object.keys(FROZEN).forEach((v) => {
+    const h = require('crypto').createHash('sha256');
+    for (let k = 1; k <= 40; k++) { const g = I.create(k * 104729, Number(v)); while (g.length < 3000) g.next().rows.forEach((rows) => h.update(rows.join('/') + '|')); }
+    const got = h.digest('hex').slice(0, 24), same2 = got === FROZEN[v];
+    if (!same2) failed++;
+    console.log((same2 ? 'OK     ' : 'FEHLER ') + 'Generator Version ' + v + (same2 ? ' ist unverändert' : ' hat sich geändert (' + got + '). Für neue Muster eine neue Version anlegen!'));
+  });
 
   console.log(failed ? failed + ' Fehler' : 'Infinity-Generator in Ordnung');
   process.exit(failed ? 1 : 0);
