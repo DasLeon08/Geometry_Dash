@@ -33,7 +33,9 @@
     return Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
   }
   /** Autor-Schlüssel (zum Löschen eigener Level) und Wähler-Schlüssel (Likes/Meldungen). */
+  let ownKeys = null;     // im Speicher behalten: bei gesperrtem localStorage gäbe es sonst jedes Mal neue
   function keys() {
+    if (ownKeys) return ownKeys;
     let k = null;
     try { k = JSON.parse(localStorage.getItem(KEYS)); } catch (e) { k = null; }
     const valid = (x) => typeof x === 'string' && /^[a-f0-9]{48}$/.test(x);
@@ -46,6 +48,7 @@
       k.player = randomKey();
       try { localStorage.setItem(KEYS, JSON.stringify(k)); } catch (e) { /* egal */ }
     }
+    ownKeys = k;
     return k;
   }
   function likedSet() {
@@ -98,7 +101,7 @@
   // ---------------------------------------------------------------------
   // Entdecken
   // ---------------------------------------------------------------------
-  const view = { sort: 'neu', q: '', page: 1, pages: 1, loading: false };
+  const view = { sort: 'neu', q: '', page: 1, pages: 1, asked: 0 };
   let searchTimer = null;
 
   function status(text, error) {
@@ -131,24 +134,26 @@
   }
 
   async function load() {
-    if (view.loading) return;
-    view.loading = true;
+    const mine = ++view.asked;      // nur die neuste Anfrage zählt (schnelles Suchen, Sortieren, Blättern)
     status('');
     empty('Lade Level …');
-    const slow = setTimeout(() => empty('Der Server startet gerade, einen Moment …'), 3500);
+    const slow = setTimeout(() => { if (mine === view.asked) empty('Der Server startet gerade, einen Moment …'); }, 3500);
     try {
       const data = await api('/api/levels?sort=' + view.sort + '&q=' + encodeURIComponent(view.q) + '&seite=' + view.page);
+      if (mine !== view.asked) return;
       view.pages = Math.max(1, Number(data.pages) || 1);
       render(Array.isArray(data.items) ? data.items : []);
     } catch (e) {
-      empty(e.message);
+      if (mine === view.asked) empty(e.message);
     } finally {
       clearTimeout(slow);
-      view.loading = false;
-      $('cmPage').textContent = 'Seite ' + view.page + ' von ' + view.pages;
-      $('cmPrev').disabled = view.page <= 1;
-      $('cmNext').disabled = view.page >= view.pages;
+      if (mine === view.asked) pager();
     }
+  }
+  function pager() {
+    $('cmPage').textContent = 'Seite ' + view.page + ' von ' + view.pages;
+    $('cmPrev').disabled = view.page <= 1;
+    $('cmNext').disabled = view.page >= view.pages;
   }
 
   function render(items) {
@@ -263,13 +268,18 @@
     NH.toast('Wird veröffentlicht …');
     try {
       const rows = ED.canonicalRows(draft.rows);
+      // Stand von jetzt merken: wer während des Sendens weiterbaut, hat danach eine neuere Version
+      const hash = ED.contentHash(draft), before = draft.published && !draft.published.lost ? draft.published.id : null;
       const r = await api('/api/levels', 'POST', {
         name: draft.name, author: NH.save.name || 'Spieler', theme: draft.theme, music: draft.music,
         difficulty: draft.difficulty, rows, replay: draft.verified.replay, authorKey: keys().author,
         extras: E.cleanExtras(draft.extras || [], rows[0].length),
       });
-      draft.published = { id: String(r.id).slice(0, 40), hash: ED.contentHash(draft) };
+      const id = String(r.id).slice(0, 40);
+      draft.published = { id, hash };
       ED.saveNow();
+      // die alte Version ersetzen, sonst stehen beide online und die alte lässt sich nicht mehr entfernen
+      if (before && before !== id) api('/api/levels/' + encodeURIComponent(before) + '/delete', 'POST', { authorKey: keys().author }).catch(() => {});
       NH.stats.published++; NH.writeStats(); NH.checkAch();
       NH.toast(r.duplicate ? 'Dieses Level ist schon online.' : 'Veröffentlicht! Jetzt können alle „' + draft.name + '“ spielen.');
       A.sfx('win');
@@ -328,9 +338,10 @@
     if (changed) ED.saveNow();
     return changed;
   }
-  let boardRange = 'day';
+  let boardRange = 'day', boardAsked = 0;
   async function showBoard(range) {
     if (range) boardRange = range;
+    const mine = ++boardAsked;      // Antworten auf ältere Anfragen (anderer Reiter) nicht mehr zeigen
     $('bdDay').classList.toggle('on', boardRange === 'day');
     $('bdAll').classList.toggle('on', boardRange === 'all');
     $('bdTag').classList.toggle('on', boardRange === 'tag');
@@ -341,6 +352,7 @@
     NH.show('board', true);
     try {
       const r = await api('/api/infinity/top?range=' + boardRange + '&v=' + window.NeonInfinite.VERSION + '&player=' + keys().player);
+      if (mine !== boardAsked) return;
       if (boardRange === 'tag' && r.range !== 'tag') { $('bdStatus').textContent = 'Die Tages-Rangliste kommt gleich, der Server wird gerade aktualisiert.'; return; }
       $('bdStatus').textContent = r.items.length ? '' : 'Noch niemand eingetragen – sei die oder der Erste!';
       r.items.forEach((e) => {
@@ -355,7 +367,7 @@
       if (r.me) $('bdMe').textContent = 'Dein Rang: ' + r.me.rank + ' (' + r.me.distance + ' m)';
       else $('bdMe').textContent = boardRange !== 'all' ? 'Heute noch kein Lauf von dir.' : 'Noch kein Lauf von dir.';
     } catch (e) {
-      $('bdStatus').textContent = e.message;
+      if (mine === boardAsked) $('bdStatus').textContent = e.message;
     }
   }
   $('bdDay').onclick = () => { A.sfx('click'); showBoard('day'); };

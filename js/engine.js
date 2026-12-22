@@ -185,11 +185,14 @@
     objects.sort((a, b) => a.x - b.x || a.y - b.y);
     objects.forEach((o, i) => { o.id = i; });
     // Teleport: jeder Eingang führt zum nächsten Ausgang rechts davon (gleiche Spalte zählt)
-    objects.forEach((o) => {
-      if (o.type !== 'teleIn') return;
-      const out = objects.find((q) => q.type === 'teleOut' && q.x >= o.x);
-      if (out) { o.dest = out.y; o.destX = out.x; }
-    });
+    // (von rechts nach links in einem Durchgang; pro Spalte zählt der unterste Ausgang)
+    for (let i = objects.length - 1, out = null; i >= 0;) {
+      let from = i;
+      while (from > 0 && objects[from - 1].x === objects[i].x) from--;
+      for (let k = i; k >= from; k--) if (objects[k].type === 'teleOut') out = objects[k];
+      if (out) for (let k = i; k >= from; k--) if (objects[k].type === 'teleIn') { objects[k].dest = out.y; objects[k].destX = out.x; }
+      i = from - 1;
+    }
 
     // Nachbarn von Blöcken merken (für schönere Umrisse beim Zeichnen)
     markNeighbours(objects);

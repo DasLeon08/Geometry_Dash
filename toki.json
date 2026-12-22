@@ -6,13 +6,14 @@
   "controls": "Space / Up / W, click or tap: jump or use the ability (hold: rocket flies up, wave goes up, robot jumps higher; tap: ball and spider flip, UFO hops, swing turns). Esc: pause. R: restart. Practice: Z place checkpoint, X remove it. Menu: scroll with swipe, mouse wheel or arrow keys.",
   "category": "other",
   "engine": "HTML/JavaScript (Canvas, Web Audio)",
-  "version": "5.1",
-  "update_title": "Schwerkraft nach dem Portal repariert",
+  "version": "5.2",
+  "update_title": "Grosse Fehlersuche: über 30 Fehler behoben",
   "notes": [
-    "Nach Schaukel und Kugel landet der Würfel wieder am Boden, nicht an der Decke",
-    "Keine Sackgassen mehr direkt hinter dem Würfel-Portal",
-    "Gilt in allen Leveln, in Infinity und auf der Tages-Strecke",
-    "Fortschrittsbalken sind jetzt bei jedem Level gut zu sehen"
+    "Im Ziel weitertippen startet das Level nicht mehr aus Versehen neu",
+    "Boss-Kämpfe lassen sich nicht mehr durch Kleben an der Decke umgehen",
+    "Rennen: Siege zählen richtig, Fenster verdecken das Spiel nicht mehr",
+    "Rangliste: Läufe zählen auch bei falscher Uhr und im gleichen WLAN",
+    "Editor: Effekt-Regler speichern jede Änderung, neue Version ersetzt die alte"
   ],
   "cover_image": "assets/promo/Neon-Hop-Titelbild.png",
   "screenshots": [

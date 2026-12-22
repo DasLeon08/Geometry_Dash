@@ -18,7 +18,8 @@
   (muss für alle Level „OK“ und alle Münzen erreichbar melden).
 - Schwerkraft am Portal: aus Kugel/Schaukel/Spinne (`OWN_GRAVITY`) in Würfel/Roboter wird `gs` immer 1
   und man fällt mit `C.PORTAL_DROP` (nicht bei zwei Figuren). Nach Änderungen an Physik, Leveln oder
-  Mustern auch `node tools/verify-portals.js` (niemand verdreht, keine Sackgasse).
+  Mustern auch `node tools/verify-portals.js` (niemand verdreht, keine Sackgasse) und
+  `node tools/verify-flights.js` (kein Flug, durch den man ohne Steuern kommt; `rim()` in world5/67).
 - Mehrspieler: eigener WebSocket-Server in `server/` (Node.js + `ws`, Räume, Weiterleitung,
   Tests mit `npm test`), Verbindung im Spiel in `js/multiplayer.js`, Lobby und Rennen in
   `js/game.js` (Abschnitt „Mehrspieler“). Server-Adresse in `js/config.js`. Hosting über
@@ -52,6 +53,10 @@
   aufgehen (sonst Sackgasse): `switchWalls`/`switchBridge` benutzen. Neue Level: `THEMES` in
   `server/levels.js`, `FX.color.theme` in `js/engine.js` und `WORLDS` in `js/game.js` mitziehen. Doppel-Portal = `s.twin` (zweiter Körper im selben `step`), Sprint-Ring =
   `s.dash`. Nach Änderungen an der Physik: `node tools/compare-engine.js <alte engine.js>`.
+- Behobene Fehler bleiben als Test: `tools/browser/tests/fehler.js` (allein) und `fehlermp.js` (Mehrspieler); neue
+  dort ergänzen. Zeitangaben für Läufe und Tageswechsel im Spiel immer über `nowMs()`/`utcDay()` (Serveruhr).
+  Fenster vor einem Rennen/Menü über `leaveScreens()` schliessen. Server: Begrenzungen pro Spieler-Schlüssel
+  eng, pro Adresse weit (`limiter` in `server/levels.js`).
 - Browser-Tests: `node tools/browser/run.js [gruppe …]` (Spiel, echter Server, Toki-Nachbau), vor jedem
   Push laufen lassen. Jeder Push geht sofort live; Render startet nur bei Server-Dateien neu
   (`buildFilter` in `render.yaml`; neue vom Server benutzte `js/`-Dateien dort eintragen).

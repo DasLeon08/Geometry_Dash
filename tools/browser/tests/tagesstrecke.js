@@ -55,9 +55,9 @@ module.exports = async (t) => {
   // „Zwei“ ist unverwundbar und läuft weiter
   await b.evaluate(() => { const st = Engine.step; window.god = true; Engine.step = (s, l, h, dt) => { st(s, l, h, dt); if (s.dead && window.god) { s.dead = false; if (s.twin) s.twin.dead = false; s.events = s.events.filter((e) => e !== 'die'); } return s; }; });
   await until(() => a.evaluate(() => NeonHop.game.state.dead && NeonHop.game.infinite.shown), 20000, 'Eins ist raus');
-  await wait(1500);
+  await until(() => a.evaluate(() => NeonHop.gfx.camX > NeonHop.game.state.x - 6), 8000, 'Kamera folgt dem weitesten Spieler');
   await t.shot(a, 'zuschauen');
-  t.ok(await a.evaluate(() => NeonHop.gfx.camX > NeonHop.game.state.x - 6), 'wer raus ist, schaut dem weitesten Spieler zu');
+  t.ok(true, 'wer raus ist, schaut dem weitesten Spieler zu');
   t.ok(await b.evaluate(() => NeonHop.mp.racing), 'das Rennen läuft weiter, solange jemand übrig ist');
   await b.evaluate(() => { window.god = false; });
   await until(() => c.evaluate(() => NeonHop.game.scene === 'menu' && NeonHop.mp.results.length === 3), 20000, 'Ergebnis in der Lobby');

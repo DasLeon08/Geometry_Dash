@@ -96,7 +96,7 @@
 
   function unlock() {
     if (!ensure()) return;
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state !== 'running') ctx.resume();     // auch 'interrupted' (iPhone nach einem Anruf)
   }
 
   // ---- Bausteine für Klänge --------------------------------------------
@@ -463,7 +463,7 @@
 
   /** Alles anhalten (Pause) und später genau an derselben Stelle weiterspielen. */
   function pauseAll() { if (ctx && ctx.state === 'running') ctx.suspend(); }
-  function resumeAll() { if (ctx && ctx.state === 'suspended') ctx.resume(); }
+  function resumeAll() { if (ctx && ctx.state !== 'running') ctx.resume(); }
 
   /** 0..1 – wie weit wir im aktuellen Schlag sind (für pulsierende Grafik). */
   function beat() {

@@ -27,7 +27,8 @@
  * ohne Datenbank), schickt das Spiel den besten Lauf nochmal. Er wird genauso nachgespielt und
  * zählt für den Tag, an dem er begonnen wurde. Das geht nur mit Läufen, die auf den Spieler
  * ausgestellt sind.
- * Begrenzung (in levels.js): 30 Starts und 10 Abgaben pro Minute, 300 Abgaben pro Tag und Adresse.
+ * Begrenzung (in levels.js): pro Spieler 20 Abgaben pro Minute und 800 pro Tag, pro Adresse mehr.
+ * now in der Antwort auf start: Uhrzeit des Servers, damit eine falsch gestellte Uhr nicht stört.
  */
 'use strict';
 
@@ -35,6 +36,7 @@ const crypto = require('crypto');
 const { cleanText, isBlocked } = require('./filter');
 
 const RUN_TTL = 2 * 60 * 60 * 1000;
+const AHEAD = 15 * 60 * 1000;   // so weit darf die Uhr eines Geräts vorgehen
 const LATE_TTL = 120 * 24 * 60 * 60 * 1000;   // so lange lässt sich ein Bestwert nachreichen
 const MAX_TOGGLES = 20000;
 const MAX_STEPS = 240 * 60 * 30;   // höchstens 30 Minuten Lauf
@@ -99,7 +101,7 @@ function createInfinityApi({ store, infinite, log, now, secret }) {
     const seed = crypto.randomBytes(4).readUInt32BE(0);
     const day = dayOf(clock());
     const [all, today, tag] = player ? await Promise.all([store.infRank('all', '', player), store.infRank('day', day, player), store.infRank('day', tagKey(day, v), player)]) : [null, null, null];
-    return { status: 200, body: { run: issue(v, seed, player), seed, v, best: all ? all.distance : 0, bestDay: today ? today.distance : 0, bestTag: tag ? tag.distance : 0 } };
+    return { status: 200, body: { run: issue(v, seed, player), seed, v, now: clock(), best: all ? all.distance : 0, bestDay: today ? today.distance : 0, bestTag: tag ? tag.distance : 0 } };
   }
 
   /** Lauf nachspielen, in Häppchen: so ruckeln Mehrspieler-Rennen auf dem kleinen Server nicht. */
@@ -127,7 +129,7 @@ function createInfinityApi({ store, infinite, log, now, secret }) {
     const late = b.late === true;
     const age = run ? t - run.at : Infinity;
     const wrongPlayer = run && run.player && run.player !== player.slice(0, 16);
-    if (!run || wrongPlayer || age < -60000 || (late ? !run.player || age > LATE_TTL : age > RUN_TTL || used.has(run.player ? useKey : b.run))) {
+    if (!run || wrongPlayer || age < -AHEAD || (late ? !run.player || age > LATE_TTL : age > RUN_TTL || used.has(run.player ? useKey : b.run))) {
       return { status: 409, error: 'run', message: MESSAGES.run };
     }
     // aus der Rangliste entfernte Spieler können ihren alten Lauf nicht wieder nachreichen

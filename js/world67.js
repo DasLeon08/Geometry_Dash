@@ -20,6 +20,13 @@
   const lookG = (bg2, area, area2) => ({ bg: 9, bg2, ground: 5, area, area2, particles: 5 });
   const lookS = (bg2, area, area2) => ({ bg: 10, bg2, ground: 6, area, area2, particles: 6 });
   const Q = (list) => list.map((p) => ['Q', p[0], p[1]]);
+  /** Stacheln an Decke (top) und Boden (low) als [x, Anzahl]: im Flug kann man nicht einfach oben oder unten kleben. */
+  const rim = (top, low) => {
+    const out = [];
+    top.forEach(([x, n]) => { for (let i = 0; i < n; i++) out.push(['v', x + i, 9]); });
+    low.forEach(([x, n]) => { for (let i = 0; i < n; i++) out.push(['^', x + i, 0]); });
+    return out;
+  };
 
   const GLUT = [
     {
@@ -143,7 +150,7 @@
         geysers(6, { high: [[26, 3]], put: [['Q', 23, 8], ['Q', 41, 8], ['Q', 50, 8], ['c', 38, 5]] }),
         fx('boss', { kind: 2, hp: 3 }, 0, 1),
         flyer('S', { w: 112, wind: [['A', 24, 0, 7, 10], ['V', 48, 0, 7, 10], ['A', 72, 0, 7, 10]],
-          spikes: Q([[20, 1], [20, 5], [36, 8], [36, 4], [44, 2], [44, 6], [60, 0], [60, 4], [68, 3], [68, 8], [84, 6], [84, 1], [92, 3], [92, 8]]), put: [['c', 64, 6]] }),
+          spikes: Q([[20, 1], [20, 5], [36, 8], [36, 4], [44, 2], [44, 6], [60, 0], [60, 4], [68, 3], [68, 8], [84, 6], [84, 1], [92, 3], [92, 8]]).concat(rim([[20, 2], [40, 2], [60, 2], [82, 2]], [[34, 2], [50, 2], [68, 2], [90, 2]])), put: [['c', 64, 6]] }),
         fx('boss', { kind: 2, hp: 2 }, 0, 1),
         roller('B', { w: 104, low: [[16, 6], [58, 6]], high: [[34, 6]], spikes: Q([[28, 4], [28, 5], [46, 0], [47, 0], [46, 4], [70, 9], [71, 9], [78, 0]]) }),
         fx('boss', { kind: 2, hp: 1 }, 0, 1),
@@ -176,14 +183,14 @@
       music: chip(138, 43, DOR, [0, 3, 4, 0], [0, 2, 3, 4, 2, 0, 4, 3]),
       map: segs(START, run('^^..........^^^..........^.......'), switchBridge(3, { put: [['c', 24, 5]] }),
         gate('K'), run('.....^.^......^^........^.^.......'),
-        flyer('S', { w: 88, floor: [[14, 2, 4], [30, 2, 4]], ceil: [[22, 2, 4], [38, 2, 4]], switches: [['a', 48, 0, 2, 4], ['e', 48, 6, 2, 4]], put: [['c', 34, 5]] }),
+        flyer('S', { w: 88, floor: [[14, 2, 4], [30, 2, 4]], ceil: [[22, 2, 4], [38, 2, 4]], switches: [['a', 48, 0, 2, 4], ['e', 48, 6, 2, 4]], spikes: rim([[28, 2], [56, 2]], [[22, 2], [40, 2], [58, 2]]), put: [['c', 34, 5]] }),
         gate('N'), switchWalls('aea'), run('.....^^........^^.......'), orbChain(3, { coin: true }), END),
     },
     {
       id: 'firewall', name: 'Firewall', difficulty: 2,
       colors: col('#1a0410', '#a01a4a', '#7df0ff', '#28081a'), look: lookS(5, 1, 4),
       music: chip(140, 41, MIN, [0, 3, 1, 4], [0, 3, 1, 4, 3, 0, 4, 2]),
-      map: segs(START, run('^^...........^^............^......'), switchWalls('aeae', { put: [['c', 38, 1]] }),
+      map: segs(START, run('^^...........^^............^......'), switchWalls('aaee', { put: [['c', 38, 1]] }),
         roller('B', { w: 90, low: [[14, 8], [40, 10], [64, 8]], high: [[26, 10], [54, 8]], put: [['c', 34, 5]] }),
         dashOver(9, { put: [['c', 15, 3]] }), switchBridge(2), run('.....^^........^.......'), stairs([1, 2, 3, 2], { spikes: 3 }), END),
     },
@@ -200,7 +207,7 @@
       colors: col('#0a0020', '#6a1aa0', '#8affc0', '#140030'), look: lookS(6, 4, 3),
       music: chip(136, 46, HM, [0, 3, 4, 5], [0, 2, 4, 6, 5, 4, 2, 1]),
       map: segs(START, run('^^...........^^............^......'), dual({ w: 92, both: [[20, 1], [32, 2], [46, 2]], put: [['c', 39, 9]] }),
-        switchWalls('aea'), run('.....^^.........^.......'),
+        switchWalls('aee'), run('.....^^.........^.......'),
         dual({ w: 92, mode: 'S', walls: [[20, 3, 1], [34, 3, 2], [50, 3, 1]], blocks: [[27, 4, 3, 2], [42, 4, 3, 2]], put: [['c', 38, 5]] }),
         switchBridge(3, { put: [['c', 24, 5]] }), pillars([2, 3, 2]), END),
     },
@@ -237,7 +244,7 @@
       map: segs(START, fx('dark', { power: 0.5, dur: 2 }, 0, 6), run('^^^.........^^^..........^.^.......'), lift(6, { len: 12, spikes: [5, 6], after: 3, put: [['c', 17, 9]] }),
         switchBridge(5, { put: [['c', 46, 5]] }), fx('dark', { power: 0, dur: 1 }, 0, 6),
         robot({ w: 90, speed: '3', walls: [[14, 3, 2], [22, 3, 3], [31, 3, 1], [39, 3, 3], [48, 3, 2], [57, 3, 3]], low: [[17, 5], [25, 6], [34, 5], [42, 6], [51, 6], [60, 8]], put: [['c', 46, 6]] }),
-        switchWalls('eaea', { step: 13 }), geysers(4, { high: [[26, 3]] }), pillars([2, 3, 4, 3]), END),
+        switchWalls('eaae', { step: 13 }), geysers(4, { high: [[26, 3]] }), pillars([2, 3, 4, 3]), END),
     },
     {
       id: 'systemgrenze', name: 'Systemgrenze', difficulty: 4,
@@ -274,7 +281,7 @@
         // Frostkönig
         fx('bg', { style: 7, ground: 4 }, 0, 2), fx('particles', { kind: 2 }, 0, 0), fx('color', { theme: 61, fade: 1 }, 0, 9), fx('boss', { kind: 1, hp: 2 }, 1, 1), fx('shake', { power: 2, dur: 0.8 }, 1, 3), run('.'.repeat(24)),
         volley(66, [[4, 0], [14, 2], [15, 3], [24, 0], [25, 0], [35, 2], [44, 0], [54, 0], [55, 0]], { put: [['c', 14, 0]] }), fx('boss', { kind: 1, hp: 1 }, 0, 1),
-        flyer('S', { w: 78, spikes: Q([[20, 1], [20, 5], [28, 7], [28, 3], [36, 0], [36, 4], [44, 2], [44, 8], [52, 5]]) }), dashOver(10), fx('boss', { kind: 1, hp: 0 }, -10, 1),
+        flyer('S', { w: 78, spikes: Q([[20, 1], [20, 5], [28, 7], [28, 3], [36, 0], [36, 4], [44, 2], [44, 8], [52, 5]]).concat(rim([[20, 2], [36, 2], [56, 2]], [[28, 2], [48, 2]])) }), dashOver(10), fx('boss', { kind: 1, hp: 0 }, -10, 1),
         run('.....^^^...............'),
         // Glutkern
         fx('bg', { style: 9, ground: 5 }, 0, 2), fx('particles', { kind: 5 }, 0, 0), fx('color', { theme: 73, fade: 1 }, 0, 9), fx('boss', { kind: 2, hp: 2 }, 1, 1), fx('shake', { power: 3, dur: 0.8 }, 1, 3), run('.'.repeat(24)),

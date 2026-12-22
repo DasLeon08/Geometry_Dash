@@ -20,8 +20,11 @@ function playwright() {
 }
 const listen = (server) => new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server.address().port)));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// Viele Fenster ohne Grafikkarte: das Spiel läuft zeitweise viel langsamer. Darum dreifache Wartezeit;
+// klappt der Schritt, geht es sofort weiter, nur ein echter Hänger wird später gemeldet.
+const PATIENCE = 3;
 async function until(fn, ms, what) {
-  const end = Date.now() + (ms || 5000);
+  const end = Date.now() + (ms || 5000) * PATIENCE;
   let last;
   while (Date.now() < end) { last = await fn(); if (last) return last; await wait(50); }
   throw new Error('Zeit abgelaufen: ' + (what || fn.toString().slice(0, 120)));
@@ -94,8 +97,10 @@ async function createEnv(browser, opts) {
     async device(o) {
       o = o || {};
       const ctx = await browser.newContext(Object.assign({ viewport: { width: 1280, height: 720 } }, o, { quality: undefined }));
-      // ohne Grafikkarte wäre das Spiel zu langsam und würde die Qualität senken: für Bilder festhalten
-      await ctx.addInitScript('window.NEONHOP_CONFIG = { server: "ws://127.0.0.1:' + gamePort + '"' + (o.quality === 'auto' ? '' : ', quality: ' + (o.quality || 0)) + ' };');
+      // Ohne Grafikkarte ist die volle Qualität sehr langsam (mehrere Fenster: 2 Bilder pro Sekunde). Abläufe laufen
+      // darum in der sparsamen Stufe 2; volle Qualität für Bilder (SHOTS) oder mit quality: 0. 'auto' = wie beim Spieler.
+      const quality = o.quality !== undefined ? o.quality : process.env.SHOTS ? 0 : 2;
+      await ctx.addInitScript('window.NEONHOP_CONFIG = { server: "ws://127.0.0.1:' + gamePort + '"' + (quality === 'auto' ? '' : ', quality: ' + quality) + ' };');
       env.contexts.push(ctx);
       return ctx;
     },

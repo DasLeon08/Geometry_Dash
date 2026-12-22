@@ -16,7 +16,9 @@ const CONTACT_RULES = [
   /\bwww\./i,
   new RegExp('\\b[a-z0-9-]+\\.(?:' + TLDS + ')\\b', 'i'),        // nackte Domain
   /\d(?:[\d\s./-]{5,})\d/,                                     // lange Zahlenfolge
-  /\b(?=[a-z0-9]*\d)(?=[a-z0-9]*[a-z])[a-z0-9]{9,}\b/i,         // Code-artig
+  // Code-artig: Buchstaben und Ziffern mehrmals gemischt ("a7k2m9x4"), nicht "Neonwelle3" oder "Winter2026"
+  /\b(?=[a-z0-9]{8,}\b)(?:[a-z]+\d+){3,}[a-z]*\b/i,
+  /\b(?=[a-z0-9]{8,}\b)(?:\d+[a-z]+){3,}\d*\b/i,
 ];
 
 // Teilwörter, die auch innerhalb anderer Wörter nicht vorkommen sollen
@@ -47,11 +49,25 @@ function cleanText(input, max) {
 function isBlocked(text) {
   const raw = String(text || '');
   if (CONTACT_RULES.some((re) => re.test(raw))) return true;
-  const norm = normalize(raw);
-  const compact = norm.replace(/[^a-z]/g, '');          // "f.u.c.k" -> "fuck"
-  if (BAD_PARTS.some((w) => compact.includes(w))) return true;
-  const words = norm.split(/[^a-z]+/).filter(Boolean);
-  return words.some((w) => BAD_WORDS.includes(w));
+  // reine Zahlen sind keine Wörter ("Level 455" ist nicht "Level ass")
+  const parts = raw.split(/([\s\-,&+/]+)/).map((w) => (/^\d{2,}$/.test(w) ? '' : normalize(w)));
+  // Innerhalb eines Wortes stören Zeichen nicht: "f.u.c.k" -> "fuck"
+  const tokens = parts.filter((w, i) => i % 2 === 0).map((w) => w.replace(/[^a-z]/g, '')).filter(Boolean);
+  // Über Leerzeichen hinweg nur zusammensetzen, was absichtlich zerlegt aussieht: "f u c k", "fi ck".
+  // Sonst träfe es harmlose Namen wie "Anna Zimmer" oder "Open Island".
+  const joined = [];
+  let run = '', before = 0;
+  tokens.forEach((w) => {
+    const split = before && (w.length === 1 || before === 1 || (w.length <= 2 && before <= 2));
+    if (!split) { if (run) joined.push(run); run = ''; }
+    run += w;
+    before = w.length;
+  });
+  if (run) joined.push(run);
+  const all = tokens.concat(joined);
+  if (all.some((t) => BAD_PARTS.some((w) => t.includes(w)))) return true;
+  const words = parts.filter((w, i) => i % 2 === 0).join(' ').split(/[^a-z]+/).filter(Boolean);
+  return words.concat(joined).some((w) => BAD_WORDS.includes(w));
 }
 
 module.exports = { cleanText, isBlocked, normalize };

@@ -524,7 +524,7 @@
             b.title = LEVELS[i].name;
           } else b.style.background = FLASH_SWATCHES[i];
           if (e.p[k] === i) b.className = 'on';
-          b.onclick = () => { e.p[k] = i; fxChanged(); openFx(e); };
+          b.onclick = () => { fxEditing.p[k] = i; fxChanged(); openFx(fxEditing); };
           sw.appendChild(b);
         }
         row.append(label, sw);
@@ -534,7 +534,8 @@
         r.type = 'range'; r.min = String(lo); r.max = String(hi); r.step = int ? '1' : '0.05'; r.value = String(e.p[k]);
         const val = document.createElement('b');
         val.textContent = String(e.p[k]);
-        r.oninput = () => { e.p[k] = int ? Math.round(Number(r.value)) : Math.round(Number(r.value) * 100) / 100; val.textContent = String(e.p[k]); fxChanged(); };
+        // fxChanged ersetzt das Objekt: immer das aktuelle ändern, nicht das vom Öffnen
+        r.oninput = () => { fxEditing.p[k] = int ? Math.round(Number(r.value)) : Math.round(Number(r.value) * 100) / 100; val.textContent = String(fxEditing.p[k]); fxChanged(); };
         row.append(label, r, val);
       }
       body.appendChild(row);
@@ -1039,7 +1040,7 @@
   }
 
   const api = {
-    render, openCommunity, openEditor, buildDef, levelHash, contentHash, canonicalRows, isVerified, saveNow,
+    openFx, render, openCommunity, openEditor, buildDef, levelHash, contentHash, canonicalRows, isVerified, saveNow,
     get drafts() { return drafts; },
     get current() { return cur; },
     refresh: updateUI,

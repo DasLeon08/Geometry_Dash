@@ -58,7 +58,18 @@
   // Eigener Schlüssel: ältere Spielversionen kennen ihn nicht und können ihn darum nicht löschen.
   const STATS_KEY = 'neonhop.stats.v1';
   const STAT_NUMS = ['jumps', 'deaths', 'wins', 'runs', 'meters', 'races', 'raceWins', 'tagRuns', 'streak', 'streakBest', 'published', 'dashes', 'twins', 'bosses', 'noDeath', 'switches', 'tasks', 'taskDays'];
-  const utcDay = (ms) => new Date(ms === undefined ? Date.now() : ms).toISOString().slice(0, 10);
+  // Geht die Uhr des Geräts falsch, zählt die des Servers (sonst wären Tages-Strecke und Läufe ungültig)
+  const CLOCK_KEY = 'neonhop.clock.v1';
+  let clockOff = 0;
+  try { const v = Number(localStorage.getItem(CLOCK_KEY)); if (Number.isFinite(v)) clockOff = v; } catch (e) { /* egal */ }
+  const nowMs = () => Date.now() + clockOff;
+  function serverClock(ms) {
+    if (!Number.isFinite(ms) || ms < 1.7e12 || ms > 4e12) return;
+    const off = Math.round(ms - Date.now());
+    clockOff = Math.abs(off) < 60000 ? 0 : off;
+    try { if (clockOff) localStorage.setItem(CLOCK_KEY, String(clockOff)); else localStorage.removeItem(CLOCK_KEY); } catch (e) { /* egal */ }
+  }
+  const utcDay = (ms) => new Date(ms === undefined ? nowMs() : ms).toISOString().slice(0, 10);
   const cleanDay = (d) => (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '');
   function loadStats() {
     const raw = readJson(STATS_KEY) || {}, out = { ach: {} };
@@ -92,7 +103,7 @@
   function bump(key, n) { tasksToday(); stats.today.n[key] = (stats.today.n[key] || 0) + (n === undefined ? 1 : n); }
   function peak(key, v) { tasksToday(); stats.today.n[key] = Math.max(stats.today.n[key] || 0, v); }
   /** Tage in Folge mit Tages-Strecke; gestern gespielt zählt noch als laufende Serie. */
-  function streakNow() { return stats.streakLast === utcDay() || stats.streakLast === utcDay(Date.now() - 864e5) ? stats.streak : 0; }
+  function streakNow() { return stats.streakLast === utcDay() || stats.streakLast === utcDay(nowMs() - 864e5) ? stats.streak : 0; }
 
   let saveIsNew = false;     // true, wenn der Spielstand gerade erst angelegt wurde
   const save = loadSave();
@@ -296,16 +307,26 @@
   if (blurProp && blurProp.set) {
     Object.defineProperty(ctx, 'shadowBlur', { get() { return blurProp.get.call(ctx); }, set(v) { blurProp.set.call(ctx, quality >= 2 ? 0 : quality === 1 ? v * 0.5 : v); } });
   }
-  let slowTime = 0, slowFrames = 0, slowRuns = 0;
+  let slowTime = 0, slowFrames = 0, slowRuns = 0, maybe30 = quality === 0, capped30 = false;
+  try { capped30 = sessionStorage.getItem('neonhop.cap30') === '1'; } catch (e) { /* egal */ }
   /** Bildzeiten im laufenden Spiel beobachten (ms seit dem letzten Bild). */
   function watchSpeed(ms) {
-    if (fixedQuality !== undefined || quality >= 2 || ms > 400) { slowTime = 0; slowFrames = 0; return; }
+    if (fixedQuality !== undefined || capped30 || (quality >= 2 && !maybe30) || ms > 400) { slowTime = 0; slowFrames = 0; return; }
     slowTime += ms; slowFrames++;
     if (slowTime < 2500) return;
     const avg = slowTime / slowFrames;
     slowTime = 0; slowFrames = 0;
     slowRuns = avg > 23 ? slowRuns + 1 : 0;      // unter etwa 43 Bilder pro Sekunde
-    if (slowRuns >= 2) { slowRuns = 0; setQuality(quality + 1); }
+    if (avg < 32 || avg > 35) maybe30 = false;
+    if (slowRuns < 2) return;
+    slowRuns = 0;
+    if (quality < 2) setQuality(quality + 1);
+    else {
+      // Auf jeder Stufe genau 30 Bilder: das Gerät erlaubt nicht mehr (Stromsparmodus), weniger Effekte helfen nicht
+      capped30 = true;
+      try { sessionStorage.setItem('neonhop.cap30', '1'); } catch (e) { /* egal */ }
+      setQuality(0);
+    }
   }
   function setQuality(q) {
     quality = q;
@@ -354,7 +375,7 @@
   };
   const particles = [];
   let held = false;
-  let pointers = 0;
+  const pointers = new Set();   // Finger auf dem Spielfeld (nicht die auf Knöpfen)
   let keysDown = new Set();
   let time = 0;
 
@@ -378,27 +399,32 @@
   let wanted = false;
   const changes = [];
   function setHeld() {
-    const next = pointers > 0 || keysDown.size > 0;
+    const next = pointers.size > 0 || keysDown.size > 0;
     if (next !== wanted) { wanted = next; changes.push(next); }
   }
   /** Warteschlange leeren: was während Pause, Countdown oder nach dem Sterben getippt wurde, zählt nicht. */
   function syncInput() { held = wanted; changes.length = 0; }
   const JUMP_KEYS = new Set(['Space', 'ArrowUp', 'KeyW', 'Enter', 'NumpadEnter']);
 
+  /** Infinity-Ergebnis ist offen: das Spiel dahinter ist vorbei. */
+  const runOver = () => !!(game.infinite && game.infinite.shown && !game.race);
   window.addEventListener('keydown', (e) => {
-    A.unlock();
+    if (!game.paused) A.unlock();     // in der Pause bleibt auch die Musik stehen
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
       if (e.code === 'Enter' && e.target.id === 'mpCode') $('mpJoin').click();
       return;
     }
+    // mit der Tastatur ausgewählter Knopf in einem Fenster: Enter und Leertaste drücken ihn
+    const button = e.target && e.target.closest && e.target.closest('button');
+    if (button && (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') && (game.scene !== 'play' || game.paused || runOver())) return;
     if (game.scene === 'play') {
       if (JUMP_KEYS.has(e.code)) {
         e.preventDefault();
         if (!game.paused && !e.repeat) { keysDown.add(e.code); setHeld(); }
         return;
       }
-      if (e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); togglePause(); return; }
-      if (e.code === 'KeyR' && !game.paused) { restartLevel(); return; }
+      if (e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); if (!e.repeat && !runOver()) togglePause(); return; }
+      if (e.code === 'KeyR' && !game.paused) { if (!e.repeat && $('board').classList.contains('hidden')) restartLevel(); return; }
       if (game.practice && !game.paused) {
         if (e.code === 'KeyZ') placeCheckpoint(true);
         if (e.code === 'KeyX') removeCheckpoint();
@@ -408,25 +434,26 @@
       scrollCards(e.code === 'ArrowLeft' ? -1 : 1, false);
     } else if (game.scene === 'win' && (e.code === 'Space' || e.code === 'Enter')) {
       e.preventDefault();
-      document.getElementById('againBtn').click();
+      // erst wenn das Fenster da ist: im Ziel hält oder tippt man oft noch die Sprungtaste
+      if (!e.repeat && !$('win').classList.contains('hidden')) $('againBtn').click();
     }
   });
   window.addEventListener('keyup', (e) => { keysDown.delete(e.code); setHeld(); });
-  window.addEventListener('blur', () => { keysDown.clear(); pointers = 0; setHeld(); if (game.scene === 'play' && !game.paused) togglePause(); });
+  window.addEventListener('blur', () => { keysDown.clear(); pointers.clear(); setHeld(); if (game.scene === 'play' && !game.paused && !runOver()) togglePause(); });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && game.scene === 'play' && !game.paused) togglePause();
+    if (document.hidden && game.scene === 'play' && !game.paused && !runOver()) togglePause();
     else if (document.hidden) A.pauseAll();
-    else if (game.scene !== 'play') A.resumeAll();
+    else if (game.scene !== 'play' || runOver()) A.resumeAll();
   });
 
   canvas.addEventListener('pointerdown', (e) => {
     e.preventDefault();
-    A.unlock();
+    if (!game.paused) A.unlock();
     if (game.scene !== 'play' || game.paused) return;
-    pointers++;
+    pointers.add(e.pointerId);
     setHeld();
   });
-  const pointerUp = () => { pointers = Math.max(0, pointers - 1); setHeld(); };
+  const pointerUp = (e) => { pointers.delete(e.pointerId); setHeld(); };
   window.addEventListener('pointerup', pointerUp);
   window.addEventListener('pointercancel', pointerUp);
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -852,7 +879,7 @@
   function renderTasks() {
     const list = $('tkList'), tasks = tasksToday();
     list.textContent = '';
-    const left = Math.max(1, Math.round((Date.parse(utcDay() + 'T00:00:00Z') + 864e5 - Date.now()) / 6e4));
+    const left = Math.max(1, Math.round((Date.parse(utcDay() + 'T00:00:00Z') + 864e5 - nowMs()) / 6e4));
     $('acStats').textContent = 'Heute ' + stats.today.done.length + ' von 3 geschafft · neue Aufgaben in ' + (left >= 60 ? Math.floor(left / 60) + ' h ' : '') + (left % 60) + ' min · insgesamt ' + stats.tasks;
     tasks.forEach((t, i) => {
       const done = stats.today.done.indexOf(i) !== -1, v = Math.min(t.goal, stats.today.n[t.key] || 0);
@@ -913,18 +940,21 @@
   function closeWindows() {
     ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'board', 'achieve'].forEach((id) => { if ($(id)) show(id, false); });
   }
-  function goMenu() {
-    if (game.level && game.levelIndex >= 0) focusLevel = game.levelIndex;
-    // auch aus dem Editor oder einem eigenen Level heraus sauber ins Menü (z.B. bei einer Toki-Einladung)
+  /** Alles schliessen, was gerade offen ist (Editor speichert vorher), z.B. bei einer Toki-Einladung oder einem Rennen. */
+  function leaveScreens() {
     if (game.scene === 'editor' && window.NeonEditor) NeonEditor.saveNow();
     closeWindows();
     game.groundOverride = null;
     game.custom = null;
     game.infinite = null;
     show('infResult', false);
+  }
+  function goMenu() {
+    if (game.level && game.levelIndex >= 0) focusLevel = game.levelIndex;
+    leaveScreens();
     game.scene = 'menu';
     game.paused = false;
-    A.resumeAll();
+    if (!document.hidden) A.resumeAll();
     A.playMenuMusic();
     show('menu', true); show('hud', false); show('practiceBar', false); show('pause', false); show('win', false);
     buildMenu();
@@ -933,7 +963,7 @@
   function togglePause() {
     if (game.scene !== 'play') return;
     game.paused = !game.paused;
-    keysDown.clear(); pointers = 0; setHeld();
+    keysDown.clear(); pointers.clear(); setHeld();
     show('pause', game.paused);
     if (game.paused) {
       const pct = progress();
@@ -967,7 +997,7 @@
 
   $('pauseBtn').onclick = () => { blurActive(); togglePause(); };
   $('resumeBtn').onclick = () => togglePause();
-  $('restartBtn').onclick = () => { game.paused = false; show('pause', false); blurActive(); restartLevel(); };
+  $('restartBtn').onclick = () => { game.paused = false; show('pause', false); blurActive(); A.resumeAll(); restartLevel(); };
   $('togglePracticeBtn').onclick = () => { show('pause', false); blurActive(); startLevel(game.levelIndex, !game.practice); };
   $('menuBtn').onclick = () => { if (game.race) toLobby(); else if (game.custom) leaveCustom({ won: false }); else goMenu(); };
   $('winMenuBtn').onclick = goMenu;
@@ -991,6 +1021,7 @@
     mode: 'go',   // 'go' = alle spielen weiter, 'end' = Rennen endet beim Ersten
     racing: false, raceId: 0, raceStart: 0, finishedMs: null,
     results: [], remote: {}, lastSend: 0, busy: false,
+    raceMode: 'go', told: {}, decided: false, wonRace: false,   // gelten nur für das laufende Rennen
   };
 
   function cleanName(n) {
@@ -1113,6 +1144,7 @@
       mpStatus('');
       renderLobby();
     } catch (e) {
+      if (e.cancelled) return;      // „Zurück“ gedrückt: dort ist schon aufgeräumt
       mpStatus(e.message, true);
     }
     setBusy(false);
@@ -1134,9 +1166,18 @@
       mpStatus('');
       renderLobby();
     } catch (e) {
+      if (e.cancelled) return;
       mpStatus(e.message, true);
     }
     setBusy(false);
+  }
+  /** Verbindung weg oder Raum zu: im Rennen zurück ins Menü, wer allein spielt, spielt weiter. */
+  function roomGone(text) {
+    const alone = game.scene !== 'menu' && !game.race;
+    leaveRoom();
+    if (alone) { toast(text); return; }
+    openMp();
+    mpStatus(text, true);
   }
   function leaveRoom() {
     const wasRacing = game.race;
@@ -1144,7 +1185,7 @@
     tokiRoom(null);
     Object.assign(mp, { inRoom: false, host: false, code: null, players: [], results: [], remote: {}, racing: false });
     show('finishBar', false);
-    if (wasRacing || game.scene !== 'menu') goMenu();
+    if (wasRacing) goMenu();
     renderLobby();
   }
 
@@ -1187,7 +1228,8 @@
     mp.players = mp.players.filter((q) => q.id !== id);
     delete mp.remote[id];
     if (p) toast(p.name + ' hat den Raum verlassen.');
-    if (mp.racing && mp.inf && mp.results.length) sendDistances();
+    // auch wenn der Host selbst schon in der Lobby ist: die anderen warten auf das Ergebnis
+    if (mp.host && mp.inf && mp.results.length) sendDistances();
     broadcastRoom();
     renderLobby();
   });
@@ -1195,19 +1237,14 @@
   N.on('slow', () => { if (mp.busy) mpStatus('Der Mehrspieler-Server startet gerade, einen Moment …'); });
   // Host hat die Verbindung zum Server verloren
   N.on('disconnected', () => {
-    if (!mp.inRoom) return;
-    leaveRoom();
-    openMp();
-    mpStatus('Verbindung zum Mehrspieler-Server verloren.', true);
+    if (mp.inRoom) roomGone('Verbindung zum Mehrspieler-Server verloren.');
   });
   N.on('hostLeft', (info) => {
     if (!mp.inRoom) return;
     // Nie eine Spielerliste bekommen: wir wurden gar nicht aufgenommen (z.B. Raum voll)
     const neverJoined = mp.players.length === 0;
-    leaveRoom();
-    openMp();
-    if (info && info.lost) mpStatus('Verbindung zum Mehrspieler-Server verloren.', true);
-    else mpStatus(neverJoined ? 'Der Raum ist voll oder nicht mehr offen.' : 'Der Host hat den Raum verlassen.', true);
+    if (info && info.lost) roomGone('Verbindung zum Mehrspieler-Server verloren.');
+    else roomGone(neverJoined ? 'Der Raum ist voll oder nicht mehr offen.' : 'Der Host hat den Raum verlassen.');
   });
   N.on('message', ({ from, msg }) => {
     if (!msg || typeof msg !== 'object' || typeof msg.t !== 'string') return;
@@ -1282,7 +1319,10 @@
     beginRace(mp.level, mp.mode, mp.raceId, inf);
   }
   function beginRace(level, mode, raceId, inf) {
-    Object.assign(mp, { racing: true, raceId, level, mode: mode === 'end' ? 'end' : 'go', finishedMs: null, results: [], remote: {},
+    leaveScreens();      // Editor, Infinity-Ergebnis und andere Fenster würden das Rennen verdecken
+    // raceMode gilt für dieses Rennen, auch wenn der Host in der Lobby schon das nächste einstellt
+    Object.assign(mp, { racing: true, raceId, level, mode: mode === 'end' ? 'end' : 'go', raceMode: mode === 'end' ? 'end' : 'go', finishedMs: null, results: [], remote: {},
+      told: {}, decided: false, wonRace: false,
       inf: level < 0, out: false, racers: mp.players.map((p) => p.id) });
     show('mp', false); show('finishBar', false);
     stats.races++; writeStats();
@@ -1350,47 +1390,58 @@
     if (mp.results.some((r) => r.id === id)) return;
     const p = mp.players.find((q) => q.id === id);
     if (!p) return;
+    const end = mp.raceMode === 'end';
+    if (end && mp.results.length) return;      // schon entschieden: der Erste hat gewonnen
     mp.results.push({ id, name: p.name, ms });
     mp.results.sort((a, b) => a.ms - b.ms);
-    const end = mp.mode === 'end';
     N.send({ t: 'results', race: mp.raceId, list: mp.results, end });
     handleResults(mp.results, end, mp.raceId);
   }
+  /** Gewonnenes Rennen zählen, höchstens einmal pro Rennen. */
+  function countWin() {
+    if (mp.wonRace) return;
+    mp.wonRace = true;
+    stats.raceWins++; writeStats(); checkAch();
+  }
   function handleResults(list, end, raceId) {
     if (list.length && list[0].d !== undefined) { handleDistances(list, end, raceId); return; }
-    const newFinisher = list.length > mp.results.length ? list[list.length - 1] : null;
     mp.results = list;
     renderResults();
-    if (!mp.racing || raceId !== mp.raceId) return;
-    if (newFinisher && newFinisher.id !== mp.me) toast(newFinisher.name + ' ist im Ziel! (Platz ' + list.length + ')');
+    if (!mp.racing || raceId !== mp.raceId || mp.decided) return;
+    list.forEach((r, i) => {
+      if (mp.told[r.id]) return;
+      mp.told[r.id] = true;
+      if (r.id !== mp.me) toast(r.name + ' ist im Ziel! (Platz ' + (i + 1) + ')');
+    });
     if (end && list.length) {
+      mp.decided = true;
       toast(list[0].name + (list[0].id === mp.me ? ' – du hast gewonnen!' : ' hat gewonnen!'));
-      if (list[0].id === mp.me && mp.players.length > 1) { stats.raceWins++; writeStats(); checkAch(); }
+      if (list[0].id === mp.me && mp.players.length > 1) countWin();
       setTimeout(() => { if (mp.racing && mp.raceId === raceId) toLobby(); }, 1600);
     }
   }
   function handleDistances(list, end, raceId) {
-    const known = mp.told || (mp.told = {});
     mp.results = list;
     renderResults();
-    if (!mp.racing || raceId !== mp.raceId) return;
+    if (!mp.racing || raceId !== mp.raceId || mp.decided) return;
     list.forEach((r) => {
-      if (known[r.id] === raceId) return;
-      known[r.id] = raceId;
+      if (mp.told[r.id]) return;
+      mp.told[r.id] = true;
       if (r.id !== mp.me && !end) toast(r.name + ' ist raus: ' + r.d + ' m');
     });
     if (!end) return;
+    mp.decided = true;
     const won = list[0].id === mp.me;
-    if (won && list.length > 1) { stats.raceWins++; writeStats(); checkAch(); }
+    if (won && list.length > 1) countWin();
     toast(won ? 'Du hast gewonnen! ' + list[0].d + ' m' : list[0].name + ' gewinnt mit ' + list[0].d + ' m');
     setTimeout(() => { if (mp.racing && mp.raceId === raceId) toLobby(); }, 2600);
   }
   /** Nach dem eigenen Zieleinlauf (Modus "Alle spielen weiter"). */
   function mpAfterFinish() {
     if (!mp.racing) return;
-    if (mp.mode === 'end') { toLobby(); return; }
+    if (mp.raceMode === 'end') { toLobby(); return; }
     const place = mp.results.findIndex((r) => r.id === mp.me) + 1;
-    if (place === 1 && mp.players.length > 1) { stats.raceWins++; writeStats(); checkAch(); }
+    if (place === 1 && mp.players.length > 1) countWin();
     toast(place ? 'Platz ' + place + '! (' + (mp.finishedMs / 1000).toFixed(1) + ' s)' : 'Im Ziel!');
     show('mpAgain', true);
     show('finishBar', true);
@@ -1407,7 +1458,11 @@
 
   // ----- Knöpfe ------------------------------------------------------------
   $('mpBtn').onclick = () => { A.sfx('click'); openMp(); };
-  $('mpBack').onclick = () => show('mp', false);
+  $('mpBack').onclick = () => {
+    // läuft noch ein Verbindungsaufbau, wird er abgebrochen (sonst ginge der Raum später unbemerkt auf)
+    if (mp.busy) { N.leave(); setBusy(false); mpStatus(''); }
+    show('mp', false);
+  };
   $('mpCreate').onclick = mpCreate;
   $('mpJoin').onclick = () => mpJoinCode($('mpCode').value);
   $('mpCode').addEventListener('input', () => { $('mpCode').value = N.cleanCode($('mpCode').value); });
@@ -1464,7 +1519,7 @@
   $('mpAgain').addEventListener('pointerdown', (e) => {
     e.stopPropagation();
     show('finishBar', false);
-    startLevel(mp.level, false, true, true);   // gleiches Rennen, ohne Countdown weiterspielen
+    startLevel(game.levelIndex, false, true, true);   // gleiches Rennen (nicht die neue Auswahl des Hosts), ohne Countdown
   });
   $('mpToLobby').addEventListener('pointerdown', (e) => { e.stopPropagation(); toLobby(); });
 
@@ -1573,7 +1628,7 @@
     game.jumps = 0;
     game.scene = 'play';
     game.paused = false;
-    keysDown.clear(); pointers = 0; setHeld();
+    keysDown.clear(); pointers.clear(); setHeld();
     show('menu', false); show('win', false); show('pause', false);
     show('hud', true); show('practiceBar', practice);
     particles.length = 0;
@@ -1598,6 +1653,7 @@
     NeonCommunity.infinityStart(INF.VERSION).then((t) => {
       infAsking = false;
       if (!t || typeof t.run !== 'string' || !Number.isInteger(t.seed)) return;
+      serverClock(t.now);
       infTicket = { run: t.run, seed: t.seed >>> 0, v: clampInt(t.v, INF.VERSION) || 1, at: Date.now() };
       restoreRuns(t);
     }).catch(() => { infAsking = false; });
@@ -1611,7 +1667,7 @@
   function ownTicket() {
     const b = new Uint32Array(2);
     (window.crypto || window.msCrypto).getRandomValues(b);
-    const run = 'o' + INF.VERSION + '.' + Math.floor(Date.now() / 1000).toString(36) + '.' + (b[0].toString(36) + b[1].toString(36) + '00000000').slice(0, 12);
+    const run = 'o' + INF.VERSION + '.' + Math.floor(nowMs() / 1000).toString(36) + '.' + (b[0].toString(36) + b[1].toString(36) + '00000000').slice(0, 12);
     const seed = window.NeonCommunity ? INF.seedFor(NeonCommunity.playerKey() + ':' + run) : b[0] >>> 0;
     return { run: window.NeonCommunity && NeonCommunity.apiBase() ? run : null, seed, v: INF.VERSION, at: Date.now() };
   }
@@ -1620,7 +1676,7 @@
   function tagTicket() {
     const day = utcDay(), b = new Uint32Array(2);
     (window.crypto || window.msCrypto).getRandomValues(b);
-    const run = 't' + INF.VERSION + '.' + day + '.' + Math.floor(Date.now() / 1000).toString(36) + '.' + (b[0].toString(36) + b[1].toString(36) + '00000000').slice(0, 12);
+    const run = 't' + INF.VERSION + '.' + day + '.' + Math.floor(nowMs() / 1000).toString(36) + '.' + (b[0].toString(36) + b[1].toString(36) + '00000000').slice(0, 12);
     return { run: window.NeonCommunity && NeonCommunity.apiBase() ? run : null, seed: INF.daySeed(day), v: INF.VERSION, day };
   }
 
@@ -1647,7 +1703,8 @@
     if (!/^[iot]\d/.test(run)) return;   // Lauf-ID eines älteren Servers: lässt sich nicht nachreichen
     const t = packSteps(rep.t);
     if (t.length >= 60000) return;
-    const runs = readRuns(), one = { run, h0: rep.h0, t, d: dist, date: utcDay() };
+    // Tages-Strecke: es zählt der Tag der Strecke, auch wenn der Lauf erst nach Mitternacht endet
+    const runs = readRuns(), one = { run, h0: rep.h0, t, d: dist, date: run[0] === 't' ? run.split('.')[1] : utcDay() };
     let changed = false;
     if (run[0] === 't') {
       const sameCourse = runs.tag && runs.tag.date === one.date && runs.tag.run.split('.')[0] === run.split('.')[0];
@@ -1672,6 +1729,8 @@
       const r = runs[k];
       try { await NeonCommunity.infinitySubmit(r.run, { h0: r.h0, t: unpackSteps(r.t) }, true); } catch (e) {
         if (e.status !== 409) break;       // Server gerade nicht erreichbar: beim nächsten Mal
+        const p = r.run.split('.'), at = parseInt(r.run[0] === 't' ? p[2] : p[1], 36) * 1000;
+        if (r.run[0] !== 'i' && at > nowMs()) continue;   // Uhr ging vor: später nochmal versuchen
         const now = readRuns();            // endgültig abgelehnt: vergessen
         if (now[k] && now[k].run === r.run) { delete now[k]; writeRuns(now); }
       }
@@ -1753,6 +1812,7 @@
     const r = game.rec;
     if (inf.run && r && window.NeonCommunity && NeonCommunity.infinitySubmit) {
       const rep = { h0: r.h0, t: r.t.slice() };
+      inf.rep = rep;
       rememberRun(inf.run, rep, dist);
       inf.result = 'pending';
       inf.sentAt = Date.now();
@@ -1808,10 +1868,11 @@
     NeonCommunity.infinityName(n).then(() => {
       done();
       toast('Du heisst jetzt ' + n + '.');
-      if (retry && game.rec) {
-        inf.result = 'pending'; inf.sentAt = Date.now(); renderInfResult();
-        NeonCommunity.infinitySubmit(inf.run, { h0: game.rec.h0, t: game.rec.t.slice() })
-          .then((res) => { inf.result = res; renderInfResult(); }).catch((e) => { inf.result = { error: e.message, status: e.status }; renderInfResult(); });
+      if (retry && inf.rep) {      // genau dieser Lauf, auch wenn schon ein neuer begonnen hat
+        const again = () => { if (game.infinite === inf) renderInfResult(); };
+        inf.result = 'pending'; inf.sentAt = Date.now(); again();
+        NeonCommunity.infinitySubmit(inf.run, inf.rep)
+          .then((res) => { inf.result = res; again(); }).catch((e) => { inf.result = { error: e.message, status: e.status }; again(); });
       }
     }).catch((e) => {
       if (e.status === 400) { save.name = old; toast(e.message); } else done();   // Server nicht da: Name gilt ab dem nächsten Lauf
@@ -1851,7 +1912,11 @@
       game.state.coins = new Set();
       if (game.custom && game.custom.startX > 0) { game.state.x = game.custom.startX; game.attemptStartX = game.custom.startX; }
     }
-    if (!game.auto) game.state.prevHeld = held;      // gehaltene Taste nicht als neuen Klick zählen
+    if (!game.auto) {      // gehaltene Taste nicht als neuen Klick zählen (für beide Figuren)
+      game.state.prevHeld = held;
+      if (game.state.twin) game.state.twin.prevHeld = held;
+    }
+    game.cpWait = null;
     fxReset(game.state.x);
     // Aufnahme des Laufs (nur von Anfang an, normaler Modus): in welchem Schritt wechselt die Taste?
     game.rec = !game.practice && !cp && !(game.custom && game.custom.startX > 0)
@@ -1872,12 +1937,17 @@
 
   function placeCheckpoint(manual) {
     if (!game.practice || game.scene !== 'play' || !game.state || game.state.dead) return;
-    game.checkpoints.push({ state: E.cloneState(game.state), rot: game.rot, rot2: game.rot2 });
+    const cp = { state: E.cloneState(game.state), rot: game.rot, rot2: game.rot2 };
     game.lastAutoCp = game.state.time;
-    if (manual) A.sfx('checkpoint');
+    // automatische zählen erst, wenn man danach noch lebt: sonst liegt einer direkt vor dem Hindernis
+    if (!manual) { game.cpWait = cp; return; }
+    game.cpWait = null;
+    game.checkpoints.push(cp);
+    A.sfx('checkpoint');
   }
   function removeCheckpoint() {
     if (!game.practice) return;
+    game.cpWait = null;
     game.checkpoints.pop();
     A.sfx('click');
   }
@@ -2064,6 +2134,7 @@
     });
 
     // automatische Checkpoints im Übungsmodus (nur am Boden = sicher)
+    if (game.cpWait && s.time - game.cpWait.state.time > 0.6) { game.checkpoints.push(game.cpWait); game.cpWait = null; }
     if (game.practice && WALKERS[s.mode] && s.onGround && s.time - game.lastAutoCp > 2.0) {
       placeCheckpoint(false);
     }

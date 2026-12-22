@@ -114,6 +114,15 @@ function connect(port, origin) {
     // Gast geht
     g[1].close();
     ok((await host.next('guest-left')).id === g[1].id, 'Gast verlässt Raum -> guest-left');
+    // Kaputte Nachrichten dürfen den Server nicht beenden
+    const evil = await connect(port);
+    [{ op: 'join', code: { toString: 0, valueOf: 0 } }, { op: 'join', code: ['ABCDE'] }, { op: { a: 1 } }, { op: 'send', data: null }, { op: 'kick', id: { toString: 0 } }].forEach((m) => evil.sendJson(m));
+    ['null', '[]', '"x"', '{', '{"op":"join","code":null}'].forEach((m) => evil.send(m));
+    host.sendJson({ op: 'kick', id: { toString: 0, valueOf: 0 } });
+    await wait(200);
+    evil.sendJson({ op: 'ping' });
+    ok((await evil.next('pong')).op === 'pong' && host.readyState === 1, 'kaputte Nachrichten beenden den Server nicht');
+    evil.close();
     // Host geht -> verbleibende Gäste werden informiert, Raum verschwindet
     host.close();
     ok((await g[0].next('host-left')).op === 'host-left', 'Host weg -> host-left beim Gast');

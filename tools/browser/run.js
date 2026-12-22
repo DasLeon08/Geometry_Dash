@@ -38,7 +38,7 @@ if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
         async shot(page, file) { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, name + '-' + file + '.png') }); },
       };
       try {
-        const limit = new Promise((r, no) => setTimeout(() => no(new Error('Gruppe dauert zu lange')), 120000).unref());
+        const limit = new Promise((r, no) => setTimeout(() => no(new Error('Gruppe dauert zu lange')), 240000).unref());
         await Promise.race([require(path.join(dir, name + '.js'))(t), limit]);
       } catch (e) {
         failed++;

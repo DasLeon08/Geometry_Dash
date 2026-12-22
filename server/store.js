@@ -140,7 +140,11 @@ class MemoryStore {
     const l = this.levels.get(id);
     if (!l) return false;
     l.hidden = !!hidden;
-    if (!hidden) l.reports = 0;
+    if (!hidden) {
+      // wieder sichtbar: alle dürfen neu melden (wie bei Postgres)
+      l.reports = 0;
+      for (const k of [...this.votes]) if (k.startsWith(id + '|') && k.endsWith('|report')) this.votes.delete(k);
+    }
     return true;
   }
   async adminList(filter) {
@@ -156,6 +160,9 @@ class PgStore {
   constructor(pool) {
     this.kind = 'postgres';
     this.db = pool;
+    // Bricht eine ruhende Verbindung ab (z.B. Datenbank schläft ein), meldet das der Pool: ohne
+    // Abnehmer würde der ganze Server beendet. Der Pool ersetzt die Verbindung selbst.
+    if (pool && typeof pool.on === 'function') pool.on('error', (e) => console.log('Datenbank-Verbindung unterbrochen: ' + (e && e.message)));
   }
   q(text, params) { return this.db.query(text, params); }
   async init() {
@@ -203,15 +210,16 @@ class PgStore {
   }
   // ----- Infinity-Rangliste -----
   async infSave({ player, name, distance, day, at, best }) {
-    const a = await this.q('select distance from infinity_best where player = $1', [player]);
-    if (best === false) { /* nur für den Tag (Tages-Strecke) */ } else if (!a.rows.length) await this.q('insert into infinity_best (player, name, distance, created_at) values ($1, $2, $3, $4)', [player, name, distance, at]);
-    else if (distance > Number(a.rows[0].distance)) await this.q('update infinity_best set name = $2, distance = $3, created_at = $4 where player = $1', [player, name, distance, at]);
-    else await this.q('update infinity_best set name = $2 where player = $1', [player, name]);
+    // Einfügen mit "on conflict": zwei Läufe zur selben Zeit stören sich nicht
+    if (best !== false) {   // sonst zählt es nur für den Tag (Tages-Strecke)
+      await this.q('insert into infinity_best (player, name, distance, created_at) values ($1, $2, $3, $4) on conflict (player) do nothing', [player, name, distance, at]);
+      await this.q('update infinity_best set distance = $2, created_at = $3 where player = $1 and distance < $2', [player, distance, at]);
+      await this.q('update infinity_best set name = $2 where player = $1', [player, name]);
+    }
     if (!day) return;
-    const d = await this.q('select distance from infinity_day where player = $1 and day = $2', [player, day]);
-    if (!d.rows.length) await this.q('insert into infinity_day (player, day, name, distance, created_at) values ($1, $2, $3, $4, $5)', [player, day, name, distance, at]);
-    else if (distance > Number(d.rows[0].distance)) await this.q('update infinity_day set name = $3, distance = $4, created_at = $5 where player = $1 and day = $2', [player, day, name, distance, at]);
-    else await this.q('update infinity_day set name = $3 where player = $1 and day = $2', [player, day, name]);
+    await this.q('insert into infinity_day (player, day, name, distance, created_at) values ($1, $2, $3, $4, $5) on conflict (player, day) do nothing', [player, day, name, distance, at]);
+    await this.q('update infinity_day set distance = $3, created_at = $4 where player = $1 and day = $2 and distance < $3', [player, day, distance, at]);
+    await this.q('update infinity_day set name = $3 where player = $1 and day = $2', [player, day, name]);
   }
   async infTop(range, day, limit) {
     const r = range === 'day'
@@ -282,7 +290,7 @@ class PgStore {
     if (!(await this.get(id))) return null;
     const del = await this.q("delete from level_votes where level_id = $1 and voter = $2 and kind = 'like' returning level_id", [id, voter]);
     const liked = del.rows.length === 0;
-    if (liked) await this.q("insert into level_votes (level_id, voter, kind) values ($1, $2, 'like')", [id, voter]);
+    if (liked) await this.q("insert into level_votes (level_id, voter, kind) values ($1, $2, 'like') on conflict (level_id, voter, kind) do nothing", [id, voter]);
     const c = await this.q("select count(*) as n from level_votes where level_id = $1 and kind = 'like'", [id]);
     const likes = Number(c.rows[0].n);
     await this.q('update levels set likes = $2 where id = $1', [id, likes]);
@@ -291,9 +299,8 @@ class PgStore {
   async report(id, voter, hideAt) {
     const l = await this.get(id);
     if (!l) return null;
-    const had = await this.q("select 1 from level_votes where level_id = $1 and voter = $2 and kind = 'report'", [id, voter]);
-    if (had.rows.length) return { hidden: !!l.hidden, already: true };
-    await this.q("insert into level_votes (level_id, voter, kind) values ($1, $2, 'report')", [id, voter]);
+    const added = await this.q("insert into level_votes (level_id, voter, kind) values ($1, $2, 'report') on conflict (level_id, voter, kind) do nothing returning level_id", [id, voter]);
+    if (!added.rows.length) return { hidden: !!l.hidden, already: true };
     const r = await this.q('update levels set reports = reports + 1, hidden = (reports + 1 >= $2) where id = $1 returning hidden', [id, hideAt]);
     return { hidden: !!r.rows[0].hidden };
   }
@@ -323,7 +330,7 @@ function createStore(env) {
   if (!url) return new MemoryStore();
   const { Pool } = require('pg');
   const local = /@(localhost|127\.0\.0\.1)[:/]/.test(url) || /sslmode=disable/.test(url);
-  return new PgStore(new Pool({ connectionString: url, max: 5, ssl: local ? false : { rejectUnauthorized: true } }));
+  return new PgStore(new Pool({ connectionString: url, max: 5, connectionTimeoutMillis: 20000, ssl: local ? false : { rejectUnauthorized: true } }));
 }
 
 module.exports = { createStore, MemoryStore, PgStore, PAGE_SIZE, publicLevel };

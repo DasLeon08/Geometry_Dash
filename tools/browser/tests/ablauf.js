@@ -3,7 +3,7 @@
 const { until, wait } = require('../env.js');
 module.exports = async (t) => {
   const { env } = t;
-  const page = await env.open(await env.device());
+  const page = await env.open(await env.device({ quality: 0 }));   // hier wird alles in voller Qualität gezeichnet
   const vis = (id) => page.evaluate((i) => !document.getElementById(i).classList.contains('hidden'), id);
   await wait(500);
   await t.shot(page, 'menue');

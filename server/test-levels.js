@@ -149,13 +149,25 @@ async function suite(label, store) {
     ok(r.status === 413 || r.status === 400, 'kaputtes JSON -> abgelehnt');
     r = await pub('x'.repeat(70000));
     ok(r.status === 413, 'zu grosse Anfrage -> 413');
-    // Begrenzung: 5 pro Stunde und Adresse
-    const same = { 'x-forwarded-for': '10.9.9.9' };
-    let blocked = 0;
-    for (let i = 0; i < 7; i++) { const x = await pub(Object.assign({}, base, { name: 'Spam ' + i, rows: COINS, replay: { h0: false, t: [] } }), same); if (x.status === 429) blocked++; }
-    ok(blocked === 2, 'mehr als 5 Veröffentlichungen pro Stunde -> gebremst');
-    const spoof = await pub(Object.assign({}, base, { name: 'Trick', rows: COINS, replay: { h0: false, t: [] } }), { 'x-forwarded-for': '1.2.3.4, 10.9.9.9' });
+    // Begrenzung: 5 gelungene pro Stunde und Spieler, 20 pro Adresse; abgelehnte Versuche zählen nicht
+    const same = { 'x-forwarded-for': '10.9.9.9' }, made = [];
+    const variant = (n, key) => Object.assign({}, base, { name: 'Serie ' + n, authorKey: key, rows: rowsWith(60, [0, 1, 2, 3, 4].map((k) => ['c', 10 + k * 3, 3]).concat([['c', 30 + n, 5]])), replay: { h0: false, t: [] } });
+    const KEY_S = 'serien-schluessel-aaaaaaaa';
+    for (let i = 0; i < 6; i++) await pub(Object.assign(variant(i, KEY_S), { name: 'fuck' }), same);
+    let codes = [];
+    for (let i = 0; i < 6; i++) { const x = await pub(variant(i, KEY_S), same); codes.push(x.status); if (x.json.id) made.push(x.json.id); }
+    ok(codes.join() === '201,201,201,201,201,429', 'nach 6 abgelehnten Namen gelingen noch 5 Veröffentlichungen, die 6. wird gebremst (' + codes.join() + ')');
+    const other = await pub(variant(7, 'anderer-schluessel-bbbbbbbb'), same);
+    ok(other.status === 201, 'ein anderer Spieler im selben WLAN kann weiter veröffentlichen');
+    made.push(other.json.id);
+    codes = [];
+    for (let i = 10; i < 26; i++) { const x = await pub(variant(i, 'wechselnder-schluessel-' + i), same); codes.push(x.status); if (x.json.id) made.push(x.json.id); }
+    ok(codes.filter((c) => c === 201).length === 14 && codes.slice(14).every((c) => c === 429), 'mit immer neuen Schlüsseln ist nach 20 pro Adresse Schluss');
+    const spoof = await pub(variant(40, 'noch-ein-schluessel-cccccc'), { 'x-forwarded-for': '1.2.3.4, 10.9.9.9' });
     ok(spoof.status === 429, 'gefälschte vordere Adresse umgeht die Bremse nicht');
+    for (const id of made) await request(port, 'POST', '/api/admin/levels/' + id + '/delete', {}, { 'x-admin-token': 'admin-geheim-123' });
+    r = await request(port, 'GET', '/api/levels?seite=1.5');
+    ok(r.status === 200 && r.json.page === 1, 'krumme Seitenzahl ist kein Datenbank-Fehler');
 
     // Liste, Suche, einzelnes Level
     r = await request(port, 'GET', '/api/levels?sort=neu');
@@ -238,6 +250,43 @@ async function smokeRealServer() {
 }
 
 (async () => {
+  // Namensfilter: harmlose Namen erlaubt, zerlegte Schimpfwörter nicht
+  const { isBlocked } = require('./filter');
+  const good = ['Anna Zimmer', 'Lena Ziegler', 'Arena Zickzack', 'Eine Gerade', 'Open Island', 'Neonwelle3', 'Level 455', 'Winter2026', 'Pro 100', 'Tim & Tom', 'Go go go', 'N A S A'];
+  const bad = ['Fick dich', 'f u c k', 'f.u.c.k', 'f1ck', 'fi ck', 'a$$', 'a r s c h', 'n a z i', 'p0rn', 'F-U-C-K', 'fuck3r', 'www.spam.ch', '079 123 45 67', 'a7k2m9x4'];
+  ok(!good.filter(isBlocked).length, 'harmlose Namen sind erlaubt ' + good.filter(isBlocked));
+  ok(bad.every(isBlocked), 'verbotene Namen werden erkannt ' + bad.filter((x) => !isBlocked(x)));
+  // Datenbank wacht gerade auf: alle Anfragen warten auf denselben Versuch, statt sofort zu scheitern
+  {
+    const slow = new MemoryStore(); let inits = 0;
+    slow.init = () => { inits++; return new Promise((r) => setTimeout(r, 400)); };
+    const api2 = createLevelApi({ store: slow, engine, infinite: null, adminToken: '', originAllowed: () => true, log: () => {} });
+    const srv = http.createServer((req, res) => api2.handle(req, res));
+    await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+    const got = await Promise.all([1, 2, 3].map((i) => request(srv.address().port, 'GET', '/api/levels', undefined, { 'x-forwarded-for': '10.7.0.' + i })));
+    ok(got.every((x) => x.status === 200) && inits === 1, 'Anfragen warten, bis die Datenbank wach ist');
+    srv.close();
+  }
+  // Bricht eine ruhende Datenbank-Verbindung ab, läuft der Server weiter
+  {
+    const pool = new (require('events'))(); pool.query = async () => ({ rows: [] });
+    void new PgStore(pool); let crashed = false;
+    const print = console.log; console.log = () => {};
+    try { pool.emit('error', new Error('terminating connection')); } catch (e) { crashed = true; }
+    console.log = print;
+    ok(!crashed, 'abgebrochene Datenbank-Verbindung beendet den Server nicht');
+  }
+  // Hinter Cloudflare (Render) zählt die Adresse des Spielers, nicht die des Zwischenrechners
+  {
+    const logs = [], api3 = createLevelApi({ store: new MemoryStore(), engine, infinite: null, adminToken: '', originAllowed: () => true, log: (m) => logs.push(m), cloudflare: true });
+    const srv = http.createServer((req, res) => api3.handle(req, res));
+    await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+    const hit = (who) => request(srv.address().port, 'GET', '/api/levels', undefined, { 'cf-connecting-ip': who, 'x-forwarded-for': who + ', 172.70.0.1, 10.0.0.1' });
+    for (let i = 0; i < 400; i++) await hit('9.9.9.1');
+    ok((await hit('9.9.9.1')).status === 429 && (await hit('9.9.9.2')).status === 200, 'Begrenzung gilt pro Spieler, auch hinter Cloudflare');
+    ok(logs.filter((l) => /Spieler-Adresse/.test(l)).length === 1 && !/9\.9\.9/.test(logs.join()), 'das Log verrät keine Adressen');
+    srv.close();
+  }
   await suite('Arbeitsspeicher', new MemoryStore());
   const db = newDb();
   const { Pool } = db.adapters.createPg();

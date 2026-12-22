@@ -61,43 +61,60 @@ function safeEqual(a, b) {
 function limiter(max, windowMs) {
   const hits = new Map();
   setInterval(() => { const now = Date.now(); for (const [k, v] of hits) if (v.until < now) hits.delete(k); }, windowMs).unref();
-  return (key) => {
+  const take = (key) => {
     const now = Date.now();
     const v = hits.get(key);
     if (!v || v.until < now) { hits.set(key, { n: 1, until: now + windowMs }); return true; }
     v.n++;
     return v.n <= max;
   };
+  /** Ist die Grenze erreicht? Zählt selbst nicht mit. */
+  take.full = (key) => { const v = hits.get(key); return !!v && v.until >= Date.now() && v.n >= max; };
+  return take;
 }
 
-function createLevelApi({ store, engine, infinite, originAllowed, adminToken, log }) {
+function createLevelApi({ store, engine, infinite, originAllowed, adminToken, log, cloudflare }) {
   const inf = infinite ? createInfinityApi({ store, infinite, log, secret: adminToken }) : null;
   const started = Date.now();
-  const limitInfStart = limiter(30, 60 * 1000);
-  const limitInfSubmit = limiter(10, 60 * 1000);   // mehrere Spieler im selben WLAN teilen eine Adresse
-  const limitInfDay = limiter(300, 24 * 60 * 60 * 1000);
+  const limitInfStart = limiter(120, 60 * 1000);
+  // pro Spieler eng, pro Adresse weit: in einer Schule oder Familie spielen viele über dieselbe Adresse
+  const limitInfSubmit = limiter(20, 60 * 1000), limitInfSubmitIp = limiter(80, 60 * 1000);
+  const limitInfDay = limiter(800, 24 * 60 * 60 * 1000), limitInfDayIp = limiter(5000, 24 * 60 * 60 * 1000);
   const limitInfName = limiter(10, 60 * 1000);
   const allowedChars = new Set(Object.keys(engine.CHAR_TYPES).concat('.'));
-  const limitPublish = limiter(5, 60 * 60 * 1000);
-  const limitGeneral = limiter(120, 60 * 1000);
+  // nur gelungene Veröffentlichungen zählen; Versuche haben eine eigene, weitere Grenze
+  const limitPublish = limiter(5, 60 * 60 * 1000), limitPublishIp = limiter(20, 60 * 60 * 1000);
+  const limitTry = limiter(60, 60 * 60 * 1000);
+  const limitGeneral = limiter(400, 60 * 1000);
   const limitPlay = limiter(1, 30 * 1000);
   const adminHtml = fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8');
   const adminJs = fs.readFileSync(path.join(__dirname, 'admin.js'), 'utf8');
   let storeOk = false;
-  let lastInit = 0;
-  /** Datenbank bereit? Wenn nicht, höchstens alle 20 s neu verbinden (Neon schläft manchmal). */
-  async function ensureStore() {
-    if (storeOk) return true;
-    if (Date.now() - lastInit < 20000) return false;
-    lastInit = Date.now();
-    try { await store.init(); storeOk = true; } catch (e) { log('Level-Datenbank nicht erreichbar: ' + e.message); }
-    return storeOk;
+  let failedAt = 0;
+  let connecting = null;
+  /** Datenbank bereit? Alle Anfragen warten auf denselben Versuch (Neon schläft manchmal), nach einem Fehler 5 s Pause. */
+  function ensureStore() {
+    if (storeOk) return Promise.resolve(true);
+    if (connecting) return connecting;
+    if (Date.now() - failedAt < 5000) return Promise.resolve(false);
+    connecting = store.init().then(() => { storeOk = true; }, (e) => { failedAt = Date.now(); log('Level-Datenbank nicht erreichbar: ' + e.message); })
+      .then(() => { connecting = null; return storeOk; });
+    return connecting;
   }
 
+  let ipLogged = false;
   function clientIp(req) {
-    // Der Hoster (Render) hängt die echte Adresse hinten an; vordere Einträge kann jeder fälschen
-    const fwd = String(req.headers['x-forwarded-for'] || '').split(',').pop().trim();
-    return fwd || req.socket.remoteAddress || '?';
+    const list = String(req.headers['x-forwarded-for'] || '').split(',').map((x) => x.trim()).filter(Boolean);
+    const cf = String(req.headers['cf-connecting-ip'] || '').trim();
+    if (cloudflare && !ipLogged) {
+      // einmal pro Start, ohne Adressen: so sieht man im Log, ob die Begrenzung pro Spieler greift
+      ipLogged = true;
+      log('Spieler-Adresse: ' + (cf ? 'von Cloudflare, in x-forwarded-for an Stelle ' + (list.indexOf(cf) + 1) + ' von ' + list.length : 'kein Cloudflare-Eintrag, x-forwarded-for hat ' + list.length));
+    }
+    // Cloudflare überschreibt diesen Eintrag immer selbst, er lässt sich dort nicht fälschen
+    if (cloudflare && cf) return cf;
+    // sonst hängt der Hoster die echte Adresse hinten an; vordere Einträge kann jeder fälschen
+    return list[list.length - 1] || req.socket.remoteAddress || '?';
   }
   function sameOrigin(req, origin) {
     return origin === 'https://' + req.headers.host || origin === 'http://' + req.headers.host;
@@ -260,7 +277,8 @@ function createLevelApi({ store, engine, infinite, originAllowed, adminToken, lo
             fail(res, 413, 'body', corsOrigin);
             return true;
           }
-          if (!limitInfSubmit(ip) || !limitInfDay(ip)) { fail(res, 429, 'rate', corsOrigin); return true; }
+          const who = body && typeof body === 'object' && validKey(body.playerKey) ? body.playerKey : ip;
+          if (!limitInfSubmitIp(ip) || !limitInfDayIp(ip) || !limitInfSubmit(who) || !limitInfDay(who)) { fail(res, 429, 'rate', corsOrigin); return true; }
           reply(res, await inf.submit(body), corsOrigin);
           return true;
         }
@@ -273,7 +291,7 @@ function createLevelApi({ store, engine, infinite, originAllowed, adminToken, lo
       if (req.method === 'GET' && !parts[2]) {
         const sort = ['neu', 'beliebt', 'gespielt'].includes(url.searchParams.get('sort')) ? url.searchParams.get('sort') : 'neu';
         const q = cleanText(url.searchParams.get('q') || '', 30);
-        const page = Math.max(1, Math.min(500, Number(url.searchParams.get('seite')) || 1));
+        const page = Math.max(1, Math.min(500, Math.floor(Number(url.searchParams.get('seite'))) || 1));
         const r = await store.list({ sort, q, page });
         send(res, 200, { items: r.items, page, pages: Math.max(1, Math.ceil(r.total / 8)), total: r.total }, corsOrigin);
         return true;
@@ -304,13 +322,15 @@ function createLevelApi({ store, engine, infinite, originAllowed, adminToken, lo
 
       // ----- Veröffentlichen -----
       if (!parts[2]) {
-        if (!limitPublish(ip)) { fail(res, 429, 'rate', corsOrigin); return true; }
+        const who = body && typeof body === 'object' && validKey(body.authorKey) ? body.authorKey : ip;
+        if (!limitTry(ip) || limitPublish.full(who) || limitPublishIp.full(ip)) { fail(res, 429, 'rate', corsOrigin); return true; }
         const c = checkLevel(body);
         if (c.error) { fail(res, 400, c.error, corsOrigin); return true; }
         const dup = await store.findDuplicate(c.rec.author_hash, c.rec.data);
         if (dup) { send(res, 200, { id: dup, duplicate: true }, corsOrigin); return true; }
         const rec = Object.assign({ id: newId(), created_at: Date.now() }, c.rec);
         await store.create(rec);
+        limitPublish(who); limitPublishIp(ip);
         log('Neues Level ' + rec.id + ' „' + rec.name + '“ von ' + rec.author);
         send(res, 201, { id: rec.id }, corsOrigin);
         return true;

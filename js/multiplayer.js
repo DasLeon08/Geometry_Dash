@@ -26,6 +26,8 @@
   let code = null;
   let myId = null;
   let pending = null;          // wartet auf 'hosted' / 'joined'
+  let attempt = 0;             // zählt Verbindungsversuche: leave() macht laufende ungültig
+  function cancelled() { const e = new Error('Abgebrochen.'); e.cancelled = true; return e; }
   let pingTimer = null;
   const handlers = {};
 
@@ -140,7 +142,9 @@
   /** Raum erstellen. Gibt den Raumcode zurück. */
   async function host() {
     leave();
-    attach(await connect());
+    const mine = attempt, s = await connect().catch((e) => { throw mine === attempt ? e : cancelled(); });
+    if (mine !== attempt) { s.close(); throw cancelled(); }
+    attach(s);
     try {
       const r = await request({ op: 'host' }, 'hosted');
       isHost = true;
@@ -148,7 +152,7 @@
       myId = r.id;
       return code;
     } catch (e) {
-      leave();
+      if (mine === attempt) leave();
       throw e;
     }
   }
@@ -158,7 +162,9 @@
     leave();
     const c = cleanCode(rawCode);
     if (c.length !== CODE_LEN) throw new Error('Der Raumcode hat ' + CODE_LEN + ' Zeichen.');
-    attach(await connect());
+    const mine = attempt, s = await connect().catch((e) => { throw mine === attempt ? e : cancelled(); });
+    if (mine !== attempt) { s.close(); throw cancelled(); }
+    attach(s);
     try {
       const r = await request({ op: 'join', code: c }, 'joined');
       isHost = false;
@@ -166,7 +172,7 @@
       myId = r.id;
       return c;
     } catch (e) {
-      leave();
+      if (mine === attempt) leave();
       throw e;
     }
   }
@@ -179,8 +185,10 @@
   function kick(id) { if (isHost) raw({ op: 'kick', id }); }
 
   function leave() {
-    const s = ws;
+    const s = ws, waiting = pending;
+    attempt++;
     reset();
+    if (waiting) { clearTimeout(waiting.timer); waiting.reject(cancelled()); }
     if (s) { try { s.close(1000); } catch (e) { /* egal */ } }
   }
 

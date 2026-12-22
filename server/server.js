@@ -47,6 +47,7 @@ const MAX_PLAYERS = 4;          // Host + 3 Gäste
 const MAX_ROOMS = 5000;
 const MAX_MESSAGE_BYTES = 4096;
 const MESSAGES_PER_SECOND = 80; // pro Verbindung, danach wird verworfen
+const MAX_WAITING = 256 * 1024; // so viel darf für eine Verbindung warten, die nichts mehr abholt
 const CODE_LEN = 5;
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // ohne 0/O und 1/I
 
@@ -63,7 +64,10 @@ function newCode() {
 }
 
 function send(client, obj) {
-  if (client.ws.readyState === 1) client.ws.send(JSON.stringify(obj));
+  if (client.ws.readyState !== 1) return;
+  // Gegenseite liest nicht mehr: trennen, sonst läuft der Arbeitsspeicher voll
+  if (client.ws.bufferedAmount > MAX_WAITING) { client.ws.terminate(); return; }
+  client.ws.send(JSON.stringify(obj));
 }
 
 function originAllowed(origin) {
@@ -75,6 +79,7 @@ function originAllowed(origin) {
 const store = createStore();
 const levelApi = createLevelApi({
   store, engine, infinite, originAllowed, adminToken: process.env.ADMIN_TOKEN || '',
+  cloudflare: !!process.env.RENDER,   // bei Render kommt jede Anfrage über Cloudflare
   log: (m) => console.log(m),
 });
 
@@ -119,7 +124,8 @@ wss.on('connection', (ws) => {
     client.tokens -= 1;
     let msg;
     try { msg = JSON.parse(raw.toString()); } catch (e) { return; }
-    if (msg && typeof msg === 'object') handle(client, msg);
+    // eine kaputte Nachricht darf nie den ganzen Server (und alle Räume) mitreissen
+    try { if (msg && typeof msg === 'object') handle(client, msg); } catch (e) { console.log('Nachricht verworfen: ' + (e && e.message)); }
   });
   ws.on('close', () => drop(client));
   ws.on('error', () => { /* Verbindungsfehler: close folgt */ });
@@ -140,7 +146,7 @@ function handle(c, m) {
     }
     case 'join': {
       if (c.room) return;
-      const code = String(m.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, CODE_LEN);
+      const code = (typeof m.code === 'string' ? m.code : '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, CODE_LEN);
       const room = rooms.get(code);
       if (!room) { send(c, { op: 'error', reason: 'not-found' }); return; }
       if (room.guests.size + 1 >= MAX_PLAYERS) { send(c, { op: 'error', reason: 'full' }); return; }
@@ -169,7 +175,7 @@ function handle(c, m) {
     case 'kick': {
       const room = c.room;
       if (!room || !c.isHost) return;
-      const g = room.guests.get(String(m.id));
+      const g = typeof m.id === 'string' ? room.guests.get(m.id) : null;
       if (g) { send(g, { op: 'kicked' }); g.ws.close(4000, 'kicked'); }
       break;
     }

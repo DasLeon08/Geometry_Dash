@@ -319,7 +319,8 @@ oder Roboter-Portal, ist die Schwerkraft danach wieder normal und man fällt zü
 (sonst liefe man an der Decke bis ins Ziel). Ausgenommen sind Abschnitte mit zwei Figuren; wer nach
 dem Portal absichtlich an die Decke soll, bekommt ein Schwerkraft-Portal dahinter.
 `node tools/verify-portals.js` prüft das in allen Leveln und Infinity-Mustern und sucht nach
-Sackgassen direkt hinter dem Portal.
+Sackgassen direkt hinter dem Portal. `node tools/verify-flights.js` findet Flug-Abschnitte, in denen
+man einfach an Decke oder Boden klebt (z. B. Boss-Kämpfe): dort Stacheln an den Rand setzen.
 
 ## Browser-Tests
 
@@ -358,6 +359,7 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `server/filter.js` | Filter für Namen |
 | `tools/verify-levels.js` | Prüft, ob alle Level schaffbar sind |
 | `tools/verify-portals.js` | Prüft den Wechsel von Kugel, Schaukel und Spinne zum Würfel |
+| `tools/verify-flights.js` | Findet Flug-Abschnitte, durch die man ohne Steuern kommt |
 | `tools/verify-infinite.js` | Prüft alle Infinity-Muster und viele Seeds |
 | `tools/browser/` | Browser-Tests, Bildschirmfotos, Tempo-Messung |
 

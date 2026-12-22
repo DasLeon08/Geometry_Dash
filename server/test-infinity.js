@@ -113,12 +113,11 @@ async function suite(label, store) {
   r = await request(port, 'POST', '/api/infinity/submit', { run: runC.run, replay: { h0: false, t: [] }, name: 'Anna' }, fresh());
   ok(r.status === 400, 'ohne Spieler-Schlüssel abgelehnt');
   const sameIp = { 'x-forwarded-for': '10.9.9.9' };
-  const codes = [];
-  for (let i = 0; i < 11; i++) {
-    r = await request(port, 'POST', '/api/infinity/submit', { run: 'ffffffffffffffff0' + (i % 10), replay: { h0: false, t: [] }, name: 'Anna', playerKey: KEY_A }, sameIp);
-    codes.push(r.status);
-  }
-  ok(codes.slice(0, 10).every((c) => c === 409) && codes[10] === 429, 'höchstens 10 Abgaben pro Minute und Adresse');
+  const codes = [], many = async (n, key) => { const out = []; for (let i = 0; i < n; i++) out.push((await request(port, 'POST', '/api/infinity/submit', { run: 'ffffffffffffffff0' + (i % 10), replay: { h0: false, t: [] }, name: 'Anna', playerKey: key(i) }, sameIp)).status); return out; };
+  codes.push(...await many(21, () => 'viel-spieler-schluessel-aaaa'));
+  ok(codes.slice(0, 20).every((c) => c === 409) && codes[20] === 429, 'höchstens 20 Abgaben pro Minute und Spieler');
+  ok((await many(3, (i) => 'geschwister-schluessel-000' + i)).every((c) => c === 409), 'andere Spieler im selben WLAN sind davon nicht betroffen');
+  ok((await many(70, (i) => 'immer-neuer-schluessel-00' + (100 + i))).slice(-5).every((c) => c === 429), 'mit immer neuen Schlüsseln ist nach 80 pro Adresse Schluss');
   r = await request(port, 'POST', '/api/infinity/start', {}, { origin: 'https://boese.example' });
   ok(r.status === 403, 'fremde Seite wird abgewiesen (CORS)');
   r = await request(port, 'POST', '/api/infinity/start', {}, Object.assign({ origin: 'https://toki.example' }, fresh()));
