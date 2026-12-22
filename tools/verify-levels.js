@@ -5,9 +5,14 @@
  * wobei sich die Eingabe nur alle DECISION Frames ändern darf. Mit 30
  * Entscheidungen pro Sekunde ist ein Level damit auch für Menschen fair.
  *
- *   node tools/verify-levels.js            # alle Level
+ *   node tools/verify-levels.js            # alle Level (auf allen Prozessorkernen)
  *   node tools/verify-levels.js 2          # nur Level 2
+ *   node tools/verify-levels.js 51-62      # Bereich
  *   DECISION_HZ=20 node tools/verify-levels.js
+ *
+ * Die Suche merkt sich höchstens maxStates Zustände pro Schritt. Ein gefundener Weg ist
+ * immer ein gültiger Beweis, darum wird zuerst mit wenig Zuständen gesucht (schnell) und
+ * nur bei Misserfolg oder fehlenden Münzen nochmal gründlich.
  */
 'use strict';
 const path = require('path');
@@ -16,6 +21,7 @@ const LEVELS = require(path.join(__dirname, '..', 'js', 'levels.js'));
 
 const HZ = Number(process.env.DECISION_HZ || 30);
 const SUBSTEPS = Math.round(1 / E.C.DT / HZ);
+const QUICK_STATES = 500;
 const MAX_STATES = 4000;
 
 function key(s, level, q) {
@@ -29,6 +35,12 @@ function key(s, level, q) {
 }
 
 function verify(def) {
+  const quick = search(def, QUICK_STATES);
+  if (quick.ok && quick.coins === quick.coinCount) return quick;
+  const full = search(def, MAX_STATES);
+  return full.ok || !quick.ok ? full : quick;
+}
+function search(def, maxStates) {
   const level = E.parseLevel(def);
   let frontier = [E.createState()];
   let furthest = 0;
@@ -53,7 +65,7 @@ function verify(def) {
     frontier = Array.from(next.values());
     // Zu viele Zustände: gröber rastern (erhält die Vielfalt der Positionen),
     // dabei Zustände mit mehr Münzen bevorzugen.
-    for (let q = 2; frontier.length > MAX_STATES; q *= 2) {
+    for (let q = 2; frontier.length > maxStates; q *= 2) {
       const coarse = new Map();
       for (const s of frontier) {
         const k = key(s, level, q).replace(/\|\d+\|[^|]*$/, '');
@@ -95,27 +107,32 @@ function snippet(def, x) {
 }
 
 module.exports = { verify, snippet };
-if (require.main !== module) return;
 
-const only = process.argv[2] ? Number(process.argv[2]) : null;
-let failed = 0;
-LEVELS.forEach((def, i) => {
-  if (only && only !== i + 1) return;
+/** Ein Level prüfen; Ergebnis als Text (läuft auch in einem Worker). */
+function report(i) {
+  const def = LEVELS[i];
   const t0 = Date.now();
   const r = verify(def);
   const ms = Date.now() - t0;
   const name = (i + 1) + '. ' + def.name;
-  if (r.ok) {
-    console.log('OK    ' + name + '  (' + r.length + ' Kacheln, ' + r.seconds.toFixed(1) + ' s, Münzen ' +
-      r.coins + '/' + r.coinCount + ', ' + ms + ' ms)');
-    if (r.coins < r.coinCount) {
-      console.log('      Warnung: nicht alle Münzen erreichbar, es fehlen ' + r.missing.join(' '));
-      failed++;
-    }
-  } else {
-    failed++;
-    console.log('FEHLER ' + name + ': nicht schaffbar, weiteste Position x=' + r.furthest.toFixed(2) + ' von ' + r.length);
-    console.log(snippet(def, r.furthest));
+  if (!r.ok) {
+    return { ok: false, text: 'FEHLER ' + name + ': nicht schaffbar, weiteste Position x=' + r.furthest.toFixed(2) + ' von ' + r.length + '\n' + snippet(def, r.furthest) };
   }
-});
-process.exit(failed ? 1 : 0);
+  let text = 'OK    ' + name + '  (' + r.length + ' Kacheln, ' + r.seconds.toFixed(1) + ' s, Münzen ' + r.coins + '/' + r.coinCount + ', ' + ms + ' ms)';
+  const all = r.coins === r.coinCount;
+  if (!all) text += '\n      Warnung: nicht alle Münzen erreichbar, es fehlen ' + r.missing.join(' ');
+  return { ok: all, text };
+}
+module.exports.report = report;
+if (require.main !== module) return;
+
+(async () => {
+  const m = /^(\d+)(?:-(\d+))?$/.exec(process.argv[2] || '');
+  const from = m ? Number(m[1]) : 1, to = m ? Number(m[2] || m[1]) : LEVELS.length;
+  const jobs = LEVELS.map((d, i) => i).filter((i) => i + 1 >= from && i + 1 <= to);
+  const results = await require('./pool.js').map(__filename, 'report', jobs);
+  results.forEach((r) => console.log(r.text));
+  const failed = results.filter((r) => !r.ok).length;
+  console.log(failed ? failed + ' Level mit Fehlern' : 'Alle ' + results.length + ' Level schaffbar, alle Münzen erreichbar');
+  process.exit(failed ? 1 : 0);
+})();
