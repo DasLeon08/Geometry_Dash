@@ -93,8 +93,9 @@ async function createEnv(browser, opts) {
     /** Neues "Gerät" (eigener Speicher). */
     async device(o) {
       o = o || {};
-      const ctx = await browser.newContext(Object.assign({ viewport: { width: 1280, height: 720 } }, o));
-      await ctx.addInitScript('window.NEONHOP_CONFIG = { server: "ws://127.0.0.1:' + gamePort + '" };');
+      const ctx = await browser.newContext(Object.assign({ viewport: { width: 1280, height: 720 } }, o, { quality: undefined }));
+      // ohne Grafikkarte wäre das Spiel zu langsam und würde die Qualität senken: für Bilder festhalten
+      await ctx.addInitScript('window.NEONHOP_CONFIG = { server: "ws://127.0.0.1:' + gamePort + '"' + (o.quality === 'auto' ? '' : ', quality: ' + (o.quality || 0)) + ' };');
       env.contexts.push(ctx);
       return ctx;
     },

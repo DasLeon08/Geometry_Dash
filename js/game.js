@@ -242,8 +242,39 @@
   const ctx = canvas.getContext('2d');
   let viewW = 960, viewH = 540, scale = 1, groundY = 470;
 
+  /**
+   * Qualitätsstufe: 0 voll, 1 weniger Bildpunkte und keine Nachbearbeitung, 2 dazu ohne Leuchtränder.
+   * Läuft das Spiel zu langsam, geht es von selbst eine Stufe runter. Gemerkt wird das nur für diese
+   * Sitzung (nicht im localStorage: Toki überträgt den auf andere, vielleicht schnellere Geräte).
+   */
+  const fixedQuality = (window.NEONHOP_CONFIG || {}).quality;
+  let quality = 0;
+  try { quality = clampInt(fixedQuality !== undefined ? fixedQuality : sessionStorage.getItem('neonhop.quality'), 2); } catch (e) { /* egal */ }
+  const DPR_CAP = [2, 1.25, 1];
+  // Leuchtränder (shadowBlur) sind auf schwachen Geräten das Teuerste: in Stufe 2 überall wirkungslos machen
+  const blurProp = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur');
+  if (blurProp && blurProp.set) {
+    Object.defineProperty(ctx, 'shadowBlur', { get() { return blurProp.get.call(ctx); }, set(v) { blurProp.set.call(ctx, quality >= 2 ? 0 : quality === 1 ? v * 0.5 : v); } });
+  }
+  let slowTime = 0, slowFrames = 0, slowRuns = 0;
+  /** Bildzeiten im laufenden Spiel beobachten (ms seit dem letzten Bild). */
+  function watchSpeed(ms) {
+    if (fixedQuality !== undefined || quality >= 2 || ms > 400) { slowTime = 0; slowFrames = 0; return; }
+    slowTime += ms; slowFrames++;
+    if (slowTime < 2500) return;
+    const avg = slowTime / slowFrames;
+    slowTime = 0; slowFrames = 0;
+    slowRuns = avg > 23 ? slowRuns + 1 : 0;      // unter etwa 43 Bilder pro Sekunde
+    if (slowRuns >= 2) { slowRuns = 0; setQuality(quality + 1); }
+  }
+  function setQuality(q) {
+    quality = q;
+    try { sessionStorage.setItem('neonhop.quality', String(q)); } catch (e) { /* egal */ }
+    resize();
+  }
+
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, DPR_CAP[quality]);
     const w = window.innerWidth, h = window.innerHeight;
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
@@ -302,10 +333,16 @@
   // ---------------------------------------------------------------------
   // Eingabe
   // ---------------------------------------------------------------------
+  // Jeder Wechsel (gedrückt/losgelassen) kommt in eine Warteschlange, simulate() nimmt pro Schritt einen
+  // heraus. So geht auch ein sehr kurzer Tipp zwischen zwei Bildern nicht verloren (langsame Handys).
+  let wanted = false;
+  const changes = [];
   function setHeld() {
     const next = pointers > 0 || keysDown.size > 0;
-    held = next;
+    if (next !== wanted) { wanted = next; changes.push(next); }
   }
+  /** Warteschlange leeren: was während Pause, Countdown oder nach dem Sterben getippt wurde, zählt nicht. */
+  function syncInput() { held = wanted; changes.length = 0; }
   const JUMP_KEYS = new Set(['Space', 'ArrowUp', 'KeyW', 'Enter', 'NumpadEnter']);
 
   window.addEventListener('keydown', (e) => {
@@ -538,11 +575,34 @@
     });
   })();
 
+  // Karten-Bilder erst malen, wenn sie (fast) sichtbar sind; das Malen aller Level auf einmal
+  // dauert auf Handys über eine Sekunde.
+  let artSeen = null;
+  const coinCache = new Map(), levelCache = new Map();
+  function coinsOf(def) {
+    if (!coinCache.has(def.id)) coinCache.set(def.id, def.map.reduce((n, rows) => n + rows.reduce((m, r) => m + r.split('c').length - 1, 0), 0));
+    return coinCache.get(def.id);
+  }
+  function paintCard(cv, i) {
+    const def = window.LEVELS[i];
+    if (!levelCache.has(def.id)) levelCache.set(def.id, E.parseLevel(def));
+    drawCardArt(cv, def, levelCache.get(def.id));
+  }
+  function watchCards(wrap, cards) {
+    if (!window.IntersectionObserver) { cards.forEach((c) => paintCard(c[0], c[1])); return; }
+    const index = new Map(cards);
+    artSeen = new IntersectionObserver((list, ob) => {
+      list.forEach((e) => { if (e.isIntersecting) { ob.unobserve(e.target); paintCard(e.target, index.get(e.target)); } });
+    }, { root: wrap, rootMargin: '0px 600px' });
+    cards.forEach((c) => artSeen.observe(c[0]));
+  }
+
   function buildMenu() {
+    const cards = [];
     const wrap = $('levels');
     const keepScroll = wrap.scrollLeft;
     wrap.innerHTML = '';
-    const arts = [];
+    if (artSeen) artSeen.disconnect();
     if (!menuBuilt) {
       // beim ersten Öffnen: erstes noch nicht geschafftes Level zeigen
       const first = window.LEVELS.findIndex((d) => !levelSave(d.id).done);
@@ -550,13 +610,12 @@
       menuBuilt = true;
     }
     window.LEVELS.forEach((def, i) => {
-      const lvl = E.parseLevel(def);
       const sv = levelSave(def.id);
       const card = document.createElement('div');
       card.className = 'card';
       card.style.setProperty('--c', def.colors.accent);
       let coins = '';
-      for (let k = 0; k < lvl.coinCount; k++) coins += '<i class="' + (sv.coins.indexOf(k) !== -1 ? 'got' : '') + '"></i>';
+      for (let k = 0; k < coinsOf(def); k++) coins += '<i class="' + (sv.coins.indexOf(k) !== -1 ? 'got' : '') + '"></i>';
       card.innerHTML =
         '<div class="card-art"><canvas></canvas><span class="card-num">Level ' + (i + 1) + '</span>' +
           (sv.done ? '<span class="card-done" title="Geschafft">' + icon('check') + '</span>' : '') + '</div>' +
@@ -584,13 +643,13 @@
       prac.onclick = () => startLevel(i, true);
       card.querySelector('.card-buttons').append(play, prac);
       wrap.appendChild(card);
-      arts.push([card.querySelector('canvas'), def, lvl]);
+      cards.push([card.querySelector('canvas'), i]);
     });
     wrap.scrollLeft = keepScroll;
     requestAnimationFrame(() => {
       if (focusLevel !== null) { scrollToLevel(focusLevel); focusLevel = null; }
       updatePager();
-      arts.forEach((a) => drawCardArt(a[0], a[1], a[2]));
+      watchCards(wrap, cards);
     });
 
     drawDesignPreview($('designPrev'), 40);
@@ -1543,9 +1602,10 @@
   /** Strecke vor der Spielfigur verlängern, neue Effekte hinten anhängen. */
   function growInfinity(x) {
     const fresh = [];
+    const from = game.level.objects.length;
     INF.fill(game.infinite.gen, game.level, x + INF.AHEAD + 40, fresh);
     cleanInf(fresh).forEach((e) => fx.list.push(e));
-    game.level.deco = buildDeco(game.level);
+    game.level.deco = game.level.deco.filter((d) => d.x > x - 40).concat(buildDeco(game.level, from));   // nur die neuen Stücke
   }
   function infinityDeath() {
     const inf = game.infinite;
@@ -1654,6 +1714,7 @@
   }
 
   function restartAttempt() {
+    if (!game.auto) syncInput();
     game.attempts++;
     if (!game.practice && !game.infinite) {
       const sv = levelSave(game.level.def.id);
@@ -1817,6 +1878,7 @@
       }
       return;
     }
+    if (!game.auto && changes.length) held = changes.shift();
     if (game.auto) {
       // Vorführung einer gespeicherten Lösung (Tests, Bilder); zählt nirgends
       const a = game.auto, step = Math.round(s.time / C.DT);
@@ -2105,7 +2167,7 @@
     return b;
   }
   function postFx() {
-    if (save.fxReduced) return;
+    if (save.fxReduced || quality >= 1) return;
     const ch = fxAmount(fx.chroma), gl = fxAmount(fx.glitch), bl = fxAmount(fx.blur);
     if (!ch && !gl && !bl) return;
     const W = canvas.width, H = canvas.height;
@@ -3146,11 +3208,11 @@
     return sx <= a ? 0 : Math.min(1, (sx - a) / (b - a));
   }
   /** Deko ohne Hitbox: Ketten unter schwebenden Blöcken. */
-  function buildDeco(level) {
-    const solid = new Set();
-    level.objects.forEach((o) => { if (o.type !== 'coin') solid.add(o.x + ',' + o.y); });
+  function buildDeco(level, from) {
+    const solid = new Set(), objs = from ? level.objects.slice(from) : level.objects;
+    objs.forEach((o) => { if (o.type !== 'coin') solid.add(o.x + ',' + o.y); });
     const deco = [];
-    level.objects.forEach((o) => {
+    objs.forEach((o) => {
       if (o.type !== 'block' || o.y < 2 || o.n.down) return;
       let y = o.y - 1;
       while (y >= 0 && !solid.has(o.x + ',' + y)) y--;
@@ -3289,11 +3351,14 @@
   let last = performance.now();
   let acc = 0;
   function frame(now) {
+    if (game.scene === 'play' && !game.paused && !document.hidden) watchSpeed(now - last);
+    else { slowTime = 0; slowFrames = 0; }
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     time += dt;
     if (game.scene === 'play' && !game.paused && game.countdown > 0) {
       const before = Math.ceil(game.countdown);
+      syncInput();
       game.countdown -= dt;
       if (game.countdown <= 0) {
         game.countdown = 0;
@@ -3356,6 +3421,7 @@
   // für Tests / Einbettung
   window.NeonHop = {
     game, startLevel, startCustom, startInfinity, prefetchInfinity, goMenu, mp, save, writeSave, stats, writeStats, checkAch, toast, show, drawCardArt, setTheme,
+    quality: () => quality, setQuality,
     joinRoom: (code) => mpJoinCode(code),
     /** Level mit einer Lösung aus tools/verify-levels.js (solve) vorspielen. */
     demo(index, rep) { startLevel(index, true); game.auto = { h0: rep.h0, t: rep.t, step: 0, k: 0, held: rep.h0 }; game.state.prevHeld = rep.h0; },
