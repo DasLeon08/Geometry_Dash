@@ -18,9 +18,11 @@ const MID = 50;     // … mitten im Flug etwas mehr: Sinken und der Tunnel am E
 // Infinity-Muster sind eingefroren (alte Läufe werden damit nachgespielt): in der nächsten Generator-Version ersetzen
 const KNOWN = { showerShip: 1, shipLiftFast: 1 };
 const flat = (o) => (typeof o[0] === 'string' ? [o] : o.reduce((a, x) => a.concat(flat(x)), []));
-let failed = 0, checked = 0;
+let checked = 0;
 
+/** Liefert die gefundenen Fehler als Text. */
 function check(name, def) {
+  const bad = [];
   const level = E.parseLevel(def);
   // Tempo und Grösse vor dem Portal so annehmen, wie sie beim normalen Durchlaufen sind
   const before = (x, map, start) => level.objects.reduce((v, o) => (o.x < x && map[o.type] !== undefined ? map[o.type] : v), start);
@@ -43,10 +45,16 @@ function check(name, def) {
       const over = to - from - (x > portal.x + 1 ? MID : MAX);
       if (!worst || over > worst.over) worst = { len: to - from, over, held, y, x };
     }
-    if (worst.over > 0) { failed++; console.log('FEHLER ' + name + ': ' + portal.type + ' ab ' + Math.round(worst.x) + ', ' + Math.round(worst.len) + ' Kacheln ' + (worst.held ? 'nur gehalten' : 'ohne zu tippen') + ' (Start auf Höhe ' + worst.y + ')'); }
+    if (worst.over > 0) bad.push('FEHLER ' + name + ': ' + portal.type + ' ab ' + Math.round(worst.x) + ', ' + Math.round(worst.len) + ' Kacheln ' + (worst.held ? 'nur gehalten' : 'ohne zu tippen') + ' (Start auf Höhe ' + worst.y + ')');
   });
+  return bad;
 }
-LEVELS.forEach((d, i) => check((i + 1) + ' ' + d.name, d));
-Object.keys(I.PATTERNS).filter((n) => !KNOWN[n]).forEach((n) => { for (const seed of [7919, 104729, 15485863]) check('Infinity-Muster ' + n, { id: n, map: [['.'.repeat(20)]].concat(flat(I.PATTERNS[n](I.rng(seed)))) }); });
+module.exports = { check };
+if (require.main !== module) return;
+
+let failed = 0;
+const say = (list) => list.forEach((l) => { failed++; console.log(l); });
+LEVELS.forEach((d, i) => say(check((i + 1) + ' ' + d.name, d)));
+Object.keys(I.PATTERNS).filter((n) => !KNOWN[n]).forEach((n) => { for (const seed of [7919, 104729, 15485863]) say(check('Infinity-Muster ' + n, { id: n, map: [['.'.repeat(20)]].concat(flat(I.PATTERNS[n](I.rng(seed)))) })); });
 console.log(failed ? failed + ' Fehler' : checked + ' Flug-Abschnitte geprüft: nirgends kommt man ohne Steuern durch');
 process.exit(failed ? 1 : 0);

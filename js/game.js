@@ -36,8 +36,12 @@
     ['#ff7a1f', '#ffe08a'], ['#0a1a14', '#2bffa0'], ['#7a2aff', '#2bf0ff'],
     ['#f2e6d0', '#8a4a2a'], ['#ff2bd6', '#0a0018'], ['#5a6a7a', '#ffe14a'],
     ['#c98a2b', '#fff0c0'], ['#0a2a3a', '#ffcf6b'],
+    // aus dem Laden
+    ['#ff7ab0', '#6a1238'], ['#0f4a34', '#ffd84a'], ['#dfe6f5', '#3a5ac8'], ['#17131f', '#ff4a2a'], ['#5a2a8a', '#ff9b4a'], ['#ffd21f', '#fff7c8'],
+    // für Boss-Rush und Laden (Erfolge)
+    ['#ff4f9a', '#3a2ab0'], ['#0a0614', '#b980ff'], ['#e0314f', '#101018'], ['#8affe0', '#ff8ae0'],
   ];
-  const FACE_COUNT = 36;
+  const FACE_COUNT = 46;
   /**
    * Bedingungen zum Freischalten (null = von Anfang an frei).
    * coins: Münzen in den eingebauten Leveln, levels: geschaffte Level,
@@ -51,6 +55,7 @@
   };
   // Belohnungen für Erfolge: { ach: Kennung }
   Object.keys(CO.REWARDS).forEach((kind) => Object.keys(CO.REWARDS[kind]).forEach((i) => { UNLOCKS[kind][i] = { ach: CO.REWARDS[kind][i] }; }));
+  CO.SHOP.forEach((q) => { UNLOCKS[q.kind][q.i] = { shop: q }; });       // aus dem Laden
 
   // ---------------------------------------------------------------------
   // Speicherstand (nur im Browser des Spielers)
@@ -127,6 +132,50 @@
     return o;
   }
   function writeStats() { store(STATS_KEY, stats, mergeStats); }
+  // ----- Laden, Boss-Rush, Geist: eigene Schlüssel, die ältere Spielversionen nicht anfassen --------
+  const EXTRA_KEY = 'neonhop.extra.v1';
+  /** own = im Laden gekauft, rush = meiste Bosse in einem Boss-Rush, records = so oft den eigenen Geist geschlagen */
+  function loadExtra() {
+    const raw = readJson(EXTRA_KEY) || {}, own = {};
+    if (raw.own && typeof raw.own === 'object') CO.SHOP.forEach((q) => { if (raw.own[q.key]) own[q.key] = 1; });
+    return { own, rush: clampInt(raw.rush, 9999), records: clampInt(raw.records, 1e7), ghostOff: raw.ghostOff === true };
+  }
+  const extra = loadExtra();
+  function mergeExtra() {
+    const o = loadExtra();
+    Object.assign(extra.own, o.own);
+    extra.rush = Math.max(extra.rush, o.rush); extra.records = Math.max(extra.records, o.records);
+    return o;
+  }
+  function writeExtra() { store(EXTRA_KEY, extra, mergeExtra); }
+  /** Guthaben im Laden: Einnahmen minus Käufe. Nur gerechnet, nie gespeichert – so kann es nicht auseinanderlaufen. */
+  function wallet() {
+    const coins = designStats().coins, tasks = stats.tasks * CO.PAY.task, bosses = stats.bosses * CO.PAY.boss;
+    const spent = CO.SHOP.reduce((n, q) => n + (extra.own[q.key] ? q.price : 0), 0);
+    return { coins, tasks, bosses, left: Math.max(0, coins + tasks + bosses - spent) };
+  }
+
+  // Geister: der beste Lauf pro Level als Tastendrücke. h = Taste am Anfang gedrückt, t = Schritte (packSteps),
+  // n = Tipper, x = so weit, w = geschafft, m = Fingerabdruck der Karte (geändertes Level: Geist ungültig)
+  const GHOST_KEY = 'neonhop.ghosts.v1';
+  const MAX_ONLINE_GHOSTS = 40;
+  function loadGhosts() {
+    const raw = readJson(GHOST_KEY) || {}, out = {};
+    Object.keys(raw).slice(0, 400).forEach((id) => {
+      const g = raw[id];
+      if (!/^(online:)?[a-z0-9-]{1,40}$/.test(id) || !g || typeof g !== 'object' || typeof g.t !== 'string' || g.t.length > 9000 || !/^[0-9a-z,]*$/.test(g.t)) return;
+      out[id] = { h: g.h === true, t: g.t, n: clampInt(g.n, 1e5), x: clampInt(g.x, 1e5), w: g.w === true, m: clampInt(g.m, 4294967295) };
+    });
+    return out;
+  }
+  const ghosts = loadGhosts();
+  /** Ist Lauf a besser? Geschafft schlägt nicht geschafft; danach weniger Tipper oder weiter gekommen. */
+  function betterRun(a, b) { return a.w !== b.w ? a.w : a.w ? a.n < b.n : a.x > b.x; }
+  function mergeGhosts() {
+    const o = loadGhosts();
+    Object.keys(o).forEach((id) => { const mine = ghosts[id]; if (!mine || (mine.m === o[id].m && betterRun(o[id], mine))) ghosts[id] = o[id]; });
+  }
+  function writeGhosts() { store(GHOST_KEY, ghosts, mergeGhosts); }
   /** Bestwert der heutigen Tages-Strecke (0 = heute noch nicht gespielt). */
   function tagBest() { return stats.tag.date === utcDay() && stats.tag.v === window.NeonInfinite.VERSION ? stats.tag.best : 0; }
   // ----- Tagesaufgaben -----
@@ -231,6 +280,7 @@
     const req = UNLOCKS[kind][i];
     if (!req) return true;
     if (req.ach) return !!stats.ach[req.ach];
+    if (req.shop) return !!extra.own[req.shop.key];
     // einmal freigeschaltet bleibt frei, auch wenn später neue Level dazukommen
     if (save.seen && save.seen.indexOf(kind + i) !== -1) return true;
     st = st || designStats();
@@ -240,6 +290,7 @@
     const req = UNLOCKS[kind][i];
     if (!req) return 'Frei';
     if (req.ach) return 'Erfolg „' + CO.ACHIEVEMENTS.find((x) => x.id === req.ach).name + '“';
+    if (req.shop) return req.shop.price + ' Münzen im Laden';
     const k = Object.keys(req)[0], n = req[k];
     if (k === 'coins') return n + ' Münzen sammeln';
     if (k === 'levels') return n === window.LEVELS.length ? 'Alle ' + n + ' Level schaffen' : n + ' Level schaffen';
@@ -247,7 +298,17 @@
     if (k === 'world2') return n === 1 ? 'Ein Level aus Welt 2 schaffen' : n + ' Level aus Welt 2 schaffen';
     return 'Alle Extrem-Level schaffen';
   }
-  function isAch(kind, i) { return !!(UNLOCKS[kind][i] && UNLOCKS[kind][i].ach); }
+  /** Merkt sich Erfolg oder Laden selbst, ob das Design frei ist? */
+  function isAch(kind, i) { return !!(UNLOCKS[kind][i] && (UNLOCKS[kind][i].ach || UNLOCKS[kind][i].shop)); }
+  /** Kurzer Text auf einem gesperrten Design. */
+  function lockLabel(kind, i) {
+    const req = UNLOCKS[kind][i];
+    return req.ach ? CO.ACHIEVEMENTS.find((x) => x.id === req.ach).name : req.shop ? req.shop.price + ' Münzen' : unlockText(kind, i);
+  }
+  /** Gesperrtes angetippt: Dinge aus dem Laden dort zeigen, sonst sagen, was fehlt. */
+  function lockedTap(kind, i) {
+    if (UNLOCKS[kind][i].shop) { show('designs', false); openShop(kind + i); } else toast('Gesperrt: ' + unlockText(kind, i));
+  }
   /** Freigeschaltete Designs, die an Münzen und Leveln hängen (Erfolge merken sich das selbst). */
   function unlockedKeys() {
     const st = designStats(), out = [];
@@ -288,7 +349,7 @@
       writeStats();
     });
     const st = designStats();
-    const fresh = CO.ACHIEVEMENTS.filter((x) => !stats.ach[x.id] && x.value(st, stats, save) >= x.goal);
+    const fresh = CO.ACHIEVEMENTS.filter((x) => !stats.ach[x.id] && x.value(st, stats, save, extra) >= x.goal);
     if (!fresh.length) return;
     fresh.forEach((x) => { stats.ach[x.id] = 1; });
     writeStats();
@@ -340,7 +401,9 @@
     } else if (e.key === STATS_KEY) {
       const o = mergeStats();
       stats.trail = o.trail; stats.boom = o.boom;
-    } else return;
+    } else if (e.key === EXTRA_KEY) extra.ghostOff = mergeExtra().ghostOff;
+    else if (e.key === GHOST_KEY) mergeGhosts();
+    else return;
     if (game.scene === 'menu') buildMenu();
   });
   const scratchStats = {};   // Test-Läufe im Editor: Werte nur im Speicher
@@ -809,7 +872,7 @@
           '<div class="card-row"><span class="badge d' + def.difficulty + '">' + DIFF_NAMES[def.difficulty] + '</span>' +
             '<span class="mini-coins" title="Münzen">' + coins + '</span></div>' +
           '<div class="progress">' +
-            '<div class="progress-label"><span>Bestwert</span><b>' + sv.best + '%</b></div>' +
+            '<div class="progress-label"><span>Bestwert</span><b>' + sv.best + '%' + (sv.done && ghosts[def.id] && ghosts[def.id].w ? ' · ' + ghosts[def.id].n + ' Tipper' : '') + '</b></div>' +
             '<div class="track"><div style="width:' + sv.best + '%"></div></div>' +
             '<div class="progress-label"><span>Übung</span><span>' + sv.practice + '%</span></div>' +
             '<div class="track practice"><div style="width:' + sv.practice + '%"></div></div>' +
@@ -842,6 +905,8 @@
     tasksToday();
     $('taskCount').textContent = stats.today.done.length + '/3';
     $('taskBtn').classList.toggle('all', stats.today.done.length === 3);
+    $('shopBal').textContent = wallet().left;
+    $('rushBtnBest').textContent = extra.rush || '';
     $('infBtnBest').textContent = save.infBest ? save.infBest + ' m' : '';
     $('dayBtnBest').textContent = tagBest() ? tagBest() + ' m' : 'neu';
     $('dayBtn').title = 'Jeden Tag eine neue Strecke, für alle gleich' + (streakNow() > 1 ? ' · ' + streakNow() + ' Tage in Folge' : '');
@@ -878,9 +943,9 @@
       const cv = document.createElement('canvas');
       b.appendChild(cv);
       drawDesignPreview(cv, 44, i, ok ? save.color : 5);
-      if (!ok) { const l = document.createElement('span'); l.className = 'ds-lock'; l.textContent = isAch('face', i) ? CO.ACHIEVEMENTS.find((x) => x.id === UNLOCKS.face[i].ach).name : unlockText('face', i); b.appendChild(l); }
+      if (!ok) { const l = document.createElement('span'); l.className = 'ds-lock'; l.textContent = lockLabel('face', i); b.appendChild(l); }
       b.onclick = () => {
-        if (!ok) { toast('Gesperrt: ' + unlockText('face', i)); return; }
+        if (!ok) { lockedTap('face', i); return; }
         save.icon = i; writeSave(); A.sfx('click'); renderDesigns(); tellProfile();
       };
       faces.appendChild(b);
@@ -894,7 +959,7 @@
       b.title = ok ? 'Farbe ' + (i + 1) : 'Gesperrt: ' + unlockText('color', i);
       b.setAttribute('aria-label', b.title);
       b.onclick = () => {
-        if (!ok) { toast('Gesperrt: ' + unlockText('color', i)); return; }
+        if (!ok) { lockedTap('color', i); return; }
         save.color = i; writeSave(); A.sfx('click'); renderDesigns(); tellProfile();
       };
       colors.appendChild(b);
@@ -914,23 +979,91 @@
         c.scale(dpr, dpr);
         paint(c, i, ok);
         b.appendChild(cv);
-        if (!ok) { const l = document.createElement('span'); l.className = 'ds-lock'; l.textContent = CO.ACHIEVEMENTS.find((x) => x.id === UNLOCKS[kind][i].ach).name; b.appendChild(l); }
+        if (!ok) { const l = document.createElement('span'); l.className = 'ds-lock'; l.textContent = lockLabel(kind, i); b.appendChild(l); }
         b.onclick = () => {
-          if (!ok) { toast('Gesperrt: ' + unlockText(kind, i)); return; }
+          if (!ok) { lockedTap(kind, i); return; }
           set(i); writeStats(); A.sfx('click'); renderDesigns();
         };
         $(box).appendChild(b);
       });
     };
-    const mine = PLAYER_COLORS[save.color];
-    pick('dsTrails', 'trail', CO.TRAILS, stats.trail, (c, i) => {
-      const pts = [];
-      for (let k = 0; k < 24; k++) pts.push({ x: 2 + k * 1.2, y: 22 + Math.sin(k * 0.28) * 8 });
-      CO.trail(c, pts, 22, i, mine, 1.3, (x, y, al) => { c.save(); c.globalAlpha = al + 0.1; c.translate(x, y); cubeOn(c, 13, mine, save.icon); c.restore(); });
-      c.save(); c.translate(33, 22 + Math.sin(24 * 0.28) * 8); cubeOn(c, 14, mine, save.icon); c.restore();
-    }, (i) => { stats.trail = i; });
-    pick('dsBooms', 'boom', CO.BOOMS, stats.boom, (c, i) => { c.translate(22, 22); CO.boomIcon(c, i, 18, mine); }, (i) => { stats.boom = i; });
+    pick('dsTrails', 'trail', CO.TRAILS, stats.trail, paintTrail, (i) => { stats.trail = i; });
+    pick('dsBooms', 'boom', CO.BOOMS, stats.boom, paintBoom, (i) => { stats.boom = i; });
   }
+  /** Bild einer Spur bzw. eines Todes-Effekts in ein Feld von 44 × 44 zeichnen. */
+  function paintTrail(c, i) {
+    const pts = [], mine = PLAYER_COLORS[save.color];
+    for (let k = 0; k < 24; k++) pts.push({ x: 2 + k * 1.2, y: 22 + Math.sin(k * 0.28) * 8 });
+    CO.trail(c, pts, 22, i, mine, 1.3, (x, y, al) => { c.save(); c.globalAlpha = al + 0.1; c.translate(x, y); cubeOn(c, 13, mine, save.icon); c.restore(); });
+    c.save(); c.translate(33, 22 + Math.sin(24 * 0.28) * 8); cubeOn(c, 14, mine, save.icon); c.restore();
+  }
+  function paintBoom(c, i) { c.translate(22, 22); CO.boomIcon(c, i, 18, PLAYER_COLORS[save.color]); }
+
+  // ----- Fenster „Laden“ ------------------------------------------------------
+  const SHOP_GROUPS = [['face', 'Gesichter'], ['color', 'Farben'], ['trail', 'Spuren'], ['boom', 'Todes-Effekte']];
+  const wears = (q) => (q.kind === 'face' ? save.icon : q.kind === 'color' ? save.color : stats[q.kind]) === q.i;
+  function wear(q) {
+    if (q.kind === 'face') save.icon = q.i; else if (q.kind === 'color') save.color = q.i; else stats[q.kind] = q.i;
+    writeSave(); writeStats(); tellProfile();
+  }
+  let shopArmed = null;      // schon einmal angetippt: beim zweiten Mal wird gekauft
+  function renderShop() {
+    const w = wallet(), box = $('shList');
+    $('shLeft').textContent = w.left;
+    $('shInfo').textContent = w.coins + ' aus Leveln · ' + w.tasks + ' aus Tagesaufgaben · ' + w.bosses + ' von Bossen';
+    box.textContent = '';
+    SHOP_GROUPS.forEach(([kind, title]) => {
+      const head = document.createElement('div'); head.className = 'ds-label'; head.textContent = title;
+      const grid = document.createElement('div'); grid.className = 'sh-grid';
+      CO.SHOP.filter((q) => q.kind === kind).forEach((q) => {
+        const own = !!extra.own[q.key], on = own && wears(q);
+        const b = document.createElement('button');
+        b.className = 'sh-item' + (own ? ' own' : '') + (on ? ' on' : '') + (!own && q.price > w.left ? ' poor' : '') + (shopArmed === q.key ? ' armed' : '');
+        b.dataset.key = q.key;
+        const cv = document.createElement('canvas');
+        if (kind === 'face') drawDesignPreview(cv, 44, q.i, save.color);
+        else if (kind === 'color') drawDesignPreview(cv, 44, save.icon, q.i);
+        else {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2), c = cv.getContext('2d');
+          cv.width = cv.height = 44 * dpr; c.scale(dpr, dpr);
+          (kind === 'trail' ? paintTrail : paintBoom)(c, q.i);
+        }
+        const name = document.createElement('b'); name.textContent = q.name;
+        const tag = document.createElement('span'); tag.className = 'sh-price';
+        if (own) tag.textContent = on ? 'Angezogen' : 'Anziehen';
+        else if (shopArmed === q.key) tag.textContent = 'Kaufen?';
+        else { const i = document.createElement('i'); i.className = 'coin-ic'; tag.append(i, String(q.price)); }
+        b.append(cv, name, tag);
+        b.setAttribute('aria-label', q.name + (own ? (on ? ', angezogen' : ', anziehen') : ', ' + q.price + ' Münzen'));
+        b.onclick = () => shopTap(q);
+        grid.appendChild(b);
+      });
+      box.append(head, grid);
+    });
+  }
+  function shopTap(q) {
+    if (extra.own[q.key]) { shopArmed = null; wear(q); A.sfx('click'); renderShop(); return; }
+    const left = wallet().left;
+    if (q.price > left) { shopArmed = null; renderShop(); toast('Dir fehlen noch ' + (q.price - left) + ' Münzen für „' + q.name + '“.'); return; }
+    if (shopArmed !== q.key) { shopArmed = q.key; A.sfx('click'); renderShop(); return; }
+    shopArmed = null;
+    extra.own[q.key] = 1;
+    writeExtra();
+    wear(q);
+    A.sfx('coin');
+    toast('„' + q.name + '“ gehört jetzt dir!');
+    checkAch();
+    renderShop();
+  }
+  function openShop(key) {
+    shopArmed = null;
+    renderShop();
+    show('shop', true);
+    const at = key && $('shList').querySelector('[data-key="' + key + '"]');
+    if (at) at.scrollIntoView({ block: 'center' }); else $('shList').scrollTop = 0;
+  }
+  $('shopBtn').onclick = () => { A.sfx('click'); openShop(); };
+  $('shClose').onclick = () => { A.sfx('click'); show('shop', false); buildMenu(); };
 
   // ----- Fenster "Erfolge" --------------------------------------------------
   function achCount() { return CO.ACHIEVEMENTS.filter((x) => stats.ach[x.id]).length; }
@@ -938,7 +1071,7 @@
     const st = designStats(), list = $('acList');
     list.textContent = '';
     $('acStats').textContent = achCount() + ' von ' + CO.ACHIEVEMENTS.length + ' geschafft · ' + stats.jumps.toLocaleString('de-CH') + ' Sprünge · ' + (stats.meters / 1000).toFixed(1) + ' km endlos gelaufen';
-    const rows = CO.ACHIEVEMENTS.map((x) => ({ x, done: !!stats.ach[x.id], v: Math.min(x.goal, Math.floor(x.value(st, stats, save) || 0)) }));
+    const rows = CO.ACHIEVEMENTS.map((x) => ({ x, done: !!stats.ach[x.id], v: Math.min(x.goal, Math.floor(x.value(st, stats, save, extra) || 0)) }));
     // zuerst, was fast geschafft ist, Erledigtes ans Ende
     rows.sort((p, q) => p.done - q.done || q.v / q.x.goal - p.v / p.x.goal);
     rows.forEach(({ x, done, v }) => {
@@ -1022,7 +1155,7 @@
 
   /** Alle Fenster über dem Menü schliessen (z.B. wenn eine Toki-Einladung kommt). */
   function closeWindows() {
-    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'board', 'achieve'].forEach((id) => { if ($(id)) show(id, false); });
+    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve'].forEach((id) => { if ($(id)) show(id, false); });
   }
   /**
    * Ein laufender Versuch wird verlassen (Menü, Neustart, Einladung, Seite geschlossen): was bis hierher
@@ -1036,12 +1169,13 @@
       const inf = game.infinite, rec = game.rec;
       if (inf.mode === 'mp' || s.x < 20 || !rec) return;
       const here = Math.floor(s.x);
-      infinityDeath(keep ? here : Math.max(here, INF.runReplay(inf.seed, { h0: rec.h0, t: rec.t }, 0, inf.v).distance), keep);
+      infinityDeath(keep || inf.mode === 'rush' ? here : Math.max(here, INF.runReplay(inf.seed, { h0: rec.h0, t: rec.t }, 0, inf.v).distance), keep);
       return;
     }
     if (game.custom && game.custom.startX > 0) return;
     const sv = levelSave(game.level.def.id), pct = progress(), k = game.practice ? 'practice' : 'best';
     if (pct > sv[k]) { sv[k] = pct; writeSave(); }
+    rememberGhost(false);
     writeStats();
   }
   /** Alles schliessen, was gerade offen ist (Editor speichert vorher), z.B. bei einer Toki-Einladung oder einem Rennen. */
@@ -1084,7 +1218,10 @@
         $('pausePct').textContent = Math.floor(game.state.x) + ' m';
         $('pauseAttempt').textContent = INF_NAMES[game.infinite.mode];
         $('pauseBest').textContent = 'Bestwert ' + (game.infinite.mode === 'tag' ? tagBest() : save.infBest) + ' m';
+        if (game.infinite.mode === 'rush') { $('pausePct').textContent = game.infinite.bosses; $('pauseBest').textContent = 'Bestwert ' + bossText(extra.rush); }
       }
+      show('ghostBtn', canGhost());
+      updateGhostBtn();
       show('pausePractice', game.practice);
       $('togglePracticeBtn').querySelector('span').textContent = game.practice ? 'Normal spielen' : 'Übungsmodus';
       $('togglePracticeBtn').classList.toggle('on', game.practice);
@@ -1100,6 +1237,12 @@
     }
   }
 
+  function updateGhostBtn() { $('ghostBtn').lastChild.textContent = extra.ghostOff ? 'Geist: aus' : 'Geist: an'; }
+  $('ghostBtn').onclick = () => {
+    extra.ghostOff = !extra.ghostOff; writeExtra(); updateGhostBtn(); A.sfx('click'); blurActive();
+    if (extra.ghostOff) game.ghost = null;
+    else toast('Dein Geist ist ab dem nächsten Versuch dabei.');
+  };
   $('pauseBtn').onclick = () => { blurActive(); togglePause(); };
   $('resumeBtn').onclick = () => togglePause();
   $('restartBtn').onclick = () => { game.paused = false; show('pause', false); blurActive(); A.resumeAll(); restartLevel(); };
@@ -1789,7 +1932,10 @@
   // Infinity-Modus: endlose, zufällige Strecke (js/infinite.js)
   // ---------------------------------------------------------------------
   const INF = window.NeonInfinite;
-  const INF_NAMES = { inf: 'Infinity', tag: 'Tages-Strecke', mp: 'Infinity-Rennen' };
+  const RUSH = window.NeonRush;        // Boss-Rush (js/rush.js): läuft wie Infinity, zählt aber besiegte Bosse
+  const INF_NAMES = { inf: 'Infinity', tag: 'Tages-Strecke', mp: 'Infinity-Rennen', rush: 'Boss-Rush' };
+  const RUSH_MUSIC = { bpm: 162, root: 40, scale: [0, 2, 3, 5, 7, 8, 11], prog: [0, 5, 3, 4], lead: [0, 2, 3, 5, 7, 5, 3, 2] };
+  const bossText = (n) => n + (n === 1 ? ' Boss' : ' Bosse');
   const INF_MUSIC = { bpm: 150, root: 43, scale: [0, 2, 3, 5, 7, 8, 10], prog: [0, 5, 3, 4], lead: [0, 2, 4, 6, 5, 4, 2, 1] };
   const TICKET_AGE = 90 * 60 * 1000;   // der Server nimmt Läufe bis 2 Stunden nach dem Start an
   let infTicket = null;   // vom Server vergebener Lauf { run, seed, v, at }, im Voraus geholt
@@ -1900,6 +2046,7 @@
     let ticket;
     if (mode === 'tag') ticket = tagTicket();
     else if (mode === 'mp') ticket = { run: null, seed: opts.seed >>> 0, v: opts.v };
+    else if (mode === 'rush') ticket = { run: null, seed: localSeed(), v: 1 };
     else {
       ticket = infTicket && Date.now() - infTicket.at < TICKET_AGE ? infTicket : ownTicket();
       infTicket = null;
@@ -1912,14 +2059,14 @@
     game.levelIndex = -1;
     const def = {
       id: 'infinity', name: INF_NAMES[mode], difficulty: 3, endless: true,
-      colors: window.LEVELS[seed % window.LEVELS.length].colors, music: mode === 'tag' ? window.LEVELS[seed % window.LEVELS.length].music : INF_MUSIC, extras: [],
+      colors: window.LEVELS[seed % window.LEVELS.length].colors, music: mode === 'tag' ? window.LEVELS[seed % window.LEVELS.length].music : mode === 'rush' ? RUSH_MUSIC : INF_MUSIC, extras: [],
       look: { bg: 1, ground: 2, area: 1, particles: 1 },
     };
     const level = E.endlessLevel(def);
-    const gen = INF.create(seed, ticket.v);
+    const gen = mode === 'rush' ? RUSH.create(seed) : INF.create(seed, ticket.v);
     INF.fill(gen, level, INF.AHEAD + 40, def.extras);
     game.level = level;
-    game.infinite = { mode, day: ticket.day, v: ticket.v, seed, run: ticket.run, gen, shown: false, result: null };
+    game.infinite = { mode, day: ticket.day, v: ticket.v, seed, run: ticket.run, gen, shown: false, result: null, bosses: 0 };
     show('infResult', false);
     startPrepared(false);
     if (mode !== 'mp') prefetchInfinity();   // gleich den nächsten Lauf vorbereiten
@@ -1956,6 +2103,10 @@
       peak('tagMax', dist);
       inf.newBest = dist > stats.tag.best;
       if (inf.newBest) stats.tag.best = dist;
+    } else if (inf.mode === 'rush') {
+      inf.newBest = inf.bosses > extra.rush;
+      if (inf.newBest) { extra.rush = inf.bosses; writeExtra(); }
+      inf.by = fx.boss && !fx.boss.gone ? fx.boss.kind : 0;
     } else {
       peak('infMax', dist);
       inf.newBest = dist > save.infBest;
@@ -1988,8 +2139,18 @@
   function renderInfResult() {
     const inf = game.infinite;
     if (!inf) return;
-    const tag = inf.mode === 'tag';
+    const tag = inf.mode === 'tag', rush = inf.mode === 'rush';
     $('infTitle').textContent = INF_NAMES[inf.mode];
+    show('infBoard', !rush);
+    $('infTiles').style.gridTemplateColumns = rush ? '1fr' : '1fr 1fr';
+    if (rush) {
+      $('infDist').textContent = bossText(inf.bosses);
+      $('infBest').textContent = inf.newBest ? 'Neuer Bestwert!' : 'Bestwert: ' + bossText(extra.rush);
+      $('infBest').classList.toggle('new', !!inf.newBest);
+      $('infRank').textContent = (inf.by ? 'Erwischt hat dich: ' + SC.BOSS_NAMES[inf.by] + '.' : 'Zwischen zwei Bossen erwischt.') + (inf.bosses ? ' Dafür gibt es ' + inf.bosses * CO.PAY.boss + ' Münzen im Laden.' : '');
+      show('infNameEdit', false); show('infNameShow', false);
+      return;
+    }
     $('infDist').textContent = inf.distance + ' m';
     $('infBest').textContent = (inf.newBest ? 'Neuer Bestwert' + (tag ? ' für heute' : '') + '!' : 'Bestwert' + (tag ? ' heute' : '') + ': ' + (tag ? stats.tag.best : save.infBest) + ' m') +
       (tag && stats.streak > 1 ? ' · ' + stats.streak + ' Tage in Folge' : '');
@@ -2040,6 +2201,7 @@
   $('infNameInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveInfName(); });
   $('infBtn').onclick = () => { A.sfx('click'); startInfinity(); };
   $('dayBtn').onclick = () => { A.sfx('click'); startInfinity({ mode: 'tag' }); };
+  $('rushBtn').onclick = () => { A.sfx('click'); startInfinity({ mode: 'rush' }); };
   $('infAgain').onclick = () => { A.sfx('click'); startInfinity({ mode: game.infinite ? game.infinite.mode : 'inf' }); };
   $('infMenu').onclick = () => { A.sfx('click'); goMenu(); };
 
@@ -2075,6 +2237,7 @@
       if (game.state.twin) game.state.twin.prevHeld = held;
     }
     game.cpWait = null;
+    game.ghost = cp ? null : ghostRun();
     fxReset(game.state.x);
     // Aufnahme des Laufs (nur von Anfang an, normaler Modus): in welchem Schritt wechselt die Taste?
     game.rec = !game.practice && !cp && !(game.custom && game.custom.startX > 0)
@@ -2086,6 +2249,106 @@
     game.wasGround = true;
     // Im Übungsmodus läuft die Musik beim Sterben einfach weiter; beim Countdown startet sie erst bei "LOS"
     if (game.countdown <= 0 && (!game.practice || !A.isPlaying())) A.playMusic(game.level.def.music, game.level.def.difficulty);
+  }
+
+  // ---------------------------------------------------------------------
+  // Geist: der eigene beste Lauf läuft halb durchsichtig mit. Alle laufen gleich schnell, darum gibt es keine
+  // Bestzeit: vor dem Ziel zählt, wer weiter kommt, danach, wer mit weniger Tippern durchkommt.
+  // ---------------------------------------------------------------------
+  const mapHashes = new WeakMap();
+  function mapHash(def) {
+    if (mapHashes.has(def)) return mapHashes.get(def);
+    let h = 0x811c9dc5;
+    def.map.forEach((rows) => { const str = rows.join('/') + '|'; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } });
+    mapHashes.set(def, h);
+    return h;
+  }
+  /** Gibt es in diesem Lauf einen Geist? Level, Online-Level und Tages-Strecke, nicht in Rennen und Übung. */
+  function canGhost() {
+    if (game.practice || game.race || game.auto || !game.level) return false;
+    if (game.infinite) return game.infinite.mode === 'tag';
+    return game.levelIndex >= 0 || (/^online:/.test(game.level.def.id) && !(game.custom && game.custom.startX > 0));
+  }
+  function ghostRun() {
+    if (extra.ghostOff || !canGhost()) return null;
+    let g, id = game.level.def.id;
+    if (game.infinite) {
+      const r = readRuns().tag;
+      if (!r || r.date !== game.infinite.day || r.run.split('.')[0] !== 't' + game.infinite.v) return null;
+      g = { h: r.h0, t: r.t, x: r.d, w: false }; id = null;
+    } else {
+      g = ghosts[id];
+      if (!g || g.m !== mapHash(game.level.def)) return null;
+    }
+    const s = E.createState();
+    s.prevHeld = g.h;
+    return { id, g, s, t: unpackSteps(g.t), k: 0, step: 0, held: g.h, rot: 0, rot2: 0, out: 0 };
+  }
+  function ghostStep(dt) {
+    const q = game.ghost, s = q.s;
+    if (s.dead || s.won) return;
+    while (q.k < q.t.length && q.t[q.k] === q.step) { q.held = !q.held; q.k++; }
+    q.step++;
+    E.step(s, game.level, q.held, dt);
+    s.events.length = 0;
+    if (s.dead) {
+      // nicht so weit gekommen wie aufgezeichnet (z.B. nach einer Änderung an der Physik): Geist vergessen
+      if (q.id && (q.g.w || s.x < q.g.x - 1)) { if (ghosts[q.id] === q.g) { delete ghosts[q.id]; writeGhosts(); } game.ghost = null; return; }
+      q.out = time;
+      if (game.state.dead || s.x < 30) return;
+      extra.records++;
+      writeExtra();
+      A.sfx('coin');
+      ring(s.x + 0.5, s.y + 0.5, '#ffffff');
+      toast('Weiter als dein Geist!');
+      return;
+    }
+    q.rot = turn(s, q.rot, dt);
+    if (s.twin) q.rot2 = turn(s.twin, q.rot2, dt);
+  }
+  /** So oft wurde in diesem Lauf getippt. */
+  function tapsOf(r) { return r.h0 ? 1 + Math.floor(r.t.length / 2) : Math.ceil(r.t.length / 2); }
+  /** Lauf als neuen Geist merken, wenn er besser ist. Liefert { n, old } für die Anzeige im Ziel. */
+  function rememberGhost(won) {
+    const r = game.rec, def = game.level.def;
+    if (!r || !canGhost() || game.infinite) return null;
+    const one = { h: r.h0, t: packSteps(r.t), n: tapsOf(r), x: Math.floor(game.state.x), w: won, m: mapHash(def) };
+    const old = ghosts[def.id] && ghosts[def.id].m === one.m ? ghosts[def.id] : null, out = { n: one.n, old: old && old.w ? old.n : 0 };
+    if ((!won && one.x < 30) || one.t.length > 9000 || (old && !betterRun(one, old))) return out;
+    delete ghosts[def.id];          // hinten anfügen: die ältesten Geister von Online-Leveln fallen zuerst weg
+    ghosts[def.id] = one;
+    const online = Object.keys(ghosts).filter((id) => id.indexOf('online:') === 0);
+    online.slice(0, Math.max(0, online.length - MAX_ONLINE_GHOSTS)).forEach((id) => { delete ghosts[id]; });
+    writeGhosts();
+    return out;
+  }
+  function drawOwnGhost() {
+    const q = game.ghost;
+    if (!q || game.scene !== 'play') return;
+    const s = q.s, cols = PLAYER_COLORS[save.color];
+    // Marke, bis wohin der Geist kam
+    if (!q.g.w && q.g.x >= 30) {
+      const x = wx(q.g.x + 0.5);
+      if (x > -40 && x < viewW + 40) {
+        ctx.save();
+        ctx.globalAlpha = 0.55; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.setLineDash([8, 9]);
+        ctx.beginPath(); ctx.moveTo(x, wy(0)); ctx.lineTo(x, wy(C.ROOF)); ctx.stroke();
+        ctx.globalAlpha = 0.9; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        outlinedText('Bestwert', x, wy(C.ROOF) - 12, 14, '#ffe066', 4);
+        ctx.restore();
+      }
+    }
+    if (s.won) return;
+    ctx.save();
+    if (s.dead) {
+      const a = (time - q.out) / 1.1;
+      if (a < 1) { ctx.globalAlpha = 0.8 * (1 - a); CO.spook(ctx, wx(s.x + 0.5), wy(s.y + 0.5 + a * 2.6), TS * 0.5, '#ffffff', time); }
+    } else {
+      ctx.globalAlpha = 0.36;
+      drawAvatar(s.x, s.y, q.rot, s.mode, s.gs, cols, false, s.size, save.icon);
+      if (s.twin) drawAvatar(s.twin.x, s.twin.y, q.rot2, s.twin.mode, s.twin.gs, [cols[1], cols[0]], false, s.twin.size, save.icon);
+    }
+    ctx.restore();
   }
 
   function progress() {
@@ -2128,6 +2391,7 @@
     game.flash = Math.max(game.flash, 0.3);
     game.trail.length = 0; game.trail2.length = 0;
     if (game.infinite) { infinityDeath(); return; }
+    rememberGhost(false);
     const pct = progress();
     const sv = levelSave(game.level.def.id);
     if (game.practice) sv.practice = Math.max(sv.practice, pct);
@@ -2148,6 +2412,7 @@
     A.sfx('win');
     game.scene = 'win';
     game.winShown = false;
+    const rec = game.practice ? null : rememberGhost(true);
     if (game.custom && game.custom.onWon) game.custom.onWon(customResult());     // gleich festhalten, nicht erst nach der Feier
     game.winTimer = 1.3;
     game.flash = 1;
@@ -2172,6 +2437,10 @@
       checkUnlocks();
     }
     writeStats();
+    if (rec && rec.old && rec.n < rec.old) { extra.records++; writeExtra(); }
+    $('winRec').textContent = !rec ? '' : !rec.old ? 'Dein Rekord: ' + rec.n + ' Tipper. Schaffst du es mit weniger?'
+      : rec.n < rec.old ? 'Neuer Rekord: ' + rec.n + ' Tipper (vorher ' + rec.old + ')!' : rec.n + ' Tipper · dein Rekord: ' + rec.old;
+    $('winRec').classList.toggle('new', !!rec && rec.old > rec.n);
     if (!game.practice) checkAch();
     for (let i = 0; i < 6; i++) {
       setTimeout(() => burst(s.x - 2 + Math.random() * 4, 3 + Math.random() * 5,
@@ -2247,6 +2516,7 @@
     }
     if (game.infinite && s.x > game.level.length - INF.AHEAD) growInfinity(s.x);
     E.step(s, game.level, held, dt);
+    if (game.ghost) ghostStep(dt);
     for (let i = 0; i < s.events.length; i++) {
       const ev = s.events[i];
       if (ev === 'jump') countJump();
@@ -2493,6 +2763,23 @@
       // Uhrwerk: Zahnräder und Federn fliegen auseinander
       for (let i = 0; i < 16 * half; i++) particles.push({ cog: true, x, y, vx: (Math.random() - 0.4) * 13, vy: 4 + Math.random() * 10, life: 1.2 + Math.random() * 0.5, max: 1.7, size: 0.16 + Math.random() * 0.24, n: 7 + i % 4, rot: Math.random() * 6, spin: (Math.random() - 0.5) * 16, color: ['#ffcf6b', '#d98a3a', '#fff0c0'][i % 3], heavy: true });
       particles.push({ ring: true, x, y, life: 0.5, max: 0.5, color: '#ffcf6b', big: true });
+    } else if (style === 10) {
+      // Feuerwerk: drei Raketen platzen nacheinander
+      [['#ff5ec8', 0, 0, 0], ['#ffe14a', 2.2, 2.4, 160], ['#5ee6ff', -1.6, 3.4, 300]].forEach(([color, dx, dy, wait]) => setTimeout(() => {
+        for (let i = 0; i < 22 * half; i++) { const a = i * Math.PI * 2 / (22 * half), v = 6 + (i % 2) * 3; particles.push({ ray: true, x: x + dx, y: y + dy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.6 + (i % 3) * 0.1, max: 0.8, size: 0.09, color: i % 4 ? color : '#ffffff' }); }
+        particles.push({ ring: true, x: x + dx, y: y + dy, life: 0.4, max: 0.4, color, big: true });
+      }, wait));
+    } else if (style === 11) {
+      // Schwarzes Loch: alles stürzt nach innen
+      for (let i = 0; i < 40 * half; i++) { const a = Math.random() * Math.PI * 2, d = 1.4 + Math.random() * 2.2, l = 0.45 + Math.random() * 0.25; particles.push({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, vx: -Math.cos(a) * d / l, vy: -Math.sin(a) * d / l, life: l, max: l, size: 0.07 + Math.random() * 0.1, color: i % 3 ? cols[i % 2] : '#ffffff', square: i % 2 === 0, glow: true }); }
+      [0, 200, 420].forEach((wait, k) => setTimeout(() => particles.push({ ring: true, x, y, life: 0.45, max: 0.45, color: ['#b980ff', '#ff8a5a', '#ffffff'][k], big: k < 2 }), wait));
+    } else if (style === 12) {
+      // Münzregen
+      for (let i = 0; i < 26 * half; i++) particles.push({ gold: true, x, y, vx: (Math.random() - 0.4) * 9, vy: 7 + Math.random() * 9, life: 1.3 + Math.random() * 0.5, max: 1.8, size: 0.17 + Math.random() * 0.1, rot: Math.random() * 6, spin: 6 + Math.random() * 10, heavy: true, color: '#ffd84a' });
+    } else if (style === 13) {
+      // Spukgestalt: das Gespenst schwebt davon
+      particles.push({ spook: true, float: true, x, y, vx: 0.8, vy: 2.6, life: 1.4, max: 1.4, size: 0.62, color: '#ffffff' });
+      burst(x, y, ['#ffffff', cols[0]], 12, 5);
     } else if (style === 8) {
       for (let i = 0; i < 20 * half; i++) { const a = Math.random() * Math.PI * 2, v = 1 + Math.random() * 5; particles.push({ heart: true, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v + 2, life: 1.1 + Math.random() * 0.6, max: 1.7, size: 0.12 + Math.random() * 0.16, color: i % 2 ? '#ff8ab0' : '#e0314f' }); }
       particles.push({ ring: true, x, y, life: 0.5, max: 0.5, color: '#ff8ab0', big: true });
@@ -3178,7 +3465,7 @@
   function drawCubeShape(size, cols, face) {
     cubeOn(ctx, size, cols, face === undefined ? avatarFace : face);
   }
-  /** Würfel mit einem der 36 Gesichter auf einen Canvas zeichnen (Mitte = 0,0). */
+  /** Würfel mit einem der Gesichter auf einen Canvas zeichnen (Mitte = 0,0). */
   function cubeOn(c, size, cols, face) {
     const h = size / 2, lw = Math.max(1.5, size / 14);
     c.fillStyle = cols[0];
@@ -3456,6 +3743,12 @@
       } else if (p.heart) {
         const r = p.size * TS, x = wx(p.x), y = wy(p.y);
         ctx.fillStyle = p.color; ctx.beginPath(); ctx.moveTo(x, y + r); ctx.bezierCurveTo(x - r * 1.5, y - r * 0.1, x - r * 0.7, y - r * 1.2, x, y - r * 0.4); ctx.bezierCurveTo(x + r * 0.7, y - r * 1.2, x + r * 1.5, y - r * 0.1, x, y + r); ctx.fill();
+      } else if (p.spook) {
+        ctx.globalAlpha = Math.min(1, a * 1.4); CO.spook(ctx, wx(p.x + Math.sin(time * 5) * 0.15), wy(p.y), p.size * TS, p.color, time);
+      } else if (p.gold) {
+        const r = p.size * TS, k = Math.abs(Math.cos(p.rot));
+        ctx.fillStyle = p.color; ctx.strokeStyle = '#8a5a00'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(wx(p.x), wy(p.y), Math.max(1.5, r * k), r, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       } else if (p.cog) {
         SC.cogPath(ctx, wx(p.x), wy(p.y), p.size * TS, p.n, p.rot || 0, 0.35); ctx.fillStyle = p.color; ctx.fill();
       } else if (p.ray) {
@@ -3568,6 +3861,11 @@
       });
     }
     ctx.textBaseline = 'middle';
+    if (game.ghost && game.ghost.g.w && game.rec) {
+      const n = tapsOf(game.rec), rec = game.ghost.g.n;
+      ctx.textAlign = 'center';
+      outlinedText('Tipper ' + n + '  ·  Rekord ' + rec, viewW / 2, y + h + 16, 13, n <= rec ? '#fff' : '#ffb0c0', 4);
+    }
     ctx.textAlign = 'left';
     outlinedText(pct + '%', x + w + 14, y + h / 2 + 1, 20, '#fff', 5);
     ctx.textAlign = 'right';
@@ -3582,6 +3880,12 @@
     const best = inf.mode === 'tag' ? tagBest() : save.infBest;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    if (inf.mode === 'rush') {
+      outlinedText(bossText(inf.bosses), viewW / 2, 34, 30, inf.bosses > extra.rush && extra.rush > 0 ? '#7dff9a' : '#fff', 6);
+      outlinedText('Boss-Rush  ·  Bestwert ' + extra.rush + '  ·  Runde ' + (Math.floor(inf.bosses / RUSH.ORDER.length) + 1), viewW / 2, 64, 15, '#ffe066', 4);
+      ctx.textBaseline = 'alphabetic';
+      return;
+    }
     outlinedText(d + ' m', viewW / 2, 34, 30, inf.mode !== 'mp' && d > best && best > 0 ? '#7dff9a' : '#fff', 6);
     const tier = Math.min(INF.maxTier(inf.v), Math.floor(d / INF.TIER_LEN)) + 1;
     outlinedText(inf.mode === 'mp' ? 'Wer kommt am weitesten?  ·  Stufe ' + tier
@@ -3701,10 +4005,19 @@
     if (p.hp >= b.hp) return;
     b.hp = p.hp; b.hitAt = time;
     const x = camX + bossX(), y = bossY();
-    burst(x, y, b.kind === 2 ? ['#ff8a2b', '#ffe28a'] : b.kind === 3 ? ['#2bf0ff', '#ff2bd6'] : b.kind === 4 ? ['#ffcf6b', '#d98a3a'] : ['#d8f4ff', '#6cc4ff'], b.hp > 0 ? 18 : 60, b.hp > 0 ? 8 : 14);
+    burst(x, y, SC.BOSS_COLORS[b.kind] || SC.BOSS_COLORS[1], b.hp > 0 ? 18 : 60, b.hp > 0 ? 8 : 14);
     game.shake = Math.max(game.shake, b.hp > 0 ? 0.25 : 0.8);
     A.sfx(b.hp > 0 ? 'hit' : 'boom');
-    if (b.hp <= 0) { b.gone = time; fx.shocks.push({ t0: time, power: 3 }); if (!save.fxReduced) game.flash = 1; }
+    if (b.hp <= 0) { b.gone = time; fx.shocks.push({ t0: time, power: 3 }); if (!save.fxReduced) game.flash = 1; bossDown(b.kind); }
+  }
+  /** Ein Boss ist besiegt: zählt in den eingebauten Leveln und im Boss-Rush (nicht in der Übung und in eigenen Leveln). */
+  function bossDown(kind) {
+    const inf = game.infinite, rush = inf && inf.mode === 'rush';
+    if (game.auto || game.practice || (game.levelIndex < 0 && !rush)) return;
+    stats.bosses++; bump('bosses');
+    if (!rush) return;
+    inf.bosses++;
+    toast(inf.bosses % RUSH.ORDER.length ? SC.BOSS_NAMES[kind] + ' besiegt!' : 'Alle ' + RUSH.ORDER.length + ' Bosse besiegt! Runde ' + (inf.bosses / RUSH.ORDER.length + 1) + ' wird schwerer.');
   }
   /** 0 = an seinem Platz, 1 = noch ganz draussen. Fertig ab 55 % der Bildbreite. */
   function areaK(o) {
@@ -3825,6 +4138,7 @@
     drawCheckpoints();
     drawParticles();
     drawGhosts();
+    drawOwnGhost();
     drawTrail(game.trail, s, PLAYER_COLORS[save.color]);
     if (s.twin) drawTrail(game.trail2, s.twin, [PLAYER_COLORS[save.color][1], PLAYER_COLORS[save.color][0]]);
     drawPlayer();
@@ -3927,7 +4241,7 @@
 
   // für Tests / Einbettung
   window.NeonHop = {
-    game, startLevel, startCustom, startInfinity, prefetchInfinity, goMenu, mp, save, writeSave, stats, writeStats, checkAch, tasksToday, toast, show, drawCardArt, setTheme, barColor,
+    game, startLevel, startCustom, startInfinity, prefetchInfinity, goMenu, mp, save, writeSave, stats, writeStats, extra, writeExtra, ghosts, wallet, rememberGhost, checkAch, tasksToday, toast, show, drawCardArt, setTheme, barColor,
     quality: () => quality, setQuality,
     joinRoom: (code) => mpJoinCode(code),
     /** Level mit einer Lösung aus tools/verify-levels.js (solve) vorspielen. */

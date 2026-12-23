@@ -346,7 +346,11 @@
   // ---------------------------------------------------------------------
   // Bosse: Mitte = (0, 0), Radius r. mad = 0…1 (wütender bei weniger Leben), hurt = 0…1
   // ---------------------------------------------------------------------
-  const BOSS_NAMES = ['', 'Frostkönig', 'Glutkern', 'Störbild', 'Taktgeber'];
+  const BOSS_NAMES = ['', 'Frostkönig', 'Glutkern', 'Störbild', 'Taktgeber', 'Stachelbold', 'Wandler', 'Sternschlund', 'Zeitfresser'];
+  // Funken, wenn er getroffen wird
+  const BOSS_COLORS = [['#ffffff'], ['#d8f4ff', '#6cc4ff'], ['#ff8a2b', '#ffe28a'], ['#2bf0ff', '#ff2bd6'], ['#ffcf6b', '#d98a3a'], ['#ff4f9a', '#8a9bff'], ['#5ee6ff', '#ffe14a'], ['#b980ff', '#ffb86b'], ['#ffe0a0', '#5effd8']];
+  /** Abstand vom Mittelpunkt zum Rand eines n-Ecks in Richtung a. */
+  function edge(n, a) { const q = 2 * Math.PI / n; return Math.cos(Math.PI / n) / Math.cos(((a % q) + q) % q - Math.PI / n); }
   function face(c, r, look, mad, col) {
     // zwei schräge Augen und ein gezackter Mund
     c.fillStyle = col;
@@ -413,6 +417,85 @@
       c.beginPath(); c.moveTo(-r * 0.2, -r * 1.72); c.lineTo(r * 0.2, -r * 1.72); c.lineTo(r * 0.12, -r * 1.4); c.lineTo(-r * 0.12, -r * 1.4); c.closePath(); c.fill(); c.stroke();
       c.restore();
       c.save(); c.translate(0, r * 0.12); c.scale(0.92, 0.92); face(c, r, Math.sin(time * 3.2), mad, mad > 0.6 ? '#ff8a5a' : '#fff0c0'); c.restore();
+    } else if (kind === 5) {
+      // Stachelbold: Kugel mit kreisenden Stacheln
+      const n = 12;
+      c.save(); c.rotate(time * (0.5 + mad));
+      c.strokeStyle = '#150a2c'; c.lineWidth = r * 0.06;
+      for (let i = 0; i < n; i++) {
+        c.save(); c.rotate(i * 2 * Math.PI / n);
+        c.fillStyle = hurt > 0.5 ? '#ffffff' : i % 2 ? '#ff4f9a' : '#ffd0e4';
+        c.beginPath(); c.moveTo(r * 0.78, -r * 0.2); c.lineTo(r * (1.28 + 0.1 * Math.sin(time * 5 + i * 2)), 0); c.lineTo(r * 0.78, r * 0.2); c.closePath(); c.fill(); c.stroke();
+        c.restore();
+      }
+      c.restore();
+      const g = c.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r * 0.9);
+      g.addColorStop(0, '#8a9bff'); g.addColorStop(0.55, '#4a3ac0'); g.addColorStop(1, '#1c1058');
+      c.fillStyle = hurt > 0.5 ? '#ffffff' : g; c.strokeStyle = '#150a2c'; c.lineWidth = r * 0.07;
+      c.beginPath(); c.arc(0, 0, r * 0.86, 0, Math.PI * 2); c.fill(); c.stroke();
+      face(c, r, Math.sin(time), mad, mad > 0.6 ? '#ffd84a' : '#ffffff');
+    } else if (kind === 6) {
+      // Wandler: fliesst von Form zu Form
+      const N = [4, 40, 3, 6], COL = [['#5ee6ff', '#1a5ad0'], ['#ffe14a', '#d0601a'], ['#7dff9a', '#0a7a5a'], ['#ff8ae0', '#8a1ab0']];
+      const t = time * (0.42 + mad * 0.3), i = Math.floor(t) % 4, j = (i + 1) % 4, u = Math.max(0, Math.min(1, (t - Math.floor(t) - 0.6) / 0.4)), m = u * u * (3 - 2 * u);
+      const shape = (k) => {
+        c.beginPath();
+        for (let q = 0; q <= 72; q++) { const a = q * Math.PI / 36, rr = r * k * (edge(N[i], a + Math.PI / 4) * (1 - m) + edge(N[j], a + Math.PI / 4) * m) * 1.12; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+        c.closePath();
+      };
+      c.save(); c.rotate(Math.sin(time * 0.8) * 0.3 + m * Math.PI / 2);
+      const g = c.createLinearGradient(-r, -r, r, r), q = COL[m > 0.5 ? j : i];
+      g.addColorStop(0, q[0]); g.addColorStop(1, q[1]);
+      c.globalAlpha *= 0.35; c.fillStyle = q[0]; shape(1.16 + 0.06 * Math.sin(time * 6)); c.fill(); c.globalAlpha /= 0.35;
+      c.fillStyle = hurt > 0.5 ? '#ffffff' : g; c.strokeStyle = '#0c1030'; c.lineWidth = r * 0.07; shape(1); c.fill(); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = r * 0.04; shape(0.82); c.stroke();
+      c.restore();
+      c.save(); c.scale(0.86, 0.86); face(c, r, Math.sin(time * 1.3), mad, '#ffffff'); c.restore();
+    } else if (kind === 7) {
+      // Sternschlund: Schwarzes Loch, das Sterne frisst
+      const ringOf = (front) => {
+        c.save(); c.translate(0, r * 0.3); c.rotate(-0.26);
+        for (let k = 0; k < 4; k++) {
+          c.strokeStyle = hurt > 0.5 ? '#ffffff' : ['#ffe9c0', '#ffb86b', '#ff6f8a', '#b980ff'][k];
+          c.globalAlpha = 0.95 - k * 0.17; c.lineWidth = r * 0.11;
+          c.beginPath(); c.ellipse(0, 0, r * (1.18 + k * 0.13), r * (0.3 + k * 0.05), 0, front ? 0 : Math.PI, front ? Math.PI : Math.PI * 2); c.stroke();
+        }
+        c.restore();
+      };
+      const a0 = c.globalAlpha;
+      for (let k = 0; k < 14; k++) {      // Sterne auf dem Weg hinein
+        const p = 1 - ((time * (0.35 + mad * 0.4) + k * 0.37) % 1), a = k * 2.4 - (1 - p) * 5;
+        c.globalAlpha = a0 * (1 - p * 0.6); c.fillStyle = k % 3 ? '#ffffff' : '#ffd84a';
+        const s = r * 0.06 * (0.5 + p); c.fillRect(Math.cos(a) * r * (0.8 + p * 1.1) - s / 2, Math.sin(a) * r * (0.8 + p * 0.9) - s / 2, s, s);
+      }
+      c.globalAlpha = a0;
+      ringOf(false);
+      const g = c.createRadialGradient(0, 0, r * 0.4, 0, 0, r);
+      g.addColorStop(0, '#04000c'); g.addColorStop(0.8, '#140428'); g.addColorStop(1, '#7a3ad0');
+      c.fillStyle = hurt > 0.5 ? '#ffffff' : g; c.beginPath(); c.arc(0, 0, r * 0.94, 0, Math.PI * 2); c.fill();
+      c.save(); c.translate(0, -r * 0.34); c.scale(0.92, 0.92); face(c, r, Math.sin(time * 0.8), mad, mad > 0.6 ? '#ff8a5a' : '#ffd8a0'); c.restore();
+      ringOf(true);
+      c.globalAlpha = a0;
+    } else if (kind === 8) {
+      // Zeitfresser: Sanduhr mit Zähnen, in der der Sand läuft
+      const p = (time * (0.16 + mad * 0.12)) % 1, tip = Math.sin(time * 1.6) * 0.12;
+      c.save(); c.rotate(tip);
+      c.strokeStyle = '#10181c'; c.lineJoin = 'round'; c.lineWidth = r * 0.07;
+      const glass = () => { c.beginPath(); c.moveTo(-r * 0.78, -r * 0.92); c.lineTo(r * 0.78, -r * 0.92); c.quadraticCurveTo(r * 0.74, -r * 0.2, r * 0.13, 0); c.quadraticCurveTo(r * 0.74, r * 0.2, r * 0.78, r * 0.92); c.lineTo(-r * 0.78, r * 0.92); c.quadraticCurveTo(-r * 0.74, r * 0.2, -r * 0.13, 0); c.quadraticCurveTo(-r * 0.74, -r * 0.2, -r * 0.78, -r * 0.92); c.closePath(); };
+      c.fillStyle = hurt > 0.5 ? '#ffffff' : '#0c4a52'; glass(); c.fill();
+      c.save(); glass(); c.clip();
+      c.fillStyle = '#ffcf6b';
+      c.fillRect(-r, -r * (0.86 - p * 0.7), r * 2, r * 0.9);
+      c.fillStyle = hurt > 0.5 ? '#ffffff' : '#0c4a52'; c.fillRect(-r, 0, r * 2, r);
+      c.fillStyle = '#ffcf6b'; c.fillRect(-r * 0.05, -r * 0.05, r * 0.1, r);
+      c.beginPath(); c.moveTo(-r, r); c.quadraticCurveTo(0, r * (0.86 - p * 0.9), r, r); c.closePath(); c.fill();
+      c.restore();
+      glass(); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,0.45)'; c.lineWidth = r * 0.05; c.beginPath(); c.moveTo(-r * 0.6, -r * 0.8); c.quadraticCurveTo(-r * 0.58, -r * 0.36, -r * 0.3, -r * 0.16); c.stroke();
+      c.strokeStyle = '#10181c'; c.lineWidth = r * 0.07;
+      [-1, 1].forEach((s) => { c.fillStyle = '#d9a24a'; c.beginPath(); c.rect(-r * 0.98, s * r * 1.02 - r * 0.12, r * 1.96, r * 0.24); c.fill(); c.stroke(); });
+      c.restore();
+      c.save(); c.translate(0, -r * 0.34); c.scale(1.02, 0.94); face(c, r, Math.sin(time * 2), mad, mad > 0.6 ? '#ff5a5a' : '#eafff8'); c.restore();
     } else {
       // Frostkönig: Eiskristall mit Krone, um ihn kreisen Splitter
       c.save(); c.globalAlpha = 0.85;
@@ -444,7 +527,7 @@
     // Schweif in Flugrichtung (nach rechts, zurück zum Boss)
     if (fly > 0) {
       const g = c.createLinearGradient(0, 0, r * 5, 0);
-      g.addColorStop(0, kind === 2 ? 'rgba(255,140,40,0.7)' : kind === 3 ? 'rgba(255,43,214,0.6)' : kind === 4 ? 'rgba(255,200,100,0.65)' : 'rgba(210,240,255,0.7)');
+      g.addColorStop(0, kind === 2 ? 'rgba(255,140,40,0.7)' : kind === 3 ? 'rgba(255,43,214,0.6)' : kind === 4 || kind === 8 ? 'rgba(255,200,100,0.65)' : kind === 5 ? 'rgba(255,79,154,0.6)' : kind === 7 ? 'rgba(185,128,255,0.65)' : 'rgba(210,240,255,0.7)');
       g.addColorStop(1, 'rgba(255,255,255,0)');
       c.fillStyle = g; c.beginPath(); c.moveTo(0, -r * 0.8); c.lineTo(r * 5, 0); c.lineTo(0, r * 0.8); c.closePath(); c.fill();
     }
@@ -458,6 +541,22 @@
       c.fillStyle = '#ff2bd6'; c.fillRect(-r * 0.8, -r * 0.2, r * 1.6, r * 0.4);
     } else if (kind === 4) {
       cogPath(c, 0, 0, r * 1.1, 8, 0, 0.32); c.fillStyle = '#ffcf6b'; c.fill(); c.stroke();
+    } else if (kind === 5) {
+      c.fillStyle = '#ff4f9a'; c.beginPath();
+      for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, rr = i % 2 ? r * 0.62 : r * 1.15; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+      c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#4a3ac0'; c.beginPath(); c.arc(0, 0, r * 0.45, 0, Math.PI * 2); c.fill(); c.stroke();
+    } else if (kind === 6) {
+      const n = 3 + Math.floor(time * 2) % 3;
+      c.fillStyle = ['#7dff9a', '#5ee6ff', '#ff8ae0'][n - 3]; c.beginPath();
+      for (let i = 0; i < n; i++) c.lineTo(Math.cos(i * 2 * Math.PI / n) * r * 1.1, Math.sin(i * 2 * Math.PI / n) * r * 1.1);
+      c.closePath(); c.fill(); c.stroke();
+    } else if (kind === 7) {
+      c.fillStyle = '#ffe9c0'; c.beginPath();
+      for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, rr = i % 2 ? r * 0.48 : r * 1.1; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+      c.closePath(); c.fill(); c.strokeStyle = '#7a3ad0'; c.stroke();
+    } else if (kind === 8) {
+      c.fillStyle = '#ffcf6b'; c.beginPath(); c.moveTo(-r * 0.8, -r); c.lineTo(r * 0.8, -r); c.lineTo(-r * 0.8, r); c.lineTo(r * 0.8, r); c.closePath(); c.fill(); c.stroke();
     } else {
       // Eiskristall mit Zacken (ohne Boss in der Farbe des Levels)
       c.fillStyle = kind === 1 ? '#d8f4ff' : accent || '#ffffff';
@@ -468,5 +567,5 @@
     c.restore();
   }
 
-  root.NeonScenery = { aurora, pines, mountains, city, volcanoes, dataRain, clockwork, cogPath, snowGround, lavaGround, circuitGround, brassGround, snowCap, boss, shot, BOSS_NAMES };
+  root.NeonScenery = { aurora, pines, mountains, city, volcanoes, dataRain, clockwork, cogPath, snowGround, lavaGround, circuitGround, brassGround, snowCap, boss, shot, BOSS_NAMES, BOSS_COLORS };
 })(this);

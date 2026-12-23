@@ -286,6 +286,13 @@
     .worlds .day-btn { background: var(--sky); color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.3); display: inline-flex; align-items: center; gap: 6px; }
     .worlds .day-btn span { color: #fff; opacity: .9; }
     .worlds .day-btn svg.i { width: 16px; height: 16px; }
+    .worlds .rush-btn { background: #4a2ac0; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.3); }
+    .worlds .rush-btn span { color: #fff; opacity: .9; }
+    .worlds .inf-btn { display: inline-flex; align-items: center; gap: 5px; }
+    .worlds u { text-decoration: none; }
+    .worlds em { font-style: normal; }
+    .worlds .short { display: none; }
+    @media (max-width: 900px) { .worlds .long { display: none; } .worlds .short { display: inline; } .worlds .wtabs button { padding: 0 9px; } .worlds .wtabs button:not(.on) u { display: none; } }
     .worlds .inf-btn span { color: #fff; opacity: .85; }
     #infResult .title { font-size: 44px; }
     .worlds .board-btn { width: 34px; padding: 0; display: inline-grid; place-items: center; }
@@ -414,6 +421,27 @@
     .design-btn small { font-size: 13px; color: var(--sub); }
     .new-dot { position: absolute; top: -10px; right: -8px; padding: 2px 7px; border-radius: 999px; font-size: 11px; color: #fff; background: var(--rose); border: 2px solid var(--ink); }
     #designs .panel { width: min(560px, 100%); max-height: 100%; overflow-y: auto; }
+    .coin-ic { display: inline-block; width: 18px; height: 18px; border-radius: 50%; background: #ffd84a; border: 3px solid var(--ink); box-shadow: inset 0 0 0 2px #ffe89a; flex: none; }
+    .coin-ic.big { width: 30px; height: 30px; }
+    #shop .panel { width: min(600px, 100%); max-height: 100%; display: flex; flex-direction: column; }
+    #shop .eyebrow { align-self: center; }
+    .sh-head { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; font-size: 16px; font-weight: 600; color: var(--sub); }
+    .sh-head b { font-size: 32px; line-height: 1; color: var(--ink); }
+    #shop .btn-go { flex: none; }
+    .sh-list { overflow-y: auto; flex: 1 1 auto; min-height: 0; max-height: 54vh; padding: 0 6px 6px 2px; touch-action: pan-y; text-align: left; }
+    .sh-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .sh-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px 7px; border-radius: 14px; border: 3px solid var(--ink); background: #fff; color: var(--ink); min-width: 0; }
+    .sh-item canvas { width: 44px; height: 44px; }
+    .sh-item b { font-size: 12px; line-height: 1.1; text-align: center; }
+    .sh-price { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--sun); border: 2px solid var(--ink); }
+    .sh-price .coin-ic { width: 12px; height: 12px; border-width: 2px; }
+    .sh-item.poor .sh-price { background: var(--sand); color: var(--sub); }
+    .sh-item.armed { background: var(--sun); }
+    .sh-item.armed .sh-price { background: #1fa85a; color: #fff; }
+    .sh-item.own .sh-price { background: #d6fff2; }
+    .sh-item.on { background: #e9fff6; outline: 3px solid #1fa85a; outline-offset: -1px; }
+    .ghost-btn { margin-top: 12px; }
+    .ghost-btn svg.i { color: #8a7ab8; }
     .ds-head { display: flex; align-items: center; gap: 14px; margin: 6px 0 8px; }
     .ds-head canvas { width: 96px; height: 96px; flex: none; }
     .ds-head p { margin: 0; font-size: 14px; font-weight: 600; color: var(--sub); }
@@ -653,6 +681,18 @@
       .wtabs, .wmodes { gap: 6px; }
       .ds-faces { grid-template-columns: repeat(8, 1fr); gap: 4px; }
       .ds-lock { display: none; }
+      #shop .ds-hint { display: none; }
+      #shop .panel { padding-top: 12px; }
+      #shop .bd-status { margin: 2px 0 4px; font-size: 12px; }
+      .sh-head { margin-top: 2px; }
+      .sh-head b { font-size: 24px; }
+      .sh-list { max-height: none; margin-bottom: 10px; }
+      .sh-grid { grid-template-columns: repeat(6, 1fr); gap: 6px; }
+      .sh-item { padding: 5px 2px; gap: 3px; }
+      .sh-item canvas { width: 34px; height: 34px; }
+      .sh-item b { font-size: 10px; }
+      .sh-price { font-size: 11px; padding: 1px 7px; }
+      .ghost-btn { margin-top: 8px; height: 30px; }
       .ds-head canvas { width: 64px; height: 64px; }
       .design-btn { height: 38px; font-size: 13px; }
       .design-btn canvas { width: 32px; height: 32px; }
@@ -737,6 +777,7 @@
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4zM19 15l1 2.5 2.5 1-2.5 1L19 22l-1-2.5-2.5-1 2.5-1z"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 3h9a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-1v-2.4h1a.6.6 0 0 0 .6-.6V6a.6.6 0 0 0-.6-.6H9a.6.6 0 0 0-.6.6v1H6V6a3 3 0 0 1 3-3zM6 8h9a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3z"/></symbol>
     <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 3h10a1 1 0 0 1 1 1v1h2.5a1 1 0 0 1 1 1v1.5a4.5 4.5 0 0 1-4.3 4.5A6 6 0 0 1 13.2 15v2.6h2.6a1.2 1.2 0 1 1 0 2.4H8.2a1.2 1.2 0 1 1 0-2.4h2.6V15a6 6 0 0 1-4-3A4.5 4.5 0 0 1 2.5 7.5V6a1 1 0 0 1 1-1H6V4a1 1 0 0 1 1-1zM4.7 7.2v.3a2.3 2.3 0 0 0 1.4 2.1A6 6 0 0 1 6 8.5V7.2H4.7zm14.6 0H18v1.3l-.1 1.1a2.3 2.3 0 0 0 1.4-2.1v-.3z"/></symbol>
+    <symbol id="i-ghost" viewBox="0 0 24 24"><path d="M12 2.5a8 8 0 0 0-8 8V20a1 1 0 0 0 1.7.7l1.6-1.6 1.7 1.7a1 1 0 0 0 1.4 0l1.6-1.7 1.6 1.7a1 1 0 0 0 1.4 0l1.7-1.7 1.6 1.6A1 1 0 0 0 20 20v-9.5a8 8 0 0 0-8-8zM9 8.5a1.6 2 0 1 1 0 4 1.6 2 0 0 1 0-4zm6 0a1.6 2 0 1 1 0 4 1.6 2 0 0 1 0-4z"/></symbol>
     <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M7 2a1.2 1.2 0 0 1 1.2 1.2V4h7.6v-.8a1.2 1.2 0 1 1 2.4 0V4H19a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h.8v-.8A1.2 1.2 0 0 1 7 2zM4.4 10v9c0 .3.3.6.6.6h14c.3 0 .6-.3.6-.6v-9zm7.6 1.6 1 2 2.2.3-1.6 1.6.4 2.2-2-1-2 1 .4-2.2-1.6-1.6 2.2-.3z"/></symbol>
   </svg>
 
@@ -767,14 +808,15 @@
           <button id="world2" role="tab" title="Welt 2"><i>Welt </i>2</button>
           <button id="world3" role="tab" title="Welt 3"><i>Welt </i>3</button>
           <button id="world4" role="tab" title="Welt 4"><i>Welt </i>4</button>
-          <button id="world5" role="tab" class="frost" title="Welt 5: Frostnacht">❄ <i>Welt </i>5</button>
-          <button id="world6" role="tab" class="glut" title="Welt 6: Glutland">🔥 <i>Welt </i>6</button>
-          <button id="world7" role="tab" class="data" title="Welt 7: Störzone">⚡ <i>Welt </i>7</button>
-          <button id="world8" role="tab" class="clock" title="Welt 8: Uhrwerk">⚙ <i>Welt </i>8</button>
+          <button id="world5" role="tab" class="frost" title="Welt 5: Frostnacht"><u>❄ </u><i>Welt </i>5</button>
+          <button id="world6" role="tab" class="glut" title="Welt 6: Glutland"><u>🔥 </u><i>Welt </i>6</button>
+          <button id="world7" role="tab" class="data" title="Welt 7: Störzone"><u>⚡ </u><i>Welt </i>7</button>
+          <button id="world8" role="tab" class="clock" title="Welt 8: Uhrwerk"><u>⚙ </u><i>Welt </i>8</button>
         </div>
         <div class="wmodes">
           <button id="infBtn" class="inf-btn"><b>∞</b> Infinity <span id="infBtnBest"></span></button>
-          <button id="dayBtn" class="day-btn"><svg class="i"><use href="#i-calendar"/></svg> Tages-Strecke <span id="dayBtnBest"></span></button>
+          <button id="dayBtn" class="day-btn"><svg class="i"><use href="#i-calendar"/></svg> <em class="long">Tages-Strecke</em><em class="short">Täglich</em> <span id="dayBtnBest"></span></button>
+          <button id="rushBtn" class="rush-btn" title="Alle Bosse hintereinander, ein Leben">☠ <em class="long">Boss-Rush</em><em class="short">Bosse</em> <span id="rushBtnBest"></span></button>
           <button id="boardBtn" class="board-btn" aria-label="Infinity-Rangliste" title="Infinity-Rangliste"><svg class="i"><use href="#i-trophy"/></svg></button>
         </div>
       </div>
@@ -783,6 +825,7 @@
         <button class="design-btn" id="designBtn"><canvas id="designPrev"></canvas><span>Designs</span><b class="new-dot hidden" id="designNew">Neu</b></button>
         <button class="design-btn ach task" id="taskBtn"><svg class="i"><use href="#i-calendar"/></svg><span>Aufgaben <small id="taskCount"></small></span></button>
         <button class="design-btn ach" id="achBtn"><svg class="i"><use href="#i-trophy"/></svg><span>Erfolge <small id="achCount"></small></span></button>
+        <button class="design-btn ach" id="shopBtn"><i class="coin-ic"></i><span>Laden <small id="shopBal"></small></span></button>
         <button class="fx-toggle" id="fxBtn"><svg class="i"><use href="#i-spark"/></svg><span>Effekte: voll</span></button>
         <div class="controls">
           <span><kbd>Leertaste</kbd> / Klick / Tippen: springen</span>
@@ -928,6 +971,17 @@
     </div>
   </div>
 
+  <div id="shop" class="overlay dim hidden">
+    <div class="panel">
+      <div class="eyebrow">Laden</div>
+      <div class="sh-head"><i class="coin-ic big"></i><b id="shLeft">0</b><span>Münzen</span></div>
+      <p class="bd-status" id="shInfo"></p>
+      <div class="sh-list" id="shList"></div>
+      <p class="ds-hint">Jede Münze in den Leveln zählt einmal. Eine Tagesaufgabe bringt 3, ein besiegter Boss 2 Münzen. Was du kaufst, gehört dir für immer.</p>
+      <button class="btn-go" id="shClose"><svg class="i"><use href="#i-check"/></svg>Fertig</button>
+    </div>
+  </div>
+
   <div id="achieve" class="overlay dim hidden">
     <div class="panel">
       <div class="eyebrow">Sammlung</div>
@@ -1020,6 +1074,7 @@
         <button class="tile" id="togglePracticeBtn"><svg class="i"><use href="#i-flag"/></svg><span>Übungsmodus</span></button>
         <button class="tile" id="menuBtn"><svg class="i"><use href="#i-home"/></svg>Menü</button>
       </div>
+      <button class="fx-toggle ghost-btn" id="ghostBtn" title="Dein bester Lauf läuft halb durchsichtig mit"><svg class="i"><use href="#i-ghost"/></svg><span>Geist: an</span></button>
       <div class="hint"><kbd>Esc</kbd> weiter · <kbd>R</kbd> neu starten</div>
     </div>
   </div>
@@ -1030,6 +1085,7 @@
       <div class="eyebrow" id="winLevel">Level</div>
       <div class="title" id="winTitle">Level geschafft!</div>
       <div class="win-coins" id="winCoins"></div>
+      <p class="inf-best" id="winRec"></p>
       <div class="stats">
         <div class="stat"><svg class="i"><use href="#i-retry"/></svg><b id="winAttempts">1</b><small>Versuche</small></div>
         <div class="stat"><svg class="i"><use href="#i-jump"/></svg><b id="winJumps">0</b><small>Sprünge</small></div>
@@ -1067,7 +1123,7 @@
       </div>
       <p class="inf-named hidden" id="infNameShow"><span id="infNameText"></span> <button id="infNameChange">Ändern</button></p>
       <button class="btn-go" id="infAgain"><svg class="i"><use href="#i-restart"/></svg>Nochmal</button>
-      <div class="tiles" style="grid-template-columns: 1fr 1fr">
+      <div class="tiles" id="infTiles" style="grid-template-columns: 1fr 1fr">
         <button class="tile" id="infBoard"><svg class="i"><use href="#i-trophy"/></svg>Rangliste</button>
         <button class="tile" id="infMenu"><svg class="i"><use href="#i-home"/></svg>Menü</button>
       </div>
@@ -1086,6 +1142,7 @@
   <script src="js/world8.js"></script>
   <script src="js/levels.js"></script>
   <script src="js/infinite.js"></script>
+  <script src="js/rush.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/config.js"></script>
   <script src="js/multiplayer.js"></script>

@@ -69,6 +69,13 @@
 - Browser-Tests: `node tools/browser/run.js [gruppe …]` (Spiel, echter Server, Toki-Nachbau), vor jedem
   Push laufen lassen. Jeder Push geht sofort live; Render startet nur bei Server-Dateien neu
   (`buildFilter` in `render.yaml`; neue vom Server benutzte `js/`-Dateien dort eintragen).
+- Boss-Rush: Generator `js/rush.js` (nur im Browser, keine Rangliste), läuft als `game.infinite.mode === 'rush'`; nach
+  Änderungen `node tools/verify-rush.js`. Bosse: Zeichnung und Namen in `js/scenery.js` (`BOSS_NAMES`, `BOSS_COLORS`,
+  `shot`), Anzahl in `FX.boss.kind` (`js/engine.js`), Hinweis im Editor.
+- Geist, Laden, Boss-Rush-Bestwert: eigene Schlüssel `neonhop.ghosts.v1` und `neonhop.extra.v1` (`extra`), weil ältere
+  Versionen unbekannte Felder in anderen Schlüsseln löschen. Guthaben wird nie gespeichert, sondern in `wallet()` aus
+  Einnahmen minus Käufen gerechnet: Preise in `CO.SHOP` nie erhöhen, Einnahmen nie senken.
+- Alle laufen gleich schnell: „Zeit“ ist kein Rekord. Es zählen Weite, Tipper oder besiegte Bosse.
 - Infinity-Generator hat Versionen: bestehende Muster/Stufen nie ändern, neue `VERSION` anlegen.
 - Infinity: Bausteine in `js/kit.js`, Generator `js/infinite.js` (eigener Zufall aus dem Seed,
   deterministisch), `Engine.extendLevel`; Rangliste `server/infinity.js`. Nach Änderungen an

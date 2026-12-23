@@ -35,9 +35,14 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 - **Tages-Strecke**: jeden Tag eine neue endlose Strecke, für alle gleich, mit eigener Rangliste
   und Serie („5 Tage in Folge“)
 - **Tagesaufgaben**: jeden Tag drei Aufgaben (leicht, mittel, schwer), für alle gleich
-- **Vier Bosse**: Frostkönig, Glutkern, Störbild und Taktgeber fliegen mit und schiessen; pro Runde verlieren
-  sie ein Leben
-- **48 Erfolge** mit Fortschritt, die Spuren, Todes-Effekte, Gesichter und Farben freischalten
+- **Acht Bosse**: Frostkönig, Glutkern, Störbild und Taktgeber in ihren Leveln, dazu Stachelbold, Wandler,
+  Sternschlund und Zeitfresser im Boss-Rush. Sie fliegen mit und schiessen; pro Runde verlieren sie ein Leben
+- **Boss-Rush**: alle Bosse hintereinander mit einem einzigen Leben; gezählt werden die besiegten Bosse.
+  Nach jeder Runde (8 Bosse) wird es schwerer
+- **Geist**: der eigene beste Lauf läuft halb durchsichtig mit. Weil alle gleich schnell laufen, gibt es keine
+  Bestzeit: im Ziel zählt, wer mit weniger Tippern durchkommt. Ausschalten im Pause-Menü
+- **Laden**: gesammelte Münzen gegen Gesichter, Farben, Spuren und Todes-Effekte tauschen (nur Spielgeld)
+- **55 Erfolge** mit Fortschritt, die Spuren, Todes-Effekte, Gesichter und Farben freischalten
 - Optik im Stil grosser Showcase-Level: Objekte fliegen ins Bild, wechselnde Hintergründe
   (Quadrate, Ringe, Dreiecke, Gitter, Waben, Tunnel, Nordlicht, Berge, Stadt, Vulkane, Datenstrom, Uhrwerk) mit Silhouetten-Ebene, Boden-Stile,
   Schockwellen, Farbversatz, Glitch, Unschärfe, Kamera-Fahrten, Partikel – in allen Leveln
@@ -59,7 +64,7 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 - Mehrspieler-Rennen für bis zu 4 Spieler mit Raumcode, auch als Infinity-Rennen (siehe unten)
 - Level-Editor mit 30 fertigen Bausteinen: eigene Level bauen, testen und – wenn man sie geschafft hat – online
   veröffentlichen; Online-Level anderer Spieler entdecken, spielen, liken und melden
-- Designs: 36 Würfel-Gesichter, 26 Farben, 14 Spuren und 10 Todes-Effekte; die meisten schaltet
+- Designs: 46 Würfel-Gesichter, 36 Farben, 18 Spuren und 14 Todes-Effekte; die meisten schaltet
   man mit Münzen, geschafften Leveln und Erfolgen frei (Knopf „Designs“ im Menü). Das Gesicht sieht man in jedem
   Modus, auch bei den Mitspielern
 - Effekt-Trigger (auch im Editor): Farbwechsel, Blitz, Wackeln, Puls, Zoom, Neigen, Spiegeln,
@@ -368,6 +373,7 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `tools/verify-portals.js` | Prüft den Wechsel von Kugel, Schaukel und Spinne zum Würfel |
 | `tools/verify-flights.js` | Findet Flug-Abschnitte, durch die man ohne Steuern kommt |
 | `tools/verify-infinite.js` | Prüft alle Infinity-Muster und viele Seeds |
+| `tools/verify-rush.js` | Prüft alle Muster und lange Strecken im Boss-Rush |
 | `tools/browser/` | Browser-Tests, Bildschirmfotos, Tempo-Messung |
 
 ## Hinweis

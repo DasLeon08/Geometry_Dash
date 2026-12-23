@@ -733,7 +733,7 @@
    *   area: Einflug der Objekte ab hier (style 0 aus, 1 von unten, 2 von oben, 3 Zoom, 4 Drehen, 5 Einblenden)
    *   bg: Hintergrund (style 0–11) und Boden (ground 0–7)
    *   particles: Umgebung (kind 0 aus, 1 Funken, 2 Schnee, 3 Blasen, 4 Glühwürmchen, 5 Glut, 6 Daten, 7 Dampf)
-   *   boss: Boss fliegt mit (kind 0 weg, 1–4 Art; hp Lebenspunkte, 0 = er zerspringt)
+   *   boss: Boss fliegt mit (kind 0 weg, 1–8 Art; hp Lebenspunkte, 0 = er zerspringt)
    */
   const FX = {
     color: { theme: [0, 99, 0, true], fade: [0, 3, 1] },
@@ -752,7 +752,7 @@
     area: { style: [0, 5, 1, true] },
     bg: { style: [0, 11, 1, true], ground: [0, 7, 0, true] },
     particles: { kind: [0, 7, 1, true] },
-    boss: { kind: [0, 4, 1, true], hp: [0, 9, 3, true] },
+    boss: { kind: [0, 8, 1, true], hp: [0, 9, 3, true] },
   };
   const MAX_EXTRAS = 200;
   function fxDefaults(t) {
