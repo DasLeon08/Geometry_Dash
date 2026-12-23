@@ -55,7 +55,7 @@ module.exports = async (t) => {
     NeonHop.startLevel(i, false);
     const g = NeonHop.game, portal = g.level.objects.filter((o) => o.type === 'cube').map((o) => o.x).sort((a, b) => b - a)[0];
     // im engen Gang hinter dem Schwerkraft-Portal, dann mit der echten Taste nach oben tippen
-    Object.assign(g.state, { x: portal - 2.7, y: 0.5, vy: 0, mode: 'swing', gs: 1, twin: null, onGround: false });
+    Object.assign(g.state, { x: portal - 1.8, y: 0.5, vy: 0, mode: 'swing', gs: 1, twin: null, onGround: false });
     const key = (type) => window.dispatchEvent(new KeyboardEvent(type, { code: 'Space', key: ' ', bubbles: true }));
     key('keydown');
     const s = g.state, end = performance.now() + 5000;

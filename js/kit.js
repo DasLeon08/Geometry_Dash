@@ -193,6 +193,12 @@
     if (o.coin) s.put('c', 7 + Math.round(len / 2), 7);
     return finish(s, o);
   }
+  /** Wie tele, aber ohne Stacheln direkt unter dem Ausgang (für Level; Infinity-Muster sind eingefroren). */
+  function teleSafe(o = {}) {
+    const rows = tele(o).slice(), len = o.len || 16;
+    rows[9] = rows[9].slice(0, 6 + len) + '...' + rows[9].slice(9 + len);
+    return rows;
+  }
   /** Grüne Ringe: an die Decke und wieder runter über ein langes Stachelfeld. */
   function greens(o = {}) {
     const s = seg(46);
@@ -427,12 +433,84 @@
     return finish(s, o);
   }
 
+  // ====================================================================
+  // Bausteine für Abwechslung (Welt 3, 4 und 10): Höhlen, Ring-Treppen, Sprungfeld-Ketten, Schwerkraft-Hüpfer, Labyrinthe
+  // ====================================================================
+  /**
+   * Höhle: Flug (ch = S, F, W oder X) durch einen gewundenen Gang. pts = Stützpunkte [x, Höhe der Mitte], gap = halbe
+   * Höhe des Gangs. Decke und Boden folgen der Linie stufenweise; o.speed, o.spikes, o.put wie bei flyer.
+   * o.mini = als Mini hinein und wieder gross heraus.
+   */
+  function cave(ch, pts, gap, o = {}) {
+    const last = pts[pts.length - 1][0], w = o.w || last + 22, s = seg(w);
+    s.put(ch, 4, 1);
+    if (o.mini) s.put('K', 2, 1).put('N', w - 3, 1);
+    if (o.speed) s.put(o.speed, 6, 1);
+    for (let x = pts[0][0]; x <= last; x++) {
+      let k = 0;
+      while (k < pts.length - 2 && x > pts[k + 1][0]) k++;
+      const [x0, y0] = pts[k], [x1, y1] = pts[k + 1], y = y0 + (y1 - y0) * (x - x0) / (x1 - x0);
+      const low = Math.max(0, Math.min(8, Math.round(y - gap))), top = Math.max(low + 2, Math.min(10, Math.round(y + gap)));
+      if (low > 0) s.floor(x, 1, low);
+      if (top < 10) s.ceil(x, 1, 10 - top);
+    }
+    (o.spikes || []).forEach((p) => s.put(p[0], p[1], p[2]));
+    s.ceil(w - 12, 12, 7).put('D', w - 10, 1);
+    if (o.speed) s.put('2', w - 8, 1);
+    s.put('C', w - 6, 1);
+    return finish(s, o);
+  }
+  /** Ringe als Treppe über Stacheln: list = [[Zeichen, Abstand zum vorherigen, Höhe]], z.B. [['o', 0, 2], ['r', 4, 3]]. */
+  function rings(list, o = {}) {
+    let x = 9;
+    const at = list.map((p) => { x += p[1]; return [p[0], x, p[2]]; });
+    const s = seg(x + 12);
+    s.fill('^', 7, 0, x - 4, 1);
+    at.forEach((p) => s.put(p[0], p[1], p[2]));
+    return finish(s, o);
+  }
+  /** Blaue Felder: abwechselnd an Decke und Boden laufen. lens = Längen der Läufe; Stacheln auf der anderen Seite. */
+  function flips(lens, o = {}) {
+    const w = 8 + lens.reduce((n, q) => n + q, 0) + 14, s = seg(w);
+    let x = 7, up = false;
+    s.put('u', x, 0);
+    lens.forEach((len, i) => {
+      up = !up;
+      s.fill(up ? '^' : 'v', x + 2, up ? 0 : 9, len - 1, 1);
+      x += len;
+      if (up) s.put('b', x, 7); else if (i < lens.length - 1) s.put('u', x, 0);
+    });
+    if (up) s.fill('v', x + 3, 9, w - x - 3, 1);      // wer oben bleibt, soll nicht einfach an der Decke weiterlaufen
+    (o.spikes || []).forEach((p) => s.put(p[0], p[1], p[2]));
+    return finish(s, o);
+  }
+  /**
+   * Teleport-Labyrinth: abwechselnd unten und auf einer Plattform (Höhe 5) laufen. lens = Längen der Läufe,
+   * traps = je Lauf Stachelstellen (Abstand vom Beginn des Laufs).
+   */
+  function lanes(lens, traps, o = {}) {
+    const w = 10 + lens.reduce((n, q) => n + q + 2, 0) + 8, s = seg(w);
+    let x = 6, high = false;
+    s.put('T', x, 1);
+    lens.forEach((len, i) => {
+      high = !high;
+      const from = x + 2;
+      s.put('t', from, high ? 6 : 1);
+      if (high) s.fill('#', from - 1, 4, len + 3, 1).fill('^', from + 1, 0, len, 1);
+      (traps[i] || []).forEach((d) => s.put('^', from + d, high ? 5 : 0));
+      x = from + len;
+      if (i < lens.length - 1 || high) s.put('T', x, high ? 6 : 1);
+    });
+    if (high) s.put('t', x + 2, 1);
+    return finish(s, o);
+  }
+
   const START = run('..................');
   const END = run('................................');
 
   const Kit = {
     seg, finish, run, pillars, stairs, padTower, orbOver, orbChain, plats, ship, grav, blue,
-    flyer, roller, robot, tele, greens, saws, gate, dashOver, dashChain, dual, volley, lift, geysers, switchWalls, switchBridge, hoist, hoists, pendulums, presses, swell, pool, sea, bubbleTower, bubbles, segs, fx, takeFx, START, END,
+    flyer, roller, robot, tele, teleSafe, greens, saws, gate, dashOver, dashChain, dual, volley, lift, geysers, switchWalls, switchBridge, hoist, hoists, pendulums, presses, swell, pool, sea, bubbleTower, bubbles, cave, rings, flips, lanes, segs, fx, takeFx, START, END,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kit;
   else root.NeonKit = Kit;

@@ -11,7 +11,7 @@
   const isNode = typeof module !== 'undefined' && module.exports;
   const K = isNode ? require('./kit.js') : root.NeonKit;
   const I = isNode ? require('./infinite.js') : root.NeonInfinite;
-  const { seg, run, pillars, stairs, orbOver, orbChain, grav, blue, flyer, roller, robot, greens, dashOver, dashChain, dual, volley, lift, geysers, switchWalls, switchBridge, hoists, pendulums, presses, pool, sea, bubbleTower, bubbles } = K;
+  const { seg, run, pillars, stairs, orbOver, orbChain, grav, blue, flyer, roller, robot, greens, dashOver, dashChain, dual, volley, lift, geysers, switchWalls, switchBridge, hoists, pendulums, presses, pool, sea, bubbleTower, bubbles, cave, rings, lanes } = K;
 
   const Q = (list) => list.map((p) => ['Q', p[0], p[1]]);
   const rim = (top, low) => {
@@ -81,13 +81,19 @@
       [() => pool(84, { low: [[14, 7]], spikes: Q([[29, 0], [30, 0], [31, 0], [43, 3], [54, 0], [55, 0], [67, 3]]) }), () => bubbles([1, 2, 1], { put: Q([[24, 8]]) }), () => flyer('X', sea({ w: 92, floor: [[16, 3, 3], [38, 3, 4]], ceil: [[27, 3, 4], [50, 3, 3]], spikes: rim([[36, 2]], [[28, 2], [52, 2]]) }))],
       [() => pool(96, { low: [[14, 8], [48, 8]], spikes: Q([[32, 0], [33, 0], [34, 0], [35, 0], [66, 3], [76, 0], [77, 0], [78, 0]]) }), () => bubbles([1, 2, 1, 2], { put: Q([[24, 8], [46, 8]]) }), () => dual(sea({ w: 96, both: [[22, 2]], spikes: Q([[37, 0], [38, 0], [37, 9], [38, 9], [54, 0], [55, 0], [54, 9], [55, 9]]) }))],
     ],
+    // Zampano (Welt 10)
+    10: [
+      [() => volley(58, [[8, 0], [18, 0], [19, 0], [29, 2], [38, 0], [47, 2]]), () => rings([['r', 0, 2], ['o', 4, 2], ['o', 4, 3]]), () => hoists(2, {})],
+      [() => volley(66, [[8, 0], [9, 0], [19, 2], [20, 3], [29, 0], [38, 0], [39, 0], [48, 2], [57, 0]]), () => rings([['o', 0, 2], ['o', 3, 3], ['o', 4, 3], ['o', 4, 4]]), () => lanes([12, 11, 12], [[4, 5], [5], [4, 5]])],
+      [() => cave('S', [[16, 4], [28, 7.2], [40, 2.8], [52, 7.2], [62, 4]], 2.2, { speed: '3' }), () => volley(86, [[6, 0], [15, 0], [16, 0], [25, 2], [26, 3], [35, 0], [36, 0], [45, 2], [54, 0], [55, 0], [56, 0], [66, 2], [75, 0], [76, 0]]), () => rings([['o', 0, 2], ['o', 3, 3], ['o', 4, 3], ['o', 4, 3], ['o', 3, 4], ['o', 4, 4]])],
+    ],
   };
   // Bühne je Boss: Farben eines Levels, Hintergrund, Boden, Teilchen
   const STAGE = {
     5: { theme: 14, bg: 4, ground: 1, part: 1 }, 6: { theme: 29, bg: 2, ground: 3, part: 3 }, 7: { theme: 39, bg: 3, ground: 2, part: 4 }, 8: { theme: 49, bg: 5, ground: 0, part: 1 },
-    1: { theme: 61, bg: 7, ground: 4, part: 2 }, 2: { theme: 73, bg: 9, ground: 5, part: 5 }, 3: { theme: 85, bg: 10, ground: 6, part: 6 }, 4: { theme: 98, bg: 11, ground: 7, part: 7 }, 9: { theme: 110, bg: 12, ground: 8, part: 3 },
+    1: { theme: 61, bg: 7, ground: 4, part: 2 }, 2: { theme: 73, bg: 9, ground: 5, part: 5 }, 3: { theme: 85, bg: 10, ground: 6, part: 6 }, 4: { theme: 98, bg: 11, ground: 7, part: 7 }, 9: { theme: 110, bg: 12, ground: 8, part: 3 }, 10: { theme: 123, bg: 13, ground: 9, part: 8 },
   };
-  const ORDER = [5, 6, 7, 8, 1, 2, 3, 4, 9];
+  const ORDER = [5, 6, 7, 8, 1, 2, 3, 4, 9, 10];
   const HP = 3;
 
   function flat(out) {

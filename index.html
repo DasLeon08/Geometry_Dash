@@ -268,16 +268,17 @@
     .worlds button.frost { background: linear-gradient(180deg, #ffffff, #bfe6ff); }
     .worlds button.glut { background: linear-gradient(180deg, #ffd9a0, #ff9b6b); }
     .worlds button.clock { background: linear-gradient(180deg, #ffe9b8, #e0a850); }
+    .worlds button.fair { background: linear-gradient(180deg, #fff0c0, #ff9a9a); }
     .worlds button.deep { background: linear-gradient(180deg, #b8f0ff, #5ab8f0); }
     .worlds button.data { background: linear-gradient(180deg, #d6fff2, #8af0d8); }
-    .worlds button.frost.on, .worlds button.glut.on, .worlds button.data.on, .worlds button.clock.on, .worlds button.deep.on { background: var(--sun); }
+    .worlds button.frost.on, .worlds button.glut.on, .worlds button.data.on, .worlds button.clock.on, .worlds button.deep.on, .worlds button.fair.on { background: var(--sun); }
     .worlds .wtabs i { font-style: normal; }
     /* nur die gewählte Welt ausgeschrieben, sonst wird die Leiste zu lang */
-    .worlds .wtabs { gap: 5px; }
-    .worlds .wtabs button { padding: 0 8px; min-width: 32px; }
+    .worlds .wtabs { gap: 4px; }
+    .worlds .wtabs button { padding: 0 6px; min-width: 32px; }
     .worlds .wtabs button.on { padding: 0 11px; }
     .worlds .wmodes { gap: 6px; }
-    .worlds .wmodes button:not(.board-btn) { padding: 0 10px; }
+    .worlds .wmodes button:not(.board-btn) { padding: 0 8px; }
     .worlds .wtabs button:not(.on) i { display: none; }
     .worlds button {
       height: 34px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--ink); white-space: nowrap;
@@ -670,8 +671,8 @@
     @media (max-width: 780px) {
       .worlds { gap: 6px 8px !important; }
       .worlds .wtabs i, .worlds .wtabs u { display: none !important; }
-      .worlds .wtabs, .worlds .wmodes { gap: 4px; }
-      .worlds .wtabs button { min-width: 27px; padding: 0 6px !important; }
+      .worlds .wtabs, .worlds .wmodes { gap: 3px; }
+      .worlds .wtabs button { min-width: 26px; padding: 0 6px !important; }
       .worlds .wmodes button:not(.board-btn) { padding: 0 7px !important; }
       .worlds .day-btn svg.i { display: none; }
     }
@@ -825,6 +826,7 @@
           <button id="world7" role="tab" class="data" title="Welt 7: Störzone"><u>⚡ </u><i>Welt </i>7</button>
           <button id="world8" role="tab" class="clock" title="Welt 8: Uhrwerk"><u>⚙ </u><i>Welt </i>8</button>
           <button id="world9" role="tab" class="deep" title="Welt 9: Meeresgrund"><u>🌊 </u><i>Welt </i>9</button>
+          <button id="world10" role="tab" class="fair" title="Welt 10: Jahrmarkt"><u>🎪 </u><i>Welt </i>10</button>
         </div>
         <div class="wmodes">
           <button id="infBtn" class="inf-btn"><b>∞</b> Infinity <span id="infBtnBest"></span></button>
@@ -1150,10 +1152,12 @@
 
   <script src="js/engine.js"></script>
   <script src="js/kit.js"></script>
+  <script src="js/world34.js"></script>
   <script src="js/world5.js"></script>
   <script src="js/world67.js"></script>
   <script src="js/world8.js"></script>
   <script src="js/world9.js"></script>
+  <script src="js/world10.js"></script>
   <script src="js/levels.js"></script>
   <script src="js/infinite.js"></script>
   <script src="js/rush.js"></script>

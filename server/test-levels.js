@@ -124,11 +124,11 @@ async function suite(label, store) {
     // Welt 9: Wasser und Luftblasen; der Server spielt mit derselben Physik nach
     const SEA = rowsWith(90, [['h', 4, 9], ['O', 40, 0], ['c', 52, 2], ['i', 70, 0]].concat([18, 19, 20, 21, 22, 23].map((x) => ['^', x, 0])));
     const dive = solve(SEA), KEY_SEA = 'autor-unter-wasser-1';
-    r = await pub(Object.assign({}, base, { authorKey: KEY_SEA, name: 'Unter Wasser', theme: 111, music: 111, rows: SEA, replay: dive || { h0: false, t: [] } }));
-    ok(!!dive && r.status === 201, 'Level mit Wasser und Luftblase (Farben und Musik aus Level 112) veröffentlicht');
+    r = await pub(Object.assign({}, base, { authorKey: KEY_SEA, name: 'Unter Wasser', theme: 124, music: 124, rows: SEA, replay: dive || { h0: false, t: [] } }));
+    ok(!!dive && r.status === 201, 'Level mit Wasser und Luftblase (Farben und Musik aus Level 125) veröffentlicht');
     const dry = solve(SPIKES);
     ok((await pub(Object.assign({}, base, { authorKey: KEY_SEA, name: 'Unter Wasser 2', rows: SEA, replay: dry }))).status === 400, 'Lauf aus einem anderen Level gilt nicht für das Wasser-Level');
-    ok((await pub(Object.assign({}, base, { authorKey: KEY_SEA, name: 'Farbe zu hoch', theme: 112, rows: SEA, replay: dive }))).status === 400, 'unbekannte Level-Farbe -> abgelehnt');
+    ok((await pub(Object.assign({}, base, { authorKey: KEY_SEA, name: 'Farbe zu hoch', theme: 125, rows: SEA, replay: dive }))).status === 400, 'unbekannte Level-Farbe -> abgelehnt');
     r = await request(port, 'POST', '/api/levels/' + r.json.id + '/delete', { authorKey: KEY_SEA }, fresh());
     ok(r.status === 200, 'Wasser-Level wieder entfernt');
     const fxId = (await pub(Object.assign({}, base, { name: 'Mit Effekten', rows: NEW, replay: { h0: false, t: [] },

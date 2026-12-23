@@ -409,6 +409,22 @@
   }
 
   /** Uhrwerk: Ticken auf jedem Schlag, Glockenschläge zur vollen Runde. */
+  /** Jahrmarkt: Tuba auf den Schlag, Akkorde dazwischen, darüber eine Drehorgel. */
+  function scheduleZirkus(sg, step, t) {
+    const s = step % 16, bar = Math.floor(step / 16), sec = sectionAt(bar, false), calm = sec.name === 'break' || sec.name === 'intro';
+    const chord = sg.def.prog[bar % sg.def.prog.length];
+    if (s % 8 === 0) {
+      const o = osc('triangle', midiToHz(sg.def.root - 12 + semis(sg.hept, chord + (s === 8 ? 4 : 0))), t), g = env(t, 0.01, 0.12, 0.05, 0.14);
+      o.connect(g); g.connect(musicBus); o.start(t); o.stop(t + 0.3);
+    }
+    if (s % 8 === 4) [0, 2, 4].forEach((k, i) => pluck(t, sg.def.root + 12 + semis(sg.hept, chord + k), 0.045, (i - 1) * 0.4));
+    const seq = [7, -1, 9, 7, -1, 4, -1, 5, 7, -1, 11, 9, -1, 7, -1, -1], k = seq[(s + (bar % 2) * 5) % 16];
+    if (k >= 0) {
+      const o = osc('square', midiToHz(sg.def.root + 24 + semis(sg.hept, chord + k)), t), v = osc('sine', 6.5, t), d = ctx.createGain(), g = env(t, 0.012, calm ? 0.028 : 0.018, 0.05, 0.09);
+      d.gain.value = 9; v.connect(d); d.connect(o.detune); o.connect(g); g.connect(musicBus); o.start(t); v.start(t); o.stop(t + 0.22); v.stop(t + 0.22);
+    }
+    if (s === 0 && bar % 4 === 0) bell(t, sg.def.root + 36, 0.05, 0.3);
+  }
   /** Unterwasser: Sonar, aufsteigende Blasen und weiche Glocken. */
   function scheduleMeer(sg, step, t) {
     const s = step % 16, bar = Math.floor(step / 16), sec = sectionAt(bar, false), calm = sec.name === 'break' || sec.name === 'intro';
@@ -447,6 +463,7 @@
       else if (song.def.style === 'chip') scheduleChip(song, song.step, song.nextTime);
       else if (song.def.style === 'uhr') scheduleUhr(song, song.step, song.nextTime);
       else if (song.def.style === 'meer') scheduleMeer(song, song.step, song.nextTime);
+      else if (song.def.style === 'zirkus') scheduleZirkus(song, song.step, song.nextTime);
       song.step++;
       song.nextTime += song.stepDur;
     }

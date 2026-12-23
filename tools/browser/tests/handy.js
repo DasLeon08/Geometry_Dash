@@ -22,7 +22,7 @@ module.exports = async (t) => {
       t.ok(!bad.length && await flat(), name + ': ' + label + (bad.length ? ' – nicht erreichbar: ' + bad.join(', ') : ''));
     };
     await t.shot(page, name + '-menue');
-    await check('Menü', ['cmBtn', 'mpBtn', 'soundBtn', 'world1', 'world5', 'infBtn', 'dayBtn', 'rushBtn', 'boardBtn', 'world9', 'designBtn', 'taskBtn', 'achBtn', 'shopBtn', 'fxBtn']);
+    await check('Menü', ['cmBtn', 'mpBtn', 'soundBtn', 'world1', 'world5', 'infBtn', 'dayBtn', 'rushBtn', 'boardBtn', 'world10', 'designBtn', 'taskBtn', 'achBtn', 'shopBtn', 'fxBtn']);
     for (const [label, open, close, extra] of [
       ['Designs', 'designBtn', 'dsDone', []], ['Erfolge', 'achBtn', 'acClose', ['acTabTasks', 'acTabAch']], ['Aufgaben', 'taskBtn', 'acClose', []], ['Rangliste', 'boardBtn', 'bdClose', ['bdDay', 'bdAll', 'bdTag']],
       ['Laden', 'shopBtn', 'shClose', []], ['Bauen', 'cmBtn', 'cmBack', ['cmTabFind', 'cmTabMine']], ['Mehrspieler', 'mpBtn', 'mpBack', ['mpCreate', 'mpJoin']]]) {
@@ -53,8 +53,8 @@ module.exports = async (t) => {
   for (const [w, h] of [[1920, 1080], [1280, 720], [1100, 700], [1024, 768], [1000, 600], [900, 500], [844, 390], [740, 360], [667, 375]]) {
     await bar.setViewportSize({ width: w, height: h });
     await wait(120);
-    for (const k of [1, 5, 9]) {
-      const over = await bar.evaluate((n) => { for (let i = 1; i <= 9; i++) document.getElementById('world' + i).classList.toggle('on', i === n); const b = document.getElementById('worlds'); return b.scrollWidth - b.clientWidth; }, k);
+    for (const k of [1, 5, 10]) {
+      const over = await bar.evaluate((n) => { for (let i = 1; i <= 10; i++) document.getElementById('world' + i).classList.toggle('on', i === n); const b = document.getElementById('worlds'); return b.scrollWidth - b.clientWidth; }, k);
       if (over > 1) cut.push(w + ' px, Welt ' + k + ': ' + over + ' zu breit');
     }
   }

@@ -10,7 +10,7 @@
   const CO = window.NeonCollect;   // Erfolge, Spuren, Todes-Effekte, neue Gesichter (js/collect.js)
   const C = E.C;
   const TS = 40;                 // Pixel pro Kachel (logisch)
-  const WORLDS = 9;             // Welten im Menü (Tabs)
+  const WORLDS = 10;             // Welten im Menü (Tabs)
   const PLAYER_SCREEN_X = 7;     // Spieler steht so viele Kacheln vom linken Rand
   // Spielstand. Für einen Neustart des Fortschritts (grosser Level-Umbau) einen neuen Schlüssel
   // nehmen statt alte Stände zu löschen: alte Spielversionen (Cache, anderes Gerät) schreiben
@@ -42,8 +42,10 @@
     ['#ff4f9a', '#3a2ab0'], ['#0a0614', '#b980ff'], ['#e0314f', '#101018'], ['#8affe0', '#ff8ae0'],
     // Welt 9
     ['#0f7f9a', '#9dffe8'], ['#ffd8a0', '#c0406a'],
+    // Welt 10
+    ['#d8344a', '#fff6dc'], ['#4a2068', '#ffe08a'],
   ];
-  const FACE_COUNT = 48;
+  const FACE_COUNT = 50;
   /**
    * Bedingungen zum Freischalten (null = von Anfang an frei).
    * coins: Münzen in den eingebauten Leveln, levels: geschaffte Level,
@@ -687,6 +689,7 @@
     }
     c.fillStyle = def.colors.ground; c.fillRect(0, gy, w, h - gy);
     c.fillStyle = def.colors.accent; c.fillRect(0, gy - 1, w, 2);
+    if (def.look && def.look.ground === 9) { for (let i = 0; i < w; i += 12) { c.fillStyle = i % 24 ? '#f4ead8' : '#d8344a'; c.fillRect(i, gy, 12, 6); } }
     if (def.look && def.look.ground === 8) { c.fillStyle = '#d8bb80'; c.fillRect(0, gy, w, 8); c.fillStyle = '#fff6d8'; c.fillRect(0, gy, w, 2); }
     waters(lvl).forEach((q) => { const a = Math.max(0, (q.x0 - bestX) * ts), b = Math.min(w, (q.x1 - bestX) * ts), top = Math.max(0, gy - q.h * ts); if (b > a) { c.fillStyle = 'rgba(60,170,255,0.32)'; c.fillRect(a, top, b - a, gy - top); } });
     if (def.look && def.look.ground === 7) { c.fillStyle = '#8a5a22'; c.fillRect(0, gy, w, 7); c.fillStyle = '#ffe0a0'; c.fillRect(0, gy, w, 2); for (let i = 4; i < w; i += 14) c.fillRect(i, gy + 3, 2, 2); }
@@ -2785,6 +2788,10 @@
     } else if (style === 12) {
       // Münzregen
       for (let i = 0; i < 26 * half; i++) particles.push({ gold: true, x, y, vx: (Math.random() - 0.4) * 9, vy: 7 + Math.random() * 9, life: 1.3 + Math.random() * 0.5, max: 1.8, size: 0.17 + Math.random() * 0.1, rot: Math.random() * 6, spin: 6 + Math.random() * 10, heavy: true, color: '#ffd84a' });
+    } else if (style === 15) {
+      // Luftballons: steigen auf, dazu Konfetti
+      for (let i = 0; i < 9 * half; i++) particles.push({ ballon: true, float: true, sway: true, x: x + (Math.random() - 0.5) * 1.4, y: y + Math.random() * 0.8, vx: (Math.random() - 0.3) * 1.6, vy: 3 + Math.random() * 3.5, life: 1.6 + Math.random() * 0.7, max: 2.3, size: 0.26 + Math.random() * 0.12, ph: i, color: ['#ff5a6e', '#ffd84a', '#5ec8ff', '#7dff9a', '#ff8ae0'][i % 5] });
+      for (let i = 0; i < 16 * half; i++) { const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 6; particles.push({ conf: true, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 3, life: 1.1, max: 1.1, w: 0.18, h: 0.1, rot: i, spin: 6, ph: i, color: cols[i % 2] }); }
     } else if (style === 14) {
       // Platsch: Wasserfontäne und Blasen
       for (let i = 0; i < 34 * half; i++) particles.push({ x: x + (Math.random() - 0.5) * 0.6, y, vx: (Math.random() - 0.4) * 8, vy: 6 + Math.random() * 11, life: 0.9 + Math.random() * 0.4, max: 1.3, size: 0.07 + Math.random() * 0.12, color: i % 3 ? '#5ec8ff' : '#eafcff', square: false, heavy: true });
@@ -2909,6 +2916,7 @@
     else if (kind === 7) particles.push({ x, y: 0.1, vx: -0.8 - Math.random(), vy: 1.6 + Math.random() * 1.8, life: 2.6, max: 2.6, size: 0.16 + Math.random() * 0.2, color: 'rgba(255,238,214,0.28)', square: false, float: true, sway: true, ph: Math.random() * 6 });
     else if (kind === 6) particles.push({ x: x + 6, y: 0.4 + Math.random() * 9, vx: -4 - Math.random() * 5, vy: 0, life: 2.4, max: 2.4, size: 0.07 + Math.random() * 0.08, color: Math.random() < 0.3 ? '#ff2bd6' : col, square: true, float: true });
     else if (kind === 4) particles.push({ x, y: 0.5 + Math.random() * 6, vx: -0.6, vy: 0.3 + Math.random() * 0.6, life: 3.5, max: 3.5, size: 0.07 + Math.random() * 0.05, color: Math.random() < 0.5 ? '#fff3a0' : col, square: false, glow: true, float: true, ring2: false, ph: Math.random() * 6, sway: true });
+    else if (kind === 8) particles.push({ conf: true, x: x + 2, y: C.ROOF + 0.5, vx: -0.8 - Math.random(), vy: -1.4 - Math.random() * 1.4, life: 6, max: 6, w: 0.17, h: 0.1, rot: Math.random() * 6, spin: (Math.random() - 0.5) * 8, ph: Math.random() * 6, color: ['#ffe066', '#5ee6ff', '#ff5ec8', '#7dff9a', '#ff9b3b'][Math.floor(Math.random() * 5)] });
     else if (kind === 3) particles.push({ x, y: 0, vx: -0.5, vy: 1.5 + Math.random() * 2, life: 4, max: 4, size: 0.08 + Math.random() * 0.1, color: col, ring2: true, float: true, ph: Math.random() * 6 });
   }
 
@@ -2978,7 +2986,7 @@
     }
     ctx.restore();
     if (style >= 6) {
-      // Landschaften: 6 Nordlicht über Tannen, 7 Berge, 8 Stadt, 9 Vulkane, 10 Datenstrom, 11 Uhrwerk, 12 Riff
+      // Landschaften: 6 Nordlicht über Tannen, 7 Berge, 8 Stadt, 9 Vulkane, 10 Datenstrom, 11 Uhrwerk, 12 Riff, 13 Jahrmarkt
       const v = sceneView();
       if (style === 6) { SC.aurora(ctx, v, colors, pulse); SC.pines(ctx, v, colors); }
       else if (style === 7) SC.mountains(ctx, v, colors, pulse);
@@ -2986,6 +2994,7 @@
       else if (style === 10) SC.dataRain(ctx, v, colors, pulse);
       else if (style === 11) SC.clockwork(ctx, v, colors, pulse);
       else if (style === 12) SC.reef(ctx, v, colors, pulse);
+      else if (style === 13) SC.fair(ctx, v, colors, pulse);
       else SC.city(ctx, v, colors, pulse);
       return;
     }
@@ -3118,6 +3127,7 @@
     else if (style === 6) SC.circuitGround(ctx, sceneView(), colors, pulse || 0);
     else if (style === 7) SC.brassGround(ctx, sceneView(), colors, pulse || 0);
     else if (style === 8) SC.sandGround(ctx, sceneView(), colors, pulse || 0);
+    else if (style === 9) SC.plankGround(ctx, sceneView(), colors, pulse || 0);
 
     // Decke (nur sichtbar in Rakete / umgekehrter Schwerkraft)
     if (game.roofAlpha > 0.01) {
@@ -3765,6 +3775,11 @@
         ctx.fillStyle = p.color; ctx.beginPath(); ctx.moveTo(x, y + r); ctx.bezierCurveTo(x - r * 1.5, y - r * 0.1, x - r * 0.7, y - r * 1.2, x, y - r * 0.4); ctx.bezierCurveTo(x + r * 0.7, y - r * 1.2, x + r * 1.5, y - r * 0.1, x, y + r); ctx.fill();
       } else if (p.spook) {
         ctx.globalAlpha = Math.min(1, a * 1.4); CO.spook(ctx, wx(p.x + Math.sin(time * 5) * 0.15), wy(p.y), p.size * TS, p.color, time);
+      } else if (p.ballon) {
+        const r = p.size * TS, x = wx(p.x), y = wy(p.y);
+        ctx.globalAlpha = Math.min(1, a * 1.6); ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y + r); ctx.quadraticCurveTo(x + 4, y + r * 1.7, x - 2, y + r * 2.4); ctx.stroke();
+        ctx.fillStyle = p.color; ctx.beginPath(); ctx.ellipse(x, y, r * 0.85, r, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.ellipse(x - r * 0.3, y - r * 0.4, r * 0.16, r * 0.26, 0.4, 0, Math.PI * 2); ctx.fill();
       } else if (p.gold) {
         const r = p.size * TS, k = Math.abs(Math.cos(p.rot));
         ctx.fillStyle = p.color; ctx.strokeStyle = '#8a5a00'; ctx.lineWidth = 2;
@@ -4060,7 +4075,7 @@
   function bossX() { return Math.min(viewW / TS - 2.8, 20.5); }              // Kacheln vom linken Bildrand
   function bossY() { return 5 + Math.sin(time * 1.1) * 1.9; }
   function drawShot(o, colors) {
-    const k = fx.boss ? fx.boss.kind : fx.groundStyle === 8 && game.scene !== 'editor' ? 10 : 0;
+    const k = fx.boss ? fx.boss.kind : fx.groundStyle === 8 && game.scene !== 'editor' ? 'fisch' : fx.groundStyle === 9 && game.scene !== 'editor' ? 10 : 0;
     ctx.save(); ctx.translate(wx(o.x + 0.5), wy(o.y + 0.5));
     SC.shot(ctx, k, TS * 0.42, time + o.x, 0, colors.accent);
     ctx.restore();

@@ -8,7 +8,7 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 
 ## Features
 
-- 112 Level in neun Welten, jede von Leicht bis Extrem (Tabs im Menü):
+- 125 Level in zehn Welten, jede von Leicht bis Extrem (Tabs im Menü):
   - Welt 1: *Erster Sprung*, *Sonnenpfad*, *Kristallhöhle*, *Erster Flug*, *Neon-Himmel*,
     *Tiefsee*, *Vulkan*, *Polarlicht*, *Turbo-Tunnel*, *Umkehr*, *Schattenwerk*,
     *Sternenstaub*, *Glitch*, *Nachtschicht*, *Neon-Kern*
@@ -33,21 +33,24 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
   - Welt 9 „Meeresgrund“ (Wasser, Luftblasen, Boss): *Tauchgang*, *Seifenblasen*, *Korallengarten*, *Quallentanz*,
     *Das Wrack*, *Strudel*, *Leuchtfische*, *Druckkammer*, *Tauchboot*, *Der Abgrund*, *Tiefenkrake*,
     *Auftauchen* (Level 112, fünf Bosse)
+  - Welt 10 „Jahrmarkt“ (von jeder Welt das Beste, Boss): *Kassenhäuschen*, *Zuckerwatte*, *Kettenkarussell*, *Geisterbahn*,
+    *Spiegelkabinett*, *Achterbahn*, *Wilde Maus*, *Schiessbude*, *Riesenrad*, *Autoscooter*, *Feuerwerk*, *Zampano*,
+    *Die grosse Parade* (Level 125, sechs Bosse)
 - **Infinity-Modus**: eine endlose, jedes Mal neue Strecke, die alle 300 Kacheln schwerer
   wird (10 Stufen); Rangliste „Heute“ und „Allzeit“ auf dem eigenen Server, Bestwert auch auf Toki
 - **Tages-Strecke**: jeden Tag eine neue endlose Strecke, für alle gleich, mit eigener Rangliste
   und Serie („5 Tage in Folge“)
 - **Tagesaufgaben**: jeden Tag drei Aufgaben (leicht, mittel, schwer), für alle gleich
-- **Neun Bosse**: Frostkönig, Glutkern, Störbild, Taktgeber und Tiefenkrake in ihren Leveln, dazu Stachelbold,
+- **Zehn Bosse**: Frostkönig, Glutkern, Störbild, Taktgeber, Tiefenkrake und Zampano in ihren Leveln, dazu Stachelbold,
   Wandler, Sternschlund und Zeitfresser im Boss-Rush und in Level 112. Sie fliegen mit und schiessen; pro Runde verlieren sie ein Leben
 - **Boss-Rush**: alle Bosse hintereinander mit einem einzigen Leben; gezählt werden die besiegten Bosse.
-  Nach jeder Runde (9 Bosse) wird es schwerer
+  Nach jeder Runde (10 Bosse) wird es schwerer
 - **Geist**: der eigene beste Lauf läuft halb durchsichtig mit. Weil alle gleich schnell laufen, gibt es keine
   Bestzeit: im Ziel zählt, wer mit weniger Tippern durchkommt. Ausschalten im Pause-Menü
 - **Laden**: gesammelte Münzen gegen Gesichter, Farben, Spuren und Todes-Effekte tauschen (nur Spielgeld)
-- **59 Erfolge** mit Fortschritt, die Spuren, Todes-Effekte, Gesichter und Farben freischalten
+- **62 Erfolge** mit Fortschritt, die Spuren, Todes-Effekte, Gesichter und Farben freischalten
 - Optik im Stil grosser Showcase-Level: Objekte fliegen ins Bild, wechselnde Hintergründe
-  (Quadrate, Ringe, Dreiecke, Gitter, Waben, Tunnel, Nordlicht, Berge, Stadt, Vulkane, Datenstrom, Uhrwerk, Riff) mit Silhouetten-Ebene, Boden-Stile,
+  (Quadrate, Ringe, Dreiecke, Gitter, Waben, Tunnel, Nordlicht, Berge, Stadt, Vulkane, Datenstrom, Uhrwerk, Riff, Jahrmarkt) mit Silhouetten-Ebene, Boden-Stile,
   Schockwellen, Farbversatz, Glitch, Unschärfe, Kamera-Fahrten, Partikel – in allen Leveln
   im Takt der Musik (Intro, Drop, Break, zweiter Drop)
 - 8 Spielmodi: Würfel, Rakete, Kugel, Ufo, Welle, Roboter, Spinne, Schaukel
@@ -69,7 +72,7 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 - Mehrspieler-Rennen für bis zu 4 Spieler mit Raumcode, auch als Infinity-Rennen (siehe unten)
 - Level-Editor mit 35 fertigen Bausteinen: eigene Level bauen, testen und – wenn man sie geschafft hat – online
   veröffentlichen; Online-Level anderer Spieler entdecken, spielen, liken und melden
-- Designs: 48 Würfel-Gesichter, 38 Farben, 19 Spuren und 15 Todes-Effekte; die meisten schaltet
+- Designs: 50 Würfel-Gesichter, 40 Farben, 20 Spuren und 16 Todes-Effekte; die meisten schaltet
   man mit Münzen, geschafften Leveln und Erfolgen frei (Knopf „Designs“ im Menü). Das Gesicht sieht man in jedem
   Modus, auch bei den Mitspielern
 - Effekt-Trigger (auch im Editor): Farbwechsel, Blitz, Wackeln, Puls, Zoom, Neigen, Spiegeln,
@@ -303,14 +306,14 @@ Infinity-Rangliste (Allzeit, Top 100); einzelne Einträge kannst du entfernen.
 
 ## Level bearbeiten
 
-Die Level stehen in [`js/levels.js`](js/levels.js) (Welt 5 in [`js/world5.js`](js/world5.js), Welt 6 und 7 in [`js/world67.js`](js/world67.js), Welt 8 in [`js/world8.js`](js/world8.js), Welt 9 in [`js/world9.js`](js/world9.js)), entweder als Text-Karten
+Die Level stehen in [`js/levels.js`](js/levels.js) (Welt 3 und 4 in [`js/world34.js`](js/world34.js), Welt 5 in [`js/world5.js`](js/world5.js), Welt 6 und 7 in [`js/world67.js`](js/world67.js), Welt 8 in [`js/world8.js`](js/world8.js), Welt 9 in [`js/world9.js`](js/world9.js), Welt 10 in [`js/world10.js`](js/world10.js)), entweder als Text-Karten
 (`#` Block, `^` Stachel, `o` Ring, `S` Raketen-Portal …, die Legende steht oben
 in der Datei) oder zusammengesetzt aus Bausteinen wie `pillars`, `stairs`,
 `padTower`, `orbChain`, `ship`, `grav` und `blue`, für Welt 2 `flyer` (Rakete, Ufo,
 Welle, Schaukel), `roller` (Kugel, Spinne), `robot`, `tele`, `greens`, `saws` und
 `gate`, für Welt 5 `dashOver`, `dashChain` und `dual`, für Welt 6 und 7 `lift`, `geysers`,
 `volley`, `switchWalls` und `switchBridge`, für Welt 9 `pool`, `sea`, `bubbleTower`, `bubbles`, für Welt 8 `hoist`, `hoists`, `pendulums`, `presses`
-und `swell`. Effekte setzt man mit `fx('color', { theme: 3 })` zwischen die Abschnitte;
+und `swell`, für Höhlen, Ring-Ketten, Decke-Boden-Wechsel und Teleport-Gänge `cave`, `rings`, `flips` und `lanes`. Effekte setzt man mit `fx('color', { theme: 3 })` zwischen die Abschnitte;
 Level ohne eigene Effekte bekommen sie automatisch aus ihrem Aufbau (`autoFx`).
 Die Reihenfolge im Menü legt die Liste `ORDER` am Ende der Datei fest; neue Level
 kommen ans Ende, weil Farb-Trigger und Editor-Entwürfe die Nummern der Level benutzen. Nach jeder Änderung prüfen, ob das Level noch schaffbar ist:
@@ -326,6 +329,15 @@ Das Skript probiert per Breitensuche alle Eingabefolgen durch (mit höchstens
 30 Eingaben pro Sekunde, also menschlich machbar) und zeigt bei einem Fehler die
 Stelle, an der kein Weg mehr weiterführt. Es prüft auch, ob alle Münzen
 erreichbar sind.
+
+```bash
+node tools/audit-levels.js           # alle Level, ein paar Minuten; oder z.B. 113-125
+```
+
+prüft, ob ein Level auch **Sinn ergibt**: Ein Prüf-Spieler, der so ungenau tippt wie ein Mensch, schätzt die nötigen
+Versuche; das muss zur angegebenen Schwierigkeit passen. Gemeldet werden ausserdem lange Strecken ohne Eingabe,
+Gefahren direkt hinter Portalen, schwebende oder eingemauerte Stacheln, blasse Farben, kopierte Abschnitte und doppelte
+Namen oder Lieder. Die Versuche sind eine Schätzung zum Vergleichen, keine Messung an echten Spielern.
 
 `node tools/compare-engine.js <alte engine.js>` vergleicht nach Änderungen an der Physik jeden
 Schritt mit einer älteren Version: gespeicherte Läufe müssen gleich bleiben.
@@ -357,10 +369,12 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `js/engine.js` | Physik und Kollisionen (läuft auch in Node) |
 | `js/kit.js` | Bausteine für Level-Abschnitte (Level und Infinity) |
 | `js/levels.js` | Level-Daten und Effekt-Drehbuch (`autoFx2`) |
+| `js/world34.js` | Welt 3 und 4 |
 | `js/world5.js` | Welt 5 „Frostnacht“ |
 | `js/world67.js` | Welt 6 „Glutland“ und Welt 7 „Störzone“ |
 | `js/world8.js` | Welt 8 „Uhrwerk“ |
 | `js/world9.js` | Welt 9 „Meeresgrund“ |
+| `js/world10.js` | Welt 10 „Jahrmarkt“ |
 | `js/infinite.js` | Infinity-Generator (Seed → endlose Strecke) und Nachspielen |
 | `js/rush.js` | Boss-Rush: alle Bosse hintereinander |
 | `js/audio.js` | Musik-Sequenzer und Soundeffekte |
@@ -377,6 +391,7 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `server/store.js` | Speicher: Postgres oder Arbeitsspeicher |
 | `server/filter.js` | Filter für Namen |
 | `tools/verify-levels.js` | Prüft, ob alle Level schaffbar sind |
+| `tools/audit-levels.js` | Prüft, ob die Level Sinn ergeben (Härte, Leerlauf, Fallen, Kopien) |
 | `tools/verify-portals.js` | Prüft den Wechsel von Kugel, Schaukel und Spinne zum Würfel |
 | `tools/verify-flights.js` | Findet Flug-Abschnitte, durch die man ohne Steuern kommt |
 | `tools/verify-infinite.js` | Prüft alle Infinity-Muster und viele Seeds |

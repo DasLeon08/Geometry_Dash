@@ -24,6 +24,7 @@
     a('welt-7', 'Systemadmin', 'Schaffe alle Level in Welt 7', count(7), (st) => st.world7),
     a('welt-8', 'Uhrmacher', 'Schaffe alle Level in Welt 8', count(8), (st) => st.world8),
     a('welt-9', 'Tieftaucher', 'Schaffe alle Level in Welt 9', count(9), (st) => st.world9),
+    a('welt-10', 'Stammgast', 'Schaffe alle Level in Welt 10', count(10), (st) => st.world10),
     a('fuenfzig', 'Halbes Hundert', 'Schaffe 50 Level', 50, (st) => st.levels),
     a('alle-level', 'Neon-Legende', 'Schaffe alle Level', LEVELS.length, (st) => st.levels),
     a('eisbrecher', 'Eisbrecher', 'Besiege den Frostkönig', 1, (st, s, save) => (save.levels.frostkoenig && save.levels.frostkoenig.done ? 1 : 0)),
@@ -34,6 +35,8 @@
     a('hundert', 'Schlag zwölf', 'Schaffe Level 100 mit allen vier Bossen', 1, (st, s, save) => (save.levels.mitternacht && save.levels.mitternacht.done ? 1 : 0)),
     a('krake', 'Krakenbändiger', 'Besiege die Tiefenkrake', 1, (st, s, save) => (save.levels.tiefenkrake && save.levels.tiefenkrake.done ? 1 : 0)),
     a('auftauchen', 'Frische Luft', 'Schaffe Level 112 mit fünf Bossen', 1, (st, s, save) => (save.levels.auftauchen && save.levels.auftauchen.done ? 1 : 0)),
+    a('zampano', 'Vorhang zu!', 'Besiege Zampano', 1, (st, s, save) => (save.levels.zampano && save.levels.zampano.done ? 1 : 0)),
+    a('parade', 'Ehrenrunde', 'Schaffe Level 125 mit sechs Bossen', 1, (st, s, save) => (save.levels['grosse-parade'] && save.levels['grosse-parade'].done ? 1 : 0)),
     a('extrem', 'Nerven aus Stahl', 'Schaffe ein extremes Level', 1, (st) => st.extreme),
     a('muenzen-25', 'Sparschwein', 'Sammle 25 Münzen', 25, (st) => st.coins),
     a('muenzen-75', 'Schatzsuche', 'Sammle 75 Münzen', 75, (st) => st.coins),
@@ -72,14 +75,14 @@
     a('geist-25', 'Geisterjäger', 'Schlag deinen Geist 25 Mal', 25, (st, s, save, x) => x.records),
     a('kunde', 'Stammkunde', 'Kauf 5 Dinge im Laden', 5, (st, s, save, x) => Object.keys(x.own).length),
   ];
-  const TRAILS = ['Leuchtspur', 'Punkte', 'Regenbogen', 'Glitzer', 'Eis', 'Feuer', 'Geister', 'Sterne', 'Glut', 'Pixel', 'Blitze', 'Blasen', 'Zahnräder', 'Sekunden', 'Noten', 'Herzen', 'Doppelband', 'Konfetti', 'Wellen'];
-  const BOOMS = ['Zerspringen', 'Ringe', 'Konfetti', 'Pixelregen', 'Schneeflocken', 'Supernova', 'Vulkan', 'Systemfehler', 'Herzen', 'Uhrwerk', 'Feuerwerk', 'Schwarzes Loch', 'Münzregen', 'Spukgestalt', 'Platsch'];
+  const TRAILS = ['Leuchtspur', 'Punkte', 'Regenbogen', 'Glitzer', 'Eis', 'Feuer', 'Geister', 'Sterne', 'Glut', 'Pixel', 'Blitze', 'Blasen', 'Zahnräder', 'Sekunden', 'Noten', 'Herzen', 'Doppelband', 'Konfetti', 'Wellen', 'Luftschlangen'];
+  const BOOMS = ['Zerspringen', 'Ringe', 'Konfetti', 'Pixelregen', 'Schneeflocken', 'Supernova', 'Vulkan', 'Systemfehler', 'Herzen', 'Uhrwerk', 'Feuerwerk', 'Schwarzes Loch', 'Münzregen', 'Spukgestalt', 'Platsch', 'Luftballons'];
   // Belohnungen: welcher Erfolg schaltet was frei (Index 0 bei Spur und Effekt ist frei)
   const REWARDS = {
-    face: { 16: 'welt-5', 17: 'eisbrecher', 18: 'hartnaeckig', 19: 'sieg-1', 20: 'inf-600', 21: 'inf-2000', 22: 'serie-3', 23: 'extrem', 24: 'feuerwehr', 25: 'fehlerfrei', 26: 'koenig', 27: 'welt-6', 28: 'welt-7', 29: 'aufgabe-tage', 30: 'sieg-10', 31: 'muenzen-150', 32: 'welt-8', 33: 'taktgeber', 34: 'hundert', 35: 'lifts-100', 44: 'rush-8', 45: 'geist-25', 46: 'welt-9', 47: 'krake' },
-    color: { 12: 'unterwegs', 13: 'welt-2', 14: 'muenzen-75', 15: 'auf-anhieb', 16: 'halbzeit', 17: 'perfekt-20', 18: 'welt-1', 19: 'schalter-100', 20: 'sprint-50', 21: 'aufgabe-1', 22: 'sprung-10000', 23: 'welt-4', 24: 'fuenfzig', 25: 'muenzen-250', 32: 'rush-4', 33: 'rush-16', 34: 'bosse-50', 35: 'kunde', 36: 'blasen-100', 37: 'auftauchen' },
-    trail: { 1: 'ankommen', 2: 'welt-3', 3: 'muenzen-25', 4: 'tag-1', 5: 'inf-300', 6: 'marathon', 7: 'serie-7', 8: 'feuerwehr', 9: 'fehlerfrei', 10: 'aufgabe-30', 11: 'halbzeit', 12: 'lifts-100', 13: 'fuenfzig', 18: 'welt-9' },
-    boom: { 1: 'sprung-1000', 2: 'perfekt-1', 3: 'rennen-1', 4: 'baumeister', 5: 'inf-1200', 6: 'welt-6', 7: 'welt-7', 8: 'sieg-1', 9: 'taktgeber', 14: 'krake' },
+    face: { 16: 'welt-5', 17: 'eisbrecher', 18: 'hartnaeckig', 19: 'sieg-1', 20: 'inf-600', 21: 'inf-2000', 22: 'serie-3', 23: 'extrem', 24: 'feuerwehr', 25: 'fehlerfrei', 26: 'koenig', 27: 'welt-6', 28: 'welt-7', 29: 'aufgabe-tage', 30: 'sieg-10', 31: 'muenzen-150', 32: 'welt-8', 33: 'taktgeber', 34: 'hundert', 35: 'lifts-100', 44: 'rush-8', 45: 'geist-25', 46: 'welt-9', 47: 'krake', 48: 'welt-10', 49: 'zampano' },
+    color: { 12: 'unterwegs', 13: 'welt-2', 14: 'muenzen-75', 15: 'auf-anhieb', 16: 'halbzeit', 17: 'perfekt-20', 18: 'welt-1', 19: 'schalter-100', 20: 'sprint-50', 21: 'aufgabe-1', 22: 'sprung-10000', 23: 'welt-4', 24: 'fuenfzig', 25: 'muenzen-250', 32: 'rush-4', 33: 'rush-16', 34: 'bosse-50', 35: 'kunde', 36: 'blasen-100', 37: 'auftauchen', 38: 'parade', 39: 'welt-10' },
+    trail: { 1: 'ankommen', 2: 'welt-3', 3: 'muenzen-25', 4: 'tag-1', 5: 'inf-300', 6: 'marathon', 7: 'serie-7', 8: 'feuerwehr', 9: 'fehlerfrei', 10: 'aufgabe-30', 11: 'halbzeit', 12: 'lifts-100', 13: 'fuenfzig', 18: 'welt-9', 19: 'zampano' },
+    boom: { 1: 'sprung-1000', 2: 'perfekt-1', 3: 'rennen-1', 4: 'baumeister', 5: 'inf-1200', 6: 'welt-6', 7: 'welt-7', 8: 'sieg-1', 9: 'taktgeber', 14: 'krake', 15: 'parade' },
   };
 
   /**
@@ -147,7 +150,7 @@
     c.restore();
   }
   /** Länge der Spur in Bildern je nach Stil */
-  const TRAIL_LEN = [14, 24, 28, 26, 24, 20, 22, 26, 26, 28, 18, 26, 26, 28, 30, 28, 32, 26, 30];
+  const TRAIL_LEN = [14, 24, 28, 26, 24, 20, 22, 26, 26, 28, 18, 26, 26, 28, 30, 28, 32, 26, 30, 32];
   /**
    * Spur zeichnen. p = Punkte [{x, y}] in Pixeln (alt -> neu), size = Figurengrösse in Pixeln,
    * ghost(x, y, alpha) zeichnet eine blasse Kopie der Figur (Stil 6).
@@ -237,6 +240,14 @@
         c.strokeStyle = ['#0f7fd0', '#5ec8ff', '#ffffff'][b]; c.lineWidth = size * [0.3, 0.16, 0.06][b];
         for (let i = 1; i < n; i++) { const f = (q) => p[q].y + Math.sin(q * 0.55 - time * 11) * size * 0.2 - b * size * 0.09; c.globalAlpha = 0.8 * i / n; c.beginPath(); c.moveTo(p[i - 1].x, f(i - 1)); c.lineTo(p[i].x, f(i)); c.stroke(); }
       }
+    } else if (style === 19) {
+      // Luftschlangen: gekringelte Bänder
+      c.lineWidth = Math.max(1.5, size * 0.07);
+      for (let b = 0; b < 3; b++) {
+        c.strokeStyle = HUES[b * 2]; c.beginPath();
+        for (let i = 0; i < n; i++) { const k = i / n, w = i * 0.8 + b * 2 - time * 5, x = p[i].x + Math.cos(w) * size * 0.13, y = p[i].y + (b - 1) * size * 0.26 + Math.sin(w) * size * 0.17 + (1 - k) * size * 0.25; if (i) c.lineTo(x, y); else c.moveTo(x, y); }
+        c.globalAlpha = 0.85; c.stroke();
+      }
     } else if (style === 17) {
       for (let i = 0; i < n; i += 2) {
         const k = i / n, h = Math.floor(p[i].x / 9);
@@ -269,6 +280,7 @@
     else if (style === 10) { [[-0.25, -0.2, 0.6, '#ff5ec8'], [0.45, -0.45, 0.4, '#ffe14a'], [0.35, 0.45, 0.45, '#5ee6ff']].forEach((q) => { c.strokeStyle = q[3]; c.lineWidth = r * 0.09; for (let k = 0; k < 8; k++) { const w = k * Math.PI / 4; c.beginPath(); c.moveTo((q[0] + Math.cos(w) * q[2] * 0.35) * r, (q[1] + Math.sin(w) * q[2] * 0.35) * r); c.lineTo((q[0] + Math.cos(w) * q[2]) * r, (q[1] + Math.sin(w) * q[2]) * r); c.stroke(); } }); }
     else if (style === 11) { ring(0.92, '#b980ff', r * 0.1); ring(0.68, '#ff8a5a', r * 0.12); c.fillStyle = '#0a0018'; c.beginPath(); c.arc(0, 0, r * 0.52, 0, Math.PI * 2); c.fill(); }
     else if (style === 12) { [[-0.45, -0.4, 0.34], [0.4, -0.5, 0.28], [0, 0.15, 0.42], [-0.6, 0.5, 0.26], [0.6, 0.45, 0.3]].forEach((q) => { c.fillStyle = '#ffd84a'; c.strokeStyle = '#8a5a00'; c.lineWidth = r * 0.07; c.beginPath(); c.arc(q[0] * r, q[1] * r, q[2] * r, 0, Math.PI * 2); c.fill(); c.stroke(); c.beginPath(); c.arc(q[0] * r, q[1] * r, q[2] * r * 0.5, 0, Math.PI * 2); c.stroke(); }); }
+    else if (style === 15) { [[-0.4, -0.25, 0.36, '#ff5a6e'], [0.42, -0.35, 0.32, '#ffd84a'], [0, 0.12, 0.4, '#5ec8ff']].forEach((q) => { c.strokeStyle = '#1d1442'; c.lineWidth = r * 0.04; c.beginPath(); c.moveTo(q[0] * r, (q[1] + q[2]) * r); c.quadraticCurveTo(q[0] * r * 0.4, r * 0.7, 0, r); c.stroke(); c.fillStyle = q[3]; c.beginPath(); c.ellipse(q[0] * r, q[1] * r, q[2] * r * 0.85, q[2] * r, 0, 0, Math.PI * 2); c.fill(); }); }
     else if (style === 14) { c.fillStyle = '#5ec8ff'; [[0, -0.1, 0.42], [-0.55, 0.2, 0.26], [0.5, 0.15, 0.3], [-0.25, 0.62, 0.18], [0.3, 0.66, 0.16]].forEach((q) => { c.beginPath(); c.moveTo(q[0] * r, (q[1] - q[2] * 1.7) * r); c.quadraticCurveTo((q[0] + q[2]) * r, (q[1] - q[2] * 0.2) * r, (q[0] + q[2] * 0.7) * r, (q[1] + q[2] * 0.6) * r); c.arc(q[0] * r, (q[1] + q[2] * 0.3) * r, q[2] * r * 0.78, 0.35, Math.PI - 0.35); c.closePath(); c.fill(); }); ring(0.94, '#bff0ff', r * 0.07); }
     else if (style === 13) spook(c, 0, 0, r * 0.85, '#a994f0', 0.4);
     else if (style === 8) { [[0, 0, 0.42], [-0.55, -0.45, 0.22], [0.55, -0.4, 0.26], [0.45, 0.55, 0.2], [-0.5, 0.5, 0.24]].forEach((q, i) => { c.fillStyle = i % 2 ? '#ff8ab0' : '#e0314f'; heart(c, q[0] * r, q[1] * r, q[2] * r); }); }
@@ -277,7 +289,7 @@
   }
 
   // Gesichter, die oben über den Würfel ragen (in der Auswahl etwas kleiner zeichnen)
-  const TALL = { 13: 1, 15: 1, 16: 1, 21: 1, 22: 1, 23: 1, 24: 1, 26: 1, 27: 1, 30: 1, 34: 1, 35: 1, 41: 1, 42: 1, 43: 1, 44: 1 };
+  const TALL = { 13: 1, 15: 1, 16: 1, 21: 1, 22: 1, 23: 1, 24: 1, 26: 1, 27: 1, 30: 1, 34: 1, 35: 1, 41: 1, 42: 1, 43: 1, 44: 1, 49: 1 };
   /**
    * Gesichter 16–35 auf den fertigen Würfel zeichnen (Mitte 0,0).
    * h = halbe Grösse, lw = Linienbreite, e = Augengrösse, eyes(y, höhe) zeichnet zwei Augen.
@@ -460,6 +472,20 @@
         [-0.28, -0.1, 0.1, 0.28].forEach((x, k) => { [[lw * 4, '#000'], [lw * 2.4, '#e85aa8']].forEach((q) => { c.lineWidth = q[0]; c.strokeStyle = q[1]; c.beginPath(); c.moveTo(x * size, size * 0.1); c.quadraticCurveTo((x + (k % 2 ? 0.1 : -0.1)) * size, size * 0.24, x * size, size * 0.36); c.stroke(); }); });
         c.strokeStyle = '#000'; c.lineWidth = lw; c.fillStyle = '#e85aa8'; c.beginPath(); c.arc(0, -size * 0.04, size * 0.3, Math.PI * 0.95, Math.PI * 0.05); c.quadraticCurveTo(0, size * 0.28, -size * 0.297, size * 0.007); c.closePath(); c.fill(); c.stroke();
         c.fillStyle = '#fff'; [-1, 1].forEach((s) => { c.beginPath(); c.arc(s * size * 0.12, -size * 0.06, size * 0.085, 0, Math.PI * 2); c.fill(); }); c.fillStyle = '#000'; [-1, 1].forEach((s) => { c.beginPath(); c.arc(s * size * 0.12 + size * 0.02, -size * 0.05, size * 0.04, 0, Math.PI * 2); c.fill(); });
+        break;
+      case 48:  // Clown
+        c.fillStyle = '#ff5a1f'; [-1, 1].forEach((s) => { [[0.86, -0.5, 0.36], [1.02, -0.08, 0.32], [0.72, -0.88, 0.34]].forEach((q) => { c.beginPath(); c.arc(s * h * q[0], h * q[1], h * q[2], 0, Math.PI * 2); c.fill(); c.stroke(); }); });
+        c.fillStyle = '#fff6ee'; c.beginPath(); c.arc(0, 0, size * 0.32, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.fillStyle = '#5ec8ff'; [-1, 1].forEach((s) => { c.beginPath(); c.moveTo(s * size * 0.12, -size * 0.24); c.lineTo(s * size * 0.19, -size * 0.08); c.lineTo(s * size * 0.12, size * 0.06); c.lineTo(s * size * 0.05, -size * 0.08); c.closePath(); c.fill(); });
+        c.fillStyle = '#000'; [-1, 1].forEach((s) => { c.beginPath(); c.arc(s * size * 0.12, -size * 0.08, size * 0.045, 0, Math.PI * 2); c.fill(); });
+        c.fillStyle = '#e0314f'; c.beginPath(); c.arc(0, size * 0.04, size * 0.075, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.lineWidth = lw * 1.4; c.strokeStyle = '#e0314f'; c.beginPath(); c.arc(0, size * 0.06, size * 0.17, 0.12 * Math.PI, 0.88 * Math.PI); c.stroke(); c.strokeStyle = '#000';
+        break;
+      case 49:  // Zampano: Zylinder und Schnauz
+        eyes(-size * 0.12, e * 1.2); c.beginPath(); c.moveTo(0, size * 0.06); c.quadraticCurveTo(size * 0.12, size * 0.02, size * 0.2, size * 0.12); c.quadraticCurveTo(size * 0.28, size * 0.14, size * 0.3, size * 0.03); c.quadraticCurveTo(size * 0.32, size * 0.2, size * 0.18, size * 0.2); c.quadraticCurveTo(size * 0.08, size * 0.18, 0, size * 0.12); c.quadraticCurveTo(-size * 0.08, size * 0.18, -size * 0.18, size * 0.2); c.quadraticCurveTo(-size * 0.32, size * 0.2, -size * 0.3, size * 0.03); c.quadraticCurveTo(-size * 0.28, size * 0.14, -size * 0.2, size * 0.12); c.quadraticCurveTo(-size * 0.12, size * 0.02, 0, size * 0.06); c.closePath(); c.fill();
+        c.fillStyle = '#c02038'; c.beginPath(); c.moveTo(-h * 0.58, -h * 0.98); c.lineTo(-h * 0.68, -h * 1.85); c.lineTo(h * 0.68, -h * 1.85); c.lineTo(h * 0.58, -h * 0.98); c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = '#ffd84a'; c.fillRect(-h * 0.6, -h * 1.26, h * 1.2, h * 0.2);
+        c.fillStyle = '#c02038'; c.beginPath(); c.ellipse(0, -h * 0.96, h * 1.08, h * 0.15, 0, 0, Math.PI * 2); c.fill(); c.stroke();
         break;
       default:  // 23: Hörnchen
         c.fillStyle = '#ff4f4f';

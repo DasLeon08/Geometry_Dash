@@ -16,7 +16,7 @@ const { createEnv, playwright, wait } = require('./env.js');
   await wait(500);
   const menu = await page.evaluate(async () => { const t = []; for (let i = 0; i < 3; i++) { const a = performance.now(); NeonHop.goMenu(); await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); t.push(Math.round(performance.now() - a)); await new Promise((r) => setTimeout(r, 200)); } return t; });
   console.log('Menü öffnen: ' + menu.join(', ') + ' ms');
-  for (const [name, i, x] of [['Level 1', 0, 60], ['Level 30', 29, 300], ['Level 53 (Doppel)', 52, 40], ['Level 62 (Boss)', 61, 80], ['Level 74 (Vulkane)', 73, 80], ['Level 86 (Daten)', 85, 80], ['Level 99 (Uhrwerk)', 98, 80], ['Level 104 (Riff)', 103, 80], ['Level 111 (Krake)', 110, 150], ['Infinity', -1, 20]]) {
+  for (const [name, i, x] of [['Level 1', 0, 60], ['Level 30', 29, 300], ['Level 53 (Doppel)', 52, 40], ['Level 62 (Boss)', 61, 80], ['Level 74 (Vulkane)', 73, 80], ['Level 86 (Daten)', 85, 80], ['Level 99 (Uhrwerk)', 98, 80], ['Level 124 (Jahrmarkt)', 123, 80], ['Level 104 (Riff)', 103, 80], ['Level 111 (Krake)', 110, 150], ['Infinity', -1, 20]]) {
     const r = await page.evaluate(async ([k, at]) => {
       const st = Engine.step;
       Engine.step = (s, l, h, dt) => { st(s, l, h, dt); if (s.dead) { s.dead = false; if (s.twin) s.twin.dead = false; s.events = s.events.filter((e) => e !== 'die'); } return s; };

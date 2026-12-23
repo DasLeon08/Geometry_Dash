@@ -9,7 +9,7 @@ module.exports = async (t) => {
   const first = LEVELS.findIndex((d) => d.world === 9), n = LEVELS.filter((d) => d.world === 9).length;
   await p.click('#world9');
   await until(() => p.evaluate(() => document.getElementById('world9').classList.contains('on')), 4000, 'Welt 9 gewählt');
-  t.eq([first, n, await p.evaluate(() => LEVELS.length), await p.locator('#levels .card').nth(first).locator('h3').textContent()], [100, 12, 112, 'Tauchgang'], '12 neue Level in Welt 9');
+  t.eq([first, n, await p.evaluate(() => LEVELS.length), await p.locator('#levels .card').nth(first).locator('h3').textContent()], [100, 12, 125, 'Tauchgang'], '12 neue Level in Welt 9');
   await wait(400);
   await t.shot(p, 'menue');
   // Lösung im echten Spiel: Wasser und Blasen werden gezeichnet, gezählt und das Ziel erreicht

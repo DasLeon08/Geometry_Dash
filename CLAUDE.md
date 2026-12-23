@@ -16,6 +16,10 @@
   Zeitschritt `C.DT = 1/240`.
 - Nach jeder Änderung an Physik oder Leveln: `node tools/verify-levels.js`
   (muss für alle Level „OK“ und alle Münzen erreichbar melden).
+- Nach Änderungen an Leveln auch `node tools/audit-levels.js [von-bis]` (ergibt das Level Sinn: Härte passt zur Stufe, kein
+  Leerlauf, keine Blindfallen, Kopien oder doppelten Lieder). `tighten()` in `js/levels.js` kürzt leere Strecken in allen
+  eingebauten Leveln automatisch; Positionen im Spiel stimmen darum nicht mit den Baustein-Längen überein. Bausteine in
+  `js/kit.js`, die Infinity benutzt, nie ändern, sondern eine neue Variante anlegen (z. B. `teleSafe` statt `tele`).
 - Schwerkraft am Portal: aus Kugel/Schaukel/Spinne (`OWN_GRAVITY`) in Würfel/Roboter wird `gs` immer 1
   und man fällt mit `C.PORTAL_DROP` (nicht bei zwei Figuren). Nach Änderungen an Physik, Leveln oder
   Mustern auch `node tools/verify-portals.js` (niemand verdreht, keine Sackgasse) und
@@ -51,9 +55,10 @@
 - Bewegte Objekte (`MOVERS` in `js/engine.js`: M/L Lifte, Y/y Sägen): Lage = `rise(o, s.x)`, nur aus dem Abstand
   zur linken Kante des Stücks (`o.ax`), nie aus der Zeit. Trefferfläche immer über `boxAt(o, s.x)`, mitfahren über
   `s.ride`. Neue Tagesaufgaben brauchen `from: 'JJJJ-MM-TT'` (sonst wechseln die Aufgaben mitten am Tag).
-- Welt 5 in `js/world5.js`, Welt 6/7 in `js/world67.js`, Welt 8 in `js/world8.js`, Welt 9 in `js/world9.js`. Wind = `s.wind` (Objekte A/V), Wechsel-Blöcke =
+- Welt 3/4 in `js/world34.js`, Welt 5 in `js/world5.js`, Welt 6/7 in `js/world67.js`, Welt 8 in `js/world8.js`, Welt 9 in `js/world9.js`, Welt 10 in `js/world10.js`. Wind = `s.wind` (Objekte A/V), Wechsel-Blöcke =
   `s.sw` (a/e, umgeschaltet mit w/q). Muster mit Wechsel-Blöcken müssen in jedem Schaltzustand
-  aufgehen (sonst Sackgasse): `switchWalls`/`switchBridge` benutzen. Neue Level: `THEMES` in
+  aufgehen (sonst Sackgasse): `switchWalls`/`switchBridge` benutzen. Reine
+  Wechsel-Folgen (`ae`, `aea`) gehen ohne Tippen auf, darum gleiche Farben hintereinander (`aae`). Neue Level: `THEMES` in
   `server/levels.js`, `FX.color.theme` in `js/engine.js` und `WORLDS` in `js/game.js` mitziehen. Doppel-Portal = `s.twin` (zweiter Körper im selben `step`), Sprint-Ring =
   `s.dash`. Nach Änderungen an der Physik: `node tools/compare-engine.js <alte engine.js>`.
 - Spielstand: immer über `writeSave()`/`writeStats()` bzw. `saveNow()` (Editor) schreiben. Die führen mit dem Stand

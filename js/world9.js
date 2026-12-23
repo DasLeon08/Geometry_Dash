@@ -11,7 +11,7 @@
   const {
     run, pillars, stairs, padTower, orbOver, orbChain, grav, flyer, roller, robot, greens, gate,
     dashOver, dashChain, dual, volley, geysers, switchWalls, hoists, pendulums, presses,
-    pool, sea, bubbleTower, bubbles, segs, fx, START, END,
+    pool, sea, bubbleTower, bubbles, cave, rings, segs, fx, START, END,
   } = Kit;
   const col = (bgTop, bgBottom, accent, ground) => ({ bgTop, bgBottom, accent, ground });
   const MAJ = [0, 2, 4, 7, 9], MIN = [0, 3, 5, 7, 10], DOR = [0, 2, 3, 5, 7, 9, 10], PHR = [0, 1, 3, 5, 7, 8, 10], LYD = [0, 2, 4, 6, 7, 9, 11], HM = [0, 2, 3, 5, 7, 8, 11];
@@ -49,7 +49,7 @@
       music: meer(126, 47, MAJ, [0, 5, 3, 4], [4, 2, 4, 2, 0, 2, 4, 5]),
       map: segs(START, run('^^..........^^^...........^.......'), pool(92, { floor: [[14, 2, 2], [25, 2, 3], [36, 2, 2], [47, 2, 3]], low: [[17, 6], [28, 6], [39, 6], [62, 6], [75, 5]], put: [['c', 42, 5]] }),
         run('.....^^........^........'), robot(sea({ w: 78, walls: [[14, 3, 1], [25, 3, 2], [37, 3, 1], [48, 3, 2]], low: [[18, 5], [29, 6], [41, 5], [52, 5]], put: [['c', 44, 3]] })),
-        bubbleTower(5, { len: 10, spikes: [5], put: [['c', 21, 8]] }), run('......^^^........^......'), orbOver(4), END),
+        run('.....^^.........^.......'), bubbleTower(5, { len: 10, spikes: [5], put: [['c', 21, 8]] }), run('......^^^........^......'), orbOver(4), END),
     },
     {
       id: 'quallentanz', name: 'Quallentanz', difficulty: 2,
@@ -57,7 +57,7 @@
       music: meer(130, 43, DOR, [0, 3, 0, 4], [0, 2, 3, 4, 2, 0, 4, 6]),
       map: segs(START, run('^^...........^^...........^^......'), bubbles([1, 2, 1], { put: [['c', 24, 7]] }), run('.....^^........^........'),
         flyer('X', sea({ w: 92, floor: [[16, 3, 3], [38, 3, 4]], ceil: [[27, 3, 4], [50, 3, 3]], spikes: rim([[36, 2]], [[28, 2], [52, 2]]), put: [['c', 33, 5]] })),
-        pool(80, { movers: [['Y', 18, 0], ['Y', 34, 0]], low: [[48, 6], [62, 5]], put: [['c', 51, 3]] }), orbChain(3, {}), bubbleTower(5, { after: 3 }), run('.....^^........^^.......'), END),
+        pool(80, { movers: [['Y', 18, 0], ['Y', 34, 0]], low: [[48, 7], [62, 7]], put: [['c', 51, 3]] }), orbChain(4, {}), bubbleTower(5, { after: 3 }), run('.....^^^.......^^.......'), END),
     },
     {
       id: 'wrack', name: 'Das Wrack', difficulty: 2,
@@ -83,7 +83,7 @@
       music: meer(140, 43, DOR, [0, 3, 4, 6], [0, 4, 3, 4, 6, 4, 3, 2]),
       map: segs(START, fx('dark', { power: 0.6, dur: 2 }, 0, 6), run('^^^..........^^...........^.^.....'), pool(96, { low: [[15, 6]], spikes: Q([[29, 0], [30, 0], [42, 3], [52, 0], [53, 0], [54, 0], [66, 3], [76, 0], [77, 0]]), put: [['c', 53, 3]] }),
         flyer('W', { w: 88, floor: [[14, 4, 3], [36, 4, 3]], ceil: [[25, 4, 3], [47, 4, 3]], spikes: Q([[31, 5], [42, 4]]).concat(rim([[62, 2]], [[62, 2]])), put: [['c', 53, 4]] }), run('.....^^^.......^^.......'),
-        dual(sea({ w: 96, both: [[22, 2], [37, 3], [53, 2]], put: [['c', 45, 1]] })), bubbles([1, 1, 2, 1]), fx('dark', { power: 0, dur: 1.5 }, 0, 6), orbChain(4, {}), run('.....^^^.......^^^......'), END),
+        dual(sea({ w: 96, both: [[22, 2], [37, 3], [53, 2]], put: [['c', 45, 1]] })), run('.....^^.........^^......'), bubbles([1, 1, 2, 1]), fx('dark', { power: 0, dur: 1.5 }, 0, 6), orbChain(4, {}), run('.....^^^.......^^^......'), END),
     },
     {
       id: 'druckkammer', name: 'Druckkammer', difficulty: 3,
@@ -92,7 +92,7 @@
       map: segs(START, run('^^^..........^^...........^^^.....'), presses(3, { spikes: 2, put: [['c', 27, 1]] }), gate('K'),
         pool(76, { low: [[14, 5], [28, 5], [42, 5], [56, 4]], put: [['c', 30, 2]] }), gate('N'), run('.....^^........^^^......'),
         pool(92, { floor: [[16, 3, 3], [27, 3, 4], [38, 3, 5], [49, 3, 3]], low: [[20, 6], [31, 6], [42, 6], [64, 7]], put: [['c', 39, 7]] }),
-        switchWalls('aea', { step: 15 }), roller('P', { w: 90, low: [[14, 10], [44, 12]], high: [[28, 10], [60, 8]] }), bubbleTower(6, { len: 11, spikes: [5, 6], after: 3 }), END),
+        switchWalls('eeaae', { step: 14 }), roller('P', { w: 90, low: [[14, 10], [44, 12]], high: [[28, 10], [60, 8]] }), bubbleTower(6, { len: 11, spikes: [5, 6], after: 3 }), END),
     },
     {
       id: 'tauchboot', name: 'Tauchboot', difficulty: 3,
@@ -118,14 +118,14 @@
       map: segs(START, run('^^...........^^............'),
         fx('dark', { power: 0.45, dur: 1.5 }, 0, 6), fx('boss', { kind: 9, hp: 5 }, 1, 1), fx('shake', { power: 3, dur: 0.8 }, 1, 3), run('.'.repeat(24)), fx('dark', { power: 0, dur: 0.6 }, 0, 6),
         // 1. Runde: Tinte auf dem Trockenen
-        volley(76, [[6, 0], [16, 0], [17, 0], [26, 2], [27, 3], [36, 0], [46, 0], [47, 0], [56, 2], [66, 0], [67, 0]], { put: [['c', 46, 3]] }), fx('boss', { kind: 9, hp: 4 }, 0, 1),
+        volley(76, [[6, 0], [16, 0], [17, 0], [26, 2], [27, 3], [36, 0], [46, 0], [47, 0], [48, 0], [56, 2], [66, 0], [67, 0]], { put: [['c', 46, 3]] }), fx('boss', { kind: 9, hp: 4 }, 0, 1),
         // 2. Runde: im Wasser schwebend ausweichen
         pool(112, { low: [[14, 6]], spikes: Q([[28, 0], [29, 0], [30, 0], [41, 3], [42, 3], [52, 0], [53, 0], [54, 0], [66, 3], [76, 0], [77, 0], [78, 0], [90, 0], [91, 0]]), put: [['c', 53, 3]] }), fx('boss', { kind: 9, hp: 3 }, 0, 1),
         // 3. Runde: Tauchboot im Tintenhagel
         flyer('S', sea({ w: 108, spikes: Q([[18, 2], [18, 7], [30, 5], [42, 2], [42, 8], [54, 5], [66, 2], [66, 7], [78, 5]]).concat(rim([[28, 3], [52, 3], [76, 3]], [[28, 3], [52, 3], [76, 3]])), put: [['c', 48, 5]] })), fx('boss', { kind: 9, hp: 2 }, 0, 1),
         // 4. Runde: von Blase zu Blase
-        bubbles([1, 2, 1, 2], { put: Q([[24, 8], [46, 8]]) }), fx('boss', { kind: 9, hp: 1 }, 0, 1),
-        dual(sea({ w: 96, both: [[22, 2]], spikes: Q([[37, 0], [38, 0], [37, 9], [38, 9], [54, 0], [55, 0], [54, 9], [55, 9]]) })), dashChain([2, 2], {}), fx('boss', { kind: 9, hp: 0 }, -8, 1), run('......^^^..............'), END),
+        run('.....^^.........'), bubbles([1, 2, 1, 2], { put: Q([[24, 8], [46, 8]]) }), fx('boss', { kind: 9, hp: 1 }, 0, 1),
+        dual(sea({ w: 96, both: [[22, 4]], spikes: Q([[37, 0], [38, 0], [37, 9], [38, 9], [54, 0], [55, 0], [54, 9], [55, 9]]) })), dashChain([2, 2], {}), fx('boss', { kind: 9, hp: 0 }, -8, 1), run('......^^^.........^^^......'), END),
     },
     {
       id: 'auftauchen', name: 'Auftauchen', difficulty: 4, ownScene: true,
@@ -134,7 +134,7 @@
       map: segs(START, run('^^^..........^^^...........'),
         // Ganz unten: die Krake ist wieder da
         fx('dark', { power: 0.5, dur: 1 }, 0, 6), fx('boss', { kind: 9, hp: 2 }, 1, 1), fx('shake', { power: 3, dur: 0.8 }, 1, 3), run('.'.repeat(24)), fx('dark', { power: 0, dur: 0.6 }, 0, 6),
-        pool(88, { low: [[14, 7]], spikes: Q([[29, 0], [30, 0], [31, 0], [43, 3], [54, 0], [55, 0], [67, 3]]), put: [['c', 30, 3]] }), fx('boss', { kind: 9, hp: 1 }, 0, 1), bubbles([1, 2, 1], { put: Q([[24, 8]]) }), dashOver(10), fx('boss', { kind: 9, hp: 0 }, -10, 1), run('.....^^^...............'),
+        pool(88, { low: [[14, 7]], spikes: Q([[29, 0], [30, 0], [31, 0], [43, 3], [54, 0], [55, 0], [67, 0], [68, 0]]), put: [['c', 30, 3]] }), fx('boss', { kind: 9, hp: 1 }, 0, 1), bubbles([1, 2, 1], { put: Q([[24, 8]]) }), dashOver(10), fx('boss', { kind: 9, hp: 0 }, -10, 1), run('.....^^^...............'),
         // Stachelbold
         fx('bg', { style: 4, ground: 1 }, 0, 2), fx('particles', { kind: 1 }, 0, 0), fx('color', { theme: 14, fade: 1 }, 0, 9), fx('boss', { kind: 5, hp: 2 }, 1, 1), run('.'.repeat(24)),
         volley(66, [[8, 0], [9, 0], [28, 2], [29, 3], [48, 0], [49, 0]], { low: [[18, 2], [38, 2], [58, 1]] }), fx('boss', { kind: 5, hp: 1 }, 0, 1), pillars([2, 3, 4, 3]), orbChain(3, {}), fx('boss', { kind: 5, hp: 0 }, -8, 1), run('.....^^................'),
