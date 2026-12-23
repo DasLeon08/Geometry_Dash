@@ -48,7 +48,7 @@ if (require.main !== module) return;
   res.forEach((r) => { if (!r.ok) { failed++; console.log(r.text); } else if (/Seed/.test(r.text)) console.log(r.text); });
   // gleicher Seed = gleiche Strecke, Effekte gültig, jeder Boss kommt in Runde 1 genau einmal
   const a = R.create(5), b = R.create(5), kinds = [];
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < R.ORDER.length; i++) {
     const p = a.next(), q = b.next(), clean = E.cleanExtras(p.fx, 1e9);
     kinds.push(p.kind);
     if (JSON.stringify(p) !== JSON.stringify(q)) { failed++; console.log('FEHLER gleicher Seed ergibt andere Strecke'); }

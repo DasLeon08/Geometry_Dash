@@ -39,6 +39,7 @@ function check(name, def) {
       s.x = x; s.y = y; s.mode = portal.type; s.sw = sw; s.onGround = false; s.prevHeld = held;
       s.speed = before(x, { speed1: 0.8, speed2: 1, speed3: 1.3, speed4: 1.6 }, 1);
       s.size = size;
+      s.wl = level.objects.reduce((v, o) => (o.x < x && o.type === 'waterIn' ? o.y + 1 : o.x < x && o.type === 'waterOut' ? 0 : v), 0);     // Wasserstand an dieser Stelle
       const from = s.x;
       let to = from;
       while (!s.dead && !s.won && s.mode === portal.type && s.x < from + 200) { E.step(s, level, held, E.C.DT); s.events.length = 0; if (!s.dead) to = s.x; }

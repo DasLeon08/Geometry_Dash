@@ -44,6 +44,7 @@
     { ch: 'A', name: 'Aufwind' }, { ch: 'V', name: 'Fallwind' }, { ch: 'a', name: 'Wechsel A' }, { ch: 'e', name: 'Wechsel B' },
     { ch: 'w', name: 'Wechsel-Ring' }, { ch: 'q', name: 'Wechsel-Feld' },
     { ch: 'M', name: 'Lift hinauf' }, { ch: 'L', name: 'Lift hinunter' }, { ch: 'Y', name: 'Säge: springen' }, { ch: 'y', name: 'Säge: unten' },
+    { ch: 'h', name: 'Wasser (Höhe)' }, { ch: 'i', name: 'Wasser endet' }, { ch: 'O', name: 'Luftblase' },
     { ch: 'fx:color', name: 'Farbe', fx: 'color' }, { ch: 'fx:shake', name: 'Wackeln', fx: 'shake' },
     { ch: 'fx:flash', name: 'Blitz', fx: 'flash' }, { ch: 'fx:pulse', name: 'Puls', fx: 'pulse' },
     { ch: 'fx:zoom', name: 'Zoom', fx: 'zoom' },
@@ -73,7 +74,7 @@
     area: { col: '#7dffea', sym: '⇱', title: 'Einflug', hint: 'Wie Objekte ab hier ins Bild kommen: 0 normal, 1 von unten, 2 von oben, 3 Zoom, 4 Drehen, 5 Einblenden.' },
     bg: { col: '#9d7dff', sym: '▦', title: 'Hintergrund', hint: 'Hintergrund 0 Quadrate, 1 Ringe, 2 Dreiecke, 3 Gitter, 4 Waben, 5 Tunnel, 6 Nordlicht, 7 Berge, 8 Stadt, 9 Vulkane, 10 Datenstrom, 11 Uhrwerk. Boden 0 Kacheln, 1 Streifen, 2 Gitter, 3 glatt, 4 Schnee, 5 Lava, 6 Platine, 7 Messing.' },
     particles: { col: '#ffb347', sym: '∴', title: 'Partikel', hint: 'Umgebung: 0 aus, 1 Funken, 2 Schnee, 3 Blasen, 4 Glühwürmchen, 5 Glut, 6 Daten, 7 Dampf.' },
-    boss: { col: '#ff5a78', sym: '☠', title: 'Boss', hint: 'Ein Boss fliegt mit und feuert die Geschosse ab, die du setzt. Art 1 Frostkönig, 2 Glutkern, 3 Störbild, 4 Taktgeber, 5 Stachelbold, 6 Wandler, 7 Sternschlund, 8 Zeitfresser, 0 verschwindet. Setze später weitere Boss-Effekte mit weniger Leben; bei 0 zerspringt er.' },
+    boss: { col: '#ff5a78', sym: '☠', title: 'Boss', hint: 'Ein Boss fliegt mit und feuert die Geschosse ab, die du setzt. Art 1 Frostkönig, 2 Glutkern, 3 Störbild, 4 Taktgeber, 5 Stachelbold, 6 Wandler, 7 Sternschlund, 8 Zeitfresser, 9 Tiefenkrake, 0 verschwindet. Setze später weitere Boss-Effekte mit weniger Leben; bei 0 zerspringt er.' },
   };
   const FLASH_SWATCHES = ['#ffffff', '#ffe066', '#5ee6ff', '#ff5ec8', '#7dff9a', '#ff5a5a'];
   const FX_LABELS = { fade: 'Übergang (s)', power: 'Stärke', dur: 'Dauer (s)', zoom: 'Zoom', angle: 'Winkel (°)', on: 'An (1) / Aus (0)', y: 'Höhe (Kacheln)', style: 'Stil', ground: 'Boden', kind: 'Art', hp: 'Leben' };
@@ -447,6 +448,14 @@
         c.fillStyle = up ? '#ffcf6b' : '#ff6a4a'; c.beginPath(); c.arc(16, y, 3, 0, Math.PI * 2); c.fill();
         break;
       }
+      case 'h': case 'i': {
+        const inn = t.ch === 'h';
+        c.fillStyle = inn ? '#5ec8ff' : '#d8dcf0'; c.fillRect(4, 11, 24, 17); c.strokeStyle = ink; c.lineWidth = 2; c.strokeRect(4, 11, 24, 17);
+        c.strokeStyle = '#ffffff'; c.lineWidth = 2.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(7, 17); c.quadraticCurveTo(11.5, 12, 16, 17); c.quadraticCurveTo(20.5, 22, 25, 17); c.stroke();
+        c.strokeStyle = inn ? ink : '#ff4a4a'; c.lineWidth = 3; c.beginPath(); if (inn) { c.moveTo(16, 9); c.lineTo(16, 3); c.moveTo(12, 6); c.lineTo(16, 2); c.lineTo(20, 6); } else { c.moveTo(6, 27); c.lineTo(26, 5); } c.stroke();
+        break;
+      }
+      case 'O': c.fillStyle = '#d8f8ff'; c.strokeStyle = '#3a9ad0'; c.lineWidth = 2.5; c.beginPath(); c.arc(16, 16, 11, 0, Math.PI * 2); c.fill(); c.stroke(); c.strokeStyle = ink; c.lineCap = 'round'; c.beginPath(); c.moveTo(11, 18); c.lineTo(16, 12); c.lineTo(21, 18); c.stroke(); break;
       case 'q': c.fillStyle = '#ff9b3b'; c.fillRect(5, 20, 11, 7); c.fillStyle = '#3bd8ff'; c.fillRect(16, 20, 11, 7); c.strokeStyle = ink; c.lineWidth = 2; c.strokeRect(5, 20, 22, 7); break;
       case 'Z': portal('#ff8ae0'); c.fillStyle = ink; c.fillRect(13, 8, 6, 6); c.fillRect(13, 18, 6, 6); break;
       case 'E': portal('#8ad8ff'); c.fillStyle = ink; c.fillRect(13, 13, 6, 6); break;
@@ -632,6 +641,9 @@
       ['Sprint', () => K.dashOver(9)], ['Sprint-Kette', () => K.dashChain([2, 2])],
       ['Doppel-Würfel', () => K.dual({ w: 66, both: [[20, 1], [32, 2]] })],
       ['Doppel-Rakete', () => K.dual({ w: 88, mode: 'S', walls: [[20, 3, 1], [34, 3, 2], [50, 3, 1]], blocks: [[27, 4, 3, 2], [42, 4, 3, 2]] })],
+      ['Wasserbecken', () => K.pool(60, { low: [[16, 5], [32, 5]] })], ['Steigendes Wasser', () => K.pool(70, { h: 3, floor: [[24, 4, 2]], low: [[14, 3], [32, 6], [50, 6]], put: [['h', 21, 6]] })],
+      ['Tauch-Rakete', () => K.flyer('S', K.sea({ w: 84, floor: [[16, 3, 3], [38, 3, 4]], ceil: [[27, 3, 4], [49, 3, 3]] }))],
+      ['Blasen-Turm', () => K.bubbleTower(5, { after: 2 })], ['Blasen-Kette', () => K.bubbles([1, 2, 1])],
       ['Geysir-Turm', () => K.lift(5, { spikes: [4], after: 3 })], ['Geysir-Feld', () => K.geysers(3)],
       ['Wechsel-Tore', () => K.switchWalls('aea')], ['Wechsel-Brücke', () => K.switchBridge(3)],
       ['Aufzug', () => K.hoist({ put: [['c', 20, 6]] })], ['Lift-Kette', () => K.hoists(4)], ['Pendelsägen', () => K.pendulums('YyY')], ['Pressen', () => K.presses(3)],

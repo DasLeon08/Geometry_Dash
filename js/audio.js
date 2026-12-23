@@ -409,6 +409,20 @@
   }
 
   /** Uhrwerk: Ticken auf jedem Schlag, Glockenschläge zur vollen Runde. */
+  /** Unterwasser: Sonar, aufsteigende Blasen und weiche Glocken. */
+  function scheduleMeer(sg, step, t) {
+    const s = step % 16, bar = Math.floor(step / 16), sec = sectionAt(bar, false), calm = sec.name === 'break' || sec.name === 'intro';
+    const chord = sg.def.prog[bar % sg.def.prog.length];
+    if (s === 0 && bar % 2 === 0) { bell(t, sg.def.root + 36, 0.07, -0.35); bell(t + 0.32, sg.def.root + 36, 0.03, 0.4); }
+    const seq = [0, -1, -1, 2, -1, -1, 4, -1, -1, 7, -1, -1, 4, -1, 2, -1], k = seq[(s + (bar % 2) * 3) % 16];
+    if (k >= 0) pluck(t, sg.def.root + 24 + semis(sg.hept, chord + k), calm ? 0.07 : 0.04, s < 8 ? 0.4 : -0.4);
+    if (s % 8 === 3 || (calm && s % 8 === 6)) {
+      const o = osc('sine', 320 + ((step * 37) % 5) * 90, t), g = env(t, 0.005, 0.05, 0, 0.09);
+      o.frequency.exponentialRampToValueAtTime(1100 + ((step * 53) % 4) * 160, t + 0.09);
+      o.connect(g); g.connect(musicBus); o.start(t); o.stop(t + 0.15);
+    }
+    if (s % 4 === 2 && !calm) noise(t, 0.05, 0.05, 'bandpass', 900, [musicBus], 2);
+  }
   function scheduleUhr(sg, step, t) {
     const s = step % 16, bar = Math.floor(step / 16), sec = sectionAt(bar, false);
     const chord = sg.def.prog[bar % sg.def.prog.length];
@@ -432,6 +446,7 @@
       if (song.def.style === 'glut') scheduleGlut(song, song.step, song.nextTime);
       else if (song.def.style === 'chip') scheduleChip(song, song.step, song.nextTime);
       else if (song.def.style === 'uhr') scheduleUhr(song, song.step, song.nextTime);
+      else if (song.def.style === 'meer') scheduleMeer(song, song.step, song.nextTime);
       song.step++;
       song.nextTime += song.stepDur;
     }
@@ -529,6 +544,16 @@
       case 'dash':
         noise(t, 0.28, 0.3, 'bandpass', 2400, [sfxBus], 1.2);
         blip('sawtooth', 300, 900, t, 0.22, 0.1);
+        break;
+      case 'splash':
+        noise(t, 0.22, 0.2, 'bandpass', 900, [sfxBus], 0.9);
+        blip('sine', 420, 150, t, 0.14, 0.1);
+        break;
+      case 'bubble':
+        blip('sine', 260, 620, t, 0.12, 0.2); blip('sine', 420, 900, t + 0.06, 0.1, 0.12);
+        break;
+      case 'pop':
+        blip('sine', 900, 240, t, 0.07, 0.24); noise(t, 0.03, 0.16, 'highpass', 2600, [sfxBus]);
         break;
       case 'lift':
         noise(t, 0.05, 0.16, 'bandpass', 1500, [sfxBus], 5);

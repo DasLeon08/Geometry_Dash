@@ -22,10 +22,10 @@ module.exports = async (t) => {
       t.ok(!bad.length && await flat(), name + ': ' + label + (bad.length ? ' – nicht erreichbar: ' + bad.join(', ') : ''));
     };
     await t.shot(page, name + '-menue');
-    await check('Menü', ['cmBtn', 'mpBtn', 'soundBtn', 'world1', 'world5', 'infBtn', 'dayBtn', 'boardBtn', 'world8', 'designBtn', 'taskBtn', 'achBtn', 'fxBtn']);
+    await check('Menü', ['cmBtn', 'mpBtn', 'soundBtn', 'world1', 'world5', 'infBtn', 'dayBtn', 'rushBtn', 'boardBtn', 'world9', 'designBtn', 'taskBtn', 'achBtn', 'shopBtn', 'fxBtn']);
     for (const [label, open, close, extra] of [
       ['Designs', 'designBtn', 'dsDone', []], ['Erfolge', 'achBtn', 'acClose', ['acTabTasks', 'acTabAch']], ['Aufgaben', 'taskBtn', 'acClose', []], ['Rangliste', 'boardBtn', 'bdClose', ['bdDay', 'bdAll', 'bdTag']],
-      ['Bauen', 'cmBtn', 'cmBack', ['cmTabFind', 'cmTabMine']], ['Mehrspieler', 'mpBtn', 'mpBack', ['mpCreate', 'mpJoin']]]) {
+      ['Laden', 'shopBtn', 'shClose', []], ['Bauen', 'cmBtn', 'cmBack', ['cmTabFind', 'cmTabMine']], ['Mehrspieler', 'mpBtn', 'mpBack', ['mpCreate', 'mpJoin']]]) {
       await page.evaluate((i) => document.getElementById(i).click(), open);
       await wait(350);
       await t.shot(page, name + '-' + open);
@@ -46,6 +46,19 @@ module.exports = async (t) => {
     await check('Editor', ['edBack', 'edUndo', 'edSettingsBtn', 'edStampBtn', 'edTestHere', 'edTest', 'edPublish']);
     await page.click('#edBack');
   }
+  // Leiste mit Welten und Modi: alles ohne Schieben sichtbar, auch mit langen Bestwerten
+  const bar = await env.open(await env.device({ viewport: { width: 1280, height: 720 } }));
+  await bar.evaluate(() => { NeonHop.save.infBest = 12840; NeonHop.extra.rush = 27; NeonHop.stats.tag = { date: new Date().toISOString().slice(0, 10), best: 1637, v: NeonInfinite.VERSION }; NeonHop.goMenu(); });
+  const cut = [];
+  for (const [w, h] of [[1920, 1080], [1280, 720], [1100, 700], [1024, 768], [1000, 600], [900, 500], [844, 390], [740, 360], [667, 375]]) {
+    await bar.setViewportSize({ width: w, height: h });
+    await wait(120);
+    for (const k of [1, 5, 9]) {
+      const over = await bar.evaluate((n) => { for (let i = 1; i <= 9; i++) document.getElementById('world' + i).classList.toggle('on', i === n); const b = document.getElementById('worlds'); return b.scrollWidth - b.clientWidth; }, k);
+      if (over > 1) cut.push(w + ' px, Welt ' + k + ': ' + over + ' zu breit');
+    }
+  }
+  t.ok(!cut.length, 'Leiste mit Welten und Modi passt in jeder Breite' + (cut.length ? ' – ' + cut.join('; ') : ''));
   // Tippen auf den Bildschirm springt
   const page = await env.open(await env.device({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, quality: 'auto' }));
   await page.evaluate(() => NeonHop.startLevel(0, false));

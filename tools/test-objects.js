@@ -310,6 +310,39 @@ ok(Object.keys(E.MODE_PORTALS).every((t) => {
 }
 ok(run(rowsWith(40, [['Q', 10, 0]]), 20).s.dead && !run(rowsWith(40, [['Q', 10, 3]]), 20).s.dead, 'Geschoss trifft nur auf seiner Höhe');
 
+// Wasser und Luftblasen (Welt 9)
+{
+  const evs = (items, untilX, keys, cols) => {
+    const lvl = E.parseLevel({ map: [rowsWith(cols || 80, items)] }), s = E.createState(), log = [];
+    let top = 0, sink = 0;
+    while (s.x < untilX && !s.dead && !s.won) { E.step(s, lvl, keys ? keys(s) : false, E.C.DT); s.events.forEach((e) => log.push(e)); s.events.length = 0; top = Math.max(top, s.y); if (s.twin) { s.twin.events.forEach((e) => log.push('2' + e)); s.twin.events.length = 0; } sink = Math.min(sink, s.vy); }
+    return { s, log, top, sink };
+  };
+  const tap = (x) => (s) => s.x > x && s.x < x + 0.3;
+  const air = evs([], 60, tap(20)), sea = evs([['h', 5, 9]], 60, tap(20));
+  ok(sea.top > air.top + 0.6 && sea.top < 3.1 && sea.sink >= -E.C.WATER_MAX - 1e-9, 'im Wasser springt man höher und sinkt langsam (' + sea.top.toFixed(2) + ' statt ' + air.top.toFixed(2) + ' Kacheln)');
+  ok(sea.log.filter((e) => e === 'splash').length === 1 && evs([['h', 5, 9], ['i', 40, 0]], 60).log.filter((e) => e === 'splash').length === 2, 'Eintauchen und Auftauchen werden je einmal gemeldet');
+  ok(evs([['h', 5, 9], ['i', 15, 0]], 60, tap(20)).top === air.top, 'nach dem Wasser ist alles wie vorher');
+  const low = evs([['h', 5, 1]], 60, tap(20));
+  ok(low.top > air.top * 0.7 && low.top < sea.top && low.log.filter((e) => e === 'splash').length === 3, 'flaches Wasser: oben springt man heraus (' + low.top.toFixed(2) + ')');
+  ok(evs([['h', 5, 1], ['h', 12, 9]], 14).s.wl === 10, 'der Wasserstand kann steigen');
+  // Blasen
+  const ride = evs([['O', 20, 0]], 60), pop = evs([['O', 20, 0]], 60, tap(25));
+  ok(ride.log.join() === 'bubble,pop' && ride.top > 7 && ride.top < 8.2, 'eine Blase trägt hinauf und platzt von selbst (' + ride.top.toFixed(1) + ')');
+  ok(pop.log.join() === 'bubble,pop' && pop.top < ride.top && pop.top > 5, 'antippen lässt sie platzen, dabei springt man ab (' + pop.top.toFixed(1) + ')');
+  ok(evs([['O', 20, 0]], 60, (s) => s.x > 18.4).log.filter((e) => e === 'bubble').length === 1 && evs([['O', 20, 0]], 24, (s) => s.x > 18.4).s.bub > 0, 'gehaltene Taste lässt die Blase nicht platzen');
+  const roof = evs([['O', 20, 0]].concat(Array.from({ length: 14 }, (_, k) => ['#', 22 + k, 4])), 34);
+  ok(!roof.s.dead && roof.top <= 3 + 1e-9 && roof.log.join() === 'bubble,pop', 'stösst die Blase oben an, platzt sie, ohne dass man stirbt');
+  ok(evs([['O', 20, 0], ['^', 26, 3], ['^', 27, 4]], 60).s.dead, 'Stacheln treffen auch in der Blase');
+  ok(evs([['O', 20, 0], ['S', 23, 1]], 24).s.bub === 0, 'ein Modus-Portal beendet die Blase');
+  const both = evs([['h', 2, 9], ['Z', 5, 1], ['O', 20, 0], ['O', 20, 9]], 24);
+  ok(both.s.bub > 0 && both.s.twin.bub > 0 && both.s.twin.wl === 10 && both.s.twin.y < 7, 'zwei Figuren: Wasser und Blasen gelten für beide');
+  for (const m of ['S', 'B', 'F', 'W', 'R', 'P', 'X']) { const r = evs([['h', 3, 9], [m, 8, 1], ['i', 50, 0]], 60, (s) => Math.floor(s.x) % 7 < 2); if (r.s.dead || !isFinite(r.s.y)) ok(false, 'Figur ' + m + ' im Wasser'); }
+  // Kopie (Checkpoint) mitten in der Blase läuft gleich weiter
+  const lvl = E.parseLevel({ map: [rowsWith(80, [['h', 3, 9], ['O', 20, 0]])] }), a = E.createState(); while (a.x < 23) { E.step(a, lvl, false, E.C.DT); a.events.length = 0; }
+  const b = E.cloneState(a); for (let i = 0; i < 400; i++) { E.step(a, lvl, i > 90 && i < 99, E.C.DT); E.step(b, lvl, i > 90 && i < 99, E.C.DT); } ok(a.y === b.y && a.wl === b.wl && a.bub === b.bub, 'Checkpoint mitten in der Blase rechnet gleich weiter');
+}
+
 // Nachspielen mit neuen Objekten
 const lv = { map: [rowsWith(60, [['3', 4, 1], ['p', 14, 0], ['c', 25, 2], ['K', 30, 1], ['c', 40, 1], ['N', 45, 1], ['c', 50, 2]])] };
 const rr = E.runReplay(lv, { h0: false, t: [] });

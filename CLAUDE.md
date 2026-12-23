@@ -51,7 +51,7 @@
 - Bewegte Objekte (`MOVERS` in `js/engine.js`: M/L Lifte, Y/y Sägen): Lage = `rise(o, s.x)`, nur aus dem Abstand
   zur linken Kante des Stücks (`o.ax`), nie aus der Zeit. Trefferfläche immer über `boxAt(o, s.x)`, mitfahren über
   `s.ride`. Neue Tagesaufgaben brauchen `from: 'JJJJ-MM-TT'` (sonst wechseln die Aufgaben mitten am Tag).
-- Welt 5 in `js/world5.js`, Welt 6/7 in `js/world67.js`, Welt 8 in `js/world8.js`. Wind = `s.wind` (Objekte A/V), Wechsel-Blöcke =
+- Welt 5 in `js/world5.js`, Welt 6/7 in `js/world67.js`, Welt 8 in `js/world8.js`, Welt 9 in `js/world9.js`. Wind = `s.wind` (Objekte A/V), Wechsel-Blöcke =
   `s.sw` (a/e, umgeschaltet mit w/q). Muster mit Wechsel-Blöcken müssen in jedem Schaltzustand
   aufgehen (sonst Sackgasse): `switchWalls`/`switchBridge` benutzen. Neue Level: `THEMES` in
   `server/levels.js`, `FX.color.theme` in `js/engine.js` und `WORLDS` in `js/game.js` mitziehen. Doppel-Portal = `s.twin` (zweiter Körper im selben `step`), Sprint-Ring =
@@ -69,6 +69,8 @@
 - Browser-Tests: `node tools/browser/run.js [gruppe …]` (Spiel, echter Server, Toki-Nachbau), vor jedem
   Push laufen lassen. Jeder Push geht sofort live; Render startet nur bei Server-Dateien neu
   (`buildFilter` in `render.yaml`; neue vom Server benutzte `js/`-Dateien dort eintragen).
+- Wasser (`h` beginnt, Höhe des Zeichens = Wasserstand; `i` endet) = `s.wl`/`s.wet`, Luftblase (`O`) = `s.bub`. Gilt für die ganze
+  Spalte, darum muss jeder Baustein sein Wasser wieder ablassen (`i`), sonst schwimmt das nächste Muster. Fläche: `waters()` in `js/game.js`.
 - Boss-Rush: Generator `js/rush.js` (nur im Browser, keine Rangliste), läuft als `game.infinite.mode === 'rush'`; nach
   Änderungen `node tools/verify-rush.js`. Bosse: Zeichnung und Namen in `js/scenery.js` (`BOSS_NAMES`, `BOSS_COLORS`,
   `shot`), Anzahl in `FX.boss.kind` (`js/engine.js`), Hinweis im Editor.

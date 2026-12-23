@@ -11,7 +11,7 @@
   const isNode = typeof module !== 'undefined' && module.exports;
   const K = isNode ? require('./kit.js') : root.NeonKit;
   const I = isNode ? require('./infinite.js') : root.NeonInfinite;
-  const { seg, run, pillars, stairs, orbOver, orbChain, grav, blue, flyer, roller, robot, greens, dashOver, dashChain, dual, volley, lift, geysers, switchWalls, switchBridge, hoists, pendulums, presses } = K;
+  const { seg, run, pillars, stairs, orbOver, orbChain, grav, blue, flyer, roller, robot, greens, dashOver, dashChain, dual, volley, lift, geysers, switchWalls, switchBridge, hoists, pendulums, presses, pool, sea, bubbleTower, bubbles } = K;
 
   const Q = (list) => list.map((p) => ['Q', p[0], p[1]]);
   const rim = (top, low) => {
@@ -75,13 +75,19 @@
       [() => hoists(4, { put: Q([[23, 9], [30, 1]]) }), () => pendulums('YyYY', { step: 10 }), () => presses(3, { spikes: 2 })],
       [() => hoists(5, { w: 5, put: Q([[21, 9]]) }), () => at('3', pendulums('YyYY', { step: 13 })), () => presses(5, { step: 10, spikes: 2 }), () => pendulums('YyYYyY', { step: 9 })],
     ],
+    // Tiefenkrake (Welt 9)
+    9: [
+      [() => pool(66, { low: [[14, 5]], spikes: Q([[30, 0], [31, 0], [44, 3]]) }), () => bubbles([1, 1], {}), () => bubbleTower(5, {})],
+      [() => pool(84, { low: [[14, 7]], spikes: Q([[29, 0], [30, 0], [31, 0], [43, 3], [54, 0], [55, 0], [67, 3]]) }), () => bubbles([1, 2, 1], { put: Q([[24, 8]]) }), () => flyer('X', sea({ w: 92, floor: [[16, 3, 3], [38, 3, 4]], ceil: [[27, 3, 4], [50, 3, 3]], spikes: rim([[36, 2]], [[28, 2], [52, 2]]) }))],
+      [() => pool(96, { low: [[14, 8], [48, 8]], spikes: Q([[32, 0], [33, 0], [34, 0], [35, 0], [66, 3], [76, 0], [77, 0], [78, 0]]) }), () => bubbles([1, 2, 1, 2], { put: Q([[24, 8], [46, 8]]) }), () => dual(sea({ w: 96, both: [[22, 2]], spikes: Q([[37, 0], [38, 0], [37, 9], [38, 9], [54, 0], [55, 0], [54, 9], [55, 9]]) }))],
+    ],
   };
   // Bühne je Boss: Farben eines Levels, Hintergrund, Boden, Teilchen
   const STAGE = {
     5: { theme: 14, bg: 4, ground: 1, part: 1 }, 6: { theme: 29, bg: 2, ground: 3, part: 3 }, 7: { theme: 39, bg: 3, ground: 2, part: 4 }, 8: { theme: 49, bg: 5, ground: 0, part: 1 },
-    1: { theme: 61, bg: 7, ground: 4, part: 2 }, 2: { theme: 73, bg: 9, ground: 5, part: 5 }, 3: { theme: 85, bg: 10, ground: 6, part: 6 }, 4: { theme: 98, bg: 11, ground: 7, part: 7 },
+    1: { theme: 61, bg: 7, ground: 4, part: 2 }, 2: { theme: 73, bg: 9, ground: 5, part: 5 }, 3: { theme: 85, bg: 10, ground: 6, part: 6 }, 4: { theme: 98, bg: 11, ground: 7, part: 7 }, 9: { theme: 110, bg: 12, ground: 8, part: 3 },
   };
-  const ORDER = [5, 6, 7, 8, 1, 2, 3, 4];
+  const ORDER = [5, 6, 7, 8, 1, 2, 3, 4, 9];
   const HP = 3;
 
   function flat(out) {

@@ -20,7 +20,7 @@ const AHEAD = 12;         // so viele Kacheln muss man nach dem Portal noch scha
 const flat = (o) => (typeof o[0] === 'string' ? [o] : o.reduce((a, x) => a.concat(flat(x)), []));
 const usesOwn = (map) => map.some((rows) => rows.some((r) => /[BXP]/.test(r)));
 const key = (s) => [Math.round(s.y * 10), Math.round(s.vy), s.gs, s.mode, s.size, s.speed, s.prevHeld ? 1 : 0, s.onGround ? 1 : 0,
-  s.buffer > 0 ? 1 : 0, s.sw, Math.round(s.dash * 10), s.twin ? Math.round(s.twin.y * 8) + '/' + s.twin.gs : ''].join('|');
+  s.buffer > 0 ? 1 : 0, s.sw, s.wl, Math.round(s.bub * 10), Math.round(s.dash * 10), s.twin ? Math.round(s.twin.y * 8) + '/' + s.twin.gs : ''].join('|');
 const thin = (list, n) => (list.length <= n ? list : list.filter((_, i) => i % Math.ceil(list.length / n) === 0));
 
 /** Alle Wege durch das Level: Zustände direkt nach dem Portal, getrennt nach zurückgesetzt und verdreht geblieben. */

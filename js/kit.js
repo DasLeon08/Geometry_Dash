@@ -388,12 +388,51 @@
     return finish(s, o);
   }
 
+  // ====================================================================
+  // Bausteine mit Wasser und Luftblasen (Welt 9). h = Wasser beginnt (die Höhe des Zeichens ist der
+  // Wasserstand), i = Wasser endet, O = Luftblase. Im Wasser springt man 3 Kacheln hoch und gut 8 weit.
+  // ====================================================================
+  /** Becken: o.h = Wasserstand (10 = bis oben), dazu low/high (Stacheln [x, n]), floor/ceil [x, Breite, Höhe], blocks, movers, spikes. */
+  function pool(w, o = {}) {
+    const s = seg(w);
+    s.put('h', 3, (o.h || 10) - 1).put('i', w - 5, 0);
+    (o.low || []).forEach((r) => s.fill('^', r[0], 0, r[1], 1));
+    (o.high || []).forEach((r) => s.fill('v', r[0], 9, r[1], 1));
+    (o.floor || []).forEach((f) => s.floor(f[0], f[1], f[2]));
+    (o.ceil || []).forEach((c) => s.ceil(c[0], c[1], c[2]));
+    (o.blocks || []).forEach((b) => s.fill('#', b[0], b[1], b[2], b[3]));
+    (o.movers || []).forEach((b) => s.fill(b[0], b[1], b[2], b[3] || 1, b[4] || 1));
+    (o.spikes || []).forEach((p) => s.put(p[0], p[1], p[2]));
+    return finish(s, o);
+  }
+  /**
+   * Zusatz für flyer, roller, robot und dual: der Abschnitt liegt unter Wasser. Es endet vor dem engen Ausgang:
+   * dort wieder als Würfel spränge man im Wasser sonst gegen die niedrige Decke.
+   */
+  function sea(o) { return Object.assign({}, o, { put: (o.put || []).concat([['h', 1, 9], ['i', o.w - 13, 0]]) }); }
+  /** Blase vor einem hohen Turm (h = 5 oder 6): hochtragen lassen, oben abspringen. o.spikes = Stacheln auf dem Turm. */
+  function bubbleTower(h, o = {}) {
+    const len = o.len || 7, s = seg(16 + len + 13);
+    s.put('O', 7, 0).floor(16, len, h);
+    (o.spikes || []).forEach((x) => s.put('^', 16 + x, h));
+    s.fill('^', 16 + len + 2, 0, o.after || 0, 1);
+    return finish(s, o);
+  }
+  /** Kette aus Blasen über einem Stachelfeld: ys = Höhe je Blase; vor der nächsten platzen lassen. */
+  function bubbles(ys, o = {}) {
+    const step = o.step || 11, end = 8 + ys.length * step, s = seg(end + 15);
+    s.fill('^', 10, 0, end - 6, 1);
+    ys.forEach((y, i) => s.put('O', 8 + i * step, y));
+    (o.high || []).forEach((r) => s.fill('v', r[0], 9, r[1], 1));
+    return finish(s, o);
+  }
+
   const START = run('..................');
   const END = run('................................');
 
   const Kit = {
     seg, finish, run, pillars, stairs, padTower, orbOver, orbChain, plats, ship, grav, blue,
-    flyer, roller, robot, tele, greens, saws, gate, dashOver, dashChain, dual, volley, lift, geysers, switchWalls, switchBridge, hoist, hoists, pendulums, presses, swell, segs, fx, takeFx, START, END,
+    flyer, roller, robot, tele, greens, saws, gate, dashOver, dashChain, dual, volley, lift, geysers, switchWalls, switchBridge, hoist, hoists, pendulums, presses, swell, pool, sea, bubbleTower, bubbles, segs, fx, takeFx, START, END,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kit;
   else root.NeonKit = Kit;

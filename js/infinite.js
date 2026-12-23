@@ -16,14 +16,15 @@
   const isNode = typeof module !== 'undefined' && module.exports;
   const E = isNode ? require('./engine.js') : root.Engine;
   const K = isNode ? require('./kit.js') : root.NeonKit;
-  const { seg, run, pillars, stairs, padTower, orbOver, orbChain, ship, grav, blue, flyer, roller, robot, tele, greens, saws, gate, dashOver, dashChain, dual, lift, geysers, switchWalls, switchBridge, hoist, hoists, pendulums, presses, swell } = K;
+  const { seg, run, pillars, stairs, padTower, orbOver, orbChain, ship, grav, blue, flyer, roller, robot, tele, greens, saws, gate, dashOver, dashChain, dual, lift, geysers, switchWalls, switchBridge, hoist, hoists, pendulums, presses, swell, pool, sea, bubbleTower, bubbles } = K;
 
   // Version des Generators. Der Server spielt Läufe mit der Version nach, mit der sie gespielt wurden:
   // Muster und Stufen einer Version nie mehr ändern, sondern eine neue Version anlegen.
   //   1: 29 Muster, 5 Stufen        2: dazu Sprint-Ring, Doppel-Portal, Geschosse, schnelle Muster, 8 Stufen
   //   3: dazu Geysire, Wind, Wechsel-Tore und -Brücken, 9 Stufen
   //   4: dazu Lifte, Pendelsägen und Pressen, kein Kleben mehr im Geschoss-Flug, 10 Stufen
-  const VERSION = 4;
+  //   5: dazu Wasser und Luftblasen, 10 Stufen
+  const VERSION = 5;
   const TIER_LEN = 300;      // alle 300 Kacheln wird es eine Stufe schwerer
   const AHEAD = 120;         // so weit vor der Spielfigur muss die Strecke schon stehen
 
@@ -245,8 +246,44 @@
     ['waveLong', 'shipTight', 'twinShipFast', 'spikesRush', 'spiderFast', 'gatesFast', 'bridgeLong', 'windShipFast', 'showerHard', 'dashThree', 'pendulumsFast', 'pressesTight', 'swellHard', 'shipLiftFast', 'waveLift'],
     ['waveLong', 'shipTight', 'twinShipFast', 'spikesRush', 'gatesFast', 'bridgeLong', 'pendulumsFast', 'pressesTight', 'swellHard', 'shipLiftFast', 'hoistsLong', 'dashThree'],
   ];
+  // ----- Version 5: Wasser und Luftblasen --------------------------------------
+  // Jedes Muster lässt das Wasser am Ende wieder ab, darum passt danach jedes andere.
+  const ROW = (list) => list.reduce((out, p) => { for (let i = 0; i < p[3]; i++) out.push([p[0], p[1] + i, p[2]]); return out; }, []);
+  const P5 = {
+    pool: (r) => pool(60, { low: r.pick([[[16, 4], [31, 5]], [[15, 5], [32, 5]], [[14, 6], [33, 4]]]) }),
+    poolReef: (r) => pool(80, { floor: [[14, 2, 2], [25, 2, 3], [36, 2, 2]], low: [[17, 6], [28, 6], [r.pick([52, 54]), 6]] }),
+    poolLong: () => pool(76, { low: [[14, 7], [31, 7], [48, 7]] }),
+    poolShots: (r) => pool(88, { low: [[14, 7]], spikes: Q(r.pick([[[29, 0], [30, 0], [31, 0], [43, 3], [54, 0], [55, 0], [67, 3]], [[30, 0], [31, 0], [42, 3], [52, 0], [53, 0], [54, 0], [66, 3]]])) }),
+    poolFish: () => pool(76, { movers: [['Y', 18, 0], ['Y', 34, 0], ['Y', 42, 0]], low: [[54, 6]] }),
+    tide: () => pool(92, { h: 3, floor: [[24, 4, 2], [44, 4, 3]], low: [[14, 3], [32, 6], [56, 7], [72, 6]], put: [['h', 21, 5], ['h', 40, 9]] }),
+    bubbleTower: (r) => bubbleTower(r.pick([4, 5]), { after: r.pick([0, 2]) }),
+    bubbleTowerHigh: () => bubbleTower(6, { len: 11, spikes: [5, 6], after: 3 }),
+    bubbles: (r) => bubbles(r.pick([[1, 1], [1, 2], [1, 2, 1]])),
+    bubblesLong: (r) => bubbles(r.pick([[1, 2, 1, 2], [1, 2, 2, 1], [1, 1, 2, 1]])),
+    seaShip: () => flyer('S', sea({ w: 92, floor: [[16, 3, 4], [38, 3, 4]], ceil: [[27, 3, 4], [49, 3, 4]], spikes: ROW([['v', 38, 9, 2], ['^', 28, 0, 2], ['^', 50, 0, 2], ['v', 62, 9, 2]]) })),
+    seaSwing: () => flyer('X', sea({ w: 92, floor: [[16, 3, 3], [38, 3, 4]], ceil: [[27, 3, 4], [50, 3, 3]], spikes: ROW([['v', 36, 9, 2], ['^', 28, 0, 2], ['^', 52, 0, 2]]) })),
+    seaUfo: () => flyer('F', sea({ w: 82, floor: [[14, 2, 3], [34, 2, 4]], ceil: [[24, 2, 4], [44, 2, 3]], spikes: ROW([['v', 34, 9, 2], ['^', 24, 0, 2], ['^', 45, 0, 2]]) })),
+    seaBall: () => roller('B', sea({ w: 96, low: [[16, 9], [50, 10]], high: [[33, 9]] })),
+    seaTwin: () => dual(sea({ w: 96, both: [[22, 2], [37, 3], [53, 2]] })),
+    // Lift-Flug, in dem man nicht am Boden oder an der Decke kleben kann
+    shipLiftFast5: () => flyer('S', { w: 100, speed: '3', movers: [['M', 18, 0, 3, 4], ['L', 32, 4, 3, 6], ['M', 46, 0, 3, 4], ['L', 60, 4, 3, 6]], spikes: ROW([['v', 24, 9, 2], ['v', 54, 9, 2], ['^', 38, 0, 2], ['^', 68, 0, 2]]) }),
+  };
+  const ALL5 = Object.assign({}, ALL4, P5);
+  const NEW5 = [
+    ['pool', 'bubbleTower'],
+    ['pool', 'bubbleTower', 'bubbles'],
+    ['pool', 'poolReef', 'bubbles', 'seaSwing', 'seaShip', 'tide'],
+    ['poolReef', 'poolLong', 'bubbles', 'bubbleTowerHigh', 'seaShip', 'seaUfo', 'seaBall', 'tide', 'poolFish'],
+    ['poolLong', 'poolShots', 'bubblesLong', 'bubbleTowerHigh', 'seaTwin', 'seaUfo', 'seaBall'],
+    ['poolLong', 'poolShots', 'bubblesLong', 'seaTwin', 'seaShip', 'poolFish'],
+    ['poolShots', 'bubblesLong', 'seaTwin', 'poolLong'],
+    ['poolShots', 'bubblesLong', 'seaTwin'],
+    ['poolShots', 'bubblesLong'],
+    ['poolShots', 'bubblesLong'],
+  ];
+  const TIERS5 = TIERS4.map((t, i) => t.map((n) => (n === 'shipLiftFast' ? 'shipLiftFast5' : n)).concat(NEW5[i]));
   /** Höchste Stufe (ab 0) einer Version. */
-  function maxTier(version) { return (version >= 4 ? TIERS4 : version >= 3 ? TIERS3 : version >= 2 ? TIERS2 : TIERS).length - 1; }
+  function maxTier(version) { return (version >= 5 ? TIERS5 : version >= 4 ? TIERS4 : version >= 3 ? TIERS3 : version >= 2 ? TIERS2 : TIERS).length - 1; }
 
   // Welche Muster es in welcher Stufe gibt (Gewicht durch Mehrfachnennung)
   const TIERS = [
@@ -270,8 +307,8 @@
    * { rows: [Abschnitte], fx: [Effekt-Trigger mit absoluter Spalte] }
    */
   function create(seed, version) {
-    const two = version >= 2, three = version >= 3, four = version >= 4, top = maxTier(version);
-    const tiers = four ? TIERS4 : three ? TIERS3 : two ? TIERS2 : TIERS, lib = four ? ALL4 : three ? ALL3 : two ? ALL2 : P;
+    const two = version >= 2, three = version >= 3, four = version >= 4, five = version >= 5, top = maxTier(version);
+    const tiers = five ? TIERS5 : four ? TIERS4 : three ? TIERS3 : two ? TIERS2 : TIERS, lib = five ? ALL5 : four ? ALL4 : three ? ALL3 : two ? ALL2 : P;
     const r = rng(seed);
     let x = 0, tier = -1, n = 0, last = '';
     const looks = [1, 3, 4, 2, 5, 0];
@@ -283,8 +320,8 @@
       if (t !== tier) {
         // neue Stufe: Farben, Hintergrund, Einflug, Schockwelle
         tier = t;
-        fx.push({ x: at + 2, y: 9, t: 'color', p: { theme: r.int(four ? 100 : three ? 87 : two ? 62 : 50), fade: 0.8 } });
-        fx.push({ x: at + 2, y: 8, t: 'bg', p: two ? { style: 1 + r.int(four ? 11 : three ? 10 : 8), ground: r.int(four ? 8 : three ? 7 : 5) } : { style: looks[(t + r.int(6)) % 6], ground: r.int(4) } });
+        fx.push({ x: at + 2, y: 9, t: 'color', p: { theme: r.int(five ? 112 : four ? 100 : three ? 87 : two ? 62 : 50), fade: 0.8 } });
+        fx.push({ x: at + 2, y: 8, t: 'bg', p: two ? { style: 1 + r.int(five ? 12 : four ? 11 : three ? 10 : 8), ground: r.int(five ? 9 : four ? 8 : three ? 7 : 5) } : { style: looks[(t + r.int(6)) % 6], ground: r.int(4) } });
         fx.push({ x: at + 2, y: 7, t: 'area', p: { style: 1 + r.int(5) } });
         fx.push({ x: at + 2, y: 6, t: 'particles', p: { kind: 1 + r.int(four ? 7 : three ? 6 : two ? 4 : 3) } });
         if (t > 0) {
@@ -358,7 +395,7 @@
     return r.result;
   }
 
-  const Infinite = { VERSION, create, fill, replayer, runReplay, rng, seedFor, daySeed, maxTier, AHEAD, TIER_LEN, PATTERNS: ALL4, TIERS };
+  const Infinite = { VERSION, create, fill, replayer, runReplay, rng, seedFor, daySeed, maxTier, AHEAD, TIER_LEN, PATTERNS: ALL5, TIERS };
   if (isNode) module.exports = Infinite;
   else root.NeonInfinite = Infinite;
 })(this);

@@ -10,7 +10,7 @@
   const CO = window.NeonCollect;   // Erfolge, Spuren, Todes-Effekte, neue Gesichter (js/collect.js)
   const C = E.C;
   const TS = 40;                 // Pixel pro Kachel (logisch)
-  const WORLDS = 8;             // Welten im Menü (Tabs)
+  const WORLDS = 9;             // Welten im Menü (Tabs)
   const PLAYER_SCREEN_X = 7;     // Spieler steht so viele Kacheln vom linken Rand
   // Spielstand. Für einen Neustart des Fortschritts (grosser Level-Umbau) einen neuen Schlüssel
   // nehmen statt alte Stände zu löschen: alte Spielversionen (Cache, anderes Gerät) schreiben
@@ -40,8 +40,10 @@
     ['#ff7ab0', '#6a1238'], ['#0f4a34', '#ffd84a'], ['#dfe6f5', '#3a5ac8'], ['#17131f', '#ff4a2a'], ['#5a2a8a', '#ff9b4a'], ['#ffd21f', '#fff7c8'],
     // für Boss-Rush und Laden (Erfolge)
     ['#ff4f9a', '#3a2ab0'], ['#0a0614', '#b980ff'], ['#e0314f', '#101018'], ['#8affe0', '#ff8ae0'],
+    // Welt 9
+    ['#0f7f9a', '#9dffe8'], ['#ffd8a0', '#c0406a'],
   ];
-  const FACE_COUNT = 46;
+  const FACE_COUNT = 48;
   /**
    * Bedingungen zum Freischalten (null = von Anfang an frei).
    * coins: Münzen in den eingebauten Leveln, levels: geschaffte Level,
@@ -63,7 +65,7 @@
   // ----- Statistik, Tages-Strecke, Erfolge ----------------------------------
   // Eigener Schlüssel: ältere Spielversionen kennen ihn nicht und können ihn darum nicht löschen.
   const STATS_KEY = 'neonhop.stats.v1';
-  const STAT_NUMS = ['jumps', 'deaths', 'wins', 'runs', 'meters', 'races', 'raceWins', 'tagRuns', 'streak', 'streakBest', 'published', 'dashes', 'twins', 'bosses', 'noDeath', 'switches', 'lifts', 'tasks', 'taskDays'];
+  const STAT_NUMS = ['jumps', 'deaths', 'wins', 'runs', 'meters', 'races', 'raceWins', 'tagRuns', 'streak', 'streakBest', 'published', 'dashes', 'twins', 'bosses', 'noDeath', 'switches', 'lifts', 'bubbles', 'tasks', 'taskDays'];
   // Geht die Uhr des Geräts falsch, zählt die des Servers (sonst wären Tages-Strecke und Läufe ungültig).
   // Nur in sessionStorage: der Unterschied gehört zu diesem Gerät, Toki kopiert localStorage auf andere.
   const CLOCK_KEY = 'neonhop.clock.v1';
@@ -678,13 +680,15 @@
         if (o.x < x || o.x >= x + cols || o.y > maxY) return;
         if (o.type === 'block') blocks++;
         else if (o.type === 'spike' || o.type === 'mini') spikes++;
-        else if (o.type === 'orb' || o.type === 'pad' || o.type === 'coin') extras++;
+        else if (o.type === 'orb' || o.type === 'pad' || o.type === 'coin' || o.type === 'bubble') extras++;
       });
       const n = Math.min(blocks, 14) + Math.min(spikes, 5) + extras * 3;
       if (n > bestN) { bestN = n; bestX = x; }
     }
     c.fillStyle = def.colors.ground; c.fillRect(0, gy, w, h - gy);
     c.fillStyle = def.colors.accent; c.fillRect(0, gy - 1, w, 2);
+    if (def.look && def.look.ground === 8) { c.fillStyle = '#d8bb80'; c.fillRect(0, gy, w, 8); c.fillStyle = '#fff6d8'; c.fillRect(0, gy, w, 2); }
+    waters(lvl).forEach((q) => { const a = Math.max(0, (q.x0 - bestX) * ts), b = Math.min(w, (q.x1 - bestX) * ts), top = Math.max(0, gy - q.h * ts); if (b > a) { c.fillStyle = 'rgba(60,170,255,0.32)'; c.fillRect(a, top, b - a, gy - top); } });
     if (def.look && def.look.ground === 7) { c.fillStyle = '#8a5a22'; c.fillRect(0, gy, w, 7); c.fillStyle = '#ffe0a0'; c.fillRect(0, gy, w, 2); for (let i = 4; i < w; i += 14) c.fillRect(i, gy + 3, 2, 2); }
     if (def.look && def.look.ground === 5) { c.fillStyle = '#ff7a1f'; c.fillRect(0, gy + 5, w, h); c.fillStyle = '#1a0a0c'; c.fillRect(0, gy, w, 6); }
     if (def.look && def.look.ground === 4) {
@@ -704,6 +708,8 @@
         const sh = o.type === 'mini' ? ts * 0.45 : ts * 0.95;
         c.beginPath(); c.moveTo(x + 1, y + ts); c.lineTo(x + ts / 2, y + ts - sh); c.lineTo(x + ts - 1, y + ts); c.closePath();
         c.fillStyle = '#05060f'; c.fill(); c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = 1; c.stroke();
+      } else if (o.type === 'bubble') {
+        c.fillStyle = 'rgba(200,245,255,0.4)'; c.strokeStyle = '#ffffff'; c.lineWidth = 1.5; c.beginPath(); c.arc(x + ts / 2, y + ts / 2, ts * 0.55, 0, Math.PI * 2); c.fill(); c.stroke();
       } else if (o.type === 'orb' || o.type === 'pad' || o.type === 'coin') {
         c.fillStyle = o.type === 'coin' ? '#ffd84a' : '#ffe14a';
         c.beginPath();
@@ -2230,7 +2236,7 @@
       game.jumps = game.practice ? game.jumps : 0;
       game.attemptStartX = 0;
       game.state.coins = new Set();
-      if (game.custom && game.custom.startX > 0) { game.state.x = game.custom.startX; game.attemptStartX = game.custom.startX; }
+      if (game.custom && game.custom.startX > 0) { game.state.x = game.custom.startX; game.attemptStartX = game.custom.startX; const q = waters(game.level).find((v) => v.x0 <= game.state.x && game.state.x < v.x1); if (q) game.state.wl = q.h; }
     }
     if (!game.auto) {      // gehaltene Taste nicht als neuen Klick zählen (für beide Figuren)
       game.state.prevHeld = held;
@@ -2465,6 +2471,7 @@
       else if (ev === 'coin') { A.sfx('coin'); burst(x, y, ['#ffd84a', '#fff3b0'], 16, 5); }
       else if (ev === 'switch') { A.sfx('switch'); ring(x, y, w.sw ? SWITCH.blockB : SWITCH.blockA); }
       else if (ev === 'portal' || ev === 'teleport') shock(x, y, fxColors().accent, 10);
+      else if (ev === 'splash' || ev === 'pop' || ev === 'bubble') waterEvent(ev, w);
       else if (ev === 'flip') ring(x, y, PLAYER_COLORS[save.color][1]);
       else if (ev === 'spider') particles.push({ streak: true, x, y: Math.min(w.spiderFrom, w.y), y1: Math.max(w.spiderFrom, w.y) + w.size, life: 0.25, max: 0.25, color: PLAYER_COLORS[save.color][1] });
     }
@@ -2524,6 +2531,8 @@
       else if (ev === 'win') { onWin(); if (game.race) mpFinished(); }
       else if (ev === 'orb' || ev === 'pad') { countJump(); A.sfx(ev); shock(s.x + s.size / 2, s.y + s.size / 2, ev === 'pad' ? '#ffd84a' : '#ffffff', 10); }
       else if (ev === 'dash') { countJump(); stats.dashes++; bump('dashes'); A.sfx('dash'); shock(s.x + s.size / 2, s.y + s.size / 2, '#ff8a3b', 12); }
+      else if (ev === 'splash' || ev === 'pop') waterEvent(ev, s);
+      else if (ev === 'bubble') { stats.bubbles++; bump('bubbles'); waterEvent(ev, s); }
       else if (ev === 'lift') { stats.lifts++; bump('lifts'); A.sfx('lift'); dust(s.x, s.gs === 1 ? s.y : s.y + s.size, s.gs); }
       else if (ev === 'switch') { stats.switches++; bump('switches'); A.sfx('switch'); ring(s.x + s.size / 2, s.y + s.size / 2, s.sw ? SWITCH.blockB : SWITCH.blockA); }
       else if (ev === 'twin' || ev === 'solo') {
@@ -2776,6 +2785,11 @@
     } else if (style === 12) {
       // Münzregen
       for (let i = 0; i < 26 * half; i++) particles.push({ gold: true, x, y, vx: (Math.random() - 0.4) * 9, vy: 7 + Math.random() * 9, life: 1.3 + Math.random() * 0.5, max: 1.8, size: 0.17 + Math.random() * 0.1, rot: Math.random() * 6, spin: 6 + Math.random() * 10, heavy: true, color: '#ffd84a' });
+    } else if (style === 14) {
+      // Platsch: Wasserfontäne und Blasen
+      for (let i = 0; i < 34 * half; i++) particles.push({ x: x + (Math.random() - 0.5) * 0.6, y, vx: (Math.random() - 0.4) * 8, vy: 6 + Math.random() * 11, life: 0.9 + Math.random() * 0.4, max: 1.3, size: 0.07 + Math.random() * 0.12, color: i % 3 ? '#5ec8ff' : '#eafcff', square: false, heavy: true });
+      for (let i = 0; i < 9 * half; i++) particles.push({ ring2: true, float: true, x: x + (Math.random() - 0.5) * 2, y, vx: 0.4, vy: 1.5 + Math.random() * 2.5, life: 1.3, max: 1.3, size: 0.12 + Math.random() * 0.16, color: '#d8f8ff', ph: i });
+      particles.push({ ring: true, x, y, life: 0.5, max: 0.5, color: '#bff0ff', big: true });
     } else if (style === 13) {
       // Spukgestalt: das Gespenst schwebt davon
       particles.push({ spook: true, float: true, x, y, vx: 0.8, vy: 2.6, life: 1.4, max: 1.4, size: 0.62, color: '#ffffff' });
@@ -2964,13 +2978,14 @@
     }
     ctx.restore();
     if (style >= 6) {
-      // Landschaften: 6 Nordlicht über Tannen, 7 Berge, 8 Stadt, 9 Vulkane, 10 Datenstrom, 11 Uhrwerk
+      // Landschaften: 6 Nordlicht über Tannen, 7 Berge, 8 Stadt, 9 Vulkane, 10 Datenstrom, 11 Uhrwerk, 12 Riff
       const v = sceneView();
       if (style === 6) { SC.aurora(ctx, v, colors, pulse); SC.pines(ctx, v, colors); }
       else if (style === 7) SC.mountains(ctx, v, colors, pulse);
       else if (style === 9) SC.volcanoes(ctx, v, colors, pulse);
       else if (style === 10) SC.dataRain(ctx, v, colors, pulse);
       else if (style === 11) SC.clockwork(ctx, v, colors, pulse);
+      else if (style === 12) SC.reef(ctx, v, colors, pulse);
       else SC.city(ctx, v, colors, pulse);
       return;
     }
@@ -3102,6 +3117,7 @@
     else if (style === 5) SC.lavaGround(ctx, sceneView(), pulse || 0);
     else if (style === 6) SC.circuitGround(ctx, sceneView(), colors, pulse || 0);
     else if (style === 7) SC.brassGround(ctx, sceneView(), colors, pulse || 0);
+    else if (style === 8) SC.sandGround(ctx, sceneView(), colors, pulse || 0);
 
     // Decke (nur sichtbar in Rakete / umgekehrter Schwerkraft)
     if (game.roofAlpha > 0.01) {
@@ -3138,6 +3154,7 @@
     if (!o.n.right) { ctx.moveTo(x + TS - 1.5, y); ctx.lineTo(x + TS - 1.5, y + TS); }
     ctx.stroke();
     if (fx.groundStyle === 4 && !o.n.up && o.y < C.ROOF - 1 && game.scene !== 'editor') SC.snowCap(ctx, x, y, TS, !o.n.left, !o.n.right, o.x);
+    if (fx.groundStyle === 8 && !o.n.up && o.y < C.ROOF - 1 && game.scene !== 'editor') SC.weedCap(ctx, x, y, TS, o.x + o.y, time);
   }
 
   function drawSpike(o, colors) {
@@ -3329,6 +3346,7 @@
     const cx = wx(o.x + 0.5), cy = wy(o.y + 0.5), r = TS * 0.46;
     ctx.save();
     ctx.translate(cx, cy);
+    if (fx.groundStyle === 8 && game.scene !== 'editor') { if (o.ax === undefined) SC.urchin(ctx, r, time + o.x); else SC.puffer(ctx, r * 1.05, time + o.x); ctx.restore(); return; }
     ctx.rotate(time * 7 + o.x);
     ctx.fillStyle = '#16161f'; ctx.strokeStyle = mix(colors.accent, 0.4); ctx.lineWidth = 2;
     ctx.beginPath();
@@ -3599,6 +3617,8 @@
     // zweite Figur in vertauschten Farben, damit man beide auseinanderhält
     if (s.twin) drawAvatar(s.twin.x, s.twin.y, game.rot2, s.twin.mode, s.twin.gs, [cols[1], cols[0]], true, s.twin.size, save.icon);
     drawAvatar(s.x, s.y, game.rot, s.mode, s.gs, cols, true, s.size, save.icon);
+    // in der Luftblase; kurz bevor sie von selbst platzt, flackert sie
+    [s, s.twin].forEach((b) => { if (b && b.bub > 0) bubbleAt(wx(b.x + b.size / 2), wy(b.y + b.size / 2), TS * b.size * 0.98, b.bub < 0.35 && Math.floor(b.bub * 20) % 2 ? 0.45 : 1); });
   }
 
   // Modi, in denen man läuft (Staub beim Landen, Checkpoints am Boden)
@@ -3913,10 +3933,101 @@
     outlinedText('Versuch ' + game.attempts, x, wy(5), 46, '#fff', 8);
   }
 
+  // ----- Wasser und Luftblasen (Welt 9) ----------------------------------------
+  /** Wasserflächen eines Levels: [{ x0, x1, h }], aus den Stellen, an denen es beginnt, steigt, fällt und endet. */
+  function waters(level) {
+    if (level.waters && level.watersOf === level.objects.length) return level.waters;
+    const out = [];
+    let cur = null;
+    level.objects.forEach((o) => {
+      if (o.type !== 'waterIn' && o.type !== 'waterOut') return;
+      if (cur) { cur.x1 = o.x + 0.5; if (cur.x1 > cur.x0) out.push(cur); }
+      cur = o.type === 'waterIn' ? { x0: o.x + 0.5, x1: Infinity, h: o.y + 1 } : null;
+    });
+    if (cur) out.push(cur);
+    level.waters = out; level.watersOf = level.objects.length;
+    return out;
+  }
+  function drawWater(level, left, right) {
+    const list = waters(level);
+    if (!list.length) return;
+    ctx.save();
+    list.forEach((q, i) => {
+      if (q.x1 < left || q.x0 > right) return;
+      const a = wx(Math.max(q.x0, left - 1)), b = wx(Math.min(q.x1, right + 1)), top = wy(q.h), bot = wy(0), full = q.h >= C.ROOF;
+      const wave = (x) => top + (full ? 0 : Math.sin(x / 26 + camX * TS / 26 + time * 2.6) * 3.5 + Math.sin(x / 11 + camX * TS / 11 - time * 3.4) * 1.5);
+      const g = ctx.createLinearGradient(0, top, 0, bot);
+      g.addColorStop(0, 'rgba(110,220,255,0.30)'); g.addColorStop(1, 'rgba(12,70,190,0.42)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(a, bot);
+      for (let x = a; x < b; x += 14) ctx.lineTo(x, wave(x));
+      ctx.lineTo(b, wave(b)); ctx.lineTo(b, bot); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(235,252,255,0.85)'; ctx.lineWidth = 3; ctx.beginPath();
+      for (let x = a; x < b; x += 14) { if (x === a) ctx.moveTo(x, wave(x)); else ctx.lineTo(x, wave(x)); }
+      ctx.lineTo(b, wave(b)); ctx.stroke();
+      // senkrechte Kanten: Wasserwand, durch die man ein- und austaucht
+      const next = list[i + 1], prev = list[i - 1];
+      const side = (x, y0, y1) => {
+        ctx.globalAlpha = 0.75; ctx.beginPath();
+        for (let y = y0; y > y1; y -= 12) { const w = Math.sin(y / 17 + time * 5) * 3; if (y === y0) ctx.moveTo(x + w, y); else ctx.lineTo(x + w, y); }
+        ctx.stroke(); ctx.globalAlpha = 1;
+      };
+      const from = prev && prev.x1 === q.x0 ? prev.h : 0, to = next && next.x0 === q.x1 ? next.h : 0;
+      if (q.x0 >= left && q.h > from) side(wx(q.x0), wy(from), top);
+      if (q.x1 <= right && q.h > to) side(wx(q.x1), wy(to), top);
+    });
+    ctx.restore();
+  }
+  /** Editor: hier beginnt (mit Wasserstand) oder endet das Wasser. */
+  function drawWaterMark(o) {
+    const x = wx(o.x), inn = o.type === 'waterIn', y = wy(o.y + 1);
+    ctx.save();
+    ctx.strokeStyle = inn ? '#7de0ff' : '#ffb0a0'; ctx.lineWidth = 3; ctx.setLineDash([6, 6]);
+    ctx.beginPath(); ctx.moveTo(x + TS / 2, wy(0)); ctx.lineTo(x + TS / 2, wy(C.ROOF)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = inn ? '#1a7ad0' : '#8a3a2a'; ctx.fillRect(x + 4, y + 4, TS - 8, TS - 8); ctx.strokeRect(x + 4, y + 4, TS - 8, TS - 8);
+    ctx.strokeStyle = '#ffffff'; ctx.beginPath();
+    for (let k = 0; k < 2; k++) { const yy = y + 15 + k * 10; ctx.moveTo(x + 9, yy); ctx.quadraticCurveTo(x + 15, yy - 6, x + 20, yy); ctx.quadraticCurveTo(x + 25, yy + 6, x + 31, yy); }
+    ctx.stroke();
+    if (!inn) { ctx.strokeStyle = '#ff5a4a'; ctx.beginPath(); ctx.moveTo(x + 7, y + TS - 7); ctx.lineTo(x + TS - 7, y + 7); ctx.stroke(); }
+    ctx.restore();
+  }
+  /** Luftblase, r in Pixeln, Mitte (x, y). */
+  function bubbleAt(x, y, r, alpha) {
+    ctx.save(); ctx.globalAlpha *= alpha;
+    const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r);
+    g.addColorStop(0, 'rgba(255,255,255,0.55)'); g.addColorStop(0.55, 'rgba(150,230,255,0.16)'); g.addColorStop(1, 'rgba(190,240,255,0.5)');
+    ctx.fillStyle = g; ctx.strokeStyle = '#eafcff'; ctx.lineWidth = 2.5;
+    const w = Math.sin(time * 5 + x * 0.02) * 0.05;
+    ctx.beginPath(); ctx.ellipse(x, y, r * (1 + w), r * (1 - w), 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(x, y, r * 0.7, Math.PI * 1.1, Math.PI * 1.42); ctx.stroke();
+    ctx.restore();
+  }
+  function drawBubble(o) {
+    if (isUsed(o) && game.scene !== 'editor') return;
+    const x = wx(o.x + 0.5), y = wy(o.y + 0.5) + Math.sin(time * 3 + o.x) * 3;
+    bubbleAt(x, y, TS * 0.62, 1);
+    // Pfeil: hier geht es hinauf
+    ctx.save(); ctx.globalAlpha = 0.85; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const k = (time * 1.6 + o.x * 0.1) % 1;
+    ctx.beginPath(); ctx.moveTo(x - 7, y + 5 - k * 8); ctx.lineTo(x, y - 2 - k * 8); ctx.lineTo(x + 7, y + 5 - k * 8); ctx.stroke();
+    ctx.restore();
+  }
+  /** Tropfen beim Ein- und Auftauchen oder wenn eine Blase platzt. */
+  function droplets(x, y, n) {
+    for (let i = 0; i < (save.fxReduced ? n / 2 : n); i++) particles.push({ x, y, vx: (Math.random() - 0.35) * 7, vy: 1 + Math.random() * 6, life: 0.35 + Math.random() * 0.3, max: 0.65, size: 0.06 + Math.random() * 0.07, color: i % 3 ? '#bff0ff' : '#ffffff', square: false });
+  }
+  function waterEvent(ev, b) {
+    const x = b.x + b.size / 2, y = b.y + b.size / 2;
+    A.sfx(ev);
+    droplets(x, y, ev === 'splash' ? 14 : 9);
+    if (ev === 'pop') ring(x, y, '#d8f8ff');
+  }
+
   /** Alle sichtbaren Objekte eines Levels zeichnen. */
   function drawObjects(level, colors, pulse, area) {
     const objs = level.objects;
     const left = camX - 3, right = camX + viewW / TS + 3;
+    if (game.scene === 'editor') drawWater(level, left, right);      // im Spiel schon vor dem Boss gezeichnet
     if (level.deco) drawDeco(level, colors, left, right);
     let lo = 0, hi = objs.length;
     while (lo < hi) { const mid = (lo + hi) >> 1; if (objs[mid].x < left) lo = mid + 1; else hi = mid; }
@@ -3949,7 +4060,7 @@
   function bossX() { return Math.min(viewW / TS - 2.8, 20.5); }              // Kacheln vom linken Bildrand
   function bossY() { return 5 + Math.sin(time * 1.1) * 1.9; }
   function drawShot(o, colors) {
-    const k = fx.boss ? fx.boss.kind : 0;
+    const k = fx.boss ? fx.boss.kind : fx.groundStyle === 8 && game.scene !== 'editor' ? 10 : 0;
     ctx.save(); ctx.translate(wx(o.x + 0.5), wy(o.y + 0.5));
     SC.shot(ctx, k, TS * 0.42, time + o.x, 0, colors.accent);
     ctx.restore();
@@ -4066,6 +4177,8 @@
       case 'sawUp': case 'sawDown': drawMovingSaw(o, colors); break;
       case 'shot': drawShot(o, colors); break;
       case 'coin': drawCoin(o); break;
+      case 'bubble': drawBubble(o); break;
+      case 'waterIn': case 'waterOut': if (game.scene === 'editor') drawWaterMark(o); break;       // im Spiel sieht man das Wasser selbst
       default: drawPortal(o);
     }
   }
@@ -4132,6 +4245,7 @@
     drawAttemptText();
     drawGround(playColors, save.fxReduced ? 0 : pulse * pulse * (1 + pulsing), fx.groundStyle);
 
+    drawWater(game.level, camX - 3, camX + viewW / TS + 3);
     drawBoss(pulse);
     drawObjects(game.level, playColors, pulsing ? Math.min(1, pulse * (1 + pulsing * 0.5)) : pulse, fx.area);
     drawEnd(playColors);

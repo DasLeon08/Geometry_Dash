@@ -21,7 +21,7 @@ module.exports = async (t) => {
   await page.click('#acClose');
   await page.click('#designBtn');
   await wait(300);
-  t.ok(await page.locator('#dsTrails .ds-item.locked').count() === 15 && await page.locator('#dsBooms .ds-item.locked').count() === 12, 'Spuren und Effekte passend frei oder gesperrt');
+  t.ok(await page.locator('#dsTrails .ds-item.locked').count() === 16 && await page.locator('#dsBooms .ds-item.locked').count() === 13, 'Spuren und Effekte passend frei oder gesperrt');
   await t.shot(page, 'designs');
   await page.locator('#dsTrails .ds-item').nth(5).click();
   await page.locator('#dsBooms .ds-item').nth(5).click();   // gesperrt
@@ -53,9 +53,9 @@ module.exports = async (t) => {
   // 60 Tage: immer drei verschiedene Aufgaben
   t.ok(await page.evaluate(() => { for (let d = 0; d < 60; d++) { const l = NeonCollect.tasksOf(NeonInfinite.rng(NeonInfinite.seedFor('aufgaben:' + new Date(1.782e12 + d * 864e5).toISOString().slice(0, 10))), new Date(1.782e12 + d * 864e5).toISOString().slice(0, 10)); if (new Set(l.map((x) => x.key)).size !== 3 || l.some((x) => !x.text || !(x.goal > 0))) return false; } return true; }), 'an 60 Tagen immer drei verschiedene Aufgaben');
   // jede Spur, jeder Effekt, jedes Gesicht wird fehlerfrei gezeichnet
-  for (let i = 0; i < 18; i++) {
+  for (let i = 0; i < 20; i++) {
     await page.evaluate(async (k) => {
-      const N = NeonHop; N.stats.trail = k; N.stats.boom = k % 14; N.save.icon = 28 + k; N.save.color = 18 + k;
+      const N = NeonHop; N.stats.trail = k % 19; N.stats.boom = k % 15; N.save.icon = 28 + k; N.save.color = 18 + k;
       N.startLevel(2, false);
       const g = N.game;
       await new Promise((r) => setTimeout(r, 420));

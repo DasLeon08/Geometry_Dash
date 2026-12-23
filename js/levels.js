@@ -35,6 +35,7 @@
   const WORLD5 = typeof module !== 'undefined' && module.exports ? require('./world5.js') : root.NeonWorld5;     // Winter-Welt
   const WORLD67 = typeof module !== 'undefined' && module.exports ? require('./world67.js') : root.NeonWorld67;  // Glutland und Störzone
   const WORLD8 = typeof module !== 'undefined' && module.exports ? require('./world8.js') : root.NeonWorld8;     // Uhrwerk
+  const WORLD9 = typeof module !== 'undefined' && module.exports ? require('./world9.js') : root.NeonWorld9;     // Meeresgrund
 
   const LEVELS = [
     // ------------------------------------------------------------------
@@ -850,7 +851,7 @@
     'hyperraum', 'sturmflut', 'quantensprung', 'ereignishorizont', 'neon-ewigkeit',
     // Welt 5 (js/world5.js)
     // Welt 6 und 7 (js/world67.js)
-  ].concat(WORLD5.map((l) => l.id), WORLD67.map((l) => l.id), WORLD8.map((l) => l.id));
+  ].concat(WORLD5.map((l) => l.id), WORLD67.map((l) => l.id), WORLD8.map((l) => l.id), WORLD9.map((l) => l.id));
   // ====================================================================
   // Welt 3 und Welt 4 (Effekte kommen vor allem aus autoFx2)
   // ====================================================================
@@ -1175,14 +1176,14 @@
     return out;
   }
 
-  const ALL = LEVELS.concat(MORE, WORLD2, WORLD34, WORLD5, WORLD67, WORLD8);
-  const W5 = 50, W6 = W5 + WORLD5.length, W7 = W6 + WORLD67.filter((l) => l.glut).length, W8 = W5 + WORLD5.length + WORLD67.length;
+  const ALL = LEVELS.concat(MORE, WORLD2, WORLD34, WORLD5, WORLD67, WORLD8, WORLD9);
+  const W5 = 50, W6 = W5 + WORLD5.length, W7 = W6 + WORLD67.filter((l) => l.glut).length, W8 = W5 + WORLD5.length + WORLD67.length, W9 = W8 + WORLD8.length;
   // Partner-Farbe beim Moduswechsel: ein Level aus derselben Gruppe (Welt 5–7 behalten ihre Farbwelt)
   const within = (i, from, to) => from + (i - from + 5) % (to - from);
-  const partner = (i) => (i < W5 ? (i + 5) % 50 : i < W6 ? within(i, W5, W6) : i < W7 ? within(i, W6, W7) : i < W8 ? within(i, W7, W8) : within(i, W8, SORTED.length));
+  const partner = (i) => (i < W5 ? (i + 5) % 50 : i < W6 ? within(i, W5, W6) : i < W7 ? within(i, W6, W7) : i < W8 ? within(i, W7, W8) : i < W9 ? within(i, W8, W9) : within(i, W9, SORTED.length));
   const SORTED = ORDER.map((id) => ALL.find((l) => l.id === id));
   SORTED.forEach((def, i) => {
-    def.world = i < 15 ? 1 : i < 30 ? 2 : i < 40 ? 3 : i < W5 ? 4 : i < W6 ? 5 : i < W7 ? 6 : i < W8 ? 7 : 8;
+    def.world = i < 15 ? 1 : i < 30 ? 2 : i < 40 ? 3 : i < W5 ? 4 : i < W6 ? 5 : i < W7 ? 6 : i < W8 ? 7 : i < W9 ? 8 : 9;
     takeFx(def);
     // Grundstimmung: Hintergrund, Boden, Einflug, Partikel (für jedes Level anders)
     const bg = [1, 3, 4, 2, 5, 0][i % 6];

@@ -41,6 +41,12 @@
     WIND_MAX: 10,       // so schnell trägt der Wind höchstens
     LIFT_H: 3,          // bewegte Blöcke und Sägen: so hoch fahren sie
     LIFT_P: 16,         // … und nach so vielen Kacheln Weg sind sie wieder am selben Ort
+    WATER_G: 0.4,       // im Wasser: Anteil der Schwerkraft (man schwebt) …
+    WATER_V: 0.74,      // … Anteil der Sprungkraft (≈ 3 Kacheln hoch, fast doppelt so weit) …
+    WATER_MAX: 8,       // … und so schnell sinkt man höchstens
+    WATER_ACC: 0.7,     // Rakete und Schaukel sind im Wasser träger
+    BUB_V: 6,           // Luftblase: so schnell trägt sie …
+    BUB_T: 1.3,         // … und so lange hält sie, wenn man sie nicht vorher antippt
     PORTAL_DROP: 22,    // verdreht ins Würfel-Portal: so schnell geht es zurück auf den Boden
   };
   // Spielmodi; die Nummer wird im Mehrspieler verschickt
@@ -99,6 +105,9 @@
     'L': 'liftDown',
     'Y': 'sawUp',
     'y': 'sawDown',
+    'h': 'waterIn',
+    'i': 'waterOut',
+    'O': 'bubble',
   };
 
   const HAZARDS = { spike: 1, spikeDown: 1, mini: 1, saw: 1, shot: 1, sawUp: 1, sawDown: 1 };
@@ -149,7 +158,11 @@
       case 'orbBlack':
       case 'orbDash':
       case 'orbSwitch':
+      case 'bubble':
       case 'gorb': return [x - 0.1, y - 0.1, x + 1.1, y + 1.1];
+      // Wasser beginnt bzw. endet in der ganzen Spalte; bei waterIn sagt die Höhe, wie hoch es steht
+      case 'waterIn':
+      case 'waterOut': return [x + 0.1, 0, x + 0.9, C.ROOF];
       case 'coin': return [x + 0.1, y + 0.1, x + 0.9, y + 0.9];
       default: return [x + 0.1, y - 1, x + 0.9, y + 2]; // Portale: 3 Kacheln hoch
     }
@@ -322,6 +335,9 @@
       dash: 0,            // Sprint-Ring: verbleibende Zeit geradeaus
       wind: 0,            // 1 = im Aufwind, -1 = im Fallwind
       sw: 0,              // Wechsel-Blöcke: 0 = Farbe A fest, 1 = Farbe B fest
+      wl: 0,              // Wasserstand (Kacheln über dem Boden), 0 = kein Wasser
+      wet: false,         // Figur ist gerade im Wasser
+      bub: 0,             // Luftblase: verbleibende Zeit
       ride: null,         // bewegter Block, auf dem die Figur gerade steht (sie fährt mit)
       size: 1,            // 1 = normal, 0.5 = Mini
       speed: 1,           // Tempo-Faktor (Tempo-Portale)
@@ -357,7 +373,7 @@
     const t = createState();
     t.isTwin = true;
     t.x = s.x; t.y = C.ROOF - s.size - s.y; t.vy = -s.vy; t.gs = -s.gs;
-    t.mode = s.mode; t.boost = s.boost; t.dash = s.dash; t.sw = s.sw; t.size = s.size; t.speed = s.speed;
+    t.mode = s.mode; t.boost = s.boost; t.dash = s.dash; t.sw = s.sw; t.wl = s.wl; t.size = s.size; t.speed = s.speed;
     t.onGround = s.onGround; t.prevHeld = s.prevHeld; t.buffer = 0; t.time = s.time;
     t.coins = s.coins;    // Münzen zählen gemeinsam
     return t;
@@ -443,21 +459,31 @@
 
     const mini = z < 1 ? C.MINI_JUMP : 1;
     const mode = s.mode;
+    const wet = s.wl > 0 && s.y + z / 2 < s.wl;
+    if (wet !== s.wet) { s.wet = wet; s.events.push('splash'); }
+    const wg = wet ? C.WATER_G : 1, wv = wet ? C.WATER_V : 1, wa = wet ? C.WATER_ACC : 1, fall = wet ? C.WATER_MAX : C.MAX_FALL;
     if (s.dash > 0) s.dash = held ? Math.max(0, s.dash - dt) : 0;
-    if (s.dash > 0) {
+    if (s.bub > 0) {
+      // Luftblase: trägt gleichmässig nach oben (gegen die Schwerkraft); antippen lässt sie platzen und man springt ab
+      s.bub = Math.max(0, s.bub - dt);
+      s.vy = s.gs * C.BUB_V;
+      s.boost = 0;
+      if (pressed) { s.bub = 0; s.buffer = 0; s.vy = s.gs * C.ORB_V * wv * (mode === 'ship' || mode === 'swing' ? 0.5 : 1); s.events.push('pop'); }
+      else if (!s.bub) { s.vy = 0; s.events.push('pop'); }
+    } else if (s.dash > 0) {
       s.vy = 0;                         // Sprint-Ring: geradeaus, solange gehalten wird
     } else if (mode === 'cube') {
       if (s.onGround && (held || s.buffer > 0)) {
-        s.vy = s.gs * C.JUMP_V * mini;
+        s.vy = s.gs * C.JUMP_V * mini * wv;
         s.onGround = false;
         s.buffer = 0;
         s.events.push('jump');
       }
-      s.vy -= s.gs * C.GRAVITY * dt;
-      if (s.vy * s.gs < -C.MAX_FALL) s.vy = -s.gs * C.MAX_FALL;
+      s.vy -= s.gs * C.GRAVITY * wg * dt;
+      if (s.vy * s.gs < -fall) s.vy = -s.gs * fall;
     } else if (mode === 'ship') {
       const acc = held ? C.SHIP_UP : -C.SHIP_DOWN;
-      s.vy += s.gs * acc * dt;
+      s.vy += s.gs * acc * wa * dt;
       if (s.vy > C.SHIP_MAX) s.vy = C.SHIP_MAX;
       if (s.vy < -C.SHIP_MAX) s.vy = -C.SHIP_MAX;
     } else if (mode === 'ball') {
@@ -469,13 +495,13 @@
         s.buffer = 0;
         s.events.push('flip');
       }
-      s.vy -= s.gs * C.GRAVITY * C.BALL_G * dt;
-      if (s.vy * s.gs < -C.MAX_FALL) s.vy = -s.gs * C.MAX_FALL;
+      s.vy -= s.gs * C.GRAVITY * C.BALL_G * wg * dt;
+      if (s.vy * s.gs < -fall) s.vy = -s.gs * fall;
     } else if (mode === 'ufo') {
       // jedes Tippen ein kleiner Sprung, auch in der Luft (Ringe dürfen denselben Tipp noch nutzen)
-      if (pressed) { s.vy = s.gs * C.UFO_V * mini; s.onGround = false; s.events.push('jump'); }
-      s.vy -= s.gs * C.GRAVITY * C.UFO_G * dt;
-      if (s.vy * s.gs < -C.UFO_MAX) s.vy = -s.gs * C.UFO_MAX;
+      if (pressed) { s.vy = s.gs * C.UFO_V * mini * wv; s.onGround = false; s.events.push('jump'); }
+      s.vy -= s.gs * C.GRAVITY * C.UFO_G * wg * dt;
+      if (s.vy * s.gs < -Math.min(fall, C.UFO_MAX)) s.vy = -s.gs * Math.min(fall, C.UFO_MAX);
     } else if (mode === 'wave') {
       // schräg hoch beim Halten, schräg runter beim Loslassen; Mini doppelt so steil
       const w = C.SPEED * s.speed * (z < 1 ? 2 : 1);
@@ -489,27 +515,27 @@
       }
       if (s.boost > 0 && held) {
         // je länger gehalten, desto höher
-        s.vy = s.gs * C.ROBOT_V * mini;
+        s.vy = s.gs * C.ROBOT_V * mini * wv;
         s.boost -= dt;
       } else {
         s.boost = 0;
-        s.vy -= s.gs * C.GRAVITY * dt;
-        if (s.vy * s.gs < -C.MAX_FALL) s.vy = -s.gs * C.MAX_FALL;
+        s.vy -= s.gs * C.GRAVITY * wg * dt;
+        if (s.vy * s.gs < -fall) s.vy = -s.gs * fall;
       }
     } else if (mode === 'spider') {
       if (s.onGround && (pressed || s.buffer > 0)) {
         spiderJump(s, level, z);
       } else {
-        s.vy -= s.gs * C.GRAVITY * dt;
-        if (s.vy * s.gs < -C.MAX_FALL) s.vy = -s.gs * C.MAX_FALL;
+        s.vy -= s.gs * C.GRAVITY * wg * dt;
+        if (s.vy * s.gs < -fall) s.vy = -s.gs * fall;
       }
     } else if (mode === 'swing') {
       if (pressed) { s.gs = -s.gs; s.events.push('flip'); }
-      s.vy -= s.gs * C.SWING_G * dt;
+      s.vy -= s.gs * C.SWING_G * wa * dt;
       if (s.vy > C.SHIP_MAX) s.vy = C.SHIP_MAX;
       if (s.vy < -C.SHIP_MAX) s.vy = -C.SHIP_MAX;
     }
-    if (s.wind && !(s.dash > 0)) {
+    if (s.wind && !(s.dash > 0) && !(s.bub > 0)) {
       // Wind aus dem letzten Schritt: beschleunigt bis WIND_MAX, bremst aber nichts Schnelleres ab
       const k = WIND_K[mode] === undefined ? 1 : WIND_K[mode], v = s.vy * s.wind;
       if (k && v < C.WIND_MAX) s.vy = s.wind * Math.min(C.WIND_MAX, v + C.WIND * k * dt);
@@ -517,7 +543,7 @@
     s.y += s.vy * dt;
     s.onGround = false;
 
-    const ship = !!FLYERS[mode];      // gleitet oben und unten
+    const ship = !!FLYERS[mode] || s.bub > 0;      // gleitet oben und unten (auch in einer Luftblase)
     const air = mode === 'ship' || mode === 'swing';   // Sprungfelder/Ringe wirken schwächer
     const c0 = Math.max(0, Math.floor(s.x) - 1);
     const c1 = Math.min(level.cols.length - 1, Math.floor(s.x) + 2);
@@ -570,6 +596,9 @@
       if (s.gs === -1) s.onGround = true;
     }
 
+    // Blase stösst oben an: sie platzt
+    if (s.bub > 0 && s.vy * s.gs <= 0) { s.bub = 0; s.events.push('pop'); }
+
     // Kein Platz mehr zwischen Lift und Decke, Boden oder einem festen Block: zerquetscht
     if (push && overlap(s.x + C.INNER * z, s.y + C.INNER * z, s.x + z - C.INNER * z, s.y + z - C.INNER * z, boxAt(push, s.x))) {
       s.dead = true;
@@ -599,6 +628,17 @@
           if (!s.coins.has(o.id)) { s.coins.add(o.id); s.events.push('coin'); }
         } else if (t === 'windUp' || t === 'windDown') {
           wind = t === 'windUp' ? 1 : -1;
+        } else if (t === 'waterIn') {
+          s.wl = o.y + 1;
+        } else if (t === 'waterOut') {
+          s.wl = 0;
+        } else if (t === 'bubble') {
+          if (!s.used.has(o.id)) {
+            s.used.add(o.id);
+            s.bub = C.BUB_T; s.vy = s.gs * C.BUB_V;
+            s.buffer = 0; s.dash = 0; s.boost = 0; s.onGround = false;
+            s.events.push('bubble');
+          }
         } else if (t === 'padSwitch') {
           if (!s.used.has(o.id)) {
             s.used.add(o.id);
@@ -611,7 +651,7 @@
             s.gs = -s.gs;
             s.vy = -s.gs * C.BLUE_PAD_V;
             s.onGround = false;
-            s.dash = 0;
+            s.dash = 0; s.bub = 0;
             s.events.push('pad');
           }
         } else if (t === 'teleIn') {
@@ -624,9 +664,9 @@
         } else if (t === 'pad' || t === 'padPink') {
           if (!s.used.has(o.id)) {
             s.used.add(o.id);
-            s.vy = s.gs * C.PAD_V * (air ? 0.5 : 1) * (t === 'padPink' ? C.PINK : 1);
+            s.vy = s.gs * C.PAD_V * wv * (air ? 0.5 : 1) * (t === 'padPink' ? C.PINK : 1);
             s.onGround = false;
-            s.dash = 0;
+            s.dash = 0; s.bub = 0;
             s.events.push('pad');
           }
         } else if (t === 'orb' || t === 'orbPink' || t === 'gorb' || t === 'orbGreen' || t === 'orbBlack' || t === 'orbDash' || t === 'orbSwitch') {
@@ -641,10 +681,10 @@
               s.boost = 0;
             } else if (t === 'orbSwitch') {
               s.sw = s.sw ? 0 : 1;
-              s.vy = s.gs * C.ORB_V * (air ? 0.6 : 1);
+              s.vy = s.gs * C.ORB_V * wv * (air ? 0.6 : 1);
               s.events.push('switch');
             } else if (t === 'orb' || t === 'orbPink') {
-              s.vy = s.gs * C.ORB_V * (air ? 0.6 : 1) * (t === 'orbPink' ? C.PINK : 1);
+              s.vy = s.gs * C.ORB_V * wv * (air ? 0.6 : 1) * (t === 'orbPink' ? C.PINK : 1);
             } else if (t === 'orbGreen') {
               // abspringen wie beim gelben Ring, dann dreht die Schwerkraft: schnell zur anderen Seite
               s.vy = s.gs * C.ORB_V * (air ? 0.6 : 1);
@@ -663,7 +703,7 @@
             if (s.mode !== t) {
               // zwei Figuren laufen absichtlich oben und unten, dort bleibt die Schwerkraft
               const reset = s.gs === -1 && OWN_GRAVITY[s.mode] && RUNNERS[t] && !s.twin && !s.isTwin;
-              s.mode = t; s.vy *= MODE_DAMP[t]; s.boost = 0; s.events.push('portal');
+              s.mode = t; s.vy *= MODE_DAMP[t]; s.boost = 0; s.bub = 0; s.events.push('portal');
               if (reset) { s.gs = 1; s.vy = -C.PORTAL_DROP; s.onGround = false; }
             }
           } else if (t === 'gravUp' && s.gs === 1) {
@@ -731,12 +771,12 @@
    *   glitch: Bildstörung (power, dur)   blur: Zoom-Unschärfe (power, dur)
    *   camera: Kamera hoch/runter (y −3…3 Kacheln, dur s)
    *   area: Einflug der Objekte ab hier (style 0 aus, 1 von unten, 2 von oben, 3 Zoom, 4 Drehen, 5 Einblenden)
-   *   bg: Hintergrund (style 0–11) und Boden (ground 0–7)
+   *   bg: Hintergrund (style 0–12) und Boden (ground 0–8)
    *   particles: Umgebung (kind 0 aus, 1 Funken, 2 Schnee, 3 Blasen, 4 Glühwürmchen, 5 Glut, 6 Daten, 7 Dampf)
-   *   boss: Boss fliegt mit (kind 0 weg, 1–8 Art; hp Lebenspunkte, 0 = er zerspringt)
+   *   boss: Boss fliegt mit (kind 0 weg, 1–9 Art; hp Lebenspunkte, 0 = er zerspringt)
    */
   const FX = {
-    color: { theme: [0, 99, 0, true], fade: [0, 3, 1] },
+    color: { theme: [0, 111, 0, true], fade: [0, 3, 1] },
     shake: { power: [1, 3, 2, true], dur: [0.1, 2, 0.6] },
     flash: { color: [0, 5, 0, true], dur: [0.1, 1.5, 0.5] },
     pulse: { power: [1, 3, 2, true], dur: [0.5, 10, 4] },
@@ -750,9 +790,9 @@
     blur: { power: [1, 3, 2, true], dur: [0.1, 3, 0.8] },
     camera: { y: [-3, 3, 1], dur: [0, 3, 1] },
     area: { style: [0, 5, 1, true] },
-    bg: { style: [0, 11, 1, true], ground: [0, 7, 0, true] },
+    bg: { style: [0, 12, 1, true], ground: [0, 8, 0, true] },
     particles: { kind: [0, 7, 1, true] },
-    boss: { kind: [0, 8, 1, true], hp: [0, 9, 3, true] },
+    boss: { kind: [0, 9, 1, true], hp: [0, 9, 3, true] },
   };
   const MAX_EXTRAS = 200;
   function fxDefaults(t) {

@@ -8,7 +8,7 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 
 ## Features
 
-- 100 Level in acht Welten, jede von Leicht bis Extrem (Tabs im Menü):
+- 112 Level in neun Welten, jede von Leicht bis Extrem (Tabs im Menü):
   - Welt 1: *Erster Sprung*, *Sonnenpfad*, *Kristallhöhle*, *Erster Flug*, *Neon-Himmel*,
     *Tiefsee*, *Vulkan*, *Polarlicht*, *Turbo-Tunnel*, *Umkehr*, *Schattenwerk*,
     *Sternenstaub*, *Glitch*, *Nachtschicht*, *Neon-Kern*
@@ -30,21 +30,24 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
   - Welt 8 „Uhrwerk“ (Lifte, Pendelsägen, Pressen, Boss): *Aufgezogen*, *Zahnradbahn*, *Kuckucksuhr*,
     *Federwerk*, *Schwungrad*, *Dampfkessel*, *Sekundenzeiger*, *Pendelschlag*, *Unruh*, *Räderwerk*,
     *Viertel vor zwölf*, *Taktgeber*, *Mitternacht* (Level 100, alle vier Bosse)
+  - Welt 9 „Meeresgrund“ (Wasser, Luftblasen, Boss): *Tauchgang*, *Seifenblasen*, *Korallengarten*, *Quallentanz*,
+    *Das Wrack*, *Strudel*, *Leuchtfische*, *Druckkammer*, *Tauchboot*, *Der Abgrund*, *Tiefenkrake*,
+    *Auftauchen* (Level 112, fünf Bosse)
 - **Infinity-Modus**: eine endlose, jedes Mal neue Strecke, die alle 300 Kacheln schwerer
   wird (10 Stufen); Rangliste „Heute“ und „Allzeit“ auf dem eigenen Server, Bestwert auch auf Toki
 - **Tages-Strecke**: jeden Tag eine neue endlose Strecke, für alle gleich, mit eigener Rangliste
   und Serie („5 Tage in Folge“)
 - **Tagesaufgaben**: jeden Tag drei Aufgaben (leicht, mittel, schwer), für alle gleich
-- **Acht Bosse**: Frostkönig, Glutkern, Störbild und Taktgeber in ihren Leveln, dazu Stachelbold, Wandler,
-  Sternschlund und Zeitfresser im Boss-Rush. Sie fliegen mit und schiessen; pro Runde verlieren sie ein Leben
+- **Neun Bosse**: Frostkönig, Glutkern, Störbild, Taktgeber und Tiefenkrake in ihren Leveln, dazu Stachelbold,
+  Wandler, Sternschlund und Zeitfresser im Boss-Rush und in Level 112. Sie fliegen mit und schiessen; pro Runde verlieren sie ein Leben
 - **Boss-Rush**: alle Bosse hintereinander mit einem einzigen Leben; gezählt werden die besiegten Bosse.
-  Nach jeder Runde (8 Bosse) wird es schwerer
+  Nach jeder Runde (9 Bosse) wird es schwerer
 - **Geist**: der eigene beste Lauf läuft halb durchsichtig mit. Weil alle gleich schnell laufen, gibt es keine
   Bestzeit: im Ziel zählt, wer mit weniger Tippern durchkommt. Ausschalten im Pause-Menü
 - **Laden**: gesammelte Münzen gegen Gesichter, Farben, Spuren und Todes-Effekte tauschen (nur Spielgeld)
-- **55 Erfolge** mit Fortschritt, die Spuren, Todes-Effekte, Gesichter und Farben freischalten
+- **59 Erfolge** mit Fortschritt, die Spuren, Todes-Effekte, Gesichter und Farben freischalten
 - Optik im Stil grosser Showcase-Level: Objekte fliegen ins Bild, wechselnde Hintergründe
-  (Quadrate, Ringe, Dreiecke, Gitter, Waben, Tunnel, Nordlicht, Berge, Stadt, Vulkane, Datenstrom, Uhrwerk) mit Silhouetten-Ebene, Boden-Stile,
+  (Quadrate, Ringe, Dreiecke, Gitter, Waben, Tunnel, Nordlicht, Berge, Stadt, Vulkane, Datenstrom, Uhrwerk, Riff) mit Silhouetten-Ebene, Boden-Stile,
   Schockwellen, Farbversatz, Glitch, Unschärfe, Kamera-Fahrten, Partikel – in allen Leveln
   im Takt der Musik (Intro, Drop, Break, zweiter Drop)
 - 8 Spielmodi: Würfel, Rakete, Kugel, Ufo, Welle, Roboter, Spinne, Schaukel
@@ -53,6 +56,8 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 - Aufwind und Fallwind; Wechsel-Blöcke in zwei Farben, die ein Ring oder Feld umschaltet
 - Lifte, die einen hinauf- oder hinuntertragen, und Sägen, die auf und ab fahren. Ihre Lage hängt nur
   davon ab, wie weit die Spielfigur entfernt ist, nie von der Zeit: jeder Lauf bleibt nachspielbar
+- Wasser, in dem man höher und weiter springt und langsam sinkt (der Wasserstand kann steigen und fallen), und
+  Luftblasen, die einen hinauftragen, bis man sie antippt
 - Sprungfelder (gelb, rosa, blau), Ringe (gelb, rosa, blau, grün, schwarz),
   Schwerkraft-, Tempo- (4 Stufen), Mini- und Teleport-Portale, Sägeblätter
 - 3 Münzen pro Level, Bestwerte in % (Normal und Übung)
@@ -62,9 +67,9 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
   schwerere Level klingen energiegeladener, dazu eine ruhige Menü-Musik
 - Scroll-Menü: Level per Wischen, Mausrad, Ziehen oder Pfeiltasten durchblättern
 - Mehrspieler-Rennen für bis zu 4 Spieler mit Raumcode, auch als Infinity-Rennen (siehe unten)
-- Level-Editor mit 30 fertigen Bausteinen: eigene Level bauen, testen und – wenn man sie geschafft hat – online
+- Level-Editor mit 35 fertigen Bausteinen: eigene Level bauen, testen und – wenn man sie geschafft hat – online
   veröffentlichen; Online-Level anderer Spieler entdecken, spielen, liken und melden
-- Designs: 46 Würfel-Gesichter, 36 Farben, 18 Spuren und 14 Todes-Effekte; die meisten schaltet
+- Designs: 48 Würfel-Gesichter, 38 Farben, 19 Spuren und 15 Todes-Effekte; die meisten schaltet
   man mit Münzen, geschafften Leveln und Erfolgen frei (Knopf „Designs“ im Menü). Das Gesicht sieht man in jedem
   Modus, auch bei den Mitspielern
 - Effekt-Trigger (auch im Editor): Farbwechsel, Blitz, Wackeln, Puls, Zoom, Neigen, Spiegeln,
@@ -298,13 +303,13 @@ Infinity-Rangliste (Allzeit, Top 100); einzelne Einträge kannst du entfernen.
 
 ## Level bearbeiten
 
-Die Level stehen in [`js/levels.js`](js/levels.js) (Welt 5 in [`js/world5.js`](js/world5.js), Welt 6 und 7 in [`js/world67.js`](js/world67.js), Welt 8 in [`js/world8.js`](js/world8.js)), entweder als Text-Karten
+Die Level stehen in [`js/levels.js`](js/levels.js) (Welt 5 in [`js/world5.js`](js/world5.js), Welt 6 und 7 in [`js/world67.js`](js/world67.js), Welt 8 in [`js/world8.js`](js/world8.js), Welt 9 in [`js/world9.js`](js/world9.js)), entweder als Text-Karten
 (`#` Block, `^` Stachel, `o` Ring, `S` Raketen-Portal …, die Legende steht oben
 in der Datei) oder zusammengesetzt aus Bausteinen wie `pillars`, `stairs`,
 `padTower`, `orbChain`, `ship`, `grav` und `blue`, für Welt 2 `flyer` (Rakete, Ufo,
 Welle, Schaukel), `roller` (Kugel, Spinne), `robot`, `tele`, `greens`, `saws` und
 `gate`, für Welt 5 `dashOver`, `dashChain` und `dual`, für Welt 6 und 7 `lift`, `geysers`,
-`volley`, `switchWalls` und `switchBridge`, für Welt 8 `hoist`, `hoists`, `pendulums`, `presses`
+`volley`, `switchWalls` und `switchBridge`, für Welt 9 `pool`, `sea`, `bubbleTower`, `bubbles`, für Welt 8 `hoist`, `hoists`, `pendulums`, `presses`
 und `swell`. Effekte setzt man mit `fx('color', { theme: 3 })` zwischen die Abschnitte;
 Level ohne eigene Effekte bekommen sie automatisch aus ihrem Aufbau (`autoFx`).
 Die Reihenfolge im Menü legt die Liste `ORDER` am Ende der Datei fest; neue Level
@@ -355,7 +360,9 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `js/world5.js` | Welt 5 „Frostnacht“ |
 | `js/world67.js` | Welt 6 „Glutland“ und Welt 7 „Störzone“ |
 | `js/world8.js` | Welt 8 „Uhrwerk“ |
+| `js/world9.js` | Welt 9 „Meeresgrund“ |
 | `js/infinite.js` | Infinity-Generator (Seed → endlose Strecke) und Nachspielen |
+| `js/rush.js` | Boss-Rush: alle Bosse hintereinander |
 | `js/audio.js` | Musik-Sequenzer und Soundeffekte |
 | `js/scenery.js` | Landschaften (Nordlicht, Berge, Stadt, Vulkane, Datenstrom, Uhrwerk; Schnee, Lava, Platine, Messing) und Bosse |
 | `js/collect.js` | Erfolge, Tagesaufgaben, Spuren, Todes-Effekte, neue Gesichter |
