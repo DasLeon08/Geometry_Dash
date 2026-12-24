@@ -188,7 +188,7 @@
       merge(a, b) { Object.keys(b).forEach((k) => { a[k] = Math.max(a[k] || 0, b[k]); }); return a; },
     },
     opt: {                       // Einstellungen (js/optionen.js): Lautstärken, Ausgleich in ms, Sehhilfen, eigene Taste
-      clean(v) { const o = v && typeof v === 'object' ? v : {}, num = (x, top, std) => (x === undefined ? std : clampInt(x, top)); return { music: num(o.music, 100, 100), sfx: num(o.sfx, 100, 100), lag: num(o.lag, 300, 0), calm: o.calm ? 1 : 0, contrast: o.contrast ? 1 : 0, vib: o.vib ? 1 : 0, key: typeof o.key === 'string' && /^[A-Za-z0-9]{1,20}$/.test(o.key) ? o.key : '', keyName: typeof o.keyName === 'string' ? o.keyName.slice(0, 1) : '' }; },
+      clean(v) { const o = v && typeof v === 'object' ? v : {}, num = (x, top, std) => (x === undefined ? std : clampInt(x, top)); return { music: num(o.music, 100, 100), sfx: num(o.sfx, 100, 100), lag: num(o.lag, 300, 0), calm: o.calm ? 1 : 0, contrast: o.contrast ? 1 : 0, vib: o.vib ? 1 : 0, tips: o.tips === undefined || o.tips ? 1 : 0, key: typeof o.key === 'string' && /^[A-Za-z0-9]{1,20}$/.test(o.key) ? o.key : '', keyName: typeof o.keyName === 'string' ? o.keyName.slice(0, 1) : '' }; },
       merge: (a, b) => (news ? b : a),      // die Wahl aus dem Tab, in dem zuletzt etwas geändert wurde
     },
     tour: {                      // Zufalls-Tour: meiste Abschnitte, Anzahl Touren, gefundene Münzen (nur aufwärts: Guthaben im Laden)
@@ -1068,6 +1068,7 @@
     $('taskCount').textContent = stats.today.done.length + '/3';
     $('taskBtn').classList.toggle('all', stats.today.done.length === 3);
     const newbie = !window.LEVELS.some((d) => save.levels[d.id] && save.levels[d.id].done) && !Object.keys(more.school).length;
+    if (TIP) TIP.hide();
     if (window.NeonPets) { PET = window.NeonPets; PET.menu(); }
     show('schoolHint', newbie); show('tagline', !newbie && !(window.NeonFeste && window.NeonFeste.menu(newbie))); $('hallBtn').classList.toggle('newbie', newbie);
     $('shopBal').textContent = wallet().left;
@@ -2092,6 +2093,7 @@
   }
 
   function startPrepared(practice) {
+    TIP = window.NeonTipps || null;
     if (!game.level.deco) game.level.deco = buildDeco(game.level);
     if (!game.level.windAt) game.level.windAt = new Set(game.level.objects.filter((o) => o.type === 'windUp').map((o) => o.x + ',' + o.y));
     setTheme(game.level.def);
@@ -2440,6 +2442,7 @@
     game.trail2 = [];
     game.wasGround = true;
     if (game.mod && game.mod.start) game.mod.start(game.state);
+    if (TIP) TIP.start(game.state);
     if (game.takt) game.takt.reset(game.state.time, game.auto ? game.auto.h0 : held);
     // Im Übungsmodus läuft die Musik beim Sterben einfach weiter; beim Countdown startet sie erst bei "LOS"
     if (game.countdown <= 0 && (!game.practice || !A.isPlaying())) A.playMusic(game.level.def.music, game.level.def.difficulty);
@@ -2588,6 +2591,7 @@
     game.trail.length = 0; game.trail2.length = 0;
     if (game.infinite) { infinityDeath(); return; }
     if (game.mod && game.mod.die) game.mod.die(s);
+    if (TIP) TIP.death(s);
     rememberGhost(false);
     const pct = progress();
     const sv = levelSave(game.level.def.id);
@@ -2734,6 +2738,7 @@
     }
     b.events.length = 0;
   }
+  let TIP = null;      // Tipps beim Festhängen (js/tipps.js), beim Start unten gesetzt
   let PET = null;      // Begleiter (js/begleiter.js), beim Start unten gesetzt
   function countJump() { game.jumps++; if (!game.auto && scoring()) { stats.jumps++; bump('jumps'); } }
   function simulate(dt) {
@@ -2771,6 +2776,7 @@
     }
     if (game.infinite && s.x > game.level.length - INF.AHEAD) growInfinity(s.x);
     if (game.takt) game.takt.step(s, held, time);
+    if (TIP) TIP.step(s, held);
     E.step(s, game.level, held, dt);
     if (game.mod && game.mod.step) game.mod.step(s, dt);
     if (game.ghost) ghostStep(dt);
@@ -4666,6 +4672,7 @@
     if (game.takt) game.takt.world(gfx, s, time);
     if (game.mod && game.mod.world) game.mod.world();
     else if (game.helper) game.helper.world();
+    if (TIP) TIP.world();
     if (!(game.mod && game.mod.hideMain)) {
       if (PET) PET.world();
       drawTrail(game.trail, s, PLAYER_COLORS[save.color]);

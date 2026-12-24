@@ -55,6 +55,8 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
     behält es für immer. Das Menü ist in dieser Zeit geschmückt. Vorschau ohne Speichern: `?fest=ostern` an die Adresse hängen
 - **Einstellungen** (Menü und Pause): Musik und Effekte getrennt leiser, eigene Sprung-Taste, starker Kontrast (ruhige Kulisse,
   Gefahren rot), kein Blitzen und Wackeln, Vibration, Ausgleich für Funk-Kopfhörer im Konzertsaal
+- **Tipps beim Festhängen**: Nach vier Stürzen an derselben Stelle vergleicht das Spiel den eigenen Tipp mit dem geprüften Lauf
+  („etwas später“, „halte länger“, „hier fehlt ein Tipp“), nach acht zeigt ein Ring die Stelle. In den Einstellungen abschaltbar
 - **Level-Übersicht**: ein Tipp auf „1–3 von 138“ zeigt alle Level mit Fortschritt, Filtern (offen, fast geschafft, Münzen fehlen,
   Stufe) und Suche, auch nach Inhalt („Welle“, „Boss“, „Wasser“). „Weiter“ schlägt das angefangene oder nächste offene Level vor
 - **Begleiter**: zwölf kleine Figuren (eine pro Welt, dazu ein Gespenst für Infinity) fliegen hinter dem Würfel her, freuen sich über

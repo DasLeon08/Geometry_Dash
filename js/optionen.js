@@ -20,7 +20,7 @@
   function render() {
     const o = opt();
     [['opMusic', 'music', ' %'], ['opSfx', 'sfx', ' %'], ['opLag', 'lag', ' ms']].forEach(([id, k, unit]) => { $(id).value = o[k]; $(id + 'V').textContent = o[k] + unit; });
-    [['opCalm', 'calm'], ['opContrast', 'contrast'], ['opVib', 'vib']].forEach(([id, k]) => { $(id).setAttribute('aria-checked', String(!!o[k])); $(id).classList.toggle('on', !!o[k]); });
+    [['opCalm', 'calm'], ['opContrast', 'contrast'], ['opVib', 'vib'], ['opTips', 'tips']].forEach(([id, k]) => { $(id).setAttribute('aria-checked', String(!!o[k])); $(id).classList.toggle('on', !!o[k]); });
     $('opKey').textContent = waiting ? 'Drück eine Taste …' : o.key ? keyName(o.key, o.keyName) : 'Festlegen';
     N.openWindow('opKeyX', !!o.key && !waiting);
     N.openWindow('opVibRow', 'vibrate' in navigator);
@@ -32,7 +32,7 @@
     $(id).addEventListener('input', () => { opt()[k] = Number($(id).value); store(); render(); });
     $(id).addEventListener('change', () => { if (k === 'sfx') A.sfx('coin'); });
   });
-  [['opCalm', 'calm'], ['opContrast', 'contrast'], ['opVib', 'vib']].forEach(([id, k]) => {
+  [['opCalm', 'calm'], ['opContrast', 'contrast'], ['opVib', 'vib'], ['opTips', 'tips']].forEach(([id, k]) => {
     $(id).onclick = () => { A.sfx('click'); opt()[k] = opt()[k] ? 0 : 1; store(); render(); if (k === 'vib' && opt().vib) N.buzz([30, 40, 60]); };
   });
   $('opKey').onclick = () => { A.sfx('click'); waiting = !waiting; render(); };
