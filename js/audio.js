@@ -17,6 +17,7 @@
   let echo = null;       // Echo-Eingang (links punktierte Achtel, rechts Viertel)
   let echoL = null, echoR = null;
   let sfxBus = null;
+  let musicVol = null, sfxVol = null, levels = [1, 1], userLag = 0;      // Einstellungen: Musik, Effekte (0–1), Funk-Kopfhörer (Sekunden)
   let noiseBuf = null;
   let muted = false;
   let song = null;
@@ -60,7 +61,8 @@
 
     musicBus = ctx.createGain();
     musicBus.gain.value = MUSIC_LEVEL;
-    musicBus.connect(master);
+    musicVol = ctx.createGain(); musicVol.gain.value = levels[0];      // Lautstärke aus den Einstellungen
+    musicBus.connect(musicVol); musicVol.connect(master);
     duck = ctx.createGain();
     duck.connect(musicBus);
 
@@ -86,7 +88,8 @@
 
     sfxBus = ctx.createGain();
     sfxBus.gain.value = 0.9;
-    sfxBus.connect(master);
+    sfxVol = ctx.createGain(); sfxVol.gain.value = levels[1];
+    sfxBus.connect(sfxVol); sfxVol.connect(master);
 
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0);
@@ -533,7 +536,7 @@
     if (arr === 3) { pluck(t, root + 36 + [0, tones[1], 7, 12][s % 4], 0.018, s % 2 ? 0.8 : -0.8); }
   }
   function tickKlang(sg) {
-    const now = ctx.currentTime, lag = Math.min(0.2, ctx.outputLatency || ctx.baseLatency || 0), when = (k) => sg.ref.c + (sg.plan.sec(k) - sg.ref.s) / rate - lag;
+    const now = ctx.currentTime, lag = Math.min(0.2, ctx.outputLatency || ctx.baseLatency || 0), when = (k) => sg.ref.c + (sg.plan.sec(k) - sg.ref.s) / rate - lag - userLag;
     // nach einer Lücke (Pause im Hintergrund) nicht alles auf einmal nachholen
     while (sg.step < sg.plan.end && when(sg.step) < now - 0.07) sg.step++;
     while (when(sg.step) < now + 0.15) {
@@ -758,13 +761,20 @@
     }
   }
 
+  /** Lautstärke von Musik und Effekten, 0 bis 1 (Einstellungen). Leise Werte feiner: das Ohr hört nicht linear. */
+  function setLevels(music, sfxs) {
+    levels = [music * music, sfxs * sfxs];
+    if (musicVol) { musicVol.gain.setTargetAtTime(levels[0], ctx.currentTime, 0.03); sfxVol.gain.setTargetAtTime(levels[1], ctx.currentTime, 0.03); }
+  }
+  /** Funk-Kopfhörer spielen verspätet: Konzert-Lieder um so viele Sekunden früher spielen. */
+  function setLag(sec) { userLag = sec; }
   function setMuted(m) {
     muted = !!m;
     if (master) master.gain.setTargetAtTime(muted ? 0 : 0.85, ctx.currentTime, 0.02);
   }
 
   root.GameAudio = {
-    MENU_SONG, unlock, playMusic, playMenuMusic, setMenuSong, isMenuSong, spectrum, songLength, songTime, setRate, sync,
+    MENU_SONG, unlock, playMusic, playMenuMusic, setMenuSong, isMenuSong, spectrum, songLength, songTime, setRate, sync, setLevels, setLag,
     /** Stelle im Konzert-Lied in Sekunden (zum Vergleich mit der Spielzeit), sonst null. */
     position: () => (song && song.plan && ctx ? song.ref.s + (ctx.currentTime - song.ref.c) * rate : null),
     stopMusic, pauseAll, resumeAll, beat, sfx, setMuted,

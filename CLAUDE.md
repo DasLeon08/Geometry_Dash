@@ -103,6 +103,8 @@
   von selbst (Level, `NeonFesteKarten`).
 - Zufalls-Tour: `js/tour.js`; Abschnitte = Stück eines Levels zwischen zwei ruhigen Stellen des Laufs aus `js/solutions.js` (`calm`, `section`), Anfangszustand als
   Kopie. `more.tour.gold` zählt zum Guthaben (nie senken).
+- Einstellungen: `js/optionen.js`, Werte in `more.opt` (Grenzen in `MORE.opt`). Neue Effekte beachten `save.fxReduced` und `more.opt.calm` (kein Blitzen/Wackeln);
+  alles, was tötet, bekommt bei `more.opt.contrast` `DANGER` bzw. `dangerRing(o)`.
 - Welt 11 „Konzertsaal“: `js/world11.js` ist erzeugt aus `tools/partituren.js` (`node tools/make-klang.js`, dann `make-solutions.js`), nie von
   Hand ändern. Nur gemeinfreie Melodien. Musikstil `klang` in `js/audio.js` hängt über `A.sync(state.time)` an der Spielzeit; Wertung in
   `js/takt.js` (`game.takt`, bester Wert in `more.takt`). `def.takt` = Lauf genau auf den Tönen; `tighten`/`autoFx2` gelten dort nicht.

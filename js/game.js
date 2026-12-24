@@ -187,6 +187,10 @@
       clean(v) { const out = {}; if (v && typeof v === 'object' && !Array.isArray(v)) Object.keys(v).slice(0, 60).forEach((k) => { if (/^[a-z]{1,16}$/.test(k)) out[k] = clampInt(v[k], 1e8); }); return out; },
       merge(a, b) { Object.keys(b).forEach((k) => { a[k] = Math.max(a[k] || 0, b[k]); }); return a; },
     },
+    opt: {                       // Einstellungen (js/optionen.js): Lautstärken, Ausgleich in ms, Sehhilfen, eigene Taste
+      clean(v) { const o = v && typeof v === 'object' ? v : {}, num = (x, top, std) => (x === undefined ? std : clampInt(x, top)); return { music: num(o.music, 100, 100), sfx: num(o.sfx, 100, 100), lag: num(o.lag, 300, 0), calm: o.calm ? 1 : 0, contrast: o.contrast ? 1 : 0, vib: o.vib ? 1 : 0, key: typeof o.key === 'string' && /^[A-Za-z0-9]{1,20}$/.test(o.key) ? o.key : '', keyName: typeof o.keyName === 'string' ? o.keyName.slice(0, 1) : '' }; },
+      merge: (a, b) => (news ? b : a),      // die Wahl aus dem Tab, in dem zuletzt etwas geändert wurde
+    },
     tour: {                      // Zufalls-Tour: meiste Abschnitte, Anzahl Touren, gefundene Münzen (nur aufwärts: Guthaben im Laden)
       clean(v) { const o = v && typeof v === 'object' ? v : {}; return { best: clampInt(o.best, 1e4), runs: clampInt(o.runs, 1e6), gold: clampInt(o.gold, 1e6) }; },
       merge(a, b) { ['best', 'runs', 'gold'].forEach((k) => { a[k] = Math.max(a[k], b[k]); }); return a; },
@@ -674,7 +678,7 @@
     if (button && (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') && (game.scene !== 'play' || game.paused || runOver())) return;
     if (game.scene === 'play') {
       if (game.mod && game.mod.key && !game.paused && game.mod.key(e.code, true)) { e.preventDefault(); return; }
-      if (JUMP_KEYS.has(e.code)) {
+      if (JUMP_KEYS.has(e.code) || (more.opt.key && e.code === more.opt.key)) {
         e.preventDefault();
         if (!game.paused && !e.repeat) { keysDown.add(e.code); setHeld(); }
         return;
@@ -1316,7 +1320,7 @@
 
   /** Alle Fenster über dem Menü schliessen (z.B. wenn eine Toki-Einladung kommt). */
   function closeWindows() {
-    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo', 'feste', 'pets', 'karte', 'musik', 'tour'].forEach((id) => { if ($(id)) show(id, false); });
+    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo', 'feste', 'pets', 'karte', 'musik', 'tour', 'optionen'].forEach((id) => { if ($(id)) show(id, false); });
   }
   /**
    * Ein laufender Versuch wird verlassen (Menü, Neustart, Einladung, Seite geschlossen): was bis hierher
@@ -2569,9 +2573,11 @@
     try { if (window.toki && typeof window.toki.score === 'function') window.toki.score(save.infBest); } catch (e) { /* egal */ }
   }
 
+  /** Vibration auf dem Handy, wenn in den Einstellungen gewünscht. */
+  function buzz(p) { if (more.opt.vib && navigator.vibrate) try { navigator.vibrate(p); } catch (e) { /* nicht erlaubt */ } }
   function onDeath() {
     const s = game.state;
-    A.sfx('die');
+    A.sfx('die'); buzz(70);
     if (!game.practice) A.stopMusic(false);
     game.deathTimer = 1.0;
     game.shake = 0.35;
@@ -2861,7 +2867,7 @@
   }
   function fxFire(e) {
     const p = e.p;
-    const soft = save.fxReduced;
+    const soft = save.fxReduced || !!more.opt.calm;
     if (e.t === 'color') fx.color = { from: fxColors(), to: themeColors(p.theme), t0: time, dur: p.fade };
     else if (e.t === 'shake') { game.shake = Math.max(game.shake, soft ? p.dur * 0.4 : p.dur); fx.shakePower = soft ? 0.5 : p.power; }
     else if (e.t === 'flash') { fx.flashRgb = FLASH_COLORS[p.color]; game.flash = soft ? 0.35 : 1; fx.flashDecay = 1 / p.dur; }
@@ -3420,11 +3426,17 @@
     const g = ctx.createLinearGradient(0, tip, 0, base);
     g.addColorStop(0, '#000000');
     g.addColorStop(1, '#1d1d2b');
-    ctx.fillStyle = g;
+    ctx.fillStyle = more.opt.contrast ? DANGER : g;
     ctx.fill();
-    ctx.strokeStyle = mix(colors.accent, 0.5);
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = more.opt.contrast ? '#ffffff' : mix(colors.accent, 0.5);
+    ctx.lineWidth = more.opt.contrast ? 3 : 2;
     ctx.stroke();
+  }
+  // Starker Kontrast: alles, was wehtut, ist rot mit weissem Rand
+  const DANGER = '#ff2342';
+  function dangerRing(o) {
+    const cx = wx(o.x + 0.5), cy = wy(o.y + 0.5 + (o.ax === undefined ? 0 : riseNow(o)));
+    ctx.save(); ctx.lineWidth = 7; ctx.strokeStyle = '#ffffff'; ctx.beginPath(); ctx.arc(cx, cy, TS * 0.47, 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 4; ctx.strokeStyle = DANGER; ctx.stroke(); ctx.restore();
   }
 
   const ORB_COLORS = { orb: '#ffe14a', orbPink: '#ff6fd1', gorb: '#4aa8ff', orbGreen: '#5dff6a', orbBlack: '#ffffff', orbDash: '#ff8a3b', orbSwitch: '#ffffff' };
@@ -4305,7 +4317,7 @@
     while (lo < hi) { const mid = (lo + hi) >> 1; if (objs[mid].x < left) lo = mid + 1; else hi = mid; }
     for (let i = lo; i < objs.length && objs[i].x <= right; i++) {
       const o = objs[i];
-      if (o.type === 'shot' && fx.boss && game.scene !== 'editor') { drawBossShot(o, colors); continue; }
+      if (o.type === 'shot' && fx.boss && game.scene !== 'editor') { drawBossShot(o, colors); if (more.opt.contrast) dangerRing(o); continue; }
       // Regel „Gedächtnis“: was einem gefährlich wird, verblasst kurz davor
       if (game.mod && game.mod.fade && game.scene !== 'editor' && FADES[o.type]) {
         const d = o.x - game.state.x, a = Math.max(0, Math.min(1, (d - 3.6) / 2.2));
@@ -4450,10 +4462,10 @@
       case 'padSwitch': drawSwitchPad(o); break;
       case 'windUp': case 'windDown': drawWind(o, colors); break;
       case 'pad': case 'padPink': case 'padBlue': drawPad(o); break;
-      case 'saw': drawSaw(o, colors); break;
+      case 'saw': drawSaw(o, colors); if (more.opt.contrast) dangerRing(o); break;
       case 'liftUp': case 'liftDown': drawLift(o, colors, pulse); break;
-      case 'sawUp': case 'sawDown': drawMovingSaw(o, colors); break;
-      case 'shot': drawShot(o, colors); break;
+      case 'sawUp': case 'sawDown': drawMovingSaw(o, colors); if (more.opt.contrast) dangerRing(o); break;
+      case 'shot': drawShot(o, colors); if (more.opt.contrast) dangerRing(o); break;
       case 'coin': drawCoin(o); break;
       case 'bubble': drawBubble(o); break;
       case 'waterIn': case 'waterOut': if (game.scene === 'editor') drawWaterMark(o); break;       // im Spiel sieht man das Wasser selbst
@@ -4490,7 +4502,7 @@
 
     ctx.save();
     if (game.shake > 0) {
-      const m = game.shake * 14 * fx.shakePower * (save.fxReduced ? 0.3 : 1);
+      const m = game.shake * 14 * fx.shakePower * (more.opt.calm ? 0 : save.fxReduced ? 0.3 : 1);
       ctx.translate((Math.random() - 0.5) * m, (Math.random() - 0.5) * m);
     } else fx.shakePower = 1;
     // Neigen und Spiegeln (Trigger) um die Bildmitte; Ecken in Hintergrundfarbe
@@ -4523,6 +4535,7 @@
     if (!(game.mod && (game.mod.mirror || game.mod.flip || game.mod.hideMain || game.mod.tour))) drawAttemptText();
     drawGround(playColors, save.fxReduced ? 0 : pulse * pulse * (1 + pulsing), fx.groundStyle);
 
+    if (more.opt.contrast) { ctx.fillStyle = 'rgba(8,5,26,0.62)'; ctx.fillRect(-viewW, -viewH, viewW * 3, viewH * 3); }      // starker Kontrast: Kulisse abdunkeln
     drawWater(game.level, camX - 3, camX + viewW / TS + 3);
     drawBoss(pulse);
     drawObjects(game.level, playColors, pulsing ? Math.min(1, pulse * (1 + pulsing * 0.5)) : pulse, fx.area);
@@ -4559,7 +4572,7 @@
     }
 
     if (game.flash > 0) {
-      ctx.fillStyle = 'rgba(' + fx.flashRgb + ',' + (game.flash * (save.fxReduced ? 0.2 : 0.5)) + ')';
+      ctx.fillStyle = 'rgba(' + fx.flashRgb + ',' + (game.flash * (more.opt.calm ? 0.05 : save.fxReduced ? 0.2 : 0.5)) + ')';
       ctx.fillRect(0, 0, viewW, viewH);
     }
     drawHud();
@@ -4658,7 +4671,7 @@
   // für Tests / Einbettung
   window.NeonHop = {
     fx: { explode, reset: fxReset, events: bodyEvents, wake, turn, grown, shake(v) { game.shake = Math.max(game.shake, v); } },
-    game, mapHash, unpackSteps, restartAttempt, icon, more, writeMore, buildMenu, input, blurActive, openWindow: show, now: () => time, nowMs, INF_MUSIC, RUSH_MUSIC, coinsOf, scrollToLevel, paintArt: (cv, i) => { const q = cardEls[i], was = q && q.art; paintCard(cv, i); if (q) q.art = was; }, counts: () => scoring() && !game.auto, bossNear: () => !!(fx.boss && fx.boss.hp > 0), darkNow: () => fxDark(), unlocked, faces: FACE_COUNT,
+    game, mapHash, unpackSteps, restartAttempt, icon, more, writeMore, buildMenu, input, blurActive, openWindow: show, now: () => time, nowMs, buzz, INF_MUSIC, RUSH_MUSIC, coinsOf, scrollToLevel, paintArt: (cv, i) => { const q = cardEls[i], was = q && q.art; paintCard(cv, i); if (q) q.art = was; }, counts: () => scoring() && !game.auto, bossNear: () => !!(fx.boss && fx.boss.hp > 0), darkNow: () => fxDark(), unlocked, faces: FACE_COUNT,
     startLevel, startCustom, startInfinity, prefetchInfinity, goMenu, mp, save, writeSave, stats, writeStats, extra, writeExtra, ghosts, wallet, rememberGhost, checkAch, tasksToday, toast, show, drawCardArt, setTheme, barColor,
     quality: () => quality, setQuality,
     joinRoom: (code) => mpJoinCode(code),

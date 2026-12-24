@@ -23,7 +23,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 13. **Editor: eigene Melodie** und „Würfel mir etwas“ als Startpunkt für eigene Level.
 14. **Welt 12 „Weltall“** mit neuen Teilen: Schlüssel und Tore, bröckelnde Blöcke, Kanonen.
 15. **Tipps nach mehreren Toden** an derselben Stelle, passend zum Hindernis.
-16. **Bedienung:** eigene Tasten, starker Kontrast, grössere Schrift, Ton und Musik getrennt.
+16. ✅ Bedienung
 17. **Wochen-Pokal:** jede Woche drei Level mit Sonderregel und Stempelkarte.
 18. **Englische Oberfläche:** Die Toki-Beschreibung ist zweisprachig, das Spiel nur deutsch.
 
@@ -39,6 +39,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - **Level-Übersicht**: Tipp auf „1–3 von 138“ im Menü. Alle Level auf einen Blick mit Fortschritt, Filter (offen, fast geschafft, Münzen fehlen, Stufen), Suche auch nach Inhalt („Welle“, „Boss“) und „Weiter“ mit dem passenden nächsten Level. Das Menü öffnet jetzt beim zuletzt angefangenen Level.
 - **Musikbox** (Spielhalle): alle schon gehörten Lieder (147 insgesamt) anhören, mit drei Bildern zur Musik (Disco mit tanzenden Begleitern, Kreis, Welle), Zufall, Wiederholen und Tempo. Jedes Lied lässt sich als Menü-Musik wählen.
 - **Zufalls-Tour** (Spielhalle): kurze Abschnitte aus allen Leveln, nach jedem wählt man eine von drei Karten mit Ziel und Belohnung (Herz, Schutzengel, Sanduhr, Abkürzung, Karte, Schatz). Drei Herzen, jede fünfte Runde ein Boss. Schätze geben Münzen für den Laden.
+- **Einstellungen** (Menü unten rechts und in der Pause): Musik und Effekte getrennt regeln, eigene Sprung-Taste, starker Kontrast, kein Blitzen und Wackeln, Vibration, Ausgleich für Funk-Kopfhörer. Der alte Knopf „Effekte: voll“ ist jetzt dort drin.
 
 ## Fragen an Leon
 

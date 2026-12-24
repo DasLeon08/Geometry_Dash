@@ -554,6 +554,15 @@
     .to-card.d1 { background: #eafff0; } .to-card.d2 { background: #fffbe2; } .to-card.d3 { background: #ffeef2; } .to-card.d4 { background: #f4ecff; }
     .to-perk { display: flex; align-items: center; gap: 7px; margin: 4px 8px 0; padding: 5px 8px; border-radius: 14px; background: var(--sun); border: 3px solid var(--ink); text-align: left; min-height: 54px; } .to-perk canvas { width: 38px; height: 38px; flex: none; } .to-perk span { display: flex; flex-direction: column; line-height: 1.12; } .to-perk b { font-size: 14px; } .to-perk small { font-size: 11px; font-weight: 600; }
     .to-end { margin: 10px auto 0; }
+    #optionen .panel { width: min(720px, 100%); }
+    .op-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; margin: 12px 0 16px; } .op-box { display: flex; flex-direction: column; gap: 9px; text-align: left; min-width: 0; }
+    .op-range { display: grid; grid-template-columns: 118px 1fr 52px; align-items: center; gap: 8px; font-size: 14px; } .op-range span { font-size: 13px; font-weight: 700; color: var(--sub); text-align: right; }
+    .op-range input { width: 100%; height: 26px; accent-color: var(--rose); }
+    .op-hint { font-size: 11.5px; font-weight: 600; color: var(--sub); line-height: 1.25; }
+    .op-key { display: flex; align-items: center; gap: 7px; padding: 8px 10px; border-radius: 14px; border: 3px solid var(--ink); background: #fff; } .op-key span { flex: 1; display: flex; flex-direction: column; line-height: 1.15; min-width: 0; } .op-key b, .op-switch b { font-size: 14px; } .op-key small, .op-switch small { font-size: 11.5px; font-weight: 600; color: var(--sub); }
+    .op-switch { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; border: 3px solid var(--ink); background: #fff; text-align: left; color: var(--ink); } .op-switch span { flex: 1; display: flex; flex-direction: column; line-height: 1.15; }
+    .op-switch i { position: relative; width: 46px; height: 26px; border-radius: 999px; border: 3px solid var(--ink); background: var(--sand); flex: none; transition: background .15s; } .op-switch i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); transition: left .15s; } .op-switch.on i { background: #7dff9a; } .op-switch.on i::after { left: 22px; }
+    .op-fx { align-self: flex-start; }
     .star-ic { font-style: normal; font-size: 16px; line-height: 1; color: #e0a000; }
     .school-hint { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; height: 34px; padding: 0 14px 0 10px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--ink); background: var(--sun); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
     .school-hint svg.i { width: 19px; height: 19px; }
@@ -934,6 +943,7 @@
       #karte .panel { padding: 8px 12px; } .ka-top .input { height: 36px; } .ka-top .btn-go { height: 38px; } .ka-top .btn-go b { font-size: 14px; } .ka-top .btn-go small { font-size: 10.5px; } .ka-top .icon-btn { width: 36px; height: 36px; } .ka-filter { margin: 7px 0 3px; gap: 5px; flex-wrap: nowrap; overflow-x: auto; flex: none; } .ka-chip { height: 26px; padding: 0 10px; font-size: 12px; white-space: nowrap; flex: none; border-width: 2px; } .ka-cell { height: 32px; } .ka-head { margin: 5px 0 4px; } .ka-info { padding: 4px 8px; margin-top: 5px; } .ka-info canvas { width: 76px; height: 42px; } .ka-info > span, #kaNum { display: none; } .ka-info b { font-size: 15px; } .ka-info small { font-size: 11px; } .ka-info .btn-go, .ka-info .btn-practice { height: 36px; }
       #musik .panel { padding: 9px 12px; gap: 12px; } #mbView { width: auto; height: auto; max-width: 100%; flex: 1 1 0; } .mb-line { margin: 5px 0 3px; height: 6px; } .mb-name { font-size: 16px; } .mb-left small { font-size: 11px; } .mb-keys { margin: 5px 0; gap: 8px; } .mb-keys .icon-btn { width: 36px; height: 36px; } .mb-keys .icon-btn.big { width: 44px; height: 44px; } .mb-key { width: 32px; height: 32px; } .mb-more .fx-toggle { height: 28px; font-size: 12px; } .mb-list { margin: 5px 0 7px; } .mb-song { padding: 2px 8px 2px 5px; } #musik .btn-go { height: 38px; flex: none; }
       #tour .panel { padding: 8px 14px 10px; } #tour .title { font-size: 21px; } #tour .bd-status { font-size: 12px; margin: 1px 0; } .to-state { margin: 0 0 5px; font-size: 13px; } .to-cards { gap: 9px; margin-bottom: 6px; } .to-card { padding-bottom: 6px; } .to-card > canvas { height: 56px; } .to-card > b { font-size: 15px; margin-top: 2px; } .to-card > small { font-size: 11px; min-height: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .to-perk { min-height: 46px; padding: 2px 6px; margin-top: 3px; } .to-perk canvas { width: 30px; height: 30px; } .to-end { margin-top: 4px; height: 28px; }
+      #optionen .panel { padding: 8px 14px 10px; } .op-grid { margin: 5px 0 7px; gap: 12px; } .op-box { gap: 5px; } .op-range { grid-template-columns: 96px 1fr 46px; font-size: 12.5px; } .op-range input { height: 20px; } .op-hint { font-size: 10.5px; } .op-key, .op-switch { padding: 4px 9px; } #optionen .btn-go { height: 38px; } .op-key b, .op-switch b { font-size: 13px; } .op-key small, .op-switch small { font-size: 10.5px; }
       .hl-list { margin: 10px 0; }
       .hl-item canvas { width: 48px; height: 48px; }
       .hl-item b { font-size: 15px; } .hl-item small { font-size: 11.5px; }
@@ -1036,7 +1046,7 @@
         <button class="design-btn ach" id="achBtn"><svg class="i"><use href="#i-trophy"/></svg><span>Erfolge <small id="achCount"></small></span></button>
         <button class="design-btn ach" id="shopBtn"><i class="coin-ic"></i><span>Laden <small id="shopBal"></small></span></button>
         <button class="design-btn pet-btn" id="petBtn"><canvas id="petPrev"></canvas><span>Begleiter</span></button>
-        <button class="fx-toggle" id="fxBtn"><svg class="i"><use href="#i-spark"/></svg><span>Effekte: voll</span></button>
+        <button class="fx-toggle" id="optBtn"><svg class="i"><use href="#i-gear"/></svg><span>Einstellungen</span></button>
         <div class="controls">
           <span><kbd>Leertaste</kbd> / Klick / Tippen: springen</span>
           <span><kbd>Esc</kbd> Pause</span>
@@ -1328,6 +1338,28 @@
     </div>
   </div>
 
+  <div id="optionen" class="overlay dim hidden">
+    <div class="panel">
+      <div class="eyebrow">Einstellungen</div>
+      <div class="op-grid">
+        <div class="op-box">
+          <label class="op-range"><b>Musik</b><input type="range" id="opMusic" min="0" max="100" step="5"><span id="opMusicV"></span></label>
+          <label class="op-range"><b>Effekte</b><input type="range" id="opSfx" min="0" max="100" step="5"><span id="opSfxV"></span></label>
+          <label class="op-range"><b>Funk-Kopfhörer</b><input type="range" id="opLag" min="0" max="300" step="10"><span id="opLagV"></span></label>
+          <small class="op-hint">Kommt der Ton im Konzertsaal zu spät? Mit Funk-Kopfhörern passen oft 150 bis 200 ms.</small>
+          <div class="op-key"><span><b>Eigene Sprung-Taste</b><small>zusätzlich zu Leertaste, W, Pfeil hoch, Enter</small></span><button class="fx-toggle" id="opKeyX" aria-label="Eigene Taste löschen">✕</button><button class="fx-toggle" id="opKey">Festlegen</button></div>
+        </div>
+        <div class="op-box">
+          <button class="op-switch" id="opContrast" role="switch" aria-checked="false"><span><b>Starker Kontrast</b><small>Ruhiger Hintergrund, Gefahren in Rot</small></span><i></i></button>
+          <button class="op-switch" id="opCalm" role="switch" aria-checked="false"><span><b>Kein Blitzen und Wackeln</b><small>Für empfindliche Augen</small></span><i></i></button>
+          <div id="opVibRow"><button class="op-switch" id="opVib" role="switch" aria-checked="false"><span><b>Vibration</b><small>Bei jedem Sturz</small></span><i></i></button></div>
+          <button class="fx-toggle op-fx" id="fxBtn"><svg class="i"><use href="#i-spark"/></svg><span>Effekte: voll</span></button>
+        </div>
+      </div>
+      <button class="btn-go" id="opClose"><svg class="i"><use href="#i-check"/></svg>Fertig</button>
+    </div>
+  </div>
+
   <div id="achieve" class="overlay dim hidden">
     <div class="panel">
       <div class="eyebrow">Sammlung</div>
@@ -1423,6 +1455,7 @@
       <div class="pause-row">
         <button class="fx-toggle ghost-btn" id="watchBtn" title="Zeigt einen Lauf ins Ziel"><svg class="i"><use href="#i-eye"/></svg><span>Vorspielen</span></button>
         <button class="fx-toggle ghost-btn" id="ghostBtn" title="Dein bester Lauf läuft halb durchsichtig mit"><svg class="i"><use href="#i-ghost"/></svg><span>Geist: an</span></button>
+        <button class="fx-toggle ghost-btn" id="pauseOpt" title="Einstellungen" aria-label="Einstellungen"><svg class="i"><use href="#i-gear"/></svg></button>
       </div>
       <div class="hint"><kbd>Esc</kbd> weiter · <kbd>R</kbd> neu starten</div>
     </div>
@@ -1516,6 +1549,7 @@
   <script src="js/karte.js"></script>
   <script src="js/musikbox.js"></script>
   <script src="js/tour.js"></script>
+  <script src="js/optionen.js"></script>
   <script src="js/editor.js"></script>
   <script src="js/community.js"></script>
 </body>
