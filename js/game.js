@@ -10,7 +10,7 @@
   const CO = window.NeonCollect;   // Erfolge, Spuren, Todes-Effekte, neue Gesichter (js/collect.js)
   const C = E.C;
   const TS = 40;                 // Pixel pro Kachel (logisch)
-  const WORLDS = 10;             // Welten im Menü (Tabs)
+  const WORLDS = 11;             // Welten im Menü (Tabs)
   const PLAYER_SCREEN_X = 7;     // Spieler steht so viele Kacheln vom linken Rand
   // Spielstand. Für einen Neustart des Fortschritts (grosser Level-Umbau) einen neuen Schlüssel
   // nehmen statt alte Stände zu löschen: alte Spielversionen (Cache, anderes Gerät) schreiben
@@ -44,8 +44,10 @@
     ['#0f7f9a', '#9dffe8'], ['#ffd8a0', '#c0406a'],
     // Welt 10
     ['#d8344a', '#fff6dc'], ['#4a2068', '#ffe08a'],
+    // Welt 11
+    ['#17131f', '#fdf6e6'], ['#a01a30', '#ffd88a'],
   ];
-  const FACE_COUNT = 51;
+  const FACE_COUNT = 53;
   /**
    * Bedingungen zum Freischalten (null = von Anfang an frei).
    * coins: Münzen in den eingebauten Leveln, levels: geschaffte Level,
@@ -167,8 +169,13 @@
     clean(v) { const out = {}; if (v && typeof v === 'object') Object.keys(v).slice(0, max).forEach((k) => { if (/^[a-z0-9-]{1,40}$/.test(k) && v[k]) out[k] = 1; }); return out; },
     merge: (a, b) => Object.assign(a, b),
   });
+  const best = (top) => ({
+    clean(v) { const out = {}; if (v && typeof v === 'object') Object.keys(v).slice(0, 400).forEach((k) => { const n = clampInt(v[k], top); if (/^[a-z0-9-]{1,40}$/.test(k) && n) out[k] = n; }); return out; },
+    merge(a, b) { Object.keys(b).forEach((k) => { a[k] = Math.max(a[k] || 0, b[k]); }); return a; },
+  });
   const MORE = {
     school: idSet(60),           // geschaffte Lektionen
+    takt: best(100),             // Konzertsaal: beste Takt-Wertung je Level in Prozent
   };
   function loadMore() {
     const raw = readJson(MORE_KEY), out = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
@@ -537,7 +544,9 @@
      * steht, input(state, input) = Taste vorgeben (null = Spieler), step(state), world(), hud() (true = eigene Anzeige), die(state), win(state).
      */
     mod: null,
+    takt: null,           // Takt-Wertung im Konzertsaal (js/takt.js)
     helper: null,         // eingezeichneter Weg im Übungsmodus (js/watch.js)
+    slowed: false,        // in diesem Durchgang war Zeitlupe an: er zählt nicht mehr
     rate: 1,              // gewähltes Tempo beim Üben und Vorspielen (gilt sonst nirgends)
   };
   const particles = [];
@@ -738,6 +747,7 @@
     }
     c.fillStyle = def.colors.ground; c.fillRect(0, gy, w, h - gy);
     c.fillStyle = def.colors.accent; c.fillRect(0, gy - 1, w, 2);
+    if (def.look && def.look.ground === 10) { c.fillStyle = '#fdf6e6'; c.fillRect(0, gy, w, h); c.fillStyle = '#17131f'; for (let i = 0, k = 0; i < w; i += 13, k++) { c.fillRect(i, gy, 1, h); if (k % 7 !== 2 && k % 7 !== 6) c.fillRect(i + 9, gy, 8, 7); } c.fillStyle = '#a01a30'; c.fillRect(0, gy - 1, w, 2); }
     if (def.look && def.look.ground === 9) { for (let i = 0; i < w; i += 12) { c.fillStyle = i % 24 ? '#f4ead8' : '#d8344a'; c.fillRect(i, gy, 12, 6); } }
     if (def.look && def.look.ground === 8) { c.fillStyle = '#d8bb80'; c.fillRect(0, gy, w, 8); c.fillStyle = '#fff6d8'; c.fillRect(0, gy, w, 2); }
     waters(lvl).forEach((q) => { const a = Math.max(0, (q.x0 - bestX) * ts), b = Math.min(w, (q.x1 - bestX) * ts), top = Math.max(0, gy - q.h * ts); if (b > a) { c.fillStyle = 'rgba(60,170,255,0.32)'; c.fillRect(a, top, b - a, gy - top); } });
@@ -926,11 +936,11 @@
         '<div class="card-art"><canvas></canvas><span class="card-num">Level ' + (i + 1) + '</span>' +
           (sv.done ? '<span class="card-done" title="Geschafft">' + icon('check') + '</span>' : '') + '</div>' +
         '<div class="card-body">' +
-          '<div class="card-row"><h3>' + def.name + '</h3></div>' +
+          '<div class="card-row"><h3>' + def.name + '</h3>' + (def.by ? '<small class="card-by">' + def.by + '</small>' : '') + '</div>' +
           '<div class="card-row"><span class="badge d' + def.difficulty + '">' + DIFF_NAMES[def.difficulty] + '</span>' +
             '<span class="mini-coins" title="Münzen">' + coins + '</span></div>' +
           '<div class="progress">' +
-            '<div class="progress-label"><span>Bestwert</span><b>' + sv.best + '%' + (sv.done && ghosts[def.id] && ghosts[def.id].w ? ' · ' + ghosts[def.id].n + ' Tipper' : '') + '</b></div>' +
+            '<div class="progress-label"><span>Bestwert</span><b>' + sv.best + '%' + (sv.done && !def.takt && ghosts[def.id] && ghosts[def.id].w ? ' · ' + ghosts[def.id].n + ' Tipper' : '') + (more.takt[def.id] ? ' · ♪ ' + more.takt[def.id] + ' %' : '') + '</b></div>' +
             '<div class="track"><div style="width:' + sv.best + '%"></div></div>' +
             '<div class="progress-label"><span>Übung</span><span>' + sv.practice + '%</span></div>' +
             '<div class="track practice"><div style="width:' + sv.practice + '%"></div></div>' +
@@ -1234,7 +1244,7 @@
     }
     if (game.custom && game.custom.startX > 0) return;
     const sv = levelSave(game.level.def.id), pct = progress(), k = game.practice ? 'practice' : 'best';
-    if (pct > sv[k] && scoring() && rateNow() === 1) { sv[k] = pct; writeSave(); }
+    if (pct > sv[k] && scoring() && !game.slowed) { sv[k] = pct; writeSave(); }
     rememberGhost(false);
     writeStats();
   }
@@ -1996,6 +2006,8 @@
     show('hud', true); show('practiceBar', practice && !(game.mod && game.mod.noBar)); show('watchBar', !!(game.mod && game.mod.watch));
     show('cpWay', game.levelIndex >= 0);
     particles.length = 0;
+    game.slowed = false;
+    game.takt = game.level.def.takt && !game.mod ? window.NeonTakt.create(game.level) : null;
     updateRate();
     A.setRate(rateNow());
     restartAttempt();
@@ -2283,6 +2295,7 @@
     bankRun();
     if (game.infinite) { if (!game.race) startInfinity({ mode: game.infinite.mode }); return; }
     game.checkpoints = [];
+    game.slowed = false;
     restartAttempt();
   }
 
@@ -2322,6 +2335,7 @@
     game.trail2 = [];
     game.wasGround = true;
     if (game.mod && game.mod.start) game.mod.start(game.state);
+    if (game.takt) game.takt.reset(game.state.time, game.auto ? game.auto.h0 : held);
     // Im Übungsmodus läuft die Musik beim Sterben einfach weiter; beim Countdown startet sie erst bei "LOS"
     if (game.countdown <= 0 && (!game.practice || !A.isPlaying())) A.playMusic(game.level.def.music, game.level.def.difficulty);
   }
@@ -2470,7 +2484,7 @@
     rememberGhost(false);
     const pct = progress();
     const sv = levelSave(game.level.def.id);
-    if (!scoring() || rateNow() < 1) { /* Vorspielen und Zeitlupe zählen nicht */ }
+    if (!scoring() || game.slowed) { /* Vorspielen und Zeitlupe zählen nicht */ }
     else if (game.practice) sv.practice = Math.max(sv.practice, pct);
     else sv.best = Math.max(sv.best, pct);
     writeSave();
@@ -2496,7 +2510,7 @@
     game.flash = 1;
     confetti();
     const sv = levelSave(game.level.def.id);
-    if (!scoring() || rateNow() < 1) { /* Vorspielen und Zeitlupe zählen nicht */ }
+    if (!scoring() || game.slowed) { /* Vorspielen und Zeitlupe zählen nicht */ }
     else if (game.practice) sv.practice = 100;
     else {
       sv.best = 100;
@@ -2520,6 +2534,14 @@
     $('winRec').textContent = !rec ? '' : !rec.old ? 'Dein Rekord: ' + rec.n + ' Tipper. Schaffst du es mit weniger?'
       : rec.n < rec.old ? 'Neuer Rekord: ' + rec.n + ' Tipper (vorher ' + rec.old + ')!' : rec.n + ' Tipper · dein Rekord: ' + rec.old;
     $('winRec').classList.toggle('new', !!rec && rec.old > rec.n);
+    if (game.takt) {
+      const q = game.takt.result(), md = window.NeonTakt.medal(q.pct), old = more.takt[game.level.def.id] || 0;
+      const counts = q.full && !game.practice && scoring();
+      if (counts && q.pct > old) { more.takt[game.level.def.id] = q.pct; writeMore(); }
+      $('winRec').textContent = !q.full ? 'Die Takt-Wertung gibt es nur für ganze Läufe.'
+        : '♪ Takt ' + q.pct + ' %' + (md ? ' · ' + md[1] : '') + ' · ' + q.perfect + ' von ' + q.n + ' Tönen perfekt' + (counts ? (q.pct > old ? (old ? ' · neuer Rekord!' : '') : ' · Rekord ' + old + ' %') : '');
+      $('winRec').classList.toggle('new', counts && q.pct > old);
+    }
     if (!game.practice) checkAch();
     for (let i = 0; i < 6; i++) {
       setTimeout(() => burst(s.x - 2 + Math.random() * 4, 3 + Math.random() * 5,
@@ -2600,6 +2622,7 @@
       game.rec.steps++;
     }
     if (game.infinite && s.x > game.level.length - INF.AHEAD) growInfinity(s.x);
+    if (game.takt) game.takt.step(s, held, time);
     E.step(s, game.level, held, dt);
     if (game.mod && game.mod.step) game.mod.step(s, dt);
     if (game.ghost) ghostStep(dt);
@@ -2864,6 +2887,10 @@
     } else if (style === 12) {
       // Münzregen
       for (let i = 0; i < 26 * half; i++) particles.push({ gold: true, x, y, vx: (Math.random() - 0.4) * 9, vy: 7 + Math.random() * 9, life: 1.3 + Math.random() * 0.5, max: 1.8, size: 0.17 + Math.random() * 0.1, rot: Math.random() * 6, spin: 6 + Math.random() * 10, heavy: true, color: '#ffd84a' });
+    } else if (style === 16) {
+      // Schlussakkord: Noten fliegen im Bogen davon, dazu goldene Wellen
+      for (let i = 0; i < 16 * half; i++) { const a = Math.PI * (0.1 + 0.8 * Math.random()), v = 5 + Math.random() * 7; particles.push({ note: true, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1.3 + Math.random() * 0.5, max: 1.8, size: 0.26 + Math.random() * 0.14, ph: i, four: i % 3 === 0, color: i % 2 ? cols[0] : '#ffe066' }); }
+      [0.45, 0.65, 0.85].forEach((life) => particles.push({ ring: true, x, y, life, max: life, color: '#ffd84a', big: true }));
     } else if (style === 15) {
       // Luftballons: steigen auf, dazu Konfetti
       for (let i = 0; i < 9 * half; i++) particles.push({ ballon: true, float: true, sway: true, x: x + (Math.random() - 0.5) * 1.4, y: y + Math.random() * 0.8, vx: (Math.random() - 0.3) * 1.6, vy: 3 + Math.random() * 3.5, life: 1.6 + Math.random() * 0.7, max: 2.3, size: 0.26 + Math.random() * 0.12, ph: i, color: ['#ff5a6e', '#ffd84a', '#5ec8ff', '#7dff9a', '#ff8ae0'][i % 5] });
@@ -2992,6 +3019,7 @@
     else if (kind === 7) particles.push({ x, y: 0.1, vx: -0.8 - Math.random(), vy: 1.6 + Math.random() * 1.8, life: 2.6, max: 2.6, size: 0.16 + Math.random() * 0.2, color: 'rgba(255,238,214,0.28)', square: false, float: true, sway: true, ph: Math.random() * 6 });
     else if (kind === 6) particles.push({ x: x + 6, y: 0.4 + Math.random() * 9, vx: -4 - Math.random() * 5, vy: 0, life: 2.4, max: 2.4, size: 0.07 + Math.random() * 0.08, color: Math.random() < 0.3 ? '#ff2bd6' : col, square: true, float: true });
     else if (kind === 4) particles.push({ x, y: 0.5 + Math.random() * 6, vx: -0.6, vy: 0.3 + Math.random() * 0.6, life: 3.5, max: 3.5, size: 0.07 + Math.random() * 0.05, color: Math.random() < 0.5 ? '#fff3a0' : col, square: false, glow: true, float: true, ring2: false, ph: Math.random() * 6, sway: true });
+    else if (kind === 9) particles.push({ note: true, x: x + 2, y: 0.3, vx: -0.9 - Math.random(), vy: 1 + Math.random() * 1.6, life: 5, max: 5, size: 0.2 + Math.random() * 0.12, ph: Math.random() * 6, four: Math.random() < 0.4, sway: true, float: true, color: Math.random() < 0.6 ? col : '#ffffff' });
     else if (kind === 8) particles.push({ conf: true, x: x + 2, y: C.ROOF + 0.5, vx: -0.8 - Math.random(), vy: -1.4 - Math.random() * 1.4, life: 6, max: 6, w: 0.17, h: 0.1, rot: Math.random() * 6, spin: (Math.random() - 0.5) * 8, ph: Math.random() * 6, color: ['#ffe066', '#5ee6ff', '#ff5ec8', '#7dff9a', '#ff9b3b'][Math.floor(Math.random() * 5)] });
     else if (kind === 3) particles.push({ x, y: 0, vx: -0.5, vy: 1.5 + Math.random() * 2, life: 4, max: 4, size: 0.08 + Math.random() * 0.1, color: col, ring2: true, float: true, ph: Math.random() * 6 });
   }
@@ -3071,6 +3099,7 @@
       else if (style === 11) SC.clockwork(ctx, v, colors, pulse);
       else if (style === 12) SC.reef(ctx, v, colors, pulse);
       else if (style === 13) SC.fair(ctx, v, colors, pulse);
+      else if (style === 14) SC.hall(ctx, v, colors, pulse);
       else SC.city(ctx, v, colors, pulse);
       return;
     }
@@ -3204,6 +3233,7 @@
     else if (style === 7) SC.brassGround(ctx, sceneView(), colors, pulse || 0);
     else if (style === 8) SC.sandGround(ctx, sceneView(), colors, pulse || 0);
     else if (style === 9) SC.plankGround(ctx, sceneView(), colors, pulse || 0);
+    else if (style === 10) SC.pianoGround(ctx, sceneView(), colors, pulse || 0);
 
     // Decke (nur sichtbar in Rakete / umgekehrter Schwerkraft)
     if (game.roofAlpha > 0.01) {
@@ -3829,6 +3859,8 @@
         g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, p.color); g.addColorStop(1, 'rgba(255,255,255,0)');
         ctx.fillStyle = g;
         ctx.fillRect(wx(p.x) - w, top, w * 2, bot - top);
+      } else if (p.note) {
+        window.NeonTakt.note(ctx, wx(p.x), wy(p.y) + Math.sin(time * 4 + p.ph) * 4, p.size * TS, p.color, INK, p.four);
       } else if (p.ring2) {
         ctx.strokeStyle = p.color; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(wx(p.x), wy(p.y), p.size * TS, 0, Math.PI * 2); ctx.stroke();
@@ -3973,7 +4005,8 @@
       });
     }
     ctx.textBaseline = 'middle';
-    if (game.ghost && game.ghost.g.w && game.rec) {
+    if (game.takt) game.takt.hud(gfx, y + h + 17);
+    else if (game.ghost && game.ghost.g.w && game.rec) {
       const n = tapsOf(game.rec), rec = game.ghost.g.n;
       ctx.textAlign = 'center';
       outlinedText('Tipper ' + n + '  ·  Rekord ' + rec, viewW / 2, y + h + 16, 13, n <= rec ? '#fff' : '#ffb0c0', 4);
@@ -4152,7 +4185,7 @@
   function bossX() { return Math.min(viewW / TS - 2.8, 20.5); }              // Kacheln vom linken Bildrand
   function bossY() { return 5 + Math.sin(time * 1.1) * 1.9; }
   function drawShot(o, colors) {
-    const k = fx.boss ? fx.boss.kind : fx.groundStyle === 8 && game.scene !== 'editor' ? 'fisch' : fx.groundStyle === 9 && game.scene !== 'editor' ? 10 : 0;
+    const k = fx.boss ? fx.boss.kind : fx.groundStyle === 8 && game.scene !== 'editor' ? 'fisch' : fx.groundStyle === 9 && game.scene !== 'editor' ? 10 : fx.groundStyle === 10 && game.scene !== 'editor' ? 11 : 0;
     ctx.save(); ctx.translate(wx(o.x + 0.5), wy(o.y + 0.5));
     SC.shot(ctx, k, TS * 0.42, time + o.x, 0, colors.accent);
     ctx.restore();
@@ -4345,6 +4378,7 @@
     drawParticles();
     drawGhosts();
     drawOwnGhost();
+    if (game.takt) game.takt.world(gfx, s, time);
     if (game.mod && game.mod.world) game.mod.world();
     else if (game.helper) game.helper.world();
     drawTrail(game.trail, s, PLAYER_COLORS[save.color]);
@@ -4389,6 +4423,7 @@
   // ---------------------------------------------------------------------
   // Hauptschleife
   // ---------------------------------------------------------------------
+  let gfx = null;        // Zeichen-Werkzeuge für Editor, Modi und Takt-Wertung (siehe window.NeonHop)
   let last = performance.now();
   let acc = 0;
   function frame(now) {
@@ -4409,13 +4444,16 @@
       } else if (Math.ceil(game.countdown) !== before) A.sfx('checkpoint');
       acc = 0;
     } else if (game.scene === 'play' && !game.paused) {
-      acc += dt * rateNow();
+      const rate = rateNow();
+      if (rate < 1) game.slowed = true;
+      acc += dt * rate;
       while (acc >= C.DT) {
         if (game.mod && game.mod.wait && game.mod.wait(game.state, input)) { acc = 0; break; }
         simulate(C.DT);
         acc -= C.DT;
         if (game.scene !== 'play') break;
       }
+      if (game.level && game.level.def.takt && game.state && !game.state.dead) A.sync(game.state.time);
     } else {
       acc = 0;
     }
@@ -4468,12 +4506,12 @@
     /** Level mit einer Lösung aus tools/verify-levels.js (solve) vorspielen. */
     demo(index, rep) { startLevel(index, true); game.auto = { h0: rep.h0, t: rep.t, step: 0, k: 0, held: rep.h0 }; game.state.prevHeld = rep.h0; },
     // Zeichnen für den Editor (benutzt dieselbe Kamera wie das Spiel)
-    gfx: {
+    gfx: (gfx = {
       get ctx() { return ctx; }, TS, paintOn, cubeOn, drawPad, drawOrb, drawPortal, drawBlock, drawSpike, drawCoin, colors: PLAYER_COLORS, get viewW() { return viewW; }, get viewH() { return viewH; }, get groundY() { return groundY; },
       get scale() { return scale; }, get camX() { return camX; }, set camX(v) { camX = v; },
       wx, wy, drawBackground, drawGround, drawObjects, drawObject, drawEnd, drawAvatar, outlinedText, roundRect,
       playerColors: () => PLAYER_COLORS[save.color], INK, FONT,
       begin() { ctx.setTransform(scale, 0, 0, scale, 0, 0); },
-    },
+    }),
   };
 })();

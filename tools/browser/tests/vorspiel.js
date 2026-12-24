@@ -28,9 +28,10 @@ module.exports = async (t) => {
   t.eq(await p.evaluate(() => JSON.stringify([NeonHop.stats.jumps, NeonHop.stats.today, NeonHop.save.levels['erster-flug'].practice])), before, 'Vorspiel zählt nirgends (Sprünge, Aufgaben, Übungswert)');
   // Zeitlupe: halbe Strecke in der gleichen Zeit
   await p.keyboard.press('t'); await p.keyboard.press('t');
-  const pace = async () => { const a = await p.evaluate(() => [NeonHop.game.state.x, performance.now()]); await wait(1200); const b = await p.evaluate(() => [NeonHop.game.state.x, performance.now()]); return (b[0] - a[0]) / (b[1] - a[1]) * 1000; };
+  // Spielzeit im Verhältnis zur Uhr des Spiels (unabhängig davon, wie schnell der Rechner gerade zeichnet)
+  const pace = async () => { const a = await p.evaluate(() => [NeonHop.game.state.time, NeonHop.now()]); await wait(1200); const b = await p.evaluate(() => [NeonHop.game.state.time, NeonHop.now()]); return (b[0] - a[0]) / (b[1] - a[1]); };
   const slow = await pace();
-  t.ok(slow > 4 && slow < 6.4, 'halbes Tempo: ' + slow.toFixed(1) + ' statt 10,4 Kacheln pro Sekunde');
+  t.ok(slow > 0.45 && slow < 0.55, 'halbes Tempo (' + slow.toFixed(2) + ')');
   // übernehmen: Übungsmodus an einer Stelle kurz davor, der Weg bleibt
   await p.dispatchEvent('#wtTake', 'pointerdown');
   await until(() => p.evaluate(() => NeonHop.game.practice && !NeonHop.game.mod && !!NeonHop.game.helper), 4000, 'Übungsmodus');
@@ -48,7 +49,7 @@ module.exports = async (t) => {
   await p.evaluate(() => { NeonHop.game.rate = 0.5; NeonHop.startLevel(0, false); });
   await wait(300);
   const full = await pace();
-  t.ok(full > 9 && full < 11.5, 'normaler Versuch immer in vollem Tempo (' + full.toFixed(1) + ')');
+  t.ok(full > 0.95 && full < 1.05, 'normaler Versuch immer in vollem Tempo (' + full.toFixed(2) + ')');
   t.ok(await p.evaluate(() => !NeonHop.game.helper), 'kein Weg im normalen Versuch');
   // geänderte Karte: ehrliche Meldung statt falscher Weg; Laden scheitert: Meldung
   await p.evaluate((i) => { NeonSolutions[LEVELS[i].id].m = 1; NeonWatch.begin(i); }, at('vulkan'));

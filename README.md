@@ -8,7 +8,7 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 
 ## Features
 
-- 125 Level in zehn Welten, jede von Leicht bis Extrem (Tabs im Menü):
+- 138 Level in elf Welten, jede von Leicht bis Extrem (Tabs im Menü):
   - Welt 1: *Erster Sprung*, *Sonnenpfad*, *Kristallhöhle*, *Erster Flug*, *Neon-Himmel*,
     *Tiefsee*, *Vulkan*, *Polarlicht*, *Turbo-Tunnel*, *Umkehr*, *Schattenwerk*,
     *Sternenstaub*, *Glitch*, *Nachtschicht*, *Neon-Kern*
@@ -36,6 +36,10 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
   - Welt 10 „Jahrmarkt“ (von jeder Welt das Beste, Boss): *Kassenhäuschen*, *Zuckerwatte*, *Kettenkarussell*, *Geisterbahn*,
     *Spiegelkabinett*, *Achterbahn*, *Wilde Maus*, *Schiessbude*, *Riesenrad*, *Autoscooter*, *Feuerwerk*, *Zampano*,
     *Die grosse Parade* (Level 125, sechs Bosse)
+  - Welt 11 „Konzertsaal“ (jeder Tipp ist ein Ton, Boss Maestro): *Sternenlied*, *Bruder Jakob*, *Ode an die Freude*,
+    *Morgenstimmung*, *Wiegenlied*, *Donauwalzer*, *Für Elise*, *Frühling*, *Halle des Bergkönigs*, *Höllengalopp*,
+    *Türkischer Marsch*, *Toccata*, *Zugabe*. Gemeinfreie Melodien, die man beim Spielen selbst spielt: Noten auf dem Weg und
+    goldene Klaviertasten zeigen den Takt, im Ziel gibt es eine **Takt-Wertung** in Prozent mit Medaille
 - **Spielhalle** (Knopf im Menü): alles, was es neben den Leveln gibt
   - **Schule**: 15 kurze Lektionen für alle Fähigkeiten und Teile. Beim ersten Hindernis hält das Spiel an, zeigt den
     Weg der Figur und wartet auf den richtigen Tipp; danach macht man es selbst
@@ -46,16 +50,16 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 - **Tages-Strecke**: jeden Tag eine neue endlose Strecke, für alle gleich, mit eigener Rangliste
   und Serie („5 Tage in Folge“)
 - **Tagesaufgaben**: jeden Tag drei Aufgaben (leicht, mittel, schwer), für alle gleich
-- **Zehn Bosse**: Frostkönig, Glutkern, Störbild, Taktgeber, Tiefenkrake und Zampano in ihren Leveln, dazu Stachelbold,
+- **Elf Bosse**: Frostkönig, Glutkern, Störbild, Taktgeber, Tiefenkrake, Zampano und Maestro in ihren Leveln, dazu Stachelbold,
   Wandler, Sternschlund und Zeitfresser im Boss-Rush und in Level 112. Sie fliegen mit und schiessen; pro Runde verlieren sie ein Leben
 - **Boss-Rush**: alle Bosse hintereinander mit einem einzigen Leben; gezählt werden die besiegten Bosse.
-  Nach jeder Runde (10 Bosse) wird es schwerer
+  Nach jeder Runde (11 Bosse) wird es schwerer
 - **Geist**: der eigene beste Lauf läuft halb durchsichtig mit. Weil alle gleich schnell laufen, gibt es keine
   Bestzeit: im Ziel zählt, wer mit weniger Tippern durchkommt. Ausschalten im Pause-Menü
 - **Laden**: gesammelte Münzen gegen Gesichter, Farben, Spuren und Todes-Effekte tauschen (nur Spielgeld)
-- **63 Erfolge** mit Fortschritt, die Spuren, Todes-Effekte, Gesichter und Farben freischalten
+- **67 Erfolge** mit Fortschritt, die Spuren, Todes-Effekte, Gesichter und Farben freischalten
 - Optik im Stil grosser Showcase-Level: Objekte fliegen ins Bild, wechselnde Hintergründe
-  (Quadrate, Ringe, Dreiecke, Gitter, Waben, Tunnel, Nordlicht, Berge, Stadt, Vulkane, Datenstrom, Uhrwerk, Riff, Jahrmarkt) mit Silhouetten-Ebene, Boden-Stile,
+  (Quadrate, Ringe, Dreiecke, Gitter, Waben, Tunnel, Nordlicht, Berge, Stadt, Vulkane, Datenstrom, Uhrwerk, Riff, Jahrmarkt, Konzertsaal) mit Silhouetten-Ebene, Boden-Stile,
   Schockwellen, Farbversatz, Glitch, Unschärfe, Kamera-Fahrten, Partikel – in allen Leveln
   im Takt der Musik (Intro, Drop, Break, zweiter Drop)
 - 8 Spielmodi: Würfel, Rakete, Kugel, Ufo, Welle, Roboter, Spinne, Schaukel
@@ -77,7 +81,7 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 - Mehrspieler-Rennen für bis zu 4 Spieler mit Raumcode, auch als Infinity-Rennen (siehe unten)
 - Level-Editor mit 35 fertigen Bausteinen: eigene Level bauen, testen und – wenn man sie geschafft hat – online
   veröffentlichen; Online-Level anderer Spieler entdecken, spielen, liken und melden
-- Designs: 51 Würfel-Gesichter, 40 Farben, 20 Spuren und 16 Todes-Effekte; die meisten schaltet
+- Designs: 53 Würfel-Gesichter, 42 Farben, 21 Spuren und 17 Todes-Effekte; die meisten schaltet
   man mit Münzen, geschafften Leveln und Erfolgen frei (Knopf „Designs“ im Menü). Das Gesicht sieht man in jedem
   Modus, auch bei den Mitspielern
 - Effekt-Trigger (auch im Editor): Farbwechsel, Blitz, Wackeln, Puls, Zoom, Neigen, Spiegeln,
@@ -311,7 +315,7 @@ Infinity-Rangliste (Allzeit, Top 100); einzelne Einträge kannst du entfernen.
 
 ## Level bearbeiten
 
-Die Level stehen in [`js/levels.js`](js/levels.js) (Welt 3 und 4 in [`js/world34.js`](js/world34.js), Welt 5 in [`js/world5.js`](js/world5.js), Welt 6 und 7 in [`js/world67.js`](js/world67.js), Welt 8 in [`js/world8.js`](js/world8.js), Welt 9 in [`js/world9.js`](js/world9.js), Welt 10 in [`js/world10.js`](js/world10.js)), entweder als Text-Karten
+Die Level stehen in [`js/levels.js`](js/levels.js) (Welt 3 und 4 in [`js/world34.js`](js/world34.js), Welt 5 in [`js/world5.js`](js/world5.js), Welt 6 und 7 in [`js/world67.js`](js/world67.js), Welt 8 in [`js/world8.js`](js/world8.js), Welt 9 in [`js/world9.js`](js/world9.js), Welt 10 in [`js/world10.js`](js/world10.js); Welt 11 entsteht aus Noten, siehe unten), entweder als Text-Karten
 (`#` Block, `^` Stachel, `o` Ring, `S` Raketen-Portal …, die Legende steht oben
 in der Datei) oder zusammengesetzt aus Bausteinen wie `pillars`, `stairs`,
 `padTower`, `orbChain`, `ship`, `grav` und `blue`, für Welt 2 `flyer` (Rakete, Ufo,
@@ -326,6 +330,14 @@ kommen ans Ende, weil Farb-Trigger und Editor-Entwürfe die Nummern der Level be
 ```bash
 node tools/verify-levels.js
 ```
+
+### Konzert-Level (Welt 11)
+
+[`tools/partituren.js`](tools/partituren.js) enthält die Melodien als Noten (`'E5/2 D#5/2 -/4'`), aufgeteilt in Teile mit je einer Fähigkeit.
+`node tools/make-klang.js` spielt sie mit der echten Physik durch und baut die Hindernisse um diesen Weg: Stacheln unter die
+Sprünge, Ringe dorthin, wo man in der Luft tippt, Gänge, die der Tonhöhe folgen. Danach misst es, wie viel zu früh oder zu spät
+jeder Tipp kommen darf, und entschärft zu knappe Stellen. Ergebnis ist `js/world11.js` (nicht von Hand ändern). Anschliessend
+`node tools/make-solutions.js` und die üblichen Prüfungen laufen lassen.
 
 `node tools/test-objects.js` prüft die Objekte und Modi (Tempo, Ringe, Felder, Mini,
 alle 8 Modi, Teleport, Säge, Portale über die ganze Höhe).
@@ -380,6 +392,8 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `js/world8.js` | Welt 8 „Uhrwerk“ |
 | `js/world9.js` | Welt 9 „Meeresgrund“ |
 | `js/world10.js` | Welt 10 „Jahrmarkt“ |
+| `js/world11.js` | Welt 11 „Konzertsaal“ (erzeugt) |
+| `js/takt.js` | Takt-Wertung: Noten auf dem Weg, Urteil, Medaillen |
 | `js/infinite.js` | Infinity-Generator (Seed → endlose Strecke) und Nachspielen |
 | `js/rush.js` | Boss-Rush: alle Bosse hintereinander |
 | `js/audio.js` | Musik-Sequenzer und Soundeffekte |
@@ -405,6 +419,7 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `tools/verify-flights.js` | Findet Flug-Abschnitte, durch die man ohne Steuern kommt |
 | `tools/verify-infinite.js` | Prüft alle Infinity-Muster und viele Seeds |
 | `tools/verify-rush.js` | Prüft alle Muster und lange Strecken im Boss-Rush |
+| `tools/partituren.js`, `tools/compose.js`, `tools/make-klang.js` | Noten, Komponist und Bau der Welt 11 |
 | `tools/make-solutions.js` | Rechnet die Läufe zum Vorspielen (`--check` prüft nur) |
 | `tools/teach.js` | Sucht den natürlichsten Weg (für Schule und Vorspielen) |
 | `tools/verify-school.js` | Prüft die Lektionen der Schule, `--write` rechnet die Tipps neu aus |

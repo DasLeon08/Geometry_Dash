@@ -10,8 +10,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 
 1. ✅ Schule
 2. ✅ Vorspielen und Zeitlupe
-3. **Welt 11 im Takt:** Level, in denen jedes Hindernis genau auf einem Schlag der Musik liegt. Bisher laufen Musik
-   und Hindernisse nebeneinander her, obwohl es ein Rhythmus-Runner ist.
+3. ✅ Welt 11 im Takt
 4. **Herausforderungen:** jedes Level nochmals mit Spielregel (gespiegelt, Taschenlampe, Turbo, ein Leben …), mit Medaillen.
 5. **Zu zweit an einem Gerät:** zwei Figuren, zwei Tasten oder zwei Bildschirmhälften, ohne Internet.
 6. **Begleiter:** kleine Figuren, die hinter dem Würfel herfliegen und auf das Spiel reagieren, zum Sammeln.
@@ -32,12 +31,14 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 
 - **Schule** (Menü → Spielhalle): 15 Lektionen. Beim ersten Hindernis hält das Spiel an, zeigt den Weg und wartet auf den richtigen Tipp. Wer zweimal an derselben Stelle scheitert, bekommt wieder Hilfe. Belohnung: Doktorhut.
 - **Vorspielen und Zeitlupe:** Pause → „Vorspielen“ zeigt für jedes der 125 Level einen Lauf ins Ziel mit eingezeichnetem Weg; „Ab hier üben“ übernimmt an derselben Stelle. Im Übungsmodus „Weg zeigen“ und Tempo 100/75/50 % (Taste T). Zählt nirgends.
+- **Welt 11 „Konzertsaal“** (Level 126–138): Jeder Tipp ist ein Ton. 13 berühmte, gemeinfreie Melodien von „Bruder Jakob“ bis Bachs Toccata, eigene Musik-Begleitung, Klavierboden mit leuchtenden Tasten, Takt-Wertung mit Medaillen, Boss Maestro, 4 Erfolge mit Belohnungen. Musik und Spiel laufen auf etwa 5 ms genau gleich.
 
 ## Fragen an Leon
 
 - Neue Spieler sehen statt des Untertitels einen gelben Knopf „Neu hier? Zur Schule“. Annahme: kein Zwang, man kann direkt losspielen. Soll die Schule beim allerersten Start von selbst aufgehen?
 - Das Vorspiel ist ab dem ersten Versuch offen. Annahme: Es hilft mehr, als es Spannung nimmt. Soll es erst nach z.B. 10 Toden erscheinen? (Eine Zeile in js/game.js bei watchBtn.)
+- Welt 11 benutzt bekannte Melodien (Beethoven, Mozart, Grieg, Brahms, Strauss, Vivaldi, Offenbach, Bach und Volkslieder). Alle sind gemeinfrei, Satz und Begleitung sind eigene. Annahme: Das passt zur Regel „Musik eigenständig“, die sich auf Geometry Dash bezieht. Falls nicht, lassen sich in `tools/partituren.js` andere Noten eintragen und mit einem Befehl neu bauen.
 
 ## Probleme
 
-(noch keine)
+- Im Konzertsaal haben fünf Töne nur 17–33 ms Spielraum nach hinten (Bergkönig 3, Frühling 2), weil die Figur dort schnell an einem Ring vorbeifällt. Zu früh tippen geht mit über 100 ms. Machbar geprüft, aber knapp.

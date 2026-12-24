@@ -450,8 +450,117 @@
     if (k >= 0) bell(t, sg.def.root + 36 + semis(sg.hept, chord + k), sec.name === 'break' || sec.name === 'intro' ? 0.05 : 0.028, s < 8 ? -0.45 : 0.45);
   }
 
+  // ====================================================================
+  // Konzertsaal (Welt 11): Melodie und Akkorde stehen als Noten im Level, die Begleitung entsteht daraus.
+  // Das Lied hängt an der Spielzeit (sync), damit jeder Tipp genau auf seinem Ton liegt.
+  // ====================================================================
+  /** Zeitplan eines Konzert-Liedes: sec(Schritt) = Sekunden ab Levelstart; vor den Noten liegt ein leerer Takt. */
+  function klangPlan(def) {
+    const m = def.meter, T = def.tempo, at = new Map();
+    const sec = (k) => {
+      let n = k - m, t = m * 15 / T[0][1];
+      if (n < 0) return t + n * 15 / T[0][1];
+      for (let i = 0; i < T.length; i++) { const end = i + 1 < T.length ? Math.min(n, T[i + 1][0]) : n; if (end > T[i][0]) t += (end - T[i][0]) * 15 / T[i][1]; }
+      return t;
+    };
+    def.notes.split(';').forEach((q) => {
+      const [n, len, midi, kind] = q.split(' '), k = parseInt(n, 36) + m;
+      if (!at.has(k)) at.set(k, []);
+      at.get(k).push({ len: parseInt(len, 36), midi: parseInt(midi, 36), kind: kind[0], tap: Number(kind[1]) });
+    });
+    const last = (list, n) => { let r = list[0]; for (const q of list) if (q[0] <= n) r = q; return r; };
+    return { m, sec, notes: at, total: def.total + m, end: def.total + m * 2, chord: (k) => last(def.chords, Math.max(0, k - m)), arr: (k) => (k < m ? 0 : last(def.arr, k - m)[1]), fresh: (k) => def.arr.some((q) => q[0] + m === k) || def.chords.some((q) => q[0] + m === k) };
+  }
+  /** Melodie-Instrument je Fähigkeit; getippte Töne vorne, die übrigen leiser. */
+  function melody(kind, t, midi, dur, tap) {
+    const v = tap === 1 ? 1 : tap === 2 ? 0.4 : 0.5;
+    if (kind === 's' || kind === 'w') { lead(t, midi, Math.min(dur * 0.85, 1.2), 0.1 * v); return; }
+    if (kind === 'x') {        // Schaukel: weiche Flöte
+      const o = osc('triangle', midiToHz(midi), t), g = env(t, 0.03, 0.2 * v, dur * 0.6, 0.16), l = osc('sine', 5, t), lg = ctx.createGain();
+      lg.gain.value = 7; l.connect(lg); lg.connect(o.detune); o.connect(g); route(g, [musicBus, [reverb, 0.45], [echo, 0.25]]);
+      o.start(t); l.start(t); o.stop(t + dur + 0.3); l.stop(t + dur + 0.3); return;
+    }
+    if (kind === 'b') {        // Kugel: Marimba
+      [[1, 0.26, 0.4], [3.93, 0.06, 0.1]].forEach(([k, p, r]) => { const o = osc('sine', midiToHz(midi) * k, t), g = env(t, 0.002, p * v, 0, r); o.connect(g); route(g, [musicBus, [reverb, 0.3]]); o.start(t); o.stop(t + r + 0.1); });
+      return;
+    }
+    if (kind === 'r') {        // Roboter: Blech
+      const f = ctx.createBiquadFilter(), g = env(t, 0.02, 0.13 * v, dur * 0.5, 0.12);
+      f.type = 'lowpass'; f.Q.value = 2; f.frequency.setValueAtTime(500, t); f.frequency.linearRampToValueAtTime(2600, t + 0.06); f.frequency.linearRampToValueAtTime(1300, t + dur);
+      [-6, 6].forEach((d) => { const o = osc('sawtooth', midiToHz(midi), t, d); o.connect(f); o.start(t); o.stop(t + dur + 0.3); });
+      f.connect(g); route(g, [musicBus, [reverb, 0.3]]); return;
+    }
+    if (kind === 'p') { pluck(t, midi, 0.17 * v, 0); bell(t, midi + 12, 0.035 * v, 0.2); return; }
+    // Würfel und Ufo: Klavier-Glocke
+    bell(t, midi, 0.17 * v, 0); pluck(t, midi, 0.1 * v, 0); pluck(t, midi + 12, 0.035 * v, 0.3);
+  }
+  function scheduleKlang(sg, k, t) {
+    const P = sg.plan, s = k % P.m, arr = P.arr(k), ch = P.chord(k), step = (P.sec(k + 1) - P.sec(k)) / rate;
+    const root = 36 + ch[1], tones = ch[2] ? [0, 3, 7] : [0, 4, 7], beat = 4, waltz = P.m === 12, sway = sg.def.feel === 'wiegend';
+    sg.stepDur = step;
+    if (k < P.m) {
+      // Einzähler im leeren Takt
+      if (s % (sway ? 6 : beat) === 0) noise(t, 0.03, s === 0 ? 0.35 : 0.22, 'bandpass', s === 0 ? 2600 : 1900, [musicBus, [reverb, 0.2]], 9);
+      return;
+    }
+    if (k >= P.total) {
+      if (k === P.total) { bass(t, root, step * 10, 0.24, 500); pad(t, tones.map((q) => root + 24 + q), step * 12, 0.05); tones.concat(12).forEach((q, i) => bell(t + i * 0.05, root + 36 + q, 0.08, i * 0.2 - 0.3)); crash(t, 0.14); }
+      return;
+    }
+    (P.notes.get(k) || []).forEach((n) => melody(n.kind, t, n.midi, n.len * step, n.tap));
+    // Begleitung: Flächen bei jedem Akkord, Bass auf der Eins, Nachschläge, Schlagzeug nach Dichte
+    if (P.fresh(k)) { pad(t, tones.map((q) => root + 24 + q), step * Math.min(16, 8), arr ? 0.024 : 0.04); if (arr === 3 && sg.def.arr.some((q) => q[0] + P.m === k)) crash(t, 0.2); }
+    if (waltz && !sway) {
+      if (s === 0) { bass(t, root, step * 3, 0.26, 500); if (arr >= 2) kick(t, 0.7); }
+      if (s === 4 || s === 8) { tones.forEach((q, i) => pluck(t, root + 24 + q, 0.035, i * 0.4 - 0.4)); if (arr >= 2) hat(t, 0.1, s === 8 && arr === 3, 0.2); }
+      if (arr === 3 && s === 8) snare(t, 0.2);
+      return;
+    }
+    if (sway) {
+      if (s === 0 || (s === 6 && arr >= 2)) bass(t, root + (s ? 7 : 0), step * 5, 0.22, 420);
+      if (arr >= 1 && s % 2 === 0) pluck(t, root + 24 + [tones[0], tones[1], tones[2], 12, tones[2], tones[1]][s / 2], 0.036, s % 4 ? 0.5 : -0.5);
+      if (arr >= 2) { if (s === 0) kick(t, 0.55); if (s === 6) snare(t, 0.16); if (arr === 3 && s % 2 === 0) hat(t, 0.05, false, 0.3); }
+      return;
+    }
+    if (arr === 0) { if (s % 8 === 0) bass(t, root, step * 7, 0.2, 260); return; }
+    if (s % 8 === 0) bass(t, root + (s === 8 && arr < 3 ? 7 : 0), step * 3, 0.25, 600);
+    else if (arr === 3 && s % 2 === 0) bass(t, root + (s % 4 === 0 ? 0 : 12), step * 1.5, 0.2, 800);
+    if (s % 8 === 4) tones.forEach((q, i) => pluck(t, root + 24 + q, 0.034, i * 0.4 - 0.4));
+    if (arr === 1) { if (s === 0) kick(t, 0.6); if (s % 4 === 2) hat(t, 0.05, false, 0.3); return; }
+    if (s % 4 === 0) kick(t, arr === 3 ? 0.9 : 0.75);
+    if (s === 4 || s === 12) snare(t, arr === 3 ? 0.36 : 0.26);
+    if (s % 2 === 0) hat(t, s % 4 === 2 ? 0.1 : 0.05, arr === 3 && s % 4 === 2, s % 4 ? 0.35 : -0.35);
+    if (arr === 3) { pluck(t, root + 36 + [0, tones[1], 7, 12][s % 4], 0.018, s % 2 ? 0.8 : -0.8); }
+  }
+  function tickKlang(sg) {
+    const now = ctx.currentTime, lag = Math.min(0.2, ctx.outputLatency || ctx.baseLatency || 0), when = (k) => sg.ref.c + (sg.plan.sec(k) - sg.ref.s) / rate - lag;
+    // nach einer Lücke (Pause im Hintergrund) nicht alles auf einmal nachholen
+    while (sg.step < sg.plan.end && when(sg.step) < now - 0.07) sg.step++;
+    while (when(sg.step) < now + 0.15) {
+      scheduleKlang(sg, sg.step, Math.max(now, when(sg.step)));
+      sg.step++;
+      if (sg.step >= sg.plan.end) {       // Musikbox und Editor: von vorne
+        const len = sg.plan.sec(sg.plan.end) - sg.plan.sec(sg.plan.m);
+        sg.ref = { c: sg.ref.c + len / rate, s: sg.ref.s }; sg.step = sg.plan.m;
+        break;
+      }
+    }
+  }
+  /** Lied an die Spielzeit binden (Sekunden im Level). Nur Konzert-Lieder; kleine Abweichungen werden sanft ausgeglichen. */
+  function sync(sim) {
+    if (!song || !song.plan || !ctx || ctx.state !== 'running') return;
+    const now = ctx.currentTime, d = sim - (song.ref.s + (now - song.ref.c) * rate);
+    if (Math.abs(d) > 0.3) {
+      song.ref = { c: now, s: sim };
+      let k = 0;
+      while (k < song.plan.end && song.plan.sec(k) < sim + 0.02) k++;
+      song.step = k;
+    } else if (Math.abs(d) > 0.012) song.ref = { c: now, s: sim - d * 0.6 };
+  }
+
   function tick() {
     if (!song || !ctx) return;
+    if (song.plan) { tickKlang(song); return; }
     const now = ctx.currentTime;
     // Nach einer Pause im Hintergrund nicht alle verpassten Töne auf einmal spielen
     while (song.nextTime < now - 0.05) { song.step++; song.nextTime += song.stepDur; }
@@ -480,6 +589,7 @@
       def, energy: energy || 1, step: 0, stepDur, nextTime: start, startTime: start,
       hept: heptatonic(def.scale), rhythm: (def.root + def.bpm) % RHYTHMS.length, noteCount: 0,
     };
+    if (def.style === 'klang') { song.plan = klangPlan(def); song.ref = { c: ctx.currentTime, s: 0 }; }
     echoL.delayTime.setValueAtTime(stepDur * 3, ctx.currentTime);   // punktierte Achtel
     echoR.delayTime.setValueAtTime(stepDur * 4, ctx.currentTime);   // Viertel
     musicBus.gain.cancelScheduledValues(ctx.currentTime);
@@ -498,6 +608,7 @@
     rate = r;
     if (!song || !ctx) return;
     const now = ctx.currentTime;
+    if (song.plan) { song.ref = { c: now, s: song.ref.s + (now - song.ref.c) * rate * k }; return; }
     song.stepDur *= k;
     song.nextTime = now + (song.nextTime - now) * k;
     song.startTime = now + (song.startTime - now) * k;
@@ -527,6 +638,13 @@
   /** 0..1 – wie weit wir im aktuellen Schlag sind (für pulsierende Grafik). */
   function beat() {
     if (!song || !ctx) return (performance.now() / 1000 * 2) % 1;
+    if (song.plan) {
+      const P = song.plan, sim = song.ref.s + (ctx.currentTime - song.ref.c) * rate;
+      let k = Math.max(0, song.step - 12);
+      while (k > 0 && P.sec(k) > sim) k = Math.max(0, k - 8);
+      while (P.sec(k + 1) <= sim && k < P.end) k++;
+      return Math.max(0, Math.min(0.999, ((k % 4) + Math.min(1, Math.max(0, (sim - P.sec(k)) / Math.max(0.01, P.sec(k + 1) - P.sec(k))))) / 4));
+    }
     const beatDur = song.stepDur * 4;
     const t = ctx.currentTime - song.startTime;
     return t < 0 ? 0 : (t % beatDur) / beatDur;
@@ -614,6 +732,9 @@
         blip('sawtooth', 190, 28, t, 1.0, 0.3);
         [0, 4, 7, 12].forEach((n, i) => blip('square', midiToHz(76 + n), 0, t + 0.35 + i * 0.09, 0.3, 0.06));
         break;
+      case 'perfekt':
+        blip('sine', 1760, 0, t, 0.05, 0.05); blip('sine', 2637, 0, t + 0.03, 0.09, 0.05);
+        break;
       case 'click':
         blip('sine', 560, 0, t, 0.05, 0.12);
         break;
@@ -627,7 +748,10 @@
   }
 
   root.GameAudio = {
-    unlock, playMusic, playMenuMusic, setRate, stopMusic, pauseAll, resumeAll, beat, sfx, setMuted,
+    unlock, playMusic, playMenuMusic, setRate, sync,
+    /** Stelle im Konzert-Lied in Sekunden (zum Vergleich mit der Spielzeit), sonst null. */
+    position: () => (song && song.plan && ctx ? song.ref.s + (ctx.currentTime - song.ref.c) * rate : null),
+    stopMusic, pauseAll, resumeAll, beat, sfx, setMuted,
     isMuted: () => muted,
     isPlaying: () => !!song,
   };

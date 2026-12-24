@@ -491,6 +491,79 @@
     c.restore();
   }
   /** Schneehaube auf einem Block (x, y = linke obere Ecke). left/right = freie Seite. */
+  // ----- Konzertsaal (Welt 11) -------------------------------------------------
+  /** Saal: Orgelpfeifen, Ränge mit Publikum, Kronleuchter, Scheinwerfer und ein Vorhang; alles wippt im Takt. */
+  function hall(c, v, colors, pulse) {
+    const cam = v.cam * v.TS;
+    c.save();
+    // Orgel im Hintergrund
+    const W0 = 620, o0 = cam * 0.06, base = v.ground - 40;
+    for (let k = Math.floor(o0 / W0) - 1; k * W0 - o0 < v.W + W0; k++) {
+      const x = k * W0 - o0;
+      for (let i = 0; i < 15; i++) {
+        const q = Math.abs(i - 7) / 7, h = v.ground * (0.72 - 0.34 * Math.sin(q * Math.PI * 0.5) + (i % 2) * 0.05), px = x + 90 + i * 30;
+        c.globalAlpha = 0.2; c.fillStyle = i % 3 ? '#d8a84a' : '#ffe0a0'; c.fillRect(px, base - h, 22, h);
+        c.globalAlpha = 0.28; c.fillStyle = colors.ground; c.beginPath(); c.moveTo(px + 4, base - h * 0.2); c.lineTo(px + 11, base - h * 0.2 - 16); c.lineTo(px + 18, base - h * 0.2); c.closePath(); c.fill();
+      }
+      c.globalAlpha = 0.34; c.fillStyle = colors.ground; c.fillRect(x + 70, base - 26, 490, 70);
+    }
+    // Ränge mit Köpfen
+    const W1 = 190, o1 = cam * 0.15, y1 = v.ground * 0.56;
+    for (let k = Math.floor(o1 / W1) - 1; k * W1 - o1 < v.W + W1; k++) {
+      const x = k * W1 - o1;
+      c.globalAlpha = 0.42; c.fillStyle = colors.ground;
+      for (let i = 0; i < 6; i++) { const bob = v.soft ? 0 : (wrap(k + i, 2) ? pulse : 1 - pulse) * 4; c.beginPath(); c.arc(x + 20 + i * 30, y1 - 8 - bob, 10, 0, Math.PI * 2); c.fill(); c.fillRect(x + 9 + i * 30, y1 - 3 - bob, 22, 14); }
+      c.globalAlpha = 0.5; c.beginPath(); c.moveTo(x, y1); c.quadraticCurveTo(x + W1 / 2, y1 + 16, x + W1, y1); c.lineTo(x + W1, y1 + 38); c.quadraticCurveTo(x + W1 / 2, y1 + 54, x, y1 + 38); c.closePath(); c.fill();
+      c.globalAlpha = 0.55; c.strokeStyle = '#ffd88a'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, y1); c.quadraticCurveTo(x + W1 / 2, y1 + 16, x + W1, y1); c.stroke();
+      c.globalAlpha = 0.35 + pulse * 0.4; c.fillStyle = '#ffe9a0'; c.beginPath(); c.arc(x, y1 + 20, 5, 0, Math.PI * 2); c.fill();
+      c.globalAlpha = 0.4; c.fillStyle = colors.ground; c.fillRect(x - 7, y1 + 38, 14, v.ground - y1 - 38);
+    }
+    // Scheinwerfer
+    if (!v.soft) for (let i = 0; i < 4; i++) {
+      const x = v.W * (0.14 + i * 0.25), a = Math.sin(v.time * (0.5 + i * 0.13) + i * 2) * 0.42, L = v.ground * 1.15;
+      c.save(); c.translate(x, -10); c.rotate(a);
+      const g = c.createLinearGradient(0, 0, 0, L); g.addColorStop(0, i % 2 ? 'rgba(255,240,190,0.30)' : 'rgba(255,190,230,0.24)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      c.globalAlpha = 0.5 + pulse * 0.5; c.fillStyle = g; c.beginPath(); c.moveTo(-8, 0); c.lineTo(8, 0); c.lineTo(L * 0.2, L); c.lineTo(-L * 0.2, L); c.closePath(); c.fill();
+      c.restore();
+    }
+    // Kronleuchter
+    const W2 = 560, o2 = cam * 0.28;
+    for (let k = Math.floor(o2 / W2) - 1; k * W2 - o2 < v.W + W2; k++) {
+      const x = k * W2 - o2 + 280, y = v.ground * 0.2 + wrap(k, 2) * 26, sw = Math.sin(v.time * 0.9 + k) * 0.04;
+      c.save(); c.translate(x, 0); c.rotate(sw);
+      c.globalAlpha = 0.55; c.strokeStyle = '#ffd88a'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, y); c.moveTo(-46, y + 4); c.quadraticCurveTo(0, y + 34, 46, y + 4); c.moveTo(-24, y - 8); c.quadraticCurveTo(0, y + 14, 24, y - 8); c.stroke();
+      for (let i = 0; i < 7; i++) { const lx = -46 + i * 15.3, ly = y + 4 + 15 * (1 - Math.pow((i - 3) / 3, 2)); c.globalAlpha = 0.55 + pulse * 0.45; c.fillStyle = '#fff0b0'; c.beginPath(); c.arc(lx, ly - 7, 4.2, 0, Math.PI * 2); c.fill(); }
+      c.restore();
+    }
+    // Vorhang oben
+    const W3 = 120, o3 = cam * 0.42;
+    for (let k = Math.floor(o3 / W3) - 1; k * W3 - o3 < v.W + W3; k++) {
+      const x = k * W3 - o3;
+      c.globalAlpha = 0.85; c.fillStyle = wrap(k, 2) ? '#8a1428' : '#a01a30'; c.beginPath(); c.moveTo(x, -2); c.lineTo(x + W3, -2); c.lineTo(x + W3, 14); c.quadraticCurveTo(x + W3 / 2, 54 + Math.sin(v.time * 1.2 + k) * 2, x, 14); c.closePath(); c.fill();
+      c.strokeStyle = '#ffd88a'; c.lineWidth = 3; c.beginPath(); c.moveTo(x + W3, 14); c.quadraticCurveTo(x + W3 / 2, 54 + Math.sin(v.time * 1.2 + k) * 2, x, 14); c.stroke();
+      c.fillStyle = '#ffd88a'; c.beginPath(); c.arc(x, 17, 5, 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+  }
+  /** Klavier als Boden: eine weisse Taste pro Kachel, schwarze dazwischen wie auf einem echten Klavier. */
+  function pianoGround(c, v, colors, pulse) {
+    const off = v.cam * v.TS, y = v.ground, T = v.TS, h = Math.min(88, v.H - y);
+    c.save();
+    c.fillStyle = '#1a1018'; c.fillRect(0, y, v.W, v.H - y);
+    for (let k = Math.floor(off / T) - 1; k * T - off < v.W + T; k++) {
+      const x = k * T - off;
+      c.fillStyle = '#d9cdb6'; c.fillRect(x + 1, y + 4, T - 2, h - 8); c.fillStyle = '#fdf6e6'; c.fillRect(x + 1, y + 4, T - 2, h - 16);
+    }
+    for (let k = Math.floor(off / T) - 1; k * T - off < v.W + T; k++) {
+      const n = wrap(k, 7);
+      if (n === 2 || n === 6) continue;
+      const x = (k + 1) * T - off;
+      c.fillStyle = '#17131f'; c.fillRect(x - 11, y + 4, 22, h * 0.52); c.fillStyle = '#3a3350'; c.fillRect(x - 8, y + 5, 16, h * 0.4);
+    }
+    c.fillStyle = '#a01a30'; c.fillRect(0, y, v.W, 5);
+    c.globalAlpha = 0.5 + pulse * 0.5; c.fillStyle = colors.accent; c.fillRect(0, y - 1, v.W, 2.5);
+    c.restore();
+  }
   function snowCap(c, x, y, TS, left, right, seed) {
     c.fillStyle = '#f4f9ff';
     c.beginPath();
@@ -510,9 +583,9 @@
   // ---------------------------------------------------------------------
   // Bosse: Mitte = (0, 0), Radius r. mad = 0…1 (wütender bei weniger Leben), hurt = 0…1
   // ---------------------------------------------------------------------
-  const BOSS_NAMES = ['', 'Frostkönig', 'Glutkern', 'Störbild', 'Taktgeber', 'Stachelbold', 'Wandler', 'Sternschlund', 'Zeitfresser', 'Tiefenkrake', 'Zampano'];
+  const BOSS_NAMES = ['', 'Frostkönig', 'Glutkern', 'Störbild', 'Taktgeber', 'Stachelbold', 'Wandler', 'Sternschlund', 'Zeitfresser', 'Tiefenkrake', 'Zampano', 'Maestro'];
   // Funken, wenn er getroffen wird
-  const BOSS_COLORS = [['#ffffff'], ['#d8f4ff', '#6cc4ff'], ['#ff8a2b', '#ffe28a'], ['#2bf0ff', '#ff2bd6'], ['#ffcf6b', '#d98a3a'], ['#ff4f9a', '#8a9bff'], ['#5ee6ff', '#ffe14a'], ['#b980ff', '#ffb86b'], ['#ffe0a0', '#5effd8'], ['#ff7ab8', '#7a3ad0'], ['#ffd84a', '#d8344a']];
+  const BOSS_COLORS = [['#ffffff'], ['#d8f4ff', '#6cc4ff'], ['#ff8a2b', '#ffe28a'], ['#2bf0ff', '#ff2bd6'], ['#ffcf6b', '#d98a3a'], ['#ff4f9a', '#8a9bff'], ['#5ee6ff', '#ffe14a'], ['#b980ff', '#ffb86b'], ['#ffe0a0', '#5effd8'], ['#ff7ab8', '#7a3ad0'], ['#ffd84a', '#d8344a'], ['#fff4c8', '#c9a0ff']];
   /** Abstand vom Mittelpunkt zum Rand eines n-Ecks in Richtung a. */
   function edge(n, a) { const q = 2 * Math.PI / n; return Math.cos(Math.PI / n) / Math.cos(((a % q) + q) % q - Math.PI / n); }
   function face(c, r, look, mad, col) {
@@ -674,6 +747,42 @@
       c.fillStyle = '#1c1424'; c.beginPath(); c.ellipse(0, -r * 0.58, r * 0.92, r * 0.13, 0, 0, Math.PI * 2); c.fill(); c.stroke();
       c.restore();
       c.fillStyle = '#ffd84a'; c.strokeStyle = '#1a0408'; c.lineWidth = r * 0.04; [-1, 1].forEach((s) => { c.beginPath(); c.moveTo(0, r * 0.72); c.lineTo(s * r * 0.26, r * 0.6); c.lineTo(s * r * 0.26, r * 0.86); c.closePath(); c.fill(); c.stroke(); });
+    } else if (kind === 11) {
+      // Maestro: Dirigent mit wilder Mähne, Frack und Taktstock
+      const beatK = Math.sin(time * 7), ink = '#120a1a';
+      c.strokeStyle = ink; c.lineCap = 'round'; c.lineJoin = 'round';
+      // Taktstock im hinteren Arm (schlägt den Takt)
+      c.save(); c.translate(-r * 0.75, r * 0.72); c.rotate(-0.9 + beatK * (0.35 + mad * 0.25));
+      c.lineWidth = r * 0.26; c.beginPath(); c.moveTo(0, 0); c.lineTo(-r * 0.62, 0); c.stroke(); c.strokeStyle = '#241832'; c.lineWidth = r * 0.17; c.stroke();
+      c.fillStyle = '#ffe9d0'; c.strokeStyle = ink; c.lineWidth = r * 0.05; c.beginPath(); c.arc(-r * 0.72, 0, r * 0.14, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.strokeStyle = ink; c.lineWidth = r * 0.1; c.beginPath(); c.moveTo(-r * 0.7, 0); c.lineTo(-r * 1.55, -r * 0.18); c.stroke(); c.strokeStyle = '#fff8e0'; c.lineWidth = r * 0.055; c.stroke();
+      c.restore();
+      // Frack mit weisser Weste und Fliege
+      c.fillStyle = hurt > 0.5 ? '#ffffff' : '#241832'; c.strokeStyle = ink; c.lineWidth = r * 0.07;
+      c.beginPath(); c.moveTo(-r * 0.95, r * 1.15); c.quadraticCurveTo(-r * 0.9, r * 0.5, -r * 0.3, r * 0.5); c.lineTo(r * 0.3, r * 0.5); c.quadraticCurveTo(r * 0.9, r * 0.5, r * 0.95, r * 1.15); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(-r * 0.3, r * 0.5); c.lineTo(r * 0.3, r * 0.5); c.lineTo(r * 0.1, r * 1.15); c.lineTo(-r * 0.1, r * 1.15); c.closePath(); c.fill();
+      c.save(); c.rotate(Math.sin(time * 3.5) * 0.07);
+      // Mähne: Strähnen, die bei jedem Schlag fliegen
+      c.fillStyle = hurt > 0.5 ? '#ffffff' : '#f0ecff'; c.lineWidth = r * 0.06; c.beginPath();
+      for (let i = 0; i <= 18; i++) { const a = Math.PI * 0.86 + i / 18 * Math.PI * 1.28, q = r * (i % 2 ? 0.82 : 1.22 + 0.12 * Math.sin(time * 9 + i * 2.1) + mad * 0.14); c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); }
+      c.closePath(); c.fill(); c.stroke();
+      // Kopf
+      const g = c.createRadialGradient(-r * 0.2, -r * 0.25, r * 0.1, 0, 0, r * 0.8);
+      g.addColorStop(0, '#ffeedd'); g.addColorStop(1, '#e6b090');
+      c.fillStyle = hurt > 0.5 ? '#ffffff' : g; c.beginPath(); c.ellipse(0, r * 0.04, r * 0.6, r * 0.68, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      // Augen, Brillengläser und buschige Brauen
+      [-1, 1].forEach((q) => {
+        c.fillStyle = '#ffffff'; c.beginPath(); c.arc(q * r * 0.24, -r * 0.06, r * 0.17, 0, Math.PI * 2); c.fill();
+        c.fillStyle = mad > 0.6 ? '#d8142a' : '#2a1a4a'; c.beginPath(); c.arc(q * r * 0.24 - r * 0.05, -r * 0.05, r * 0.07, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = '#c9a24a'; c.lineWidth = r * 0.045; c.beginPath(); c.arc(q * r * 0.24, -r * 0.06, r * 0.2, 0, Math.PI * 2); c.stroke();
+        c.strokeStyle = '#d8d0ee'; c.lineWidth = r * 0.12; c.beginPath(); c.moveTo(q * r * 0.46, -r * (0.36 + mad * 0.1)); c.lineTo(q * r * 0.1, -r * (0.3 - mad * 0.08)); c.stroke();
+      });
+      c.strokeStyle = '#c9a24a'; c.lineWidth = r * 0.04; c.beginPath(); c.moveTo(-r * 0.05, -r * 0.07); c.lineTo(r * 0.05, -r * 0.07); c.stroke();
+      c.fillStyle = '#e8a888'; c.strokeStyle = ink; c.lineWidth = r * 0.04; c.beginPath(); c.ellipse(-r * 0.02, r * 0.16, r * 0.09, r * 0.13, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      // offener Mund (ruft den Einsatz)
+      c.fillStyle = '#4a0a18'; c.beginPath(); c.ellipse(0, r * 0.42, r * 0.2, r * (0.07 + 0.09 * Math.max(0, beatK) + mad * 0.04), 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.restore();
+      c.fillStyle = '#ffffff'; c.strokeStyle = ink; c.lineWidth = r * 0.04; [-1, 1].forEach((q) => { c.beginPath(); c.moveTo(0, r * 0.68); c.lineTo(q * r * 0.24, r * 0.57); c.lineTo(q * r * 0.24, r * 0.8); c.closePath(); c.fill(); c.stroke(); });
     } else if (kind === 9) {
       // Tiefenkrake: Kopf mit acht schlängelnden Armen
       c.lineCap = 'round';
@@ -739,12 +848,13 @@
   /** Geschoss des Bosses; fly = 1 direkt nach dem Schuss, 0 = an seinem Platz. */
   function shot(c, kind, r, time, fly, accent) {
     c.save();
+    if (kind === 11) kind = 12;             // der Maestro wirft Noten
     if (kind === 10) kind = 11;             // Zampano wirft Jonglierbälle
     else if (kind === 'fisch') kind = 10;
     // Schweif in Flugrichtung (nach rechts, zurück zum Boss)
     if (fly > 0) {
       const g = c.createLinearGradient(0, 0, r * 5, 0);
-      g.addColorStop(0, kind === 2 ? 'rgba(255,140,40,0.7)' : kind === 3 ? 'rgba(255,43,214,0.6)' : kind === 4 || kind === 8 ? 'rgba(255,200,100,0.65)' : kind === 11 ? 'rgba(255,216,74,0.6)' : kind === 9 ? 'rgba(70,20,110,0.75)' : kind === 5 ? 'rgba(255,79,154,0.6)' : kind === 7 ? 'rgba(185,128,255,0.65)' : 'rgba(210,240,255,0.7)');
+      g.addColorStop(0, kind === 2 ? 'rgba(255,140,40,0.7)' : kind === 3 ? 'rgba(255,43,214,0.6)' : kind === 4 || kind === 8 ? 'rgba(255,200,100,0.65)' : kind === 11 || kind === 12 ? 'rgba(255,216,74,0.6)' : kind === 9 ? 'rgba(70,20,110,0.75)' : kind === 5 ? 'rgba(255,79,154,0.6)' : kind === 7 ? 'rgba(185,128,255,0.65)' : 'rgba(210,240,255,0.7)');
       g.addColorStop(1, 'rgba(255,255,255,0)');
       c.fillStyle = g; c.beginPath(); c.moveTo(0, -r * 0.8); c.lineTo(r * 5, 0); c.lineTo(0, r * 0.8); c.closePath(); c.fill();
     }
@@ -758,6 +868,14 @@
       c.fillStyle = '#0c2010'; c.beginPath(); c.arc(-r * 0.42, -r * 0.14, r * 0.17, 0, Math.PI * 2); c.fill();
       c.beginPath(); c.moveTo(-r * 0.92, r * 0.16); c.lineTo(-r * 0.5, r * 0.3); c.stroke();
       c.restore();
+      return;
+    }
+    if (kind === 12) {
+      // Note des Maestros: schwarze Scheibe mit weissem Rand, darin eine Achtel
+      c.fillStyle = '#241832'; c.strokeStyle = '#fff4c8'; c.lineWidth = 2.5; c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.rotate(Math.sin(time * 6) * 0.2); c.fillStyle = '#ffe066';
+      c.beginPath(); c.ellipse(-r * 0.14, r * 0.34, r * 0.28, r * 0.2, -0.35, 0, Math.PI * 2); c.fill();
+      c.fillRect(r * 0.04, -r * 0.56, r * 0.11, r * 0.9); c.beginPath(); c.moveTo(r * 0.1, -r * 0.56); c.quadraticCurveTo(r * 0.24, -r * 0.2, r * 0.5, -r * 0.14); c.quadraticCurveTo(r * 0.46, r * 0.02, r * 0.36, r * 0.12); c.quadraticCurveTo(r * 0.36, -r * 0.1, r * 0.1, -r * 0.24); c.closePath(); c.fill();
       return;
     }
     c.rotate(-time * 5);
@@ -806,5 +924,5 @@
     c.restore();
   }
 
-  root.NeonScenery = { aurora, pines, mountains, city, volcanoes, dataRain, clockwork, cogPath, snowGround, lavaGround, circuitGround, brassGround, reef, sandGround, weedCap, urchin, puffer, fair, plankGround, snowCap, boss, shot, BOSS_NAMES, BOSS_COLORS };
+  root.NeonScenery = { aurora, pines, mountains, city, volcanoes, dataRain, clockwork, cogPath, snowGround, lavaGround, circuitGround, brassGround, reef, sandGround, weedCap, urchin, puffer, hall, pianoGround, fair, plankGround, snowCap, boss, shot, BOSS_NAMES, BOSS_COLORS };
 })(this);

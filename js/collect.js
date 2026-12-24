@@ -25,6 +25,7 @@
     a('welt-8', 'Uhrmacher', 'Schaffe alle Level in Welt 8', count(8), (st) => st.world8),
     a('welt-9', 'Tieftaucher', 'Schaffe alle Level in Welt 9', count(9), (st) => st.world9),
     a('welt-10', 'Stammgast', 'Schaffe alle Level in Welt 10', count(10), (st) => st.world10),
+    a('welt-11', 'Konzertreife', 'Schaffe alle Level in Welt 11', count(11), (st) => st.world11),
     a('fuenfzig', 'Halbes Hundert', 'Schaffe 50 Level', 50, (st) => st.levels),
     a('alle-level', 'Neon-Legende', 'Schaffe alle Level', LEVELS.length, (st) => st.levels),
     a('eisbrecher', 'Eisbrecher', 'Besiege den Frostkönig', 1, (st, s, save) => (save.levels.frostkoenig && save.levels.frostkoenig.done ? 1 : 0)),
@@ -37,6 +38,9 @@
     a('auftauchen', 'Frische Luft', 'Schaffe Level 112 mit fünf Bossen', 1, (st, s, save) => (save.levels.auftauchen && save.levels.auftauchen.done ? 1 : 0)),
     a('zampano', 'Vorhang zu!', 'Besiege Zampano', 1, (st, s, save) => (save.levels.zampano && save.levels.zampano.done ? 1 : 0)),
     a('parade', 'Ehrenrunde', 'Schaffe Level 125 mit sechs Bossen', 1, (st, s, save) => (save.levels['grosse-parade'] && save.levels['grosse-parade'].done ? 1 : 0)),
+    a('maestro', 'Bravo!', 'Besiege den Maestro', 1, (st, s, save) => (save.levels.toccata && save.levels.toccata.done ? 1 : 0)),
+    a('takt-90', 'Taktgefühl', 'Hol im Konzertsaal eine Goldmedaille (90 % im Takt)', 1, (st, s, save, x, m) => Object.values((m && m.takt) || {}).filter((v) => v >= 90).length),
+    a('takt-alle', 'Absolutes Gehör', 'Hol in allen Konzert-Leveln mindestens Silber (75 % im Takt)', count(11), (st, s, save, x, m) => Object.values((m && m.takt) || {}).filter((v) => v >= 75).length),
     a('extrem', 'Nerven aus Stahl', 'Schaffe ein extremes Level', 1, (st) => st.extreme),
     a('muenzen-25', 'Sparschwein', 'Sammle 25 Münzen', 25, (st) => st.coins),
     a('muenzen-75', 'Schatzsuche', 'Sammle 75 Münzen', 75, (st) => st.coins),
@@ -76,14 +80,14 @@
     a('kunde', 'Stammkunde', 'Kauf 5 Dinge im Laden', 5, (st, s, save, x) => Object.keys(x.own).length),
     a('schule', 'Schulabschluss', 'Bestehe alle Lektionen der Schule', 15, (st, s, save, x, m) => Object.keys((m && m.school) || {}).length),
   ];
-  const TRAILS = ['Leuchtspur', 'Punkte', 'Regenbogen', 'Glitzer', 'Eis', 'Feuer', 'Geister', 'Sterne', 'Glut', 'Pixel', 'Blitze', 'Blasen', 'Zahnräder', 'Sekunden', 'Noten', 'Herzen', 'Doppelband', 'Konfetti', 'Wellen', 'Luftschlangen'];
-  const BOOMS = ['Zerspringen', 'Ringe', 'Konfetti', 'Pixelregen', 'Schneeflocken', 'Supernova', 'Vulkan', 'Systemfehler', 'Herzen', 'Uhrwerk', 'Feuerwerk', 'Schwarzes Loch', 'Münzregen', 'Spukgestalt', 'Platsch', 'Luftballons'];
+  const TRAILS = ['Leuchtspur', 'Punkte', 'Regenbogen', 'Glitzer', 'Eis', 'Feuer', 'Geister', 'Sterne', 'Glut', 'Pixel', 'Blitze', 'Blasen', 'Zahnräder', 'Sekunden', 'Noten', 'Herzen', 'Doppelband', 'Konfetti', 'Wellen', 'Luftschlangen', 'Notenlinien'];
+  const BOOMS = ['Zerspringen', 'Ringe', 'Konfetti', 'Pixelregen', 'Schneeflocken', 'Supernova', 'Vulkan', 'Systemfehler', 'Herzen', 'Uhrwerk', 'Feuerwerk', 'Schwarzes Loch', 'Münzregen', 'Spukgestalt', 'Platsch', 'Luftballons', 'Schlussakkord'];
   // Belohnungen: welcher Erfolg schaltet was frei (Index 0 bei Spur und Effekt ist frei)
   const REWARDS = {
-    face: { 16: 'welt-5', 17: 'eisbrecher', 18: 'hartnaeckig', 19: 'sieg-1', 20: 'inf-600', 21: 'inf-2000', 22: 'serie-3', 23: 'extrem', 24: 'feuerwehr', 25: 'fehlerfrei', 26: 'koenig', 27: 'welt-6', 28: 'welt-7', 29: 'aufgabe-tage', 30: 'sieg-10', 31: 'muenzen-150', 32: 'welt-8', 33: 'taktgeber', 34: 'hundert', 35: 'lifts-100', 44: 'rush-8', 45: 'geist-25', 46: 'welt-9', 47: 'krake', 48: 'welt-10', 49: 'zampano', 50: 'schule' },
-    color: { 12: 'unterwegs', 13: 'welt-2', 14: 'muenzen-75', 15: 'auf-anhieb', 16: 'halbzeit', 17: 'perfekt-20', 18: 'welt-1', 19: 'schalter-100', 20: 'sprint-50', 21: 'aufgabe-1', 22: 'sprung-10000', 23: 'welt-4', 24: 'fuenfzig', 25: 'muenzen-250', 32: 'rush-4', 33: 'rush-16', 34: 'bosse-50', 35: 'kunde', 36: 'blasen-100', 37: 'auftauchen', 38: 'parade', 39: 'welt-10' },
-    trail: { 1: 'ankommen', 2: 'welt-3', 3: 'muenzen-25', 4: 'tag-1', 5: 'inf-300', 6: 'marathon', 7: 'serie-7', 8: 'feuerwehr', 9: 'fehlerfrei', 10: 'aufgabe-30', 11: 'halbzeit', 12: 'lifts-100', 13: 'fuenfzig', 18: 'welt-9', 19: 'zampano' },
-    boom: { 1: 'sprung-1000', 2: 'perfekt-1', 3: 'rennen-1', 4: 'baumeister', 5: 'inf-1200', 6: 'welt-6', 7: 'welt-7', 8: 'sieg-1', 9: 'taktgeber', 14: 'krake', 15: 'parade' },
+    face: { 16: 'welt-5', 17: 'eisbrecher', 18: 'hartnaeckig', 19: 'sieg-1', 20: 'inf-600', 21: 'inf-2000', 22: 'serie-3', 23: 'extrem', 24: 'feuerwehr', 25: 'fehlerfrei', 26: 'koenig', 27: 'welt-6', 28: 'welt-7', 29: 'aufgabe-tage', 30: 'sieg-10', 31: 'muenzen-150', 32: 'welt-8', 33: 'taktgeber', 34: 'hundert', 35: 'lifts-100', 44: 'rush-8', 45: 'geist-25', 46: 'welt-9', 47: 'krake', 48: 'welt-10', 49: 'zampano', 50: 'schule', 51: 'welt-11', 52: 'maestro' },
+    color: { 12: 'unterwegs', 13: 'welt-2', 14: 'muenzen-75', 15: 'auf-anhieb', 16: 'halbzeit', 17: 'perfekt-20', 18: 'welt-1', 19: 'schalter-100', 20: 'sprint-50', 21: 'aufgabe-1', 22: 'sprung-10000', 23: 'welt-4', 24: 'fuenfzig', 25: 'muenzen-250', 32: 'rush-4', 33: 'rush-16', 34: 'bosse-50', 35: 'kunde', 36: 'blasen-100', 37: 'auftauchen', 38: 'parade', 39: 'welt-10', 40: 'takt-90', 41: 'takt-alle' },
+    trail: { 1: 'ankommen', 2: 'welt-3', 3: 'muenzen-25', 4: 'tag-1', 5: 'inf-300', 6: 'marathon', 7: 'serie-7', 8: 'feuerwehr', 9: 'fehlerfrei', 10: 'aufgabe-30', 11: 'halbzeit', 12: 'lifts-100', 13: 'fuenfzig', 18: 'welt-9', 19: 'zampano', 20: 'takt-90' },
+    boom: { 1: 'sprung-1000', 2: 'perfekt-1', 3: 'rennen-1', 4: 'baumeister', 5: 'inf-1200', 6: 'welt-6', 7: 'welt-7', 8: 'sieg-1', 9: 'taktgeber', 14: 'krake', 15: 'parade', 16: 'maestro' },
   };
 
   /**
@@ -151,7 +155,7 @@
     c.restore();
   }
   /** Länge der Spur in Bildern je nach Stil */
-  const TRAIL_LEN = [14, 24, 28, 26, 24, 20, 22, 26, 26, 28, 18, 26, 26, 28, 30, 28, 32, 26, 30, 32];
+  const TRAIL_LEN = [14, 24, 28, 26, 24, 20, 22, 26, 26, 28, 18, 26, 26, 28, 30, 28, 32, 26, 30, 32, 34];
   /**
    * Spur zeichnen. p = Punkte [{x, y}] in Pixeln (alt -> neu), size = Figurengrösse in Pixeln,
    * ghost(x, y, alpha) zeichnet eine blasse Kopie der Figur (Stil 6).
@@ -241,6 +245,15 @@
         c.strokeStyle = ['#0f7fd0', '#5ec8ff', '#ffffff'][b]; c.lineWidth = size * [0.3, 0.16, 0.06][b];
         for (let i = 1; i < n; i++) { const f = (q) => p[q].y + Math.sin(q * 0.55 - time * 11) * size * 0.2 - b * size * 0.09; c.globalAlpha = 0.8 * i / n; c.beginPath(); c.moveTo(p[i - 1].x, f(i - 1)); c.lineTo(p[i].x, f(i)); c.stroke(); }
       }
+    } else if (style === 20) {
+      // Notenlinien: fünf Linien, darauf tanzen Noten
+      c.lineWidth = Math.max(1, size * 0.035); c.strokeStyle = cols[0];
+      for (let b = 0; b < 5; b++) { c.beginPath(); for (let i = 0; i < n; i++) { const y = p[i].y + (b - 2) * size * 0.15 + Math.sin(i * 0.3 - time * 6) * size * 0.05; if (i) c.lineTo(p[i].x, y); else c.moveTo(p[i].x, y); } c.globalAlpha = 0.6; c.stroke(); }
+      for (let i = 3; i < n - 2; i += 6) {
+        const k = i / n, h = Math.abs(Math.floor(p[i].x / 23)), y = p[i].y + ((h % 5) - 2) * size * 0.15 + Math.sin(i * 0.3 - time * 6) * size * 0.05;
+        c.globalAlpha = 0.95 * k; c.fillStyle = h % 2 ? cols[1] : '#ffffff';
+        c.beginPath(); c.ellipse(p[i].x, y, size * 0.1, size * 0.075, -0.35, 0, Math.PI * 2); c.fill(); c.fillRect(p[i].x + size * 0.07, y - size * 0.36, size * 0.032, size * 0.36);
+      }
     } else if (style === 19) {
       // Luftschlangen: gekringelte Bänder
       c.lineWidth = Math.max(1.5, size * 0.07);
@@ -283,6 +296,7 @@
     else if (style === 12) { [[-0.45, -0.4, 0.34], [0.4, -0.5, 0.28], [0, 0.15, 0.42], [-0.6, 0.5, 0.26], [0.6, 0.45, 0.3]].forEach((q) => { c.fillStyle = '#ffd84a'; c.strokeStyle = '#8a5a00'; c.lineWidth = r * 0.07; c.beginPath(); c.arc(q[0] * r, q[1] * r, q[2] * r, 0, Math.PI * 2); c.fill(); c.stroke(); c.beginPath(); c.arc(q[0] * r, q[1] * r, q[2] * r * 0.5, 0, Math.PI * 2); c.stroke(); }); }
     else if (style === 15) { [[-0.4, -0.25, 0.36, '#ff5a6e'], [0.42, -0.35, 0.32, '#ffd84a'], [0, 0.12, 0.4, '#5ec8ff']].forEach((q) => { c.strokeStyle = '#1d1442'; c.lineWidth = r * 0.04; c.beginPath(); c.moveTo(q[0] * r, (q[1] + q[2]) * r); c.quadraticCurveTo(q[0] * r * 0.4, r * 0.7, 0, r); c.stroke(); c.fillStyle = q[3]; c.beginPath(); c.ellipse(q[0] * r, q[1] * r, q[2] * r * 0.85, q[2] * r, 0, 0, Math.PI * 2); c.fill(); }); }
     else if (style === 14) { c.fillStyle = '#5ec8ff'; [[0, -0.1, 0.42], [-0.55, 0.2, 0.26], [0.5, 0.15, 0.3], [-0.25, 0.62, 0.18], [0.3, 0.66, 0.16]].forEach((q) => { c.beginPath(); c.moveTo(q[0] * r, (q[1] - q[2] * 1.7) * r); c.quadraticCurveTo((q[0] + q[2]) * r, (q[1] - q[2] * 0.2) * r, (q[0] + q[2] * 0.7) * r, (q[1] + q[2] * 0.6) * r); c.arc(q[0] * r, (q[1] + q[2] * 0.3) * r, q[2] * r * 0.78, 0.35, Math.PI - 0.35); c.closePath(); c.fill(); }); ring(0.94, '#bff0ff', r * 0.07); }
+    else if (style === 16) { ring(0.92, '#ffd84a', r * 0.1); [[-0.34, 0.2], [0.36, -0.02]].forEach((q, k) => { c.fillStyle = k ? cols[0] : '#1d1442'; c.beginPath(); c.ellipse(q[0] * r, (q[1] + 0.2) * r, r * 0.2, r * 0.15, -0.35, 0, Math.PI * 2); c.fill(); c.fillRect(q[0] * r + r * 0.13, (q[1] - 0.55) * r, r * 0.08, r * 0.75); }); c.fillStyle = '#1d1442'; c.beginPath(); c.moveTo(-0.21 * r, -0.35 * r); c.lineTo(0.57 * r, -0.57 * r); c.lineTo(0.57 * r, -0.36 * r); c.lineTo(-0.21 * r, -0.14 * r); c.closePath(); c.fill(); }
     else if (style === 13) spook(c, 0, 0, r * 0.85, '#a994f0', 0.4);
     else if (style === 8) { [[0, 0, 0.42], [-0.55, -0.45, 0.22], [0.55, -0.4, 0.26], [0.45, 0.55, 0.2], [-0.5, 0.5, 0.24]].forEach((q, i) => { c.fillStyle = i % 2 ? '#ff8ab0' : '#e0314f'; heart(c, q[0] * r, q[1] * r, q[2] * r); }); }
     else { for (let i = 0; i < 9; i++) { const x = (i % 3) - 1, y = Math.floor(i / 3) - 1; c.save(); c.translate(x * r * 0.62, y * r * 0.62); c.rotate(x * 0.5 + y * 0.4); c.fillStyle = cols[i % 2]; c.fillRect(-r * 0.2, -r * 0.2, r * 0.4, r * 0.4); c.strokeStyle = '#1d1442'; c.lineWidth = r * 0.07; c.strokeRect(-r * 0.2, -r * 0.2, r * 0.4, r * 0.4); c.restore(); } }
@@ -290,7 +304,7 @@
   }
 
   // Gesichter, die oben über den Würfel ragen (in der Auswahl etwas kleiner zeichnen)
-  const TALL = { 13: 1, 15: 1, 16: 1, 21: 1, 22: 1, 23: 1, 24: 1, 26: 1, 27: 1, 30: 1, 34: 1, 35: 1, 41: 1, 42: 1, 43: 1, 44: 1, 49: 1, 50: 1 };
+  const TALL = { 13: 1, 15: 1, 16: 1, 21: 1, 22: 1, 23: 1, 24: 1, 26: 1, 27: 1, 30: 1, 34: 1, 35: 1, 41: 1, 42: 1, 43: 1, 44: 1, 49: 1, 50: 1, 51: 1, 52: 1 };
   /**
    * Gesichter 16–35 auf den fertigen Würfel zeichnen (Mitte 0,0).
    * h = halbe Grösse, lw = Linienbreite, e = Augengrösse, eyes(y, höhe) zeichnet zwei Augen.
@@ -495,6 +509,19 @@
         c.fillStyle = '#3b3270'; c.beginPath(); c.moveTo(0, -h * 1.9); c.lineTo(h * 1.25, -h * 1.5); c.lineTo(0, -h * 1.1); c.lineTo(-h * 1.25, -h * 1.5); c.closePath(); c.fill(); c.stroke();
         c.strokeStyle = '#ffd84a'; c.lineWidth = lw * 1.1; c.beginPath(); c.moveTo(0, -h * 1.5); c.lineTo(h * 0.95, -h * 1.42); c.lineTo(h * 0.95, -h * 0.95); c.stroke(); c.strokeStyle = '#000'; c.lineWidth = lw;
         c.fillStyle = '#ffd84a'; c.beginPath(); c.arc(h * 0.95, -h * 0.86, size * 0.07, 0, Math.PI * 2); c.fill(); c.stroke();
+        break;
+      case 51:  // Komponist mit Perücke
+        eyes(-size * 0.1, e * 1.2); c.lineWidth = lw; c.beginPath(); c.moveTo(-size * 0.08, size * 0.17); c.lineTo(size * 0.08, size * 0.17); c.stroke();
+        c.fillStyle = '#f4f0ff'; c.beginPath(); c.moveTo(-h * 0.9, h * 0.1);
+        [[-1.35, -0.1], [-1.15, -0.55], [-1.3, -1], [-0.8, -1.35], [-0.3, -1.6], [0.3, -1.6], [0.8, -1.35], [1.3, -1], [1.15, -0.55], [1.35, -0.1], [0.9, 0.1], [0.75, -0.6], [0, -0.82], [-0.75, -0.6]].forEach((q) => c.quadraticCurveTo(q[0] * h * 1.04, q[1] * h * 0.94 - h * 0.04, q[0] * h, q[1] * h)); c.closePath(); c.fill(); c.stroke();
+        c.strokeStyle = '#b8aede'; c.lineWidth = lw * 0.7; [-1, 1].forEach((s) => { [[1.05, -0.12, 0.16], [1.02, -0.6, 0.16], [0.86, -1.02, 0.15]].forEach((q) => { c.beginPath(); c.arc(s * h * q[0], h * q[1], h * q[2], 0, Math.PI * 1.5); c.stroke(); }); }); c.strokeStyle = '#000'; c.lineWidth = lw;
+        break;
+      case 52:  // Maestro
+        c.fillStyle = '#efeaff'; c.beginPath(); for (let i = 0; i <= 12; i++) { const a = Math.PI + i / 12 * Math.PI, q = h * (i % 2 ? 1.02 : 1.62); c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, -h * 0.5 + Math.sin(a) * q * 0.86); } c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = cols[0]; c.fillRect(-h + lw, -h * 0.98, size - lw * 2, h * 0.3); c.fillStyle = '#000'; eyes(-size * 0.08, e * 1.1);
+        c.strokeStyle = '#c9a24a'; [-1, 1].forEach((s) => { c.beginPath(); c.arc(s * size * 0.2, -size * 0.02, size * 0.13, 0, Math.PI * 2); c.stroke(); }); c.beginPath(); c.moveTo(-size * 0.07, -size * 0.02); c.lineTo(size * 0.07, -size * 0.02); c.stroke(); c.strokeStyle = '#000';
+        c.lineWidth = lw * 1.5; [-1, 1].forEach((s) => { c.beginPath(); c.moveTo(s * size * 0.32, -size * 0.25); c.lineTo(s * size * 0.1, -size * 0.18); c.stroke(); }); c.lineWidth = lw;
+        c.fillStyle = '#4a0a18'; c.beginPath(); c.ellipse(0, size * 0.2, size * 0.09, size * 0.06, 0, 0, Math.PI * 2); c.fill();
         break;
       default:  // 23: Hörnchen
         c.fillStyle = '#ff4f4f';

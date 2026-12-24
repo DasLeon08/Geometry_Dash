@@ -38,7 +38,10 @@ function simplify(def, rep) {
   return { h0: rep.h0, t };
 }
 module.exports.one = (i) => {
-  const def = LEVELS[i], q = teach(def);
+  const def = LEVELS[i];
+  // Konzertsaal: der Lauf genau auf den Tönen steht schon im Level
+  if (def.takt) return { i, how: E.runReplay(def, { h0: false, t: unpack(def.takt) }).won ? 'auf den Tönen' : 'FEHLER', h: false, t: def.takt };
+  const q = teach(def);
   let rep = q.rep, how = q.taps.length + ' Tipps' + (q.bridges ? ', davon ' + q.bridges + ' Stellen in kleinen Schritten' : '');
   if (!q.won) { rep = solve(def); how = 'aus der Suche (natürlich nur bis ' + q.x.toFixed(0) + ' von ' + E.parseLevel(def).length + ')'; }
   if (!rep || !E.runReplay(def, rep).won) return { i, how: 'FEHLER' };

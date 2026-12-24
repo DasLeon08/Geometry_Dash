@@ -771,12 +771,12 @@
    *   glitch: Bildstörung (power, dur)   blur: Zoom-Unschärfe (power, dur)
    *   camera: Kamera hoch/runter (y −3…3 Kacheln, dur s)
    *   area: Einflug der Objekte ab hier (style 0 aus, 1 von unten, 2 von oben, 3 Zoom, 4 Drehen, 5 Einblenden)
-   *   bg: Hintergrund (style 0–13) und Boden (ground 0–9)
-   *   particles: Umgebung (kind 0 aus, 1 Funken, 2 Schnee, 3 Blasen, 4 Glühwürmchen, 5 Glut, 6 Daten, 7 Dampf, 8 Konfetti)
-   *   boss: Boss fliegt mit (kind 0 weg, 1–10 Art; hp Lebenspunkte, 0 = er zerspringt)
+   *   bg: Hintergrund (style 0–14) und Boden (ground 0–10)
+   *   particles: Umgebung (kind 0 aus, 1 Funken, 2 Schnee, 3 Blasen, 4 Glühwürmchen, 5 Glut, 6 Daten, 7 Dampf, 8 Konfetti, 9 Noten)
+   *   boss: Boss fliegt mit (kind 0 weg, 1–11 Art; hp Lebenspunkte, 0 = er zerspringt)
    */
   const FX = {
-    color: { theme: [0, 124, 0, true], fade: [0, 3, 1] },
+    color: { theme: [0, 137, 0, true], fade: [0, 3, 1] },
     shake: { power: [1, 3, 2, true], dur: [0.1, 2, 0.6] },
     flash: { color: [0, 5, 0, true], dur: [0.1, 1.5, 0.5] },
     pulse: { power: [1, 3, 2, true], dur: [0.5, 10, 4] },
@@ -790,9 +790,9 @@
     blur: { power: [1, 3, 2, true], dur: [0.1, 3, 0.8] },
     camera: { y: [-3, 3, 1], dur: [0, 3, 1] },
     area: { style: [0, 5, 1, true] },
-    bg: { style: [0, 13, 1, true], ground: [0, 9, 0, true] },
-    particles: { kind: [0, 8, 1, true] },
-    boss: { kind: [0, 10, 1, true], hp: [0, 9, 3, true] },
+    bg: { style: [0, 14, 1, true], ground: [0, 10, 0, true] },
+    particles: { kind: [0, 9, 1, true] },
+    boss: { kind: [0, 11, 1, true], hp: [0, 9, 3, true] },
   };
   const MAX_EXTRAS = 200;
   function fxDefaults(t) {

@@ -55,7 +55,7 @@
 - Bewegte Objekte (`MOVERS` in `js/engine.js`: M/L Lifte, Y/y Sägen): Lage = `rise(o, s.x)`, nur aus dem Abstand
   zur linken Kante des Stücks (`o.ax`), nie aus der Zeit. Trefferfläche immer über `boxAt(o, s.x)`, mitfahren über
   `s.ride`. Neue Tagesaufgaben brauchen `from: 'JJJJ-MM-TT'` (sonst wechseln die Aufgaben mitten am Tag).
-- Welt 3/4 in `js/world34.js`, Welt 5 in `js/world5.js`, Welt 6/7 in `js/world67.js`, Welt 8 in `js/world8.js`, Welt 9 in `js/world9.js`, Welt 10 in `js/world10.js`. Wind = `s.wind` (Objekte A/V), Wechsel-Blöcke =
+- Welt 3/4 in `js/world34.js`, Welt 5 in `js/world5.js`, Welt 6/7 in `js/world67.js`, Welt 8 in `js/world8.js`, Welt 9 in `js/world9.js`, Welt 10 in `js/world10.js`, Welt 11 siehe unten. Wind = `s.wind` (Objekte A/V), Wechsel-Blöcke =
   `s.sw` (a/e, umgeschaltet mit w/q). Muster mit Wechsel-Blöcken müssen in jedem Schaltzustand
   aufgehen (sonst Sackgasse): `switchWalls`/`switchBridge` benutzen. Reine
   Wechsel-Folgen (`ae`, `aea`) gehen ohne Tippen auf, darum gleiche Farben hintereinander (`aae`). Neue Level: `THEMES` in
@@ -90,6 +90,9 @@
 - Vorspielen: `js/watch.js`, Läufe in `js/solutions.js` (erst bei Bedarf geladen). Nach Änderungen an Karten oder Physik
   `node tools/make-solutions.js` (rechnet nur veraltete neu; ein Lauf gilt nur, wenn der Fingerabdruck der Karte passt).
   Zeitlupe = `game.rate`, wirkt nur über `rateNow()`; was nicht zählen darf, prüft `scoring()`.
+- Welt 11 „Konzertsaal“: `js/world11.js` ist erzeugt aus `tools/partituren.js` (`node tools/make-klang.js`, dann `make-solutions.js`), nie von
+  Hand ändern. Nur gemeinfreie Melodien. Musikstil `klang` in `js/audio.js` hängt über `A.sync(state.time)` an der Spielzeit; Wertung in
+  `js/takt.js` (`game.takt`, bester Wert in `more.takt`). `def.takt` = Lauf genau auf den Tönen; `tighten`/`autoFx2` gelten dort nicht.
 - Schule: `js/school.js`. Nach Änderungen an Lektionen oder Physik `node tools/verify-school.js` (`--write` = Tipps neu ausrechnen).
 - Infinity-Generator hat Versionen: bestehende Muster/Stufen nie ändern, neue `VERSION` anlegen.
 - Infinity: Bausteine in `js/kit.js`, Generator `js/infinite.js` (eigener Zufall aus dem Seed,

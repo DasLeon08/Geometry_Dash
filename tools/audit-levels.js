@@ -187,7 +187,8 @@ function audit(i) {
     const from = o.type === 'teleIn' ? (o.destX === undefined ? o.x : o.x) : o.x;
     const runner = o.type === 'cube' || o.type === 'robot' || !!E.SPEEDS[o.type];
     const next = danger.find((q) => q.x > from + 1 && (o.type === 'teleIn' ? Math.abs(q.y - o.dest) < 3 : !(runner && q.type === 'spikeDown' && q.y > 4)));
-    if (next && (next.x - from) / (E.C.SPEED * speed) < need) notes.push('Blindfalle: ' + next.type + ' nur ' + ((next.x - from) / (E.C.SPEED * speed)).toFixed(2) + ' s nach ' + o.type + ' bei ' + o.x);
+    // im Konzertsaal zeigen Noten auf dem Weg, wann man tippt
+    if (next && !def.takt && (next.x - from) / (E.C.SPEED * speed) < need) notes.push('Blindfalle: ' + next.type + ' nur ' + ((next.x - from) / (E.C.SPEED * speed)).toFixed(2) + ' s nach ' + o.type + ' bei ' + o.x);
   });
 
   // ----- Unsinn in der Karte -----
@@ -204,8 +205,9 @@ function audit(i) {
   const cr = (a, b) => { const p = lum(a), q = lum(b); return (Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05); };
   out.contrast = Math.min(cr(def.colors.accent, def.colors.bgBottom), cr(def.colors.accent, def.colors.bgTop));
   if (out.contrast < 2) notes.push('Umrisse heben sich schlecht vom Himmel ab (Kontrast ' + out.contrast.toFixed(1) + ')');
-  if (idle.len > 4.7) notes.push('Leerlauf: ' + idle.len.toFixed(1) + ' s nichts zu tun ab ' + place(idle.x));
-  const [min, max] = RANGE[def.difficulty];
+  if (idle.len > (def.takt ? 5.2 : 4.7)) notes.push('Leerlauf: ' + idle.len.toFixed(1) + ' s nichts zu tun ab ' + place(idle.x));
+  // im Konzertsaal zählt vor allem die Genauigkeit im Takt: das Überleben darf dort leichter sein
+  const [low, max] = RANGE[def.difficulty], min = def.takt ? [0, 1, 1, 1.15, 1.25][def.difficulty] : low;
   if (out.tries < min) notes.push('zu leicht für Stufe ' + def.difficulty);
   if (out.tries > max) notes.push('zu schwer für Stufe ' + def.difficulty);
   return out;
@@ -224,7 +226,7 @@ if (require.main !== module) return;
   const count = new Map();
   LEVELS.forEach((d) => new Set(segsOf(d)).forEach((q) => count.set(q, (count.get(q) || 0) + 1)));
   const names = {}, songs = {};
-  LEVELS.forEach((d, i) => { (names[d.name.toLowerCase()] = names[d.name.toLowerCase()] || []).push(i + 1); const q = JSON.stringify([d.music.bpm, d.music.root, d.music.scale, d.music.prog, d.music.lead]); (songs[q] = songs[q] || []).push(i + 1); });
+  LEVELS.forEach((d, i) => { (names[d.name.toLowerCase()] = names[d.name.toLowerCase()] || []).push(i + 1); const q = JSON.stringify([d.music.bpm, d.music.root, d.music.scale, d.music.prog, d.music.lead, d.music.notes]); (songs[q] = songs[q] || []).push(i + 1); });
   res.forEach((r) => {
     const d = LEVELS[r.i], list = segsOf(d), wide = (q) => q.split('/')[0].length;
     const all = list.reduce((n, q) => n + wide(q), 0), copied = list.filter((q) => count.get(q) > 1).reduce((n, q) => n + wide(q), 0);
