@@ -126,6 +126,7 @@
   function paintMenu(t) {
     requestAnimationFrame(paintMenu);
     if (!shown || document.hidden || N.game.scene !== 'menu' || t - last < 30) return;
+    if (last && document.querySelector('.overlay.dim:not(.hidden):not(#menu)')) return;      // unter einem Fenster (Weichzeichner) steht der Schmuck still
     const dt = Math.min(0.1, (t - last) / 1000), W = window.innerWidth, H = window.innerHeight, d = Math.min(2, window.devicePixelRatio || 1), still = N.save.fxReduced;
     if (still && last && cv.dataset.size === W + 'x' + H) return;
     last = t;

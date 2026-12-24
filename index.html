@@ -887,6 +887,17 @@
       .menu-bottom .design-btn { height: 34px; }
       h1.logo { font-size: 28px; white-space: nowrap; }
     }
+    @media (max-height: 440px) { #toast { font-size: 12.5px; padding: 6px 14px; max-width: 86vw; top: 6px; } }
+    /* Ziel-Fenster auf dem Handy: alle Knöpfe ohne Scrollen */
+    @media (max-height: 440px) {
+      #win .panel { width: min(440px, 100%); padding: 10px 16px 12px; }
+      #win .title { font-size: 22px; margin: 2px 0; } #win .win-coins { margin: 4px 0; } #win .coin { width: 30px; height: 30px; } #win .coin.got::after { inset: 5px; }
+      #win .inf-best { margin: 2px 0 5px; font-size: 13px; }
+      #win .stats { margin-bottom: 9px; } #win .stat { display: flex; align-items: baseline; justify-content: center; gap: 5px; padding: 3px 4px; } #win .stat svg.i { display: none; } #win .stat b { font-size: 17px; margin: 0; }
+      #win .btn-go { height: 42px; } #win .tiles { margin-top: 9px; } #win .tile { min-height: 38px; flex-direction: row; justify-content: center; align-items: center; gap: 8px; padding: 4px; } #win .ghost-btn { margin-top: 7px; height: 28px; }
+      #tour .eyebrow { display: none; } .page-label { white-space: nowrap; }
+    }
+    @media (max-height: 340px) { .to-card > canvas { height: 40px; } .to-perk { min-height: 40px; } #win .win-coins { margin: 1px 0; } }
     @media (max-height: 440px) and (max-width: 800px) { h1.logo { font-size: 21px; -webkit-text-stroke-width: 1px; } .menu-actions { gap: 6px; } }
     @media (max-height: 440px) and (max-width: 720px) {
       .menu-bottom { padding: 4px 8px; gap: 5px; }
@@ -902,7 +913,7 @@
     }
     @media (max-height: 700px) { .controls { display: none; } }      /* Laptop mit 768 Pixel Bildhöhe */
     @media (max-width: 600px) { .levels { --peek: 1.6; } }
-    @media (max-width: 800px) { h1.logo { white-space: normal; } }
+    @media (max-width: 800px) and (min-height: 441px) { h1.logo { white-space: normal; } }
     @media (max-height: 560px), (max-width: 800px) {
       .school-hint { display: none; }
       .mp-open.hall.newbie::after { content: "Neu"; position: absolute; top: -9px; right: -9px; padding: 1px 7px; border-radius: 999px; font-size: 11px; color: var(--ink); text-shadow: none; background: var(--sun); border: 2px solid var(--ink); }
