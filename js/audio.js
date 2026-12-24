@@ -790,6 +790,8 @@
     }
   }
 
+  /** Münzregen: jede Münze einer Serie klingt einen Schritt höher. */
+  function coinNote(n) { if (!ctx || muted) return; const P = [0, 2, 4, 7, 9], k = Math.min(n - 1, 19), f = midiToHz(76 + Math.floor(k / 5) * 12 % 36 + P[k % 5]), t = ctx.currentTime; blip('sine', f, 0, t, 0.12, 0.2); blip('triangle', f * 2, 0, t + 0.02, 0.08, 0.07); }
   /** Lautstärke von Musik und Effekten, 0 bis 1 (Einstellungen). Leise Werte feiner: das Ohr hört nicht linear. */
   function setLevels(music, sfxs) {
     levels = [music * music, sfxs * sfxs];
@@ -803,7 +805,7 @@
   }
 
   root.GameAudio = {
-    MENU_SONG, unlock, playMusic, playMenuMusic, setMenuSong, isMenuSong, spectrum, songLength, songTime, setRate, sync, setLevels, setLag,
+    MENU_SONG, unlock, playMusic, playMenuMusic, setMenuSong, isMenuSong, spectrum, songLength, songTime, setRate, sync, coinNote, setLevels, setLag,
     /** Stelle im Konzert-Lied in Sekunden (zum Vergleich mit der Spielzeit), sonst null. */
     position: () => (song && song.plan && ctx ? song.ref.s + (ctx.currentTime - song.ref.c) * rate : null),
     stopMusic, pauseAll, resumeAll, beat, sfx, setMuted,

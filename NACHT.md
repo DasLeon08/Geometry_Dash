@@ -18,7 +18,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 8. ✅ Feste im Jahr
 9. ✅ Musikbox
 10. ✅ Zufalls-Tour
-11. **Münzregen:** 60 Sekunden, so viele Münzen wie möglich; der erste Modus, in dem Sammeln statt Überleben zählt.
+11. ✅ Münzregen
 12. **Spielerpass:** Statistik mit Titel, Lieblingswelt, Verlauf und einem Bild zum Teilen.
 13. **Editor: eigene Melodie** und „Würfel mir etwas“ als Startpunkt für eigene Level.
 14. ✅ Welt 12 „Weltall“
@@ -42,6 +42,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - **Einstellungen** (Menü unten rechts und in der Pause): Musik und Effekte getrennt regeln, eigene Sprung-Taste, starker Kontrast, kein Blitzen und Wackeln, Vibration, Ausgleich für Funk-Kopfhörer. Der alte Knopf „Effekte: voll“ ist jetzt dort drin.
 - **Welt 12 „Weltall“** (Level 139–151) mit drei neuen Spielteilen: Schwerelos-Zonen (man treibt schräg, prallt ab, Tippen kehrt um), Sterne (Extra-Sprung in der Luft, wann man will) und Schlüssel mit Toren. Boss Mondkaiser, Weltall-Kulisse, eigener Musikstil, Infinity Version 6, neue Muster im Boss-Rush, zwei Schul-Lektionen, neue Teile und Bausteine im Editor.
 - **Tipps beim Festhängen:** Nach vier Stürzen an derselben Stelle sagt das Spiel, was zu ändern ist („etwas später“, „halte länger“, „hier fehlt ein Tipp“). Es vergleicht dafür den eigenen Tipp mit dem geprüften Lauf. Nach acht Stürzen zeigt ein Ring die Stelle. Abschaltbar in den Einstellungen.
+- **Münzregen** (Spielhalle): 60 Sekunden so viele Münzen wie möglich. Hohe Münzen zählen mehr, wer dranbleibt, vervielfacht bis ×5, alle 15 Sekunden ist Goldrausch. Ein Sturz kostet nur drei Sekunden. Medaillen ab 300, 600 und 1000 Punkten.
 
 ## Fragen an Leon
 

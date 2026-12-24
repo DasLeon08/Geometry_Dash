@@ -195,6 +195,10 @@
       clean(v) { const o = v && typeof v === 'object' ? v : {}; return { best: clampInt(o.best, 1e4), runs: clampInt(o.runs, 1e6), gold: clampInt(o.gold, 1e6) }; },
       merge(a, b) { ['best', 'runs', 'gold'].forEach((k) => { a[k] = Math.max(a[k], b[k]); }); return a; },
     },
+    regen: {                     // Münzregen: Rekord, meiste Münzen, Anzahl Runden
+      clean(v) { const o = v && typeof v === 'object' ? v : {}; return { best: clampInt(o.best, 1e6), most: clampInt(o.most, 1e4), runs: clampInt(o.runs, 1e6) }; },
+      merge(a, b) { ['best', 'most', 'runs'].forEach((k) => { a[k] = Math.max(a[k], b[k]); }); return a; },
+    },
     song: { clean: (v) => (typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v) ? v : ''), merge: (a, b) => a || b },      // Lied im Menü ('' = Original)
     last: { clean: (v) => (typeof v === 'string' && window.LEVELS.some((d) => d.id === v) ? v : ''), merge: (a, b) => a || b },      // zuletzt gespieltes Level
     pet: { clean: (v) => (typeof v === 'string' && /^(-|[a-z]{1,16})$/.test(v) ? v : ''), merge: (a, b) => a || b },      // gewählter Begleiter ('' = der neuste, '-' = keiner)
@@ -469,7 +473,7 @@
     [SAVE_KEY]: [() => save, writeSave, ['levels', 'infBest']],
     [STATS_KEY]: [() => stats, writeStats, STAT_NUMS.filter((k) => k !== 'streak').concat('ach')],
     [EXTRA_KEY]: [() => extra, writeExtra, ['own', 'rush']],
-    [MORE_KEY]: [() => more, writeMore, ['school', 'takt', 'stars', 'pets', 'feste', 'tour']],
+    [MORE_KEY]: [() => more, writeMore, ['school', 'takt', 'stars', 'pets', 'feste', 'tour', 'regen']],
   };
   const rescue = {};
   function giveBack(key, text) {
@@ -1321,7 +1325,7 @@
 
   /** Alle Fenster über dem Menü schliessen (z.B. wenn eine Toki-Einladung kommt). */
   function closeWindows() {
-    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo', 'feste', 'pets', 'karte', 'musik', 'tour', 'optionen'].forEach((id) => { if ($(id)) show(id, false); });
+    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo', 'feste', 'pets', 'karte', 'musik', 'tour', 'optionen', 'regen'].forEach((id) => { if ($(id)) show(id, false); });
   }
   /**
    * Ein laufender Versuch wird verlassen (Menü, Neustart, Einladung, Seite geschlossen): was bis hierher
@@ -3811,6 +3815,7 @@
   }
   function drawCoin(o) {
     if (game.state && game.state.coins.has(o.id)) return;
+    if (game.mod && game.mod.coin && game.scene !== 'editor') { game.mod.coin(o, ctx, wx(o.x + 0.5), wy(o.y + 0.5), time); return; }
     const cx = wx(o.x + 0.5), cy = wy(o.y + 0.5) + Math.sin(time * 3 + o.x) * 3;
     if (game.level && game.level.def.loot && game.scene !== 'editor') {
       // Fest-Level: Sammelsachen statt Münzen
@@ -4659,6 +4664,7 @@
     if (!(game.mod && (game.mod.mirror || game.mod.flip || game.mod.hideMain || game.mod.tour))) drawAttemptText();
     drawGround(playColors, save.fxReduced ? 0 : pulse * pulse * (1 + pulsing), fx.groundStyle);
 
+    if (game.mod && game.mod.behind) game.mod.behind();
     if (more.opt.contrast) { ctx.fillStyle = 'rgba(8,5,26,0.62)'; ctx.fillRect(-viewW, -viewH, viewW * 3, viewH * 3); }      // starker Kontrast: Kulisse abdunkeln
     drawWater(game.level, camX - 3, camX + viewW / TS + 3);
     drawZero(game.level, camX - 3, camX + viewW / TS + 3);

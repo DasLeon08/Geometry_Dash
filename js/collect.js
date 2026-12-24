@@ -103,7 +103,9 @@
     a('pet-gross', 'Beste Freunde', 'Lauf mit einem Begleiter, bis er eine Krone trägt', 8000, (st, s, save, x, m) => Math.max(0, ...Object.values((m && m.pets) || {}))),
     a('tour-5', 'Reisefieber', 'Schaffe fünf Abschnitte in einer Zufalls-Tour', 5, (st, s, save, x, m) => (m && m.tour && m.tour.best) || 0),
     a('tour-15', 'Weltenbummler', 'Schaffe 15 Abschnitte in einer Zufalls-Tour', 15, (st, s, save, x, m) => (m && m.tour && m.tour.best) || 0),
-    a('schule', 'Schulabschluss', 'Bestehe alle Lektionen der Schule', 15, (st, s, save, x, m) => Object.keys((m && m.school) || {}).length),
+    a('regen-300', 'Schirm vergessen', 'Hol 300 Punkte im Münzregen', 300, (st, s, save, x, m) => (m && m.regen && m.regen.best) || 0),
+    a('regen-1000', 'Goldgräber', 'Hol 1000 Punkte im Münzregen', 1000, (st, s, save, x, m) => (m && m.regen && m.regen.best) || 0),
+    a('schule', 'Schulabschluss', 'Bestehe 15 Lektionen der Schule', 15, (st, s, save, x, m) => Object.keys((m && m.school) || {}).length),
   ];
   const TRAILS = ['Leuchtspur', 'Punkte', 'Regenbogen', 'Glitzer', 'Eis', 'Feuer', 'Geister', 'Sterne', 'Glut', 'Pixel', 'Blitze', 'Blasen', 'Zahnräder', 'Sekunden', 'Noten', 'Herzen', 'Doppelband', 'Konfetti', 'Wellen', 'Luftschlangen', 'Notenlinien', 'Sternschnuppe', 'Girlande', 'Komet'];
   const BOOMS = ['Zerspringen', 'Ringe', 'Konfetti', 'Pixelregen', 'Schneeflocken', 'Supernova', 'Vulkan', 'Systemfehler', 'Herzen', 'Uhrwerk', 'Feuerwerk', 'Schwarzes Loch', 'Münzregen', 'Spukgestalt', 'Platsch', 'Luftballons', 'Schlussakkord', 'Sternenregen', 'Überraschung', 'Urknall'];

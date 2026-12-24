@@ -564,6 +564,12 @@
     .op-switch { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; border: 3px solid var(--ink); background: #fff; text-align: left; color: var(--ink); } .op-switch span { flex: 1; display: flex; flex-direction: column; line-height: 1.15; }
     .op-switch i { position: relative; width: 46px; height: 26px; border-radius: 999px; border: 3px solid var(--ink); background: var(--sand); flex: none; transition: background .15s; } .op-switch i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); transition: left .15s; } .op-switch.on i { background: #7dff9a; } .op-switch.on i::after { left: 22px; }
     .op-fx { align-self: flex-start; }
+    .tip-box { position: fixed; left: 50%; top: 74px; transform: translateX(-50%); z-index: 9; max-width: min(560px, 92vw); padding: 9px 18px; border-radius: 16px; border: 3px solid var(--ink); background: #fff8dc; color: var(--ink); font-size: 16px; font-weight: 700; text-align: center; pointer-events: none; box-shadow: 0 4px 0 var(--ink); }
+    @media (max-height: 440px) { .tip-box { font-size: 13px; padding: 5px 13px; top: 46px; } }
+    @keyframes tipIn { from { opacity: 0; } }
+    .tip-box:not(.hidden) { animation: tipIn .2s; }
+    .rg-pic { width: 240px; height: 90px; display: block; margin: 2px auto 4px; } #rgText { font-size: 14px; line-height: 1.35; margin: 4px 0 14px; }
+    @media (max-height: 440px) { .rg-pic { width: 160px; height: 60px; } #rgText { font-size: 12.5px; margin: 2px 0 8px; } #regen .btn-go { height: 40px; } #regen .btn-go.secondary { margin-top: 8px !important; } }
     .star-ic { font-style: normal; font-size: 16px; line-height: 1; color: #e0a000; }
     .school-hint { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; height: 34px; padding: 0 14px 0 10px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--ink); background: var(--sun); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
     .school-hint svg.i { width: 19px; height: 19px; }
@@ -1363,6 +1369,19 @@
     </div>
   </div>
 
+  <div id="tipBox" class="tip-box hidden" role="status"></div>
+
+  <div id="regen" class="overlay dim hidden">
+    <div class="panel">
+      <div class="eyebrow">Münzregen</div>
+      <div class="title" id="rgTitle"></div>
+      <canvas id="rgPic" class="rg-pic"></canvas>
+      <p class="bd-status" id="rgText"></p>
+      <button class="btn-go" id="rgGo"><svg class="i"><use href="#i-play"/></svg>Los</button>
+      <button class="btn-go secondary" id="rgClose" style="margin-top: 12px">Schliessen</button>
+    </div>
+  </div>
+
   <div id="achieve" class="overlay dim hidden">
     <div class="panel">
       <div class="eyebrow">Sammlung</div>
@@ -1554,6 +1573,8 @@
   <script src="js/musikbox.js"></script>
   <script src="js/tour.js"></script>
   <script src="js/optionen.js"></script>
+  <script src="js/tipps.js"></script>
+  <script src="js/regen.js"></script>
   <script src="js/editor.js"></script>
   <script src="js/community.js"></script>
 </body>

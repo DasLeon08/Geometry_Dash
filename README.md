@@ -67,6 +67,8 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
   - **Zufalls-Tour**: kurze Abschnitte aus allen Leveln, nach jedem wählt man eine von drei Karten mit Belohnung (Herz, Schutzengel,
     Sanduhr, Abkürzung, Karte, Schatz). Drei Herzen, jede fünfte Runde ein Boss. Alle Abschnitte beginnen und enden an ruhigen
     Stellen des geprüften Laufs und sind darum schaffbar
+  - **Münzregen**: 60 Sekunden lang möglichst viele Münzen sammeln. Hohe zählen mehr, wer dranbleibt, vervielfacht bis ×5, alle
+    15 Sekunden ist Goldrausch. Ein Sturz kostet nur drei Sekunden. Prüfung der Muster: `node tools/verify-regen.js`
 - **Vorspielen**: In der Pause zeigt das Spiel einen Lauf ins Ziel, mit eingezeichnetem Weg und Tasten-Anzeige. „Ab hier
   üben“ übergibt an genau dieser Stelle. Im Übungsmodus gibt es dazu „Weg zeigen“ und **Zeitlupe** (100, 75, 50 %, Taste T)
 - **Infinity-Modus**: eine endlose, jedes Mal neue Strecke, die alle 300 Kacheln schwerer
@@ -433,6 +435,8 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `js/musikbox.js` | Musikbox mit Bild zur Musik |
 | `js/tour.js` | Zufalls-Tour: Abschnitte, Karten, Belohnungen |
 | `js/optionen.js` | Einstellungen |
+| `js/regen.js` | Münzregen: Muster und Spiel |
+| `js/tipps.js` | Tipps beim Festhängen |
 | `js/watch.js` | Vorspielen, Weg zeigen |
 | `js/solutions.js` | Ein Lauf ins Ziel pro Level (erzeugt, wird bei Bedarf geladen) |
 | `js/school.js` | Schule: Lektionen, Tipps und Führung |
@@ -454,6 +458,7 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `tools/verify-rush.js` | Prüft alle Muster und lange Strecken im Boss-Rush |
 | `tools/partituren.js`, `tools/compose.js`, `tools/make-klang.js` | Noten, Komponist und Bau der Welt 11 |
 | `tools/feste-karten.js`, `tools/make-feste.js` | Karten und Lieder der Fest-Level, Bau und Prüfung (`--check`) |
+| `tools/verify-regen.js` | Prüft die Muster des Münzregens |
 | `tools/make-solutions.js` | Rechnet die Läufe zum Vorspielen (`--check` prüft nur) |
 | `tools/teach.js` | Sucht den natürlichsten Weg (für Schule und Vorspielen) |
 | `tools/verify-school.js` | Prüft die Lektionen der Schule, `--write` rechnet die Tipps neu aus |
