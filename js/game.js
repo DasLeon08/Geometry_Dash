@@ -4606,6 +4606,7 @@
     }
   }
 
+  let menuKey = '', menuCam = 0, menuAt = 0;
   function render() {
     // Der Editor kann den Boden höher legen, damit alle Reihen zwischen seine Leisten passen
     groundY = game.groundOverride != null ? game.groundOverride : Math.round(viewH / 2 + 200);
@@ -4615,17 +4616,23 @@
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
 
     if (game.scene === 'editor' && window.NeonEditor) {
+      menuKey = '';
       window.NeonEditor.render();
       return;
     }
     if (game.scene === 'menu' || !game.state) {
-      camX = time * 4;
+      // Hinter einem offenen Fenster steht das Bild still: Es ist dort unscharf, und die Unschärfe bei jedem Bild neu zu rechnen kostet am meisten
+      const key = canvas.width + 'x' + canvas.height + colors.bgTop + colors.accent;
+      if (menuKey === key && document.querySelector('.overlay.dim:not(.hidden)')) return;
+      menuKey = key; menuCam += Math.min(0.05, Math.max(0, time - menuAt)) * 4; menuAt = time;
+      camX = menuCam;
       drawBackground(colors, pulse * pulse);
       game.roofAlpha = 0;
       drawGround(colors);
       return;
     }
 
+    menuKey = '';
     const s = game.state;
     const playColors = fxColors();
     const other = watching();
