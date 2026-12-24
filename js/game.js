@@ -477,7 +477,7 @@
   const grows = (mine, theirs) => {
     if (typeof mine === 'number') return mine > (typeof theirs === 'number' ? theirs : 0);
     if (mine === true) return !theirs;
-    if (Array.isArray(mine)) return mine.some((v) => !Array.isArray(theirs) || theirs.indexOf(v) === -1);
+    if (Array.isArray(mine)) return mine.some((v, i) => !Array.isArray(theirs) || (v && typeof v === 'object' ? grows(v, theirs[i]) : theirs.indexOf(v) === -1));
     if (mine && typeof mine === 'object') return Object.keys(mine).some((k) => grows(mine[k], theirs && typeof theirs === 'object' ? theirs[k] : undefined));
     return false;
   };
@@ -683,8 +683,16 @@
   function updateRate() { ['cpRate', 'wtRate'].forEach((id) => { $(id).lastChild.textContent = 'Tempo ' + Math.round(game.rate * 100) + ' %'; $(id).classList.toggle('on', game.rate < 1); }); }
   /** Infinity-Ergebnis ist offen: das Spiel dahinter ist vorbei. */
   const runOver = () => !!(game.infinite && game.infinite.shown && !game.race);
+  // Escape im Menü schliesst das oberste Fenster, wie sein eigener Knopf (die Tour nur, wenn keine läuft)
+  const CLOSERS = { hall: 'hlClose', school: 'scClose', rules: 'ruClose', duo: 'duClose', feste: 'feClose', pets: 'peClose', karte: 'kaClose', musik: 'mbClose', tour: 'toEnd', optionen: 'opClose', regen: 'rgClose', konter: 'koClose', mal: 'mlClose', pass: 'paClose', designs: 'dsDone', shop: 'shClose', board: 'bdClose', achieve: 'acClose', community: 'cmBack' };
+  function closeTop() {
+    const top = Array.from(document.querySelectorAll('.overlay:not(.hidden)')).pop(), b = top && CLOSERS[top.id] && $(CLOSERS[top.id]);
+    if (!b || b.textContent === 'Aufhören') return false;
+    b.click(); return true;
+  }
   window.addEventListener('keydown', (e) => {
     if (!game.paused) A.unlock();     // in der Pause bleibt auch die Musik stehen
+    if (e.code === 'Escape' && !e.repeat && game.scene === 'menu' && closeTop()) { e.preventDefault(); return; }
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
       if (e.code === 'Enter' && e.target.id === 'mpCode') $('mpJoin').click();
       return;

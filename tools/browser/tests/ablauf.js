@@ -89,6 +89,19 @@ module.exports = async (t) => {
     }).filter(Boolean);
   });
   t.eq(pale, [], 'Fortschrittsbalken sind bei allen ' + n + ' Leveln gut sichtbar');
+  // Escape schliesst jedes Fenster im Menü
+  const stuck = await page.evaluate(async () => {
+    const out = [], hall = NeonHall.list.map((q) => [q.id, () => q.open()]), more = ['designBtn', 'achBtn', 'taskBtn', 'boardBtn', 'shopBtn', 'hallBtn', 'optBtn', 'cmBtn'].map((id) => [id, () => document.getElementById(id).click()]);
+    const seen = () => Array.from(document.querySelectorAll('.overlay:not(.hidden)')).filter((e) => e.id !== 'menu').map((e) => e.id);
+    NeonHop.goMenu();
+    for (const [name, open] of hall.concat(more, [['malen', () => NeonMalen.open()], ['karte', () => NeonKarte.open()], ['begleiter', () => NeonPets.open()]])) {
+      open(); await new Promise((r) => setTimeout(r, 40)); if (!seen().length) out.push(name + ' geht nicht auf');
+      for (let i = 0; i < 3 && seen().length; i++) { document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', bubbles: true })); await new Promise((r) => setTimeout(r, 40)); }
+      if (seen().length) { out.push(name + ': ' + seen().join('+')); document.querySelectorAll('.overlay.dim').forEach((e) => e.classList.add('hidden')); }
+    }
+    return out;
+  });
+  t.eq(stuck, [], 'Escape schliesst jedes Fenster im Menü');
   // alle Level kurz unverwundbar durchfahren: keine Fehler beim Zeichnen
   const bad = await page.evaluate(async () => {
     const out = [];
