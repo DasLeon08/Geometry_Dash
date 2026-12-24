@@ -744,6 +744,13 @@
         blip('square', 660, 0, t, 0.05, 0.1);
         blip('square', 990, 0, t + 0.06, 0.09, 0.1);
         break;
+      case 'bosshit':
+        noise(t, 0.16, 0.4, 'lowpass', 1400, [sfxBus]); blip('square', 220, 70, t, 0.2, 0.2); blip('sawtooth', 880, 220, t, 0.14, 0.1);
+        break;
+      case 'bossdown':
+        noise(t, 1.1, 0.5, 'lowpass', 1200, [sfxBus]); blip('sawtooth', 320, 30, t, 0.9, 0.24);
+        [0, 4, 7, 12, 16].forEach((n, i) => blip('square', midiToHz(67 + n), 0, t + 0.55 + i * 0.09, 0.32, 0.08));
+        break;
       case 'star':
         [1320, 1760, 2640].forEach((f, i) => blip('sine', f, 0, t + i * 0.045, 0.16, 0.13));
         break;

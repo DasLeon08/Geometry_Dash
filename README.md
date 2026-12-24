@@ -67,6 +67,8 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
   - **Zufalls-Tour**: kurze Abschnitte aus allen Leveln, nach jedem wählt man eine von drei Karten mit Belohnung (Herz, Schutzengel,
     Sanduhr, Abkürzung, Karte, Schatz). Drei Herzen, jede fünfte Runde ein Boss. Alle Abschnitte beginnen und enden an ruhigen
     Stellen des geprüften Laufs und sind darum schaffbar
+  - **Boss-Duell**: Goldene Kugeln mit einem Sprung zurückschlagen, dunklen ausweichen. Genau in der Mitte getroffen zählt doppelt,
+    sonst spielen spätere Bosse zurück. Zwölf Bosse, jeder mit eigener Kampfart. Prüfung: `node tools/verify-konter.js`
   - **Münzregen**: 60 Sekunden lang möglichst viele Münzen sammeln. Hohe zählen mehr, wer dranbleibt, vervielfacht bis ×5, alle
     15 Sekunden ist Goldrausch. Ein Sturz kostet nur drei Sekunden. Prüfung der Muster: `node tools/verify-regen.js`
 - **Vorspielen**: In der Pause zeigt das Spiel einen Lauf ins Ziel, mit eingezeichnetem Weg und Tasten-Anzeige. „Ab hier
@@ -83,7 +85,7 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 - **Geist**: der eigene beste Lauf läuft halb durchsichtig mit. Weil alle gleich schnell laufen, gibt es keine
   Bestzeit: im Ziel zählt, wer mit weniger Tippern durchkommt. Ausschalten im Pause-Menü
 - **Laden**: gesammelte Münzen gegen Gesichter, Farben, Spuren und Todes-Effekte tauschen (nur Spielgeld)
-- **89 Erfolge** mit Fortschritt, die Spuren, Todes-Effekte, Gesichter und Farben freischalten
+- **92 Erfolge** mit Fortschritt, die Spuren, Todes-Effekte, Gesichter und Farben freischalten
 - Optik im Stil grosser Showcase-Level: Objekte fliegen ins Bild, wechselnde Hintergründe
   (Quadrate, Ringe, Dreiecke, Gitter, Waben, Tunnel, Nordlicht, Berge, Stadt, Vulkane, Datenstrom, Uhrwerk, Riff, Jahrmarkt, Konzertsaal, Weltall) mit Silhouetten-Ebene, Boden-Stile,
   Schockwellen, Farbversatz, Glitch, Unschärfe, Kamera-Fahrten, Partikel – in allen Leveln
@@ -107,7 +109,7 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 - Mehrspieler-Rennen für bis zu 4 Spieler mit Raumcode, auch als Infinity-Rennen (siehe unten)
 - Level-Editor mit 35 fertigen Bausteinen: eigene Level bauen, testen und – wenn man sie geschafft hat – online
   veröffentlichen; Online-Level anderer Spieler entdecken, spielen, liken und melden
-- Designs: 65 Würfel-Gesichter, 49 Farben, 24 Spuren und 20 Todes-Effekte; die meisten schaltet
+- Designs: 66 Würfel-Gesichter, 50 Farben, 24 Spuren und 20 Todes-Effekte; die meisten schaltet
   man mit Münzen, geschafften Leveln und Erfolgen frei (Knopf „Designs“ im Menü). Das Gesicht sieht man in jedem
   Modus, auch bei den Mitspielern
 - Effekt-Trigger (auch im Editor): Farbwechsel, Blitz, Wackeln, Puls, Zoom, Neigen, Spiegeln,
@@ -435,6 +437,7 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `js/musikbox.js` | Musikbox mit Bild zur Musik |
 | `js/tour.js` | Zufalls-Tour: Abschnitte, Karten, Belohnungen |
 | `js/optionen.js` | Einstellungen |
+| `js/konter.js` | Boss-Duell: Regeln (auch in Node) und Bild |
 | `js/regen.js` | Münzregen: Muster und Spiel |
 | `js/tipps.js` | Tipps beim Festhängen |
 | `js/watch.js` | Vorspielen, Weg zeigen |
@@ -458,6 +461,7 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `tools/verify-rush.js` | Prüft alle Muster und lange Strecken im Boss-Rush |
 | `tools/partituren.js`, `tools/compose.js`, `tools/make-klang.js` | Noten, Komponist und Bau der Welt 11 |
 | `tools/feste-karten.js`, `tools/make-feste.js` | Karten und Lieder der Fest-Level, Bau und Prüfung (`--check`) |
+| `tools/verify-konter.js` | Prüft alle Angriffe im Boss-Duell und spielt jeden Kampf durch (`tools/konter-bot.js`) |
 | `tools/verify-regen.js` | Prüft die Muster des Münzregens |
 | `tools/make-solutions.js` | Rechnet die Läufe zum Vorspielen (`--check` prüft nur) |
 | `tools/teach.js` | Sucht den natürlichsten Weg (für Schule und Vorspielen) |

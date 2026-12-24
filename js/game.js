@@ -47,9 +47,9 @@
     // Welt 11
     ['#17131f', '#fdf6e6'], ['#a01a30', '#ffd88a'],
     // Herausforderungen, Zu zweit, Begleiter
-    ['#2b1b6b', '#ffe066'], ['#ff7a59', '#38d6c4'], ['#ffd84a', '#ff5a9a'], ['#58c8ff', '#ffffff'], ['#b87a3a', '#ffe9b0'], ['#2a2a8a', '#fff2b8'], ['#e08a4a', '#ffe066'],
+    ['#2b1b6b', '#ffe066'], ['#ff7a59', '#38d6c4'], ['#ffd84a', '#ff5a9a'], ['#58c8ff', '#ffffff'], ['#b87a3a', '#ffe9b0'], ['#2a2a8a', '#fff2b8'], ['#e08a4a', '#ffe066'], ['#ffd84a', '#7a1f3d'],
   ];
-  const FACE_COUNT = 65;
+  const FACE_COUNT = 66;
   /**
    * Bedingungen zum Freischalten (null = von Anfang an frei).
    * coins: Münzen in den eingebauten Leveln, levels: geschaffte Level,
@@ -198,6 +198,10 @@
     regen: {                     // Münzregen: Rekord, meiste Münzen, Anzahl Runden
       clean(v) { const o = v && typeof v === 'object' ? v : {}; return { best: clampInt(o.best, 1e6), most: clampInt(o.most, 1e4), runs: clampInt(o.runs, 1e6) }; },
       merge(a, b) { ['best', 'most', 'runs'].forEach((k) => { a[k] = Math.max(a[k], b[k]); }); return a; },
+    },
+    konter: {                    // Boss-Duell: besiegt und ohne Treffer besiegt (Bitmuster), Kämpfe, längster Ballwechsel
+      clean(v) { const o = v && typeof v === 'object' ? v : {}; return { won: clampInt(o.won, 4095), heil: clampInt(o.heil, 4095), runs: clampInt(o.runs, 1e6), rally: clampInt(o.rally, 9) }; },
+      merge(a, b) { a.won |= b.won; a.heil |= b.heil; ['runs', 'rally'].forEach((k) => { a[k] = Math.max(a[k], b[k]); }); return a; },
     },
     song: { clean: (v) => (typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v) ? v : ''), merge: (a, b) => a || b },      // Lied im Menü ('' = Original)
     last: { clean: (v) => (typeof v === 'string' && window.LEVELS.some((d) => d.id === v) ? v : ''), merge: (a, b) => a || b },      // zuletzt gespieltes Level
@@ -473,7 +477,7 @@
     [SAVE_KEY]: [() => save, writeSave, ['levels', 'infBest']],
     [STATS_KEY]: [() => stats, writeStats, STAT_NUMS.filter((k) => k !== 'streak').concat('ach')],
     [EXTRA_KEY]: [() => extra, writeExtra, ['own', 'rush']],
-    [MORE_KEY]: [() => more, writeMore, ['school', 'takt', 'stars', 'pets', 'feste', 'tour', 'regen']],
+    [MORE_KEY]: [() => more, writeMore, ['school', 'takt', 'stars', 'pets', 'feste', 'tour', 'regen', 'konter']],
   };
   const rescue = {};
   function giveBack(key, text) {
@@ -1325,7 +1329,7 @@
 
   /** Alle Fenster über dem Menü schliessen (z.B. wenn eine Toki-Einladung kommt). */
   function closeWindows() {
-    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo', 'feste', 'pets', 'karte', 'musik', 'tour', 'optionen', 'regen'].forEach((id) => { if ($(id)) show(id, false); });
+    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo', 'feste', 'pets', 'karte', 'musik', 'tour', 'optionen', 'regen', 'konter'].forEach((id) => { if ($(id)) show(id, false); });
   }
   /**
    * Ein laufender Versuch wird verlassen (Menü, Neustart, Einladung, Seite geschlossen): was bis hierher
@@ -4802,7 +4806,7 @@
 
   // für Tests / Einbettung
   window.NeonHop = {
-    fx: { explode, reset: fxReset, events: bodyEvents, wake, turn, grown, shake(v) { game.shake = Math.max(game.shake, v); } },
+    fx: { explode, reset: fxReset, events: bodyEvents, wake, turn, grown, burst, shock, shake(v) { game.shake = Math.max(game.shake, v); } },
     game, mapHash, unpackSteps, restartAttempt, icon, more, writeMore, buildMenu, input, blurActive, openWindow: show, now: () => time, nowMs, carry: (b) => { if (b.star || b.key) drawCarry(b); }, buzz, INF_MUSIC, RUSH_MUSIC, coinsOf, scrollToLevel, paintArt: (cv, i) => { const q = cardEls[i], was = q && q.art; paintCard(cv, i); if (q) q.art = was; }, counts: () => scoring() && !game.auto, bossNear: () => !!(fx.boss && fx.boss.hp > 0), darkNow: () => fxDark(), unlocked, faces: FACE_COUNT,
     startLevel, startCustom, startInfinity, prefetchInfinity, goMenu, mp, save, writeSave, stats, writeStats, extra, writeExtra, ghosts, wallet, rememberGhost, checkAch, tasksToday, toast, show, drawCardArt, setTheme, barColor,
     quality: () => quality, setQuality,

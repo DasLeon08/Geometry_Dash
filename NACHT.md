@@ -28,7 +28,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 18. **Englische Oberfläche:** Die Toki-Beschreibung ist zweisprachig, das Spiel nur deutsch.
 19. **Wochen-Rangliste für Münzregen und Zufalls-Tour**, damit man sich auch dort mit anderen misst.
 20. **Tägliche Überraschung:** ein kleines Geschenk pro Tag (Drehrad mit Münzen, Designs, Begleiter-Metern), ohne Zeitdruck und ohne Käufe.
-21. **Boss-Kämpfe zum Zurückschlagen:** Geschosse mit dem Sprung treffen und zurückwerfen, eigener Modus in der Spielhalle.
+21. ✅ Boss-Kämpfe zum Zurückschlagen
 22. **Eigene Würfel malen:** kleines Malfeld (12×12) für das Gesicht, auch im Mehrspieler sichtbar.
 23. **Geister-Rennen gegen Freunde:** Lauf als kurzer Code zum Verschicken, der andere läuft gegen den Geist.
 
@@ -48,6 +48,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - **Welt 12 „Weltall“** (Level 139–151) mit drei neuen Spielteilen: Schwerelos-Zonen (man treibt schräg, prallt ab, Tippen kehrt um), Sterne (Extra-Sprung in der Luft, wann man will) und Schlüssel mit Toren. Boss Mondkaiser, Weltall-Kulisse, eigener Musikstil, Infinity Version 6, neue Muster im Boss-Rush, zwei Schul-Lektionen, neue Teile und Bausteine im Editor.
 - **Tipps beim Festhängen:** Nach vier Stürzen an derselben Stelle sagt das Spiel, was zu ändern ist („etwas später“, „halte länger“, „hier fehlt ein Tipp“). Es vergleicht dafür den eigenen Tipp mit dem geprüften Lauf. Nach acht Stürzen zeigt ein Ring die Stelle. Abschaltbar in den Einstellungen.
 - **Münzregen** (Spielhalle): 60 Sekunden so viele Münzen wie möglich. Hohe Münzen zählen mehr, wer dranbleibt, vervielfacht bis ×5, alle 15 Sekunden ist Goldrausch. Ein Sturz kostet nur drei Sekunden. Medaillen ab 300, 600 und 1000 Punkten.
+- **Boss-Duell** (Spielhalle): goldene Kugeln mit einem Sprung zum Boss zurückschlagen, dunklen ausweichen. Genau in der Mitte getroffen zählt doppelt; sonst spielen spätere Bosse den Ball zurück, jedes Mal schneller. Zwölf Bosse mit eigener Kampfart (Strahlen, Schlangenlinien, unsichtbare Kugeln, gedrehte Schwerkraft …), drei Herzen, Stern für Siege ohne Kratzer. Drei Erfolge, Gesicht „Fechtmaske“.
 
 ## Fragen an Leon
 
