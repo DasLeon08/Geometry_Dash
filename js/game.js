@@ -746,8 +746,8 @@
     const cols = Math.ceil(w / ts);
     const maxY = h < 90 ? 2 : 4;
     const from = lvl.length < 140 ? 0 : 14;   // kurze (eigene) Level von vorne zeigen
-    let bestX = from, bestN = -1;
-    for (let x = from; x < Math.min(lvl.length - cols, 160); x += 2) {
+    let bestX = lvl.artX === undefined ? from : lvl.artX, bestN = -1;
+    for (let x = lvl.artX === undefined ? from : Infinity; x < Math.min(lvl.length - cols, 160); x += 2) {
       let blocks = 0, spikes = 0, extras = 0;
       lvl.objects.forEach((o) => {
         if (o.x < x || o.x >= x + cols || o.y > maxY) return;
@@ -758,6 +758,7 @@
       const n = Math.min(blocks, 14) + Math.min(spikes, 5) + extras * 3;
       if (n > bestN) { bestN = n; bestX = x; }
     }
+    if (window.LEVELS.indexOf(def) >= 0) lvl.artX = bestX;      // eigene Level können sich noch ändern
     c.fillStyle = def.colors.ground; c.fillRect(0, gy, w, h - gy);
     c.fillStyle = def.colors.accent; c.fillRect(0, gy - 1, w, 2);
     if (def.look && def.look.ground === 10) { c.fillStyle = '#fdf6e6'; c.fillRect(0, gy, w, h); c.fillStyle = '#17131f'; for (let i = 0, k = 0; i < w; i += 13, k++) { c.fillRect(i, gy, 1, h); if (k % 7 !== 2 && k % 7 !== 6) c.fillRect(i + 9, gy, 8, 7); } c.fillStyle = '#a01a30'; c.fillRect(0, gy - 1, w, 2); }
@@ -916,22 +917,36 @@
     const def = window.LEVELS[i];
     if (!levelCache.has(def.id)) levelCache.set(def.id, E.parseLevel(def));
     drawCardArt(cv, def, levelCache.get(def.id));
+    if (cardEls[i]) cardEls[i].art = artKey();
   }
-  function watchCards(wrap, cards) {
-    if (!window.IntersectionObserver) { cards.forEach((c) => paintCard(c[0], c[1])); return; }
-    const index = new Map(cards);
-    artSeen = new IntersectionObserver((list, ob) => {
-      list.forEach((e) => { if (e.isIntersecting) { ob.unobserve(e.target); paintCard(e.target, index.get(e.target)); } });
-    }, { root: wrap, rootMargin: '0px 600px' });
-    cards.forEach((c) => artSeen.observe(c[0]));
+  // Karten bleiben stehen; beim Öffnen des Menüs wird nur ersetzt, was sich geändert hat (alle neu zu bauen dauert auf dem Handy zu lange)
+  const cardEls = [];      // pro Level { el, html, cv, play, prac, art (womit gezeichnet), near (in Sichtweite) }
+  const artKey = () => [save.color, save.icon, window.innerWidth, window.innerHeight, window.devicePixelRatio].join();
+  /** Kartenbilder nur in der Nähe des sichtbaren Bereichs zeichnen und danach wieder freigeben (Bildspeicher auf dem Handy). */
+  function watchCards(wrap) {
+    if (!artSeen) {
+      artSeen = new IntersectionObserver((list) => {
+        list.forEach((e) => {
+          const q = cardEls[Number(e.target.dataset.i)];
+          if (!q || q.cv !== e.target) return;
+          q.near = e.isIntersecting;
+          if (q.near) { if (q.art !== artKey()) paintCard(q.cv, Number(e.target.dataset.i)); }
+          else if (q.art && !$('menu').classList.contains('hidden')) { q.art = ''; q.cv.width = q.cv.height = 0; }
+        });
+      }, { root: wrap, rootMargin: '0px 600px' });
+    }
+    cardEls.forEach((q) => { if (q.watched !== q.cv) { if (q.watched) artSeen.unobserve(q.watched); q.watched = q.cv; artSeen.observe(q.cv); } });
   }
 
+  function fillCard(q, html) {
+    q.html = html; q.art = '';
+    q.el.innerHTML = html;
+    q.cv = q.el.querySelector('canvas');
+    q.cv.dataset.i = cardEls.indexOf(q);
+    q.el.querySelector('.card-buttons').append(q.play, q.prac);
+  }
   function buildMenu() {
-    const cards = [];
-    const wrap = $('levels');
-    const keepScroll = wrap.scrollLeft;
-    wrap.innerHTML = '';
-    if (artSeen) artSeen.disconnect();
+    const wrap = $('levels'), look = artKey(), all = !window.IntersectionObserver;
     if (!menuBuilt) {
       // beim ersten Öffnen: erstes noch nicht geschafftes Level zeigen
       const first = window.LEVELS.findIndex((d) => !levelSave(d.id).done);
@@ -940,16 +955,14 @@
     }
     window.LEVELS.forEach((def, i) => {
       const sv = levelSave(def.id);
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.style.setProperty('--c', barColor(def.colors));
-      let coins = '';
+      let q = cardEls[i], coins = '';
       for (let k = 0; k < coinsOf(def); k++) coins += '<i class="' + (sv.coins.indexOf(k) !== -1 ? 'got' : '') + '"></i>';
-      card.innerHTML =
+      const html =
         '<div class="card-art"><canvas></canvas><span class="card-num">Level ' + (i + 1) + '</span>' +
-          (sv.done ? '<span class="card-done" title="Geschafft">' + icon('check') + '</span>' : '') + '</div>' +
+          (sv.done ? '<span class="card-done" title="Geschafft">' + icon('check') + '</span>' : '') +
+          (def.by ? '<small class="card-by">' + def.by + '</small>' : '') + '</div>' +
         '<div class="card-body">' +
-          '<div class="card-row"><h3>' + def.name + '</h3>' + (def.by ? '<small class="card-by">' + def.by + '</small>' : '') + '</div>' +
+          '<div class="card-row"><h3>' + def.name + '</h3></div>' +
           '<div class="card-row"><span class="badge d' + def.difficulty + '">' + DIFF_NAMES[def.difficulty] + '</span>' +
             '<span class="mini-coins" title="Münzen">' + coins + '</span></div>' +
           '<div class="progress">' +
@@ -960,6 +973,14 @@
           '</div>' +
           '<div class="card-buttons"></div>' +
         '</div>';
+      if (q) {
+        if (q.html !== html) fillCard(q, html);
+        if ((all || q.near) && q.art !== look) paintCard(q.cv, i);
+        return;
+      }
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.setProperty('--c', barColor(def.colors));
       const play = document.createElement('button');
       play.className = 'btn-go';
       play.innerHTML = icon('play') + 'Spielen';
@@ -970,15 +991,15 @@
       prac.title = 'Übungsmodus mit Checkpoints';
       prac.setAttribute('aria-label', 'Üben: ' + def.name);
       prac.onclick = () => startLevel(i, true);
-      card.querySelector('.card-buttons').append(play, prac);
+      q = cardEls[i] = { el: card, play, prac };
+      fillCard(q, html);
       wrap.appendChild(card);
-      cards.push([card.querySelector('canvas'), i]);
+      if (all) paintCard(q.cv, i);
     });
-    wrap.scrollLeft = keepScroll;
     requestAnimationFrame(() => {
       if (focusLevel !== null) { scrollToLevel(focusLevel); focusLevel = null; }
       updatePager();
-      watchCards(wrap, cards);
+      if (!all) watchCards(wrap);
     });
 
     drawDesignPreview($('designPrev'), 40);

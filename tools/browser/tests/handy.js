@@ -50,7 +50,7 @@ module.exports = async (t) => {
   const bar = await env.open(await env.device({ viewport: { width: 1280, height: 720 } }));
   await bar.evaluate(() => { NeonHop.save.infBest = 12840; NeonHop.extra.rush = 27; NeonHop.stats.tag = { date: new Date().toISOString().slice(0, 10), best: 1637, v: NeonInfinite.VERSION }; NeonHop.goMenu(); });
   const cut = [];
-  for (const [w, h] of [[1920, 1080], [1280, 720], [1100, 700], [1024, 768], [1000, 600], [900, 500], [844, 390], [740, 360], [667, 375]]) {
+  for (const [w, h] of [[1920, 1080], [1280, 720], [1100, 700], [1024, 768], [1000, 600], [900, 500], [844, 390], [740, 360], [667, 375], [568, 320]]) {
     await bar.setViewportSize({ width: w, height: h });
     await wait(120);
     for (const k of [1, 5, 11]) {
@@ -58,6 +58,21 @@ module.exports = async (t) => {
       if (over > 1) cut.push(w + ' px, Welt ' + k + ': ' + over + ' zu breit');
     }
   }
+  // Handy quer und Laptop: das ganze Menü ist ohne Scrollen zu sehen; Karten sind überall gleich hoch
+  const low = [];
+  for (const [w, h] of [[667, 375], [740, 360], [844, 390], [932, 430], [1280, 720], [1366, 660]]) {
+    await bar.setViewportSize({ width: w, height: h });
+    await wait(120);
+    const end = await bar.evaluate(() => Math.round(document.querySelector('.menu-bottom').getBoundingClientRect().bottom));
+    if (end > h) low.push(w + 'x' + h + ': ' + (end - h) + ' unter dem Rand');
+  }
+  t.ok(!low.length, 'das Menü passt ohne Scrollen auf Handy und Laptop' + (low.length ? ' – ' + low.join('; ') : ''));
+  // Karten bleiben stehen: geänderter Bestwert erscheint, Bilder ausser Sicht sind freigegeben
+  const el = await bar.evaluateHandle(() => document.querySelector('#levels .card'));
+  await bar.evaluate(async () => { const w = document.getElementById('levels'); for (let x = 0; x < w.scrollWidth; x += 600) { w.scrollLeft = x; await new Promise((r) => setTimeout(r, 40)); } NeonHop.save.levels['erster-sprung'] = { best: 63, practice: 0, attempts: 2, coins: [1], done: false }; NeonHop.goMenu(); });
+  await wait(300);
+  t.ok(await bar.evaluate((e) => e.isConnected && /63%/.test(e.textContent) && e.querySelectorAll('.mini-coins .got').length === 1 && e.querySelectorAll('button').length === 2, el), 'Karte wird aufgefrischt statt neu gebaut');
+  t.ok(await bar.evaluate(() => [...document.querySelectorAll('#levels canvas')].filter((c) => c.width > 400 || (c.width > 0 && c.width !== 300)).length < 30), 'nur Kartenbilder in Sichtweite belegen Speicher');
   t.ok(!cut.length, 'Leiste mit Welten und Modi passt in jeder Breite' + (cut.length ? ' – ' + cut.join('; ') : ''));
   // Tippen auf den Bildschirm springt
   const page = await env.open(await env.device({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, quality: 'auto' }));
