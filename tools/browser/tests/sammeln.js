@@ -55,7 +55,7 @@ module.exports = async (t) => {
   // jede Spur, jeder Effekt, jedes Gesicht wird fehlerfrei gezeichnet
   for (let i = 0; i < 20; i++) {
     await page.evaluate(async (k) => {
-      const N = NeonHop; N.stats.trail = (k + 2) % 22; N.stats.boom = (k + 2) % 18; N.save.icon = 34 + k; N.save.color = 23 + k;
+      const N = NeonHop; N.stats.trail = (k + 2) % 22; N.stats.boom = (k + 2) % 18; N.save.icon = 35 + k; N.save.color = 24 + k;
       N.startLevel(2, false);
       const g = N.game;
       await new Promise((r) => setTimeout(r, 420));

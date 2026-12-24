@@ -46,10 +46,10 @@
     ['#d8344a', '#fff6dc'], ['#4a2068', '#ffe08a'],
     // Welt 11
     ['#17131f', '#fdf6e6'], ['#a01a30', '#ffd88a'],
-    // Herausforderungen
-    ['#2b1b6b', '#ffe066'],
+    // Herausforderungen, Zu zweit
+    ['#2b1b6b', '#ffe066'], ['#ff7a59', '#38d6c4'],
   ];
-  const FACE_COUNT = 54;
+  const FACE_COUNT = 55;
   /**
    * Bedingungen zum Freischalten (null = von Anfang an frei).
    * coins: Münzen in den eingebauten Leveln, levels: geschaffte Level,
@@ -180,6 +180,10 @@
   const MORE = {
     school: idSet(60),           // geschaffte Lektionen
     takt: best(100),             // Konzertsaal: beste Takt-Wertung je Level in Prozent
+    duo: {                       // Zu zweit an einem Gerät: Spiele, bester Team-Lauf, Aussehen von Spieler 2
+      clean(v) { const o = v && typeof v === 'object' ? v : {}; return { games: clampInt(o.games, 1e6), best: clampInt(o.best, 1e6), color: o.color === undefined ? 2 : clampInt(o.color, PLAYER_COLORS.length - 1), face: o.face === undefined ? 1 : clampInt(o.face, FACE_COUNT - 1) }; },
+      merge: (a, b) => Object.assign(a, { games: Math.max(a.games, b.games), best: Math.max(a.best, b.best) }),
+    },
     stars: bitset(255),          // Herausforderungen: geschaffte Regeln je Level (Bitmuster)
   };
   function loadMore() {
@@ -617,6 +621,7 @@
     const button = e.target && e.target.closest && e.target.closest('button');
     if (button && (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') && (game.scene !== 'play' || game.paused || runOver())) return;
     if (game.scene === 'play') {
+      if (game.mod && game.mod.key && !game.paused && game.mod.key(e.code, true)) { e.preventDefault(); return; }
       if (JUMP_KEYS.has(e.code)) {
         e.preventDefault();
         if (!game.paused && !e.repeat) { keysDown.add(e.code); setHeld(); }
@@ -638,7 +643,7 @@
       if (!e.repeat && !$('win').classList.contains('hidden')) $('againBtn').click();
     }
   });
-  window.addEventListener('keyup', (e) => { keysDown.delete(e.code); setHeld(); });
+  window.addEventListener('keyup', (e) => { if (game.mod && game.mod.key) game.mod.key(e.code, false); keysDown.delete(e.code); setHeld(); });
   window.addEventListener('blur', () => { keysDown.clear(); pointers.clear(); setHeld(); if (game.scene === 'play' && !game.paused && !runOver()) togglePause(); });
   window.addEventListener('pagehide', () => bankRun(true));
   // Nach längerer Pause zurück (in Toki): dort könnte auf einem anderen Gerät weitergespielt worden sein. Toki gibt
@@ -665,10 +670,11 @@
     e.preventDefault();
     if (!game.paused) A.unlock();
     if (game.scene !== 'play' || game.paused) return;
+    if (game.mod && game.mod.pointer) { game.mod.pointer(e.pointerId, e.clientX, true); return; }
     pointers.add(e.pointerId);
     setHeld();
   });
-  const pointerUp = (e) => { pointers.delete(e.pointerId); setHeld(); };
+  const pointerUp = (e) => { if (game.mod && game.mod.pointer) game.mod.pointer(e.pointerId, 0, false); pointers.delete(e.pointerId); setHeld(); };
   window.addEventListener('pointerup', pointerUp);
   window.addEventListener('pointercancel', pointerUp);
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -1232,7 +1238,7 @@
 
   /** Alle Fenster über dem Menü schliessen (z.B. wenn eine Toki-Einladung kommt). */
   function closeWindows() {
-    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules'].forEach((id) => { if ($(id)) show(id, false); });
+    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo'].forEach((id) => { if ($(id)) show(id, false); });
   }
   /**
    * Ein laufender Versuch wird verlassen (Menü, Neustart, Einladung, Seite geschlossen): was bis hierher
@@ -1282,6 +1288,7 @@
     if (game.scene !== 'play') return;
     game.paused = !game.paused;
     keysDown.clear(); pointers.clear(); setHeld();
+    if (game.mod && game.mod.release) game.mod.release();
     show('pause', game.paused);
     if (game.paused) {
       const pct = progress();
@@ -1304,6 +1311,8 @@
       updateGhostBtn();
       show('pausePractice', game.practice && !game.mod);
       if (game.mod && game.mod.label) $('pauseAttempt').textContent = game.mod.label;
+      if (game.mod && game.mod.endless) { $('pauseRing').style.setProperty('--p', 0); $('pausePct').textContent = Math.floor(game.state.x) + ' m'; }
+      show('pauseBestChip', !(game.mod && game.mod.endless));
       $('togglePracticeBtn').querySelector('span').textContent = game.practice ? 'Normal spielen' : 'Übungsmodus';
       $('togglePracticeBtn').classList.toggle('on', game.practice);
       show('restartBtn', !(game.race && game.infinite));
@@ -1983,7 +1992,7 @@
     game.mod = (opts && opts.mod) || null;
     game.helper = null;
     game.levelIndex = -1;
-    game.level = E.parseLevel(def);
+    game.level = (opts && opts.level) || E.parseLevel(def);
     startPrepared(!!(opts && opts.practice));
   }
   function leaveCustom(result) {
@@ -2170,8 +2179,12 @@
     const from = game.level.objects.length;
     INF.fill(game.infinite.gen, game.level, x + INF.AHEAD + 40, fresh);
     cleanInf(fresh).forEach((e) => fx.list.push(e));
+    grown(from, x);
+  }
+  /** Die endlose Strecke ist ab Objekt `from` gewachsen: Zeichnung nachführen (nur die neuen Stücke). */
+  function grown(from, x) {
     game.level.objects.slice(from).forEach((o) => { if (o.type === 'windUp') game.level.windAt.add(o.x + ',' + o.y); });
-    game.level.deco = game.level.deco.filter((d) => d.x > x - 40).concat(buildDeco(game.level, from));   // nur die neuen Stücke
+    game.level.deco = game.level.deco.filter((d) => d.x > x - 40).concat(buildDeco(game.level, from));
   }
   function infinityDeath(until, keep) {
     const inf = game.infinite;
@@ -2301,6 +2314,7 @@
   function restartLevel() {
     bankRun();
     if (game.infinite) { if (!game.race) startInfinity({ mode: game.infinite.mode }); return; }
+    if (game.mod && game.mod.restart) { game.mod.restart(); return; }
     game.checkpoints = [];
     game.slowed = false;
     restartAttempt();
@@ -2595,8 +2609,35 @@
     return rot + (target - rot) * Math.min(1, dt * 20);
   }
 
+  /** Funken und Staub hinter der Figur. */
+  function wake(s, dt, cols) {
+    if (Math.random() < dt * 40) {
+      if (s.mode === 'ship' || s.mode === 'swing' || s.mode === 'ufo') {
+        particles.push({ x: s.x + 0.1, y: s.y + 0.5 + (Math.random() - 0.5) * 0.3, vx: -4 - Math.random() * 3, vy: (Math.random() - 0.5) * 2,
+          life: 0.4, max: 0.4, size: 0.18, color: Math.random() < 0.5 ? '#ffb03b' : cols[1], square: false });
+      } else if (s.onGround) {
+        const gy = s.gs === 1 ? s.y : s.y + s.size;
+        particles.push({ x: s.x + 0.1, y: gy, vx: -3 - Math.random() * 2, vy: s.gs * (1 + Math.random() * 2),
+          life: 0.35, max: 0.35, size: 0.12, color: cols[0], square: true });
+      }
+    }
+  }
+  /** Klang und Bild zu den Ereignissen einer Figur, die nicht über simulate() läuft (zu zweit); zählt nirgends. */
+  function bodyEvents(b, cols) {
+    const x = b.x + b.size / 2, y = b.y + b.size / 2;
+    for (const ev of b.events) {
+      if (ev === 'orb' || ev === 'pad' || ev === 'dash') { A.sfx(ev); shock(x, y, ev === 'pad' ? '#ffd84a' : ev === 'dash' ? '#ff8a3b' : '#ffffff', 9); }
+      else if (ev === 'coin') { A.sfx('coin'); burst(x, y, ['#ffd84a', '#fff3b0'], 16, 5); }
+      else if (ev === 'portal' || ev === 'teleport' || ev === 'twin' || ev === 'solo') { A.sfx(ev === 'teleport' ? 'portal' : ev); shock(x, y, cols[0], 12); }
+      else if (ev === 'splash' || ev === 'pop' || ev === 'bubble') waterEvent(ev, b);
+      else if (ev === 'flip') ring(x, y, cols[0]);
+      else if (ev === 'spider') { particles.push({ streak: true, x, y: Math.min(b.spiderFrom, b.y), y1: Math.max(b.spiderFrom, b.y) + b.size, life: 0.25, max: 0.25, color: cols[0] }); }
+    }
+    b.events.length = 0;
+  }
   function countJump() { game.jumps++; if (!game.auto && scoring()) { stats.jumps++; bump('jumps'); } }
   function simulate(dt) {
+    if (game.mod && game.mod.simulate) { game.mod.simulate(dt); return; }      // eigene Rechnung (z.B. zwei Spieler)
     const s = game.state;
     if (s.dead) {
       game.deathTimer -= dt;
@@ -2692,18 +2733,7 @@
       placeCheckpoint(false);
     }
 
-    // Spur-Partikel
-    if (Math.random() < dt * 40) {
-      const cols = PLAYER_COLORS[save.color];
-      if (s.mode === 'ship' || s.mode === 'swing' || s.mode === 'ufo') {
-        particles.push({ x: s.x + 0.1, y: s.y + 0.5 + (Math.random() - 0.5) * 0.3, vx: -4 - Math.random() * 3, vy: (Math.random() - 0.5) * 2,
-          life: 0.4, max: 0.4, size: 0.18, color: Math.random() < 0.5 ? '#ffb03b' : cols[1], square: false });
-      } else if (s.onGround) {
-        const gy = s.gs === 1 ? s.y : s.y + s.size;
-        particles.push({ x: s.x + 0.1, y: gy, vx: -3 - Math.random() * 2, vy: s.gs * (1 + Math.random() * 2),
-          life: 0.35, max: 0.35, size: 0.12, color: cols[0], square: true });
-      }
-    }
+    wake(s, dt, PLAYER_COLORS[save.color]);
   }
 
   // ---------------------------------------------------------------------
@@ -2848,8 +2878,8 @@
     }
   }
   /** Todes-Effekt nach Wahl (Fenster „Designs“). */
-  function explode(b) {
-    const cols = PLAYER_COLORS[save.color], x = b.x + b.size / 2, y = b.y + b.size / 2, half = save.fxReduced ? 0.5 : 1;
+  function explode(b, own) {
+    const cols = own || PLAYER_COLORS[save.color], x = b.x + b.size / 2, y = b.y + b.size / 2, half = save.fxReduced ? 0.5 : 1;
     const style = stats.boom;
     if (style === 1) {
       [[0.9, cols[0]], [0.65, '#ffffff'], [0.4, cols[1]]].forEach(([l, color]) => particles.push({ ring: true, x, y, life: l, max: l, color, big: true, far: 1.6 }));
@@ -3712,7 +3742,7 @@
   }
 
   /** Leuchtende Spur aus den letzten Positionen. */
-  function drawTrail(t, s, cols) {
+  function drawTrail(t, s, cols, face) {
     if (!t || t.length < 2 || game.state.dead) return;
     ctx.save();
     ctx.lineCap = 'round';
@@ -3733,7 +3763,7 @@
     const px = t.map((q) => ({ x: wx(q.x), y: wy(q.y) }));
     CO.trail(ctx, px, TS * s.size, stats.trail, cols, time, (x, y, alpha) => {
       ctx.save(); ctx.globalAlpha = alpha;
-      drawAvatar(x / TS + camX - s.size / 2, (groundY - y) / TS - s.size / 2, 0, s.mode, s.gs, cols, false, s.size, save.icon);
+      drawAvatar(x / TS + camX - s.size / 2, (groundY - y) / TS - s.size / 2, 0, s.mode, s.gs, cols, false, s.size, face === undefined ? save.icon : face);
       ctx.restore();
     });
   }
@@ -4390,7 +4420,7 @@
     // Kamera-Versatz (Trigger): positive Werte zeigen mehr vom Himmel
     const camY = fxCam();
     if (camY) ctx.translate(0, camY * TS);
-    if (!(game.mod && (game.mod.mirror || game.mod.flip))) drawAttemptText();
+    if (!(game.mod && (game.mod.mirror || game.mod.flip || game.mod.hideMain))) drawAttemptText();
     drawGround(playColors, save.fxReduced ? 0 : pulse * pulse * (1 + pulsing), fx.groundStyle);
 
     drawWater(game.level, camX - 3, camX + viewW / TS + 3);
@@ -4404,9 +4434,11 @@
     if (game.takt) game.takt.world(gfx, s, time);
     if (game.mod && game.mod.world) game.mod.world();
     else if (game.helper) game.helper.world();
-    drawTrail(game.trail, s, PLAYER_COLORS[save.color]);
-    if (s.twin) drawTrail(game.trail2, s.twin, [PLAYER_COLORS[save.color][1], PLAYER_COLORS[save.color][0]]);
-    drawPlayer();
+    if (!(game.mod && game.mod.hideMain)) {
+      drawTrail(game.trail, s, PLAYER_COLORS[save.color]);
+      if (s.twin) drawTrail(game.trail2, s.twin, [PLAYER_COLORS[save.color][1], PLAYER_COLORS[save.color][0]]);
+      drawPlayer();
+    }
     // Bildschirm-Position der Spielfigur (Licht im Dunkeln, Schockwellen)
     {
       const m = ctx.getTransform();
@@ -4501,6 +4533,7 @@
         while (game.trail2.length > tl(s.twin)) game.trail2.shift();
       }
     }
+    if (game.mod && game.mod.frame && game.scene === 'play' && !game.paused) game.mod.frame(dt);
     // kurze Zeitlupe direkt nach dem Ziel
     const slow = game.scene === 'win' && game.winTimer > 0.7 && !save.fxReduced ? 0.35 : 1;
     if (game.scene === 'play' && !game.paused) spawnAmbient(dt);
@@ -4522,7 +4555,8 @@
 
   // für Tests / Einbettung
   window.NeonHop = {
-    game, mapHash, unpackSteps, restartAttempt, icon, more, writeMore, buildMenu, input, blurActive, openWindow: show, now: () => time,
+    fx: { explode, events: bodyEvents, wake, turn, grown, shake(v) { game.shake = Math.max(game.shake, v); } },
+    game, mapHash, unpackSteps, restartAttempt, icon, more, writeMore, buildMenu, input, blurActive, openWindow: show, now: () => time, unlocked, faces: FACE_COUNT,
     startLevel, startCustom, startInfinity, prefetchInfinity, goMenu, mp, save, writeSave, stats, writeStats, extra, writeExtra, ghosts, wallet, rememberGhost, checkAch, tasksToday, toast, show, drawCardArt, setTheme, barColor,
     quality: () => quality, setQuality,
     joinRoom: (code) => mpJoinCode(code),
@@ -4532,7 +4566,7 @@
     gfx: (gfx = {
       get ctx() { return ctx; }, TS, paintOn, cubeOn, drawPad, drawOrb, drawPortal, drawBlock, drawSpike, drawCoin, colors: PLAYER_COLORS, get viewW() { return viewW; }, get viewH() { return viewH; }, get groundY() { return groundY; },
       get scale() { return scale; }, get camX() { return camX; }, set camX(v) { camX = v; },
-      wx, wy, drawBackground, drawGround, drawObjects, drawObject, drawEnd, drawAvatar, outlinedText, roundRect,
+      wx, wy, drawBackground, drawGround, drawObjects, drawObject, drawEnd, drawAvatar, drawTrail, outlinedText, roundRect,
       playerColors: () => PLAYER_COLORS[save.color], INK, FONT,
       begin() { ctx.setTransform(scale, 0, 0, scale, 0, 0); },
     }),

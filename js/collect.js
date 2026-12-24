@@ -85,14 +85,16 @@
     a('stern-25', 'Sternenjäger', 'Hol 25 Sterne in Herausforderungen', 25, (st, s, save, x, m) => starsOf(m)),
     a('stern-100', 'Milchstrasse', 'Hol 100 Sterne in Herausforderungen', 100, (st, s, save, x, m) => starsOf(m)),
     a('stern-voll', 'Regelwerk', 'Schaffe ein Level mit allen fünf Regeln', 1, (st, s, save, x, m) => Object.values((m && m.stars) || {}).filter((b) => (b & 31) === 31).length),
+    a('duo-1', 'Gute Gesellschaft', 'Spiele einmal zu zweit an einem Gerät', 1, (st, s, save, x, m) => (m && m.duo && m.duo.games) || 0),
+    a('duo-600', 'Eingespieltes Team', 'Schafft zu zweit 600 m im Team', 600, (st, s, save, x, m) => (m && m.duo && m.duo.best) || 0),
     a('schule', 'Schulabschluss', 'Bestehe alle Lektionen der Schule', 15, (st, s, save, x, m) => Object.keys((m && m.school) || {}).length),
   ];
   const TRAILS = ['Leuchtspur', 'Punkte', 'Regenbogen', 'Glitzer', 'Eis', 'Feuer', 'Geister', 'Sterne', 'Glut', 'Pixel', 'Blitze', 'Blasen', 'Zahnräder', 'Sekunden', 'Noten', 'Herzen', 'Doppelband', 'Konfetti', 'Wellen', 'Luftschlangen', 'Notenlinien', 'Sternschnuppe'];
   const BOOMS = ['Zerspringen', 'Ringe', 'Konfetti', 'Pixelregen', 'Schneeflocken', 'Supernova', 'Vulkan', 'Systemfehler', 'Herzen', 'Uhrwerk', 'Feuerwerk', 'Schwarzes Loch', 'Münzregen', 'Spukgestalt', 'Platsch', 'Luftballons', 'Schlussakkord', 'Sternenregen'];
   // Belohnungen: welcher Erfolg schaltet was frei (Index 0 bei Spur und Effekt ist frei)
   const REWARDS = {
-    face: { 16: 'welt-5', 17: 'eisbrecher', 18: 'hartnaeckig', 19: 'sieg-1', 20: 'inf-600', 21: 'inf-2000', 22: 'serie-3', 23: 'extrem', 24: 'feuerwehr', 25: 'fehlerfrei', 26: 'koenig', 27: 'welt-6', 28: 'welt-7', 29: 'aufgabe-tage', 30: 'sieg-10', 31: 'muenzen-150', 32: 'welt-8', 33: 'taktgeber', 34: 'hundert', 35: 'lifts-100', 44: 'rush-8', 45: 'geist-25', 46: 'welt-9', 47: 'krake', 48: 'welt-10', 49: 'zampano', 50: 'schule', 51: 'welt-11', 52: 'maestro', 53: 'stern-25' },
-    color: { 12: 'unterwegs', 13: 'welt-2', 14: 'muenzen-75', 15: 'auf-anhieb', 16: 'halbzeit', 17: 'perfekt-20', 18: 'welt-1', 19: 'schalter-100', 20: 'sprint-50', 21: 'aufgabe-1', 22: 'sprung-10000', 23: 'welt-4', 24: 'fuenfzig', 25: 'muenzen-250', 32: 'rush-4', 33: 'rush-16', 34: 'bosse-50', 35: 'kunde', 36: 'blasen-100', 37: 'auftauchen', 38: 'parade', 39: 'welt-10', 40: 'takt-90', 41: 'takt-alle', 42: 'stern-voll' },
+    face: { 16: 'welt-5', 17: 'eisbrecher', 18: 'hartnaeckig', 19: 'sieg-1', 20: 'inf-600', 21: 'inf-2000', 22: 'serie-3', 23: 'extrem', 24: 'feuerwehr', 25: 'fehlerfrei', 26: 'koenig', 27: 'welt-6', 28: 'welt-7', 29: 'aufgabe-tage', 30: 'sieg-10', 31: 'muenzen-150', 32: 'welt-8', 33: 'taktgeber', 34: 'hundert', 35: 'lifts-100', 44: 'rush-8', 45: 'geist-25', 46: 'welt-9', 47: 'krake', 48: 'welt-10', 49: 'zampano', 50: 'schule', 51: 'welt-11', 52: 'maestro', 53: 'stern-25', 54: 'duo-600' },
+    color: { 12: 'unterwegs', 13: 'welt-2', 14: 'muenzen-75', 15: 'auf-anhieb', 16: 'halbzeit', 17: 'perfekt-20', 18: 'welt-1', 19: 'schalter-100', 20: 'sprint-50', 21: 'aufgabe-1', 22: 'sprung-10000', 23: 'welt-4', 24: 'fuenfzig', 25: 'muenzen-250', 32: 'rush-4', 33: 'rush-16', 34: 'bosse-50', 35: 'kunde', 36: 'blasen-100', 37: 'auftauchen', 38: 'parade', 39: 'welt-10', 40: 'takt-90', 41: 'takt-alle', 42: 'stern-voll', 43: 'duo-1' },
     trail: { 1: 'ankommen', 2: 'welt-3', 3: 'muenzen-25', 4: 'tag-1', 5: 'inf-300', 6: 'marathon', 7: 'serie-7', 8: 'feuerwehr', 9: 'fehlerfrei', 10: 'aufgabe-30', 11: 'halbzeit', 12: 'lifts-100', 13: 'fuenfzig', 18: 'welt-9', 19: 'zampano', 20: 'takt-90', 21: 'stern-1' },
     boom: { 1: 'sprung-1000', 2: 'perfekt-1', 3: 'rennen-1', 4: 'baumeister', 5: 'inf-1200', 6: 'welt-6', 7: 'welt-7', 8: 'sieg-1', 9: 'taktgeber', 14: 'krake', 15: 'parade', 16: 'maestro', 17: 'stern-100' },
   };
@@ -539,6 +541,13 @@
       case 53:  // Sternenbrille
         [-1, 1].forEach((s) => { c.fillStyle = '#ffe066'; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = size * (i % 2 ? 0.095 : 0.2); c.lineTo(s * size * 0.19 + Math.cos(a) * q, -size * 0.06 + Math.sin(a) * q); } c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#2b1b6b'; c.beginPath(); c.arc(s * size * 0.19, -size * 0.05, size * 0.075, 0, Math.PI * 2); c.fill(); });
         c.lineWidth = lw * 1.4; c.beginPath(); c.arc(0, size * 0.1, size * 0.15, 0.1 * Math.PI, 0.9 * Math.PI); c.stroke(); c.lineWidth = lw;
+        break;
+      case 54:  // Doppelgänger: linke und rechte Hälfte verschieden
+        c.fillStyle = cols[1]; c.beginPath(); c.rect(0, -h + lw / 2, h - lw / 2, size - lw); c.fill();
+        c.beginPath(); c.moveTo(0, -h); c.lineTo(0, h); c.stroke();
+        c.fillStyle = '#1d1442'; c.beginPath(); c.arc(-size * 0.2, -size * 0.07, size * 0.09, 0, Math.PI * 2); c.fill();
+        c.lineWidth = lw * 1.4; c.lineCap = 'round'; c.beginPath(); c.arc(size * 0.2, -size * 0.04, size * 0.09, 1.1 * Math.PI, 1.9 * Math.PI); c.stroke();
+        c.beginPath(); c.arc(0, size * 0.1, size * 0.2, 0.12 * Math.PI, 0.88 * Math.PI); c.stroke(); c.lineWidth = lw;
         break;
       default:  // 23: Hörnchen
         c.fillStyle = '#ff4f4f';

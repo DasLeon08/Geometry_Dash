@@ -12,7 +12,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 2. ✅ Vorspielen und Zeitlupe
 3. ✅ Welt 11 im Takt
 4. ✅ Herausforderungen
-5. **Zu zweit an einem Gerät:** zwei Figuren, zwei Tasten oder zwei Bildschirmhälften, ohne Internet.
+5. ✅ Zu zweit an einem Gerät
 6. **Begleiter:** kleine Figuren, die hinter dem Würfel herfliegen und auf das Spiel reagieren, zum Sammeln.
 7. **Level finden:** Filter (offen, Münzen fehlen, Stufe) und „Weiter spielen“; bei 125 Karten verliert man den Überblick.
 8. **Feste im Jahr:** Silvester, Fasnacht, Ostern, Sommer, Halloween, Advent, je mit eigenem Fest-Level und Geschenk.
@@ -33,6 +33,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - **Vorspielen und Zeitlupe:** Pause → „Vorspielen“ zeigt für jedes der 125 Level einen Lauf ins Ziel mit eingezeichnetem Weg; „Ab hier üben“ übernimmt an derselben Stelle. Im Übungsmodus „Weg zeigen“ und Tempo 100/75/50 % (Taste T). Zählt nirgends.
 - **Welt 11 „Konzertsaal“** (Level 126–138): Jeder Tipp ist ein Ton. 13 berühmte, gemeinfreie Melodien von „Bruder Jakob“ bis Bachs Toccata, eigene Musik-Begleitung, Klavierboden mit leuchtenden Tasten, Takt-Wertung mit Medaillen, Boss Maestro, 4 Erfolge mit Belohnungen. Musik und Spiel laufen auf etwa 5 ms genau gleich.
 - **Herausforderungen** (Spielhalle): jedes geschaffte Level nochmals mit Spiegel, Kopfüber, Taschenlampe, Turbo oder Gedächtnis. 690 Sterne zum Sammeln, jeder ist eine Münze im Laden wert; nach jedem Sieg wird die nächste Regel angeboten.
+- **Zu zweit an einem Gerät** (Spielhalle): zwei Figuren auf derselben endlosen Strecke. Handy: linke und rechte Hälfte, Tastatur: W/Leertaste gegen Pfeile/Enter. Duell (je drei Herzen) oder Team (fünf gemeinsame Herzen); wer stirbt, steigt beim anderen wieder ein. Zwei Erfolge, Gesicht „Doppelgänger“.
 
 ## Fragen an Leon
 

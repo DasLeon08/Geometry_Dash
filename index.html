@@ -481,6 +481,12 @@
     .ru-cell.d1 { background: #d6ffe2; } .ru-cell.d2 { background: #fff3b8; } .ru-cell.d3 { background: #ffd0dc; } .ru-cell.d4 { background: #e2cfff; }
     .ru-cell.got { background: linear-gradient(180deg, #ffe88a, #ffc21f); font-size: 19px; line-height: 1; }
     .ru-cell.locked { background: #ece6da; color: #a99fbd; border-color: #b8aecb; }
+    .du-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 12px; }
+    .du-box { position: relative; padding: 8px 6px 10px; border-radius: 18px; border: 3px solid var(--ink); background: #fff; display: flex; flex-direction: column; align-items: center; }
+    .du-box canvas { width: 72px; height: 72px; }
+    .du-box b { font-size: 16px; } .du-box small { font-size: 12px; font-weight: 600; color: var(--sub); }
+    .du-box em { position: absolute; top: 5px; right: 8px; font-style: normal; font-size: 11px; font-weight: 700; color: #2a8fd0; }
+    .du-box.win { background: linear-gradient(180deg, #fff3b8, #ffd84a); }
     .star-ic { font-style: normal; font-size: 16px; line-height: 1; color: #e0a000; }
     .school-hint { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; height: 34px; padding: 0 14px 0 10px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--ink); background: var(--sun); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
     .school-hint svg.i { width: 19px; height: 19px; }
@@ -815,6 +821,7 @@
       #school .bd-status { margin: 3px 0 2px; font-size: 12px; }
       .ru-tab { flex-direction: row; justify-content: center; gap: 4px; padding: 2px 4px; } .ru-tab canvas { width: 26px; height: 26px; } .ru-tab b { font-size: 11px; }
       #rules .bd-status { margin: 3px 0; font-size: 12px; } .ru-text { font-size: 12px; margin: 2px 0; } .ru-list { max-height: none; margin-bottom: 8px; } .ru-cell { height: 32px; }
+      #duo .panel { padding: 10px 18px 12px; } .du-box canvas { width: 46px; height: 46px; } .du-box { padding: 4px 4px 6px; } .du-pair { margin: 4px 0 6px; } #duo .btn-go { height: 42px; } #duo .btn-go.secondary { margin-top: 8px !important; } #duo .bd-status { margin: 2px 0; font-size: 12px; } #duo .bd-tabs { margin: 0 0 8px; }
       .hl-list { margin: 10px 0; }
       .hl-item canvas { width: 48px; height: 48px; }
       .hl-item b { font-size: 15px; } .hl-item small { font-size: 11.5px; }
@@ -1107,6 +1114,21 @@
     </div>
   </div>
 
+  <div id="duo" class="overlay dim hidden">
+    <div class="panel">
+      <div class="eyebrow">Zwei Spieler</div>
+      <div class="title" id="duTitle">Zu zweit</div>
+      <p class="bd-status" id="duText"></p>
+      <div class="du-pair">
+        <div class="du-box" id="duBox0"><canvas id="duP0"></canvas><b>Spieler 1</b><small id="duKey0"></small></div>
+        <button class="du-box" id="duBox1" title="Aussehen wechseln"><canvas id="duP1"></canvas><b>Spieler 2</b><small id="duKey1"></small><em>ändern</em></button>
+      </div>
+      <div class="bd-tabs"><button id="duDuell">Duell</button><button id="duTeam">Team</button></div>
+      <button class="btn-go" id="duGo"><svg class="i"><use href="#i-play"/></svg>Los</button>
+      <button class="btn-go secondary" id="duClose" style="margin-top: 12px">Schliessen</button>
+    </div>
+  </div>
+
   <div id="achieve" class="overlay dim hidden">
     <div class="panel">
       <div class="eyebrow">Sammlung</div>
@@ -1188,7 +1210,7 @@
           <div class="title" id="pauseLevel">Level</div>
           <div class="chips">
             <span class="chip"><svg class="i"><use href="#i-retry"/></svg><span id="pauseAttempt">Versuch 1</span></span>
-            <span class="chip"><svg class="i"><use href="#i-trophy"/></svg><span id="pauseBest">Bestwert 0%</span></span>
+            <span class="chip" id="pauseBestChip"><svg class="i"><use href="#i-trophy"/></svg><span id="pauseBest">Bestwert 0%</span></span>
             <span class="chip practice hidden" id="pausePractice">Übungsmodus</span>
           </div>
         </div>
@@ -1287,6 +1309,7 @@
   <script src="js/school.js"></script>
   <script src="js/hall.js"></script>
   <script src="js/regeln.js"></script>
+  <script src="js/duo.js"></script>
   <script src="js/editor.js"></script>
   <script src="js/community.js"></script>
 </body>

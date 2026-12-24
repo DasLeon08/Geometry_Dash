@@ -92,6 +92,8 @@
   Zeitlupe = `game.rate`, wirkt nur über `rateNow()`; was nicht zählen darf, prüft `scoring()`.
 - Herausforderungen: `js/regeln.js` (`RULES`), Sterne als Bitmuster in `more.stars` (Bits nie umnummerieren). Regeln ändern nur Bild und Tempo
   (`mod.mirror/flip/dark/fade/rate`), nie die Physik. `mod.noLevel` = zählt nicht für den Level-Fortschritt (`forLevel()`).
+- Zu zweit an einem Gerät: `js/duo.js`, eigene Rechnung über `game.mod.simulate` (nicht `simulate()`), Tasten über `mod.key`, Finger über
+  `mod.pointer`. Strecke = Infinity Version 2 (keine Wechsel-Blöcke). Browser-Tests, die von selbst spielen sollen: `tools/browser/bot.js`.
 - Welt 11 „Konzertsaal“: `js/world11.js` ist erzeugt aus `tools/partituren.js` (`node tools/make-klang.js`, dann `make-solutions.js`), nie von
   Hand ändern. Nur gemeinfreie Melodien. Musikstil `klang` in `js/audio.js` hängt über `A.sync(state.time)` an der Spielzeit; Wertung in
   `js/takt.js` (`game.takt`, bester Wert in `more.takt`). `def.takt` = Lauf genau auf den Tönen; `tighten`/`autoFx2` gelten dort nicht.
