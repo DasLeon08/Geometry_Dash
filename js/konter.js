@@ -259,7 +259,7 @@ if (typeof window !== 'undefined' && window.NeonHop) (function () {
         // Figur
         if (f.over !== 'lose') {
           c.save(); if (f.safe > 0) c.globalAlpha = 0.45 + 0.4 * Math.abs(Math.sin(t * 13));
-          G.drawTrail(trail, s, cs, N.save.icon); G.drawAvatar(s.x, s.y, rot, 'cube', s.gs, cs, true, 1, N.save.icon); c.restore();
+          G.drawTrail(trail, s, cs, N.face); G.drawAvatar(s.x, s.y, rot, 'cube', s.gs, cs, true, 1, N.face); c.restore();
         }
         c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; pops = pops.filter((p) => t - p.t < 0.9);
         pops.forEach((p) => { const q = (t - p.t) / 0.9; c.globalAlpha = 1 - q * q * q; G.outlinedText(p.text, Math.max(80, Math.min(G.viewW - 80, G.wx(p.x))), G.wy(p.y) - q * 34, p.size * (q < 0.12 ? 0.7 + q * 2.5 : 1), p.color, 7); }); c.restore();

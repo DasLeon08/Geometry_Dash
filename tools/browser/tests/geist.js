@@ -78,8 +78,8 @@ module.exports = async (t) => {
   await p.click('#shClose');
   t.eq(await txt('shopBal'), '14', 'Guthaben im Menü stimmt');
   await p.click('#designBtn');
-  t.ok(await p.locator('#dsFaces .ds-item').nth(37).evaluate((e) => !e.classList.contains('locked') && e.classList.contains('on')), 'Gekauftes ist in den Designs frei');
-  await p.locator('#dsFaces .ds-item').nth(38).click();
+  t.ok(await p.locator('#dsFaces .ds-item:not(.own)').nth(37).evaluate((e) => !e.classList.contains('locked') && e.classList.contains('on')), 'Gekauftes ist in den Designs frei');
+  await p.locator('#dsFaces .ds-item:not(.own)').nth(38).click();
   t.ok(await p.evaluate(() => !document.getElementById('shop').classList.contains('hidden') && document.getElementById('designs').classList.contains('hidden')), 'Gesperrtes aus dem Laden öffnet den Laden');
   await p.click('#shClose');
   await p.reload(); await p.waitForFunction(() => window.NeonCommunity);

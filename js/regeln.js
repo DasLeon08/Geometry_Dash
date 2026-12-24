@@ -52,7 +52,7 @@
     G.paintOn(cv, px, px, (c, w) => {
       const k = w / 60, me = G.colors[N.save.color];
       c.scale(k, k);
-      const cube = (x, y, s, rot) => { c.save(); c.translate(x, y); c.rotate(rot || 0); G.cubeOn(c, s, me, N.save.icon); c.restore(); };
+      const cube = (x, y, s, rot) => { c.save(); c.translate(x, y); c.rotate(rot || 0); G.cubeOn(c, s, me, N.face); c.restore(); };
       const arrow = (x, y, d) => { c.strokeStyle = '#ff6fa8'; c.lineWidth = 4; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x - 9 * d, y); c.lineTo(x + 9 * d, y); c.moveTo(x + 3 * d, y - 6); c.lineTo(x + 9 * d, y); c.lineTo(x + 3 * d, y + 6); c.stroke(); };
       if (r === 0) { cube(40, 34, 24); arrow(17, 34, -1); c.strokeStyle = '#2a8fd0'; c.lineWidth = 3; c.setLineDash([5, 5]); c.beginPath(); c.moveTo(30, 5); c.lineTo(30, 16); c.moveTo(30, 52); c.lineTo(30, 57); c.stroke(); c.setLineDash([]); }
       else if (r === 1) { c.fillStyle = '#4cc9f0'; c.fillRect(4, 7, 52, 5); cube(30, 25, 26, Math.PI); c.fillStyle = '#1d1442'; c.beginPath(); c.moveTo(44, 12); c.lineTo(50, 26); c.lineTo(56, 12); c.closePath(); c.fill(); c.beginPath(); c.moveTo(4, 12); c.lineTo(10, 26); c.lineTo(16, 12); c.closePath(); c.fill(); }

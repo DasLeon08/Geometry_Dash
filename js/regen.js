@@ -114,8 +114,8 @@
       world() {
         const c = G.ctx, t = N.now(), cs = cols();
         c.save(); if (safe > 0) c.globalAlpha = 0.45 + 0.4 * Math.abs(Math.sin(t * 12));
-        G.drawTrail(trail, s, cs, N.save.icon); G.drawAvatar(s.x, s.y, rot, s.mode, s.gs, cs, true, s.size, N.save.icon);
-        if (s.twin) { G.drawTrail(trail2, s.twin, cs, N.save.icon); G.drawAvatar(s.twin.x, s.twin.y, rot2, s.twin.mode, s.twin.gs, cs, true, s.twin.size, N.save.icon); }
+        G.drawTrail(trail, s, cs, N.face); G.drawAvatar(s.x, s.y, rot, s.mode, s.gs, cs, true, s.size, N.face);
+        if (s.twin) { G.drawTrail(trail2, s.twin, cs, N.face); G.drawAvatar(s.twin.x, s.twin.y, rot2, s.twin.mode, s.twin.gs, cs, true, s.twin.size, N.face); }
         c.restore();
         N.carry(s);
         c.save(); c.textAlign = 'center'; c.textBaseline = 'middle';

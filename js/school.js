@@ -316,7 +316,7 @@
   };
   function ring(c, x, y, r, col, core) { c.fillStyle = col; c.strokeStyle = G.INK; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); c.stroke(); c.fillStyle = core; c.beginPath(); c.arc(x, y, r * 0.5, 0, Math.PI * 2); c.fill(); }
   /** Figur mit Mitte (x, y) Pixel, z = Grösse. */
-  function av(c, x, y, rot, mode, z) { G.drawAvatar(x / G.TS - z / 2, (60 - y) / G.TS - z / 2, rot, mode, 1, me(), false, z, N.save.icon); }
+  function av(c, x, y, rot, mode, z) { G.drawAvatar(x / G.TS - z / 2, (60 - y) / G.TS - z / 2, rot, mode, 1, me(), false, z, N.face); }
   function paint(cv, name) {
     G.paintOn(cv, 60, 60, (c) => { if (ICONS[name]) ICONS[name](c); else av(c, 30, name === 'robot' ? 33 : 30, name === 'ship' || name === 'wave' ? -0.35 : 0, name, 1.12); });
   }

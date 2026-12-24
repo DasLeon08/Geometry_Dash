@@ -16,7 +16,7 @@
   let mode = 'duell', tally = [0, 0];
 
   const mate = () => { const d = N.more.duo; return { color: d.color === N.save.color ? (d.color + 1) % G.colors.length : d.color, face: d.face }; };
-  const look = (k) => (k ? mate() : { color: N.save.color, face: N.save.icon });
+  const look = (k) => (k ? mate() : { color: N.save.color, face: N.face });
 
   function duoMod() {
     const gen = I.create(window.NeonDuo.seed || Math.floor(Math.random() * 2 ** 31), VERSION);

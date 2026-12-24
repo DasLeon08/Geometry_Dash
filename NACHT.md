@@ -29,7 +29,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 19. **Wochen-Rangliste für Münzregen und Zufalls-Tour**, damit man sich auch dort mit anderen misst.
 20. **Tägliche Überraschung:** ein kleines Geschenk pro Tag (Drehrad mit Münzen, Designs, Begleiter-Metern), ohne Zeitdruck und ohne Käufe.
 21. ✅ Boss-Kämpfe zum Zurückschlagen
-22. **Eigene Würfel malen:** kleines Malfeld (12×12) für das Gesicht, auch im Mehrspieler sichtbar.
+22. ✅ Eigene Würfel malen
 23. **Geister-Rennen gegen Freunde:** Lauf als kurzer Code zum Verschicken, der andere läuft gegen den Geist.
 
 ## Erledigt
@@ -49,6 +49,8 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - **Tipps beim Festhängen:** Nach vier Stürzen an derselben Stelle sagt das Spiel, was zu ändern ist („etwas später“, „halte länger“, „hier fehlt ein Tipp“). Es vergleicht dafür den eigenen Tipp mit dem geprüften Lauf. Nach acht Stürzen zeigt ein Ring die Stelle. Abschaltbar in den Einstellungen.
 - **Münzregen** (Spielhalle): 60 Sekunden so viele Münzen wie möglich. Hohe Münzen zählen mehr, wer dranbleibt, vervielfacht bis ×5, alle 15 Sekunden ist Goldrausch. Ein Sturz kostet nur drei Sekunden. Medaillen ab 300, 600 und 1000 Punkten.
 - **Boss-Duell** (Spielhalle): goldene Kugeln mit einem Sprung zum Boss zurückschlagen, dunklen ausweichen. Genau in der Mitte getroffen zählt doppelt; sonst spielen spätere Bosse den Ball zurück, jedes Mal schneller. Zwölf Bosse mit eigener Kampfart (Strahlen, Schlangenlinien, unsichtbare Kugeln, gedrehte Schwerkraft …), drei Herzen, Stern für Siege ohne Kratzer. Drei Erfolge, Gesicht „Fechtmaske“.
+- **3. Runde Fehler, Leistung, Handy:** Alle Fenster im Menü laufen im Test mit 60 statt 35 Bildern pro Sekunde (das bewegte Menübild dahinter steht jetzt still). Knopf im Boss-Duell auf kleinen Handys repariert. Rund 4700 zufällige Aktionen (Computer, Handy, kaputter, gesperrter und voller Speicher) ohne Fehler.
+- **Selber malen** (Designs → Stift): eigenes Gesicht auf 12 × 12 Feldern mit Stift, Füllen, Spiegeln, Zurück und acht Vorlagen, sechs Plätze. Der Würfel trägt es überall im Spiel. Erfolg „Farbkasten“ mit eigener Farbe.
 
 ## Fragen an Leon
 
@@ -57,6 +59,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - Welt 11 benutzt bekannte Melodien (Beethoven, Mozart, Grieg, Brahms, Strauss, Vivaldi, Offenbach, Bach und Volkslieder). Alle sind gemeinfrei, Satz und Begleitung sind eigene. Annahme: Das passt zur Regel „Musik eigenständig“, die sich auf Geometry Dash bezieht. Falls nicht, lassen sich in `tools/partituren.js` andere Noten eintragen und mit einem Befehl neu bauen.
 - Fest-Level sind nur während des Fests offen und bleiben danach für alle, die sie gespielt haben. Annahme: Das macht sie besonders. Sollen sie lieber immer offen sein? (Eine Zeile: `playable` in js/feste.js.)
 - Advent geht bis 27. Dezember, Silvester vom 28. Dezember bis 6. Januar. Damit Silvester in diesem Jahr etwas bringt, müsste der Nacht-Branch vorher live gehen.
+- **Selbst gemalte Gesichter im Mehrspieler zeigen?** Annahme: nein. Mitspieler sehen das normale Gesicht, weil sonst Fremde ungeprüft Bilder an andere (auch Kinder) schicken könnten. Für Räume, die man nur mit Code betritt, liesse sich das später einschalten.
 
 ## Probleme
 

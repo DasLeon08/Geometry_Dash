@@ -107,6 +107,7 @@
   alles, was tötet, bekommt bei `more.opt.contrast` `DANGER` bzw. `dangerRing(o)`.
 - Tipps beim Festhängen: `js/tipps.js` (Anschluss `TIP` in `js/game.js`: `step`, `start`, `death`, `world`), vergleicht mit `NeonWatch.wayOf`. Nur in normalen Level-Läufen.
 - Boss-Duell: `js/konter.js`, oberer Teil = Regeln ohne Browser (Angriffe als Zeichenkette, ein Zeichen = ein Achtel, Zeichen steht bei der Ankunft), unterer Teil = Bild. Nach Änderungen `node tools/verify-konter.js`. Siege als Bitmuster in `more.konter` (Reihenfolge der Bosse nie ändern).
+- Selbst gemalte Gesichter: `js/malen.js`, Stand in `more.mal` (je Platz gewinnt das höhere `t`), gezeichnet von `pixelCube` in `js/game.js`. Die eigene Figur immer mit `myFace()` bzw. `N.face` zeichnen (Zahl oder 144 Zeichen), `save.icon` nur zum Speichern und Verschicken: Bilder gehen nie an andere Spieler.
 - Münzregen: `js/regen.js` (eigene Rechnung über `mod.simulate`, Münzen über `mod.coin` gezeichnet), Muster `PARTS`; danach `node tools/verify-regen.js`.
 - Welt 11 „Konzertsaal“: `js/world11.js` ist erzeugt aus `tools/partituren.js` (`node tools/make-klang.js`, dann `make-solutions.js`), nie von
   Hand ändern. Nur gemeinfreie Melodien. Musikstil `klang` in `js/audio.js` hängt über `A.sync(state.time)` an der Spielzeit; Wertung in

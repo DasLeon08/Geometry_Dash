@@ -47,7 +47,7 @@
     // Welt 11
     ['#17131f', '#fdf6e6'], ['#a01a30', '#ffd88a'],
     // Herausforderungen, Zu zweit, Begleiter
-    ['#2b1b6b', '#ffe066'], ['#ff7a59', '#38d6c4'], ['#ffd84a', '#ff5a9a'], ['#58c8ff', '#ffffff'], ['#b87a3a', '#ffe9b0'], ['#2a2a8a', '#fff2b8'], ['#e08a4a', '#ffe066'], ['#ffd84a', '#7a1f3d'],
+    ['#2b1b6b', '#ffe066'], ['#ff7a59', '#38d6c4'], ['#ffd84a', '#ff5a9a'], ['#58c8ff', '#ffffff'], ['#b87a3a', '#ffe9b0'], ['#2a2a8a', '#fff2b8'], ['#e08a4a', '#ffe066'], ['#ffd84a', '#7a1f3d'], ['#ff7ac8', '#7dff6a'],
   ];
   const FACE_COUNT = 66;
   /**
@@ -202,6 +202,14 @@
     konter: {                    // Boss-Duell: besiegt und ohne Treffer besiegt (Bitmuster), Kämpfe, längster Ballwechsel
       clean(v) { const o = v && typeof v === 'object' ? v : {}; return { won: clampInt(o.won, 4095), heil: clampInt(o.heil, 4095), runs: clampInt(o.runs, 1e6), rally: clampInt(o.rally, 9) }; },
       merge(a, b) { a.won |= b.won; a.heil |= b.heil; ['runs', 'rally'].forEach((k) => { a[k] = Math.max(a[k], b[k]); }); return a; },
+    },
+    mal: {                       // selbst gemalte Gesichter (js/malen.js): je Platz gewinnt der neuere Stand (t), beim Tragen auch (ut)
+      clean(v) {
+        const o = v && typeof v === 'object' ? v : {}, list = Array.isArray(o.pics) ? o.pics : [], pics = [];
+        for (let i = 0; i < 6; i++) { const q = list[i] && typeof list[i] === 'object' ? list[i] : {}; pics.push({ p: typeof q.p === 'string' && /^[0-9a-f]{144}$/.test(q.p) ? q.p : '', t: clampInt(q.t, 1e9) }); }
+        return { use: clampInt(o.use, 6), ut: clampInt(o.ut, 1e9), pics, win: o.win ? 1 : 0 };
+      },
+      merge(a, b) { b.pics.forEach((q, i) => { if (q.t > a.pics[i].t) a.pics[i] = { p: q.p, t: q.t }; }); if (b.ut > a.ut) { a.ut = b.ut; a.use = b.use; } a.win = a.win || b.win; return a; },
     },
     song: { clean: (v) => (typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v) ? v : ''), merge: (a, b) => a || b },      // Lied im Menü ('' = Original)
     last: { clean: (v) => (typeof v === 'string' && window.LEVELS.some((d) => d.id === v) ? v : ''), merge: (a, b) => a || b },      // zuletzt gespieltes Level
@@ -477,7 +485,7 @@
     [SAVE_KEY]: [() => save, writeSave, ['levels', 'infBest']],
     [STATS_KEY]: [() => stats, writeStats, STAT_NUMS.filter((k) => k !== 'streak').concat('ach')],
     [EXTRA_KEY]: [() => extra, writeExtra, ['own', 'rush']],
-    [MORE_KEY]: [() => more, writeMore, ['school', 'takt', 'stars', 'pets', 'feste', 'tour', 'regen', 'konter']],
+    [MORE_KEY]: [() => more, writeMore, ['school', 'takt', 'stars', 'pets', 'feste', 'tour', 'regen', 'konter', 'mal']],
   };
   const rescue = {};
   function giveBack(key, text) {
@@ -862,7 +870,7 @@
     });
     // Spielfigur
     const px = ts * 2, py = gy - ts;
-    c.save(); c.translate(px + ts / 2, py + ts / 2); cubeOn(c, ts, PLAYER_COLORS[save.color], save.icon); c.restore();
+    c.save(); c.translate(px + ts / 2, py + ts / 2); cubeOn(c, ts, PLAYER_COLORS[save.color], myFace()); c.restore();
     // Abdunkeln nach unten, damit Text lesbar bleibt
     const shade = c.createLinearGradient(0, h * 0.4, 0, h);
     shade.addColorStop(0, 'rgba(14,18,48,0)');
@@ -987,7 +995,7 @@
   }
   // Karten bleiben stehen; beim Öffnen des Menüs wird nur ersetzt, was sich geändert hat (alle neu zu bauen dauert auf dem Handy zu lange)
   const cardEls = [];      // pro Level { el, html, cv, play, prac, art (womit gezeichnet), near (in Sichtweite) }
-  const artKey = () => [save.color, save.icon, window.innerWidth, window.innerHeight, window.devicePixelRatio].join();
+  const artKey = () => [save.color, myFace(), window.innerWidth, window.innerHeight, window.devicePixelRatio].join();
   /** Kartenbilder nur in der Nähe des sichtbaren Bereichs zeichnen und danach wieder freigeben (Bildspeicher auf dem Handy). */
   function watchCards(wrap) {
     if (!artSeen) {
@@ -1096,7 +1104,7 @@
     const c = cv.getContext('2d');
     c.setTransform(dpr, 0, 0, dpr, px * dpr / 2, px * dpr / 2);
     c.clearRect(-px, -px, px * 2, px * 2);
-    const f = face === undefined ? save.icon : face, col = color === undefined ? save.color : color;
+    const f = face === undefined ? myFace() : face, col = color === undefined ? save.color : color;
     // Ohren und Krone ragen nach oben: diese Gesichter etwas kleiner und tiefer zeichnen
     const tall = !!CO.TALL[f];
     if (tall) c.translate(0, px * 0.08);
@@ -1108,10 +1116,17 @@
     $('dsStats').textContent = 'Münzen: ' + st.coins + ' / ' + window.LEVELS.length * 3 + ' · Geschafft: ' + st.levels + ' / ' + window.LEVELS.length;
     const faces = $('dsFaces'), colors = $('dsColors');
     faces.textContent = ''; colors.textContent = '';
+    // zuerst: selber malen und die eigenen Bilder
+    const own = (label, on, paint, act) => { const b = document.createElement('button'), cv = document.createElement('canvas'); b.className = 'ds-item own' + (on ? ' on' : ''); b.title = label; b.setAttribute('aria-label', label); b.appendChild(cv); paint(cv); b.onclick = act; faces.appendChild(b); return b; };
+    own('Selber malen', false, (cv) => paintOn(cv, 44, 44, (c) => {
+      ['#ff4a4a', '#ffe14a', '#5ee6ff', '#7dff6a'].forEach((q, i) => { c.fillStyle = q; c.fillRect(6 + (i % 2) * 14, 10 + Math.floor(i / 2) * 14, 13, 13); });
+      c.save(); c.translate(29, 19); c.rotate(0.7); c.strokeStyle = INK; c.lineWidth = 2.5; c.lineJoin = 'round'; c.fillStyle = '#ffb03b'; c.beginPath(); c.rect(-4, -15, 8, 22); c.fill(); c.stroke(); c.fillStyle = '#ffe9c8'; c.beginPath(); c.moveTo(-4, 7); c.lineTo(0, 15); c.lineTo(4, 7); c.closePath(); c.fill(); c.stroke(); c.restore();
+    }), () => { A.sfx('click'); window.NeonMalen.open(); }).id = 'dsPaint';
+    more.mal.pics.forEach((q, i) => { if (q.p) own('Eigenes Bild ' + (i + 1), more.mal.use === i + 1, (cv) => drawDesignPreview(cv, 44, q.p), () => { window.NeonMalen.wear(i + 1); A.sfx('click'); renderDesigns(); }); });
     for (let i = 0; i < FACE_COUNT; i++) {
       const ok = unlocked('face', i, st);
       const b = document.createElement('button');
-      b.className = 'ds-item' + (save.icon === i ? ' on' : '') + (ok ? '' : ' locked');
+      b.className = 'ds-item' + (save.icon === i && myFace() === i ? ' on' : '') + (ok ? '' : ' locked');
       b.title = ok ? 'Gesicht ' + (i + 1) : 'Gesperrt: ' + unlockText('face', i);
       b.setAttribute('aria-label', b.title);
       const cv = document.createElement('canvas');
@@ -1120,7 +1135,7 @@
       if (!ok) { const l = document.createElement('span'); l.className = 'ds-lock'; l.textContent = lockLabel('face', i); b.appendChild(l); }
       b.onclick = () => {
         if (!ok) { lockedTap('face', i); return; }
-        save.icon = i; writeSave(); A.sfx('click'); renderDesigns(); tellProfile();
+        save.icon = i; if (more.mal.use) window.NeonMalen.wear(0); writeSave(); A.sfx('click'); renderDesigns(); tellProfile();
       };
       faces.appendChild(b);
     }
@@ -1168,8 +1183,8 @@
   function paintTrail(c, i) {
     const pts = [], mine = PLAYER_COLORS[save.color];
     for (let k = 0; k < 24; k++) pts.push({ x: 2 + k * 1.2, y: 22 + Math.sin(k * 0.28) * 8 });
-    CO.trail(c, pts, 22, i, mine, 1.3, (x, y, al) => { c.save(); c.globalAlpha = al + 0.1; c.translate(x, y); cubeOn(c, 13, mine, save.icon); c.restore(); });
-    c.save(); c.translate(33, 22 + Math.sin(24 * 0.28) * 8); cubeOn(c, 14, mine, save.icon); c.restore();
+    CO.trail(c, pts, 22, i, mine, 1.3, (x, y, al) => { c.save(); c.globalAlpha = al + 0.1; c.translate(x, y); cubeOn(c, 13, mine, myFace()); c.restore(); });
+    c.save(); c.translate(33, 22 + Math.sin(24 * 0.28) * 8); cubeOn(c, 14, mine, myFace()); c.restore();
   }
   function paintBoom(c, i) { c.translate(22, 22); CO.boomIcon(c, i, 18, PLAYER_COLORS[save.color]); }
 
@@ -1177,7 +1192,7 @@
   const SHOP_GROUPS = [['face', 'Gesichter'], ['color', 'Farben'], ['trail', 'Spuren'], ['boom', 'Todes-Effekte']];
   const wears = (q) => (q.kind === 'face' ? save.icon : q.kind === 'color' ? save.color : stats[q.kind]) === q.i;
   function wear(q) {
-    if (q.kind === 'face') save.icon = q.i; else if (q.kind === 'color') save.color = q.i; else stats[q.kind] = q.i;
+    if (q.kind === 'face') { save.icon = q.i; if (more.mal.use) window.NeonMalen.wear(0); } else if (q.kind === 'color') save.color = q.i; else stats[q.kind] = q.i;
     writeSave(); writeStats(); tellProfile();
   }
   let shopArmed = null;      // schon einmal angetippt: beim zweiten Mal wird gekauft
@@ -1329,7 +1344,7 @@
 
   /** Alle Fenster über dem Menü schliessen (z.B. wenn eine Toki-Einladung kommt). */
   function closeWindows() {
-    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo', 'feste', 'pets', 'karte', 'musik', 'tour', 'optionen', 'regen', 'konter'].forEach((id) => { if ($(id)) show(id, false); });
+    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo', 'feste', 'pets', 'karte', 'musik', 'tour', 'optionen', 'regen', 'konter', 'mal'].forEach((id) => { if ($(id)) show(id, false); });
   }
   /**
    * Ein laufender Versuch wird verlassen (Menü, Neustart, Einladung, Seite geschlossen): was bis hierher
@@ -2550,8 +2565,8 @@
       if (a < 1) { ctx.globalAlpha = 0.8 * (1 - a); CO.spook(ctx, wx(s.x + 0.5), wy(s.y + 0.5 + a * 2.6), TS * 0.5, '#ffffff', time); }
     } else {
       ctx.globalAlpha = 0.36;
-      drawAvatar(s.x, s.y, q.rot, s.mode, s.gs, cols, false, s.size, save.icon);
-      if (s.twin) drawAvatar(s.twin.x, s.twin.y, q.rot2, s.twin.mode, s.twin.gs, [cols[1], cols[0]], false, s.twin.size, save.icon);
+      drawAvatar(s.x, s.y, q.rot, s.mode, s.gs, cols, false, s.size, myFace());
+      if (s.twin) drawAvatar(s.twin.x, s.twin.y, q.rot2, s.twin.mode, s.twin.gs, [cols[1], cols[0]], false, s.twin.size, myFace());
     }
     ctx.restore();
   }
@@ -2661,6 +2676,7 @@
         : '♪ Takt ' + q.pct + ' %' + (md ? ' · ' + md[1] : '') + ' · ' + q.perfect + ' von ' + q.n + ' Tönen perfekt' + (counts ? (q.pct > old ? (old ? ' · neuer Rekord!' : '') : ' · Rekord ' + old + ' %') : '');
       $('winRec').classList.toggle('new', counts && q.pct > old);
     }
+    if (!game.practice && forLevel() && typeof myFace() === 'string' && !more.mal.win) { more.mal.win = 1; writeMore(); }
     if (!game.practice) checkAch();
     for (let i = 0; i < 6; i++) {
       setTimeout(() => burst(s.x - 2 + Math.random() * 4, 3 + Math.random() * 5,
@@ -3878,7 +3894,26 @@
     cubeOn(ctx, size, cols, face === undefined ? avatarFace : face);
   }
   /** Würfel mit einem der Gesichter auf einen Canvas zeichnen (Mitte = 0,0). */
+  // Farben fürs Selbermalen; 0 und 1 sind die Farben des Würfels
+  const PALETTE = ['', '', '#17122e', '#ffffff', '#9aa0b8', '#ff4a4a', '#ff9b3b', '#ffe14a', '#7dff6a', '#1f9a4a', '#5ee6ff', '#3b6bff', '#a45cff', '#ff7ac8', '#ffcfa0', '#8a5230'];
+  const pixels = new Map();
+  /** Würfel mit selbst gemaltem Bild (144 Zeichen, siehe js/malen.js). */
+  function pixelCube(c, size, cols, face) {
+    const key = face + cols[0] + cols[1]; let im = pixels.get(key);
+    if (!im) {
+      if (pixels.size > 40) pixels.clear();
+      im = document.createElement('canvas'); im.width = im.height = 96;
+      const q = im.getContext('2d'); q.fillStyle = cols[0]; q.fillRect(0, 0, 96, 96);
+      for (let i = 0; i < 144; i++) { const k = parseInt(face[i], 16) || 0; if (!k) continue; q.fillStyle = k === 1 ? cols[1] : PALETTE[k]; q.fillRect((i % 12) * 8, Math.floor(i / 12) * 8, 8, 8); }
+      pixels.set(key, im);
+    }
+    const h = size / 2; c.drawImage(im, -h, -h, size, size);
+    c.strokeStyle = '#000'; c.lineWidth = Math.max(1.5, size / 14); c.lineJoin = 'round'; c.strokeRect(-h, -h, size, size);
+  }
+  /** Eigenes Gesicht: das selbst gemalte, wenn eines angezogen ist. */
+  const myFace = () => (more.mal.use && more.mal.pics[more.mal.use - 1].p) || save.icon;
   function cubeOn(c, size, cols, face) {
+    if (typeof face === 'string') { pixelCube(c, size, cols, face); return; }
     const h = size / 2, lw = Math.max(1.5, size / 14);
     c.fillStyle = cols[0];
     c.strokeStyle = '#000';
@@ -3999,7 +4034,7 @@
     const px = t.map((q) => ({ x: wx(q.x), y: wy(q.y) }));
     CO.trail(ctx, px, TS * s.size, stats.trail, cols, time, (x, y, alpha) => {
       ctx.save(); ctx.globalAlpha = alpha;
-      drawAvatar(x / TS + camX - s.size / 2, (groundY - y) / TS - s.size / 2, 0, s.mode, s.gs, cols, false, s.size, face === undefined ? save.icon : face);
+      drawAvatar(x / TS + camX - s.size / 2, (groundY - y) / TS - s.size / 2, 0, s.mode, s.gs, cols, false, s.size, face === undefined ? myFace() : face);
       ctx.restore();
     });
   }
@@ -4009,8 +4044,8 @@
     if (s.dead) return;
     const cols = PLAYER_COLORS[save.color];
     // zweite Figur in vertauschten Farben, damit man beide auseinanderhält
-    if (s.twin) drawAvatar(s.twin.x, s.twin.y, game.rot2, s.twin.mode, s.twin.gs, [cols[1], cols[0]], true, s.twin.size, save.icon);
-    drawAvatar(s.x, s.y, game.rot, s.mode, s.gs, cols, true, s.size, save.icon);
+    if (s.twin) drawAvatar(s.twin.x, s.twin.y, game.rot2, s.twin.mode, s.twin.gs, [cols[1], cols[0]], true, s.twin.size, myFace());
+    drawAvatar(s.x, s.y, game.rot, s.mode, s.gs, cols, true, s.size, myFace());
     [s, s.twin].forEach((b) => { if (b && (b.star || b.key)) drawCarry(b); });
     // in der Luftblase; kurz bevor sie von selbst platzt, flackert sie
     [s, s.twin].forEach((b) => { if (b && b.bub > 0) bubbleAt(wx(b.x + b.size / 2), wy(b.y + b.size / 2), TS * b.size * 0.98, b.bub < 0.35 && Math.floor(b.bub * 20) % 2 ? 0.45 : 1); });
@@ -4814,7 +4849,7 @@
   // für Tests / Einbettung
   window.NeonHop = {
     fx: { explode, reset: fxReset, events: bodyEvents, wake, turn, grown, burst, shock, shake(v) { game.shake = Math.max(game.shake, v); } },
-    game, mapHash, unpackSteps, restartAttempt, icon, more, writeMore, buildMenu, input, blurActive, openWindow: show, now: () => time, nowMs, carry: (b) => { if (b.star || b.key) drawCarry(b); }, buzz, INF_MUSIC, RUSH_MUSIC, coinsOf, scrollToLevel, paintArt: (cv, i) => { const q = cardEls[i], was = q && q.art; paintCard(cv, i); if (q) q.art = was; }, counts: () => scoring() && !game.auto, bossNear: () => !!(fx.boss && fx.boss.hp > 0), darkNow: () => fxDark(), unlocked, faces: FACE_COUNT,
+    game, mapHash, unpackSteps, restartAttempt, icon, more, writeMore, buildMenu, input, blurActive, openWindow: show, now: () => time, nowMs, carry: (b) => { if (b.star || b.key) drawCarry(b); }, buzz, INF_MUSIC, RUSH_MUSIC, coinsOf, scrollToLevel, paintArt: (cv, i) => { const q = cardEls[i], was = q && q.art; paintCard(cv, i); if (q) q.art = was; }, counts: () => scoring() && !game.auto, bossNear: () => !!(fx.boss && fx.boss.hp > 0), darkNow: () => fxDark(), unlocked, faces: FACE_COUNT, get face() { return myFace(); }, PALETTE, designs() { renderDesigns(); show('designs', true); },
     startLevel, startCustom, startInfinity, prefetchInfinity, goMenu, mp, save, writeSave, stats, writeStats, extra, writeExtra, ghosts, wallet, rememberGhost, checkAch, tasksToday, toast, show, drawCardArt, setTheme, barColor,
     quality: () => quality, setQuality,
     joinRoom: (code) => mpJoinCode(code),

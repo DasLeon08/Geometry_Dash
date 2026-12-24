@@ -85,7 +85,7 @@
     G.paintOn($('mbView'), W, H, (c) => {
       const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, cur.colors.bgTop); g.addColorStop(1, cur.colors.bgBottom); c.fillStyle = g; c.fillRect(0, 0, W, H);
       const ac = cur.colors.accent, me = G.colors[N.save.color], soft = N.save.fxReduced, low = (band[0] + band[1] + band[2]) / 3;
-      const cube = (x, y, s, r) => { c.save(); c.translate(x, y); c.rotate(r); G.cubeOn(c, s, me, N.save.icon); c.restore(); };
+      const cube = (x, y, s, r) => { c.save(); c.translate(x, y); c.rotate(r); G.cubeOn(c, s, me, N.face); c.restore(); };
       if (view === 0) {
         // Disco: leuchtender Boden, Kugel, Würfel und Begleiter tanzen
         for (let r = 0; r < 5; r++) for (let i = -8; i < 8; i++) {

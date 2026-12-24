@@ -55,6 +55,8 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
     behält es für immer. Das Menü ist in dieser Zeit geschmückt. Vorschau ohne Speichern: `?fest=ostern` an die Adresse hängen
 - **Einstellungen** (Menü und Pause): Musik und Effekte getrennt leiser, eigene Sprung-Taste, starker Kontrast (ruhige Kulisse,
   Gefahren rot), kein Blitzen und Wackeln, Vibration, Ausgleich für Funk-Kopfhörer im Konzertsaal
+- **Selber malen** (Designs → Stift): eigenes Gesicht auf 12 × 12 Feldern mit Stift, Füllen, Spiegeln und Vorlagen, sechs Plätze. Das
+  Bild trägt der Würfel überall im Spiel; Mitspieler sehen weiterhin das gewählte normale Gesicht
 - **Tipps beim Festhängen**: Nach vier Stürzen an derselben Stelle vergleicht das Spiel den eigenen Tipp mit dem geprüften Lauf
   („etwas später“, „halte länger“, „hier fehlt ein Tipp“), nach acht zeigt ein Ring die Stelle. In den Einstellungen abschaltbar
 - **Level-Übersicht**: ein Tipp auf „1–3 von 138“ zeigt alle Level mit Fortschritt, Filtern (offen, fast geschafft, Münzen fehlen,
@@ -85,7 +87,7 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 - **Geist**: der eigene beste Lauf läuft halb durchsichtig mit. Weil alle gleich schnell laufen, gibt es keine
   Bestzeit: im Ziel zählt, wer mit weniger Tippern durchkommt. Ausschalten im Pause-Menü
 - **Laden**: gesammelte Münzen gegen Gesichter, Farben, Spuren und Todes-Effekte tauschen (nur Spielgeld)
-- **92 Erfolge** mit Fortschritt, die Spuren, Todes-Effekte, Gesichter und Farben freischalten
+- **93 Erfolge** mit Fortschritt, die Spuren, Todes-Effekte, Gesichter und Farben freischalten
 - Optik im Stil grosser Showcase-Level: Objekte fliegen ins Bild, wechselnde Hintergründe
   (Quadrate, Ringe, Dreiecke, Gitter, Waben, Tunnel, Nordlicht, Berge, Stadt, Vulkane, Datenstrom, Uhrwerk, Riff, Jahrmarkt, Konzertsaal, Weltall) mit Silhouetten-Ebene, Boden-Stile,
   Schockwellen, Farbversatz, Glitch, Unschärfe, Kamera-Fahrten, Partikel – in allen Leveln
@@ -109,7 +111,7 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 - Mehrspieler-Rennen für bis zu 4 Spieler mit Raumcode, auch als Infinity-Rennen (siehe unten)
 - Level-Editor mit 35 fertigen Bausteinen: eigene Level bauen, testen und – wenn man sie geschafft hat – online
   veröffentlichen; Online-Level anderer Spieler entdecken, spielen, liken und melden
-- Designs: 66 Würfel-Gesichter, 50 Farben, 24 Spuren und 20 Todes-Effekte; die meisten schaltet
+- Designs: 66 Würfel-Gesichter, 51 Farben, 24 Spuren und 20 Todes-Effekte; die meisten schaltet
   man mit Münzen, geschafften Leveln und Erfolgen frei (Knopf „Designs“ im Menü). Das Gesicht sieht man in jedem
   Modus, auch bei den Mitspielern
 - Effekt-Trigger (auch im Editor): Farbwechsel, Blitz, Wackeln, Puls, Zoom, Neigen, Spiegeln,
@@ -438,6 +440,7 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `js/tour.js` | Zufalls-Tour: Abschnitte, Karten, Belohnungen |
 | `js/optionen.js` | Einstellungen |
 | `js/konter.js` | Boss-Duell: Regeln (auch in Node) und Bild |
+| `js/malen.js` | Selbst gemalte Gesichter |
 | `js/regen.js` | Münzregen: Muster und Spiel |
 | `js/tipps.js` | Tipps beim Festhängen |
 | `js/watch.js` | Vorspielen, Weg zeigen |
