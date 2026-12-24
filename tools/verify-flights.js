@@ -9,7 +9,7 @@
 'use strict';
 const path = require('path');
 const E = require(path.join(__dirname, '..', 'js', 'engine.js'));
-const LEVELS = require(path.join(__dirname, '..', 'js', 'levels.js'));
+const LEVELS = require(path.join(__dirname, '..', 'js', 'levels.js')).concat(require(path.join(__dirname, '..', 'js', 'feste-karten.js')));      // Welten und Fest-Level
 const I = require(path.join(__dirname, '..', 'js', 'infinite.js'));
 
 const FLY = { ship: 1, ufo: 1, wave: 1, swing: 1 };

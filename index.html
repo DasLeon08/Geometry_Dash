@@ -489,6 +489,20 @@
     .du-box b { font-size: 16px; } .du-box small { font-size: 12px; font-weight: 600; color: var(--sub); }
     .du-box em { position: absolute; top: 5px; right: 8px; font-style: normal; font-size: 11px; font-weight: 700; color: #2a8fd0; }
     .du-box.win { background: linear-gradient(180deg, #fff3b8, #ffd84a); }
+    #feste .panel { width: min(660px, 100%); max-height: 100%; display: flex; flex-direction: column; }
+    #feste .eyebrow { align-self: center; } #feste > .panel > .btn-go { flex: none; }
+    .fe-list { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 6px 0 14px; padding: 2px 2px 4px; overflow-y: auto; min-height: 0; touch-action: pan-y; }
+    .fe-item { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 16px; border: 3px solid var(--ink); background: #fff; text-align: left; min-width: 0; }
+    .fe-item canvas { width: 46px; height: 46px; flex: none; }
+    .fe-item > div { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+    .fe-item b { font-size: 16px; } .fe-item small { font-size: 11px; font-weight: 600; color: var(--sub); } .fe-item em { font-style: normal; font-size: 12px; font-weight: 700; color: #1c9a50; }
+    .fe-item .btn-go { width: 48px; height: 40px; padding: 0; flex: none; box-shadow: 0 3px 0 var(--ink); border-width: 3px; } .fe-item .btn-practice { width: 38px; height: 40px; flex: none; box-shadow: 0 3px 0 var(--ink); border-width: 3px; }
+    .fe-item.hot { grid-column: 1 / -1; background: linear-gradient(180deg, #fff3b8, #ffd84a); }
+    .fe-item.locked { background: #ece6da; color: #8a8098; } .fe-item > i { font-style: normal; font-size: 18px; margin-right: 6px; opacity: .6; }
+    #festCv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    #menu > .menu-wrap { position: relative; }
+    .mp-open.hall.fest { position: relative; }
+    .mp-open.hall.fest::after { content: attr(data-fest); position: absolute; top: -11px; right: -9px; font-size: 19px; text-shadow: none; }
     .star-ic { font-style: normal; font-size: 16px; line-height: 1; color: #e0a000; }
     .school-hint { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; height: 34px; padding: 0 14px 0 10px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--ink); background: var(--sun); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
     .school-hint svg.i { width: 19px; height: 19px; }
@@ -852,6 +866,7 @@
       .ru-tab { flex-direction: row; justify-content: center; gap: 4px; padding: 2px 4px; } .ru-tab canvas { width: 26px; height: 26px; } .ru-tab b { font-size: 11px; }
       #rules .bd-status { margin: 3px 0; font-size: 12px; } .ru-text { font-size: 12px; margin: 2px 0; } .ru-list { max-height: none; margin-bottom: 8px; } .ru-cell { height: 32px; }
       #duo .panel { padding: 10px 18px 12px; } .du-box canvas { width: 46px; height: 46px; } .du-box { padding: 4px 4px 6px; } .du-pair { margin: 4px 0 6px; } #duo .btn-go { height: 42px; } #duo .btn-go.secondary { margin-top: 8px !important; } #duo .bd-status { margin: 2px 0; font-size: 12px; } #duo .bd-tabs { margin: 0 0 8px; }
+      #feste .panel { padding: 10px 16px 12px; } #feste .title { font-size: 22px; } #feste .bd-status { font-size: 12px; margin: 2px 0; } .fe-list { gap: 6px; margin-bottom: 8px; } .fe-item { padding: 3px 8px; } .fe-item canvas { width: 34px; height: 34px; } .fe-item b { font-size: 14px; } .fe-item .btn-go, .fe-item .btn-practice { height: 34px; } #feste > .panel > .btn-go { height: 40px; }
       .hl-list { margin: 10px 0; }
       .hl-item canvas { width: 48px; height: 48px; }
       .hl-item b { font-size: 15px; } .hl-item small { font-size: 11.5px; }
@@ -903,12 +918,14 @@
 
   <!-- Hauptmenü -->
   <div id="menu" class="overlay dim">
+    <canvas id="festCv" class="hidden" aria-hidden="true"></canvas>
     <div class="menu-wrap">
       <div class="menu-top">
         <div class="logo-block">
           <h1 class="logo">NEON HOP</h1>
           <p class="tagline" id="tagline">Spring im Takt, flieg durch Tunnel, dreh die Schwerkraft um.</p>
           <button class="school-hint hidden" id="schoolHint"><svg class="i"><use href="#i-cap"/></svg>Neu hier? Zur Schule</button>
+          <button class="school-hint hidden" id="festHint"></button>
         </div>
         <div class="menu-actions">
           <button class="mp-open cm" id="cmBtn"><svg class="i"><use href="#i-edit"/></svg>Bauen</button>
@@ -1159,6 +1176,16 @@
     </div>
   </div>
 
+  <div id="feste" class="overlay dim hidden">
+    <div class="panel">
+      <div class="eyebrow">Festkalender</div>
+      <div class="title" id="feTitle">Feste im Jahr</div>
+      <p class="bd-status" id="feText"></p>
+      <div class="fe-list" id="feList"></div>
+      <button class="btn-go" id="feClose"><svg class="i"><use href="#i-check"/></svg>Schliessen</button>
+    </div>
+  </div>
+
   <div id="achieve" class="overlay dim hidden">
     <div class="panel">
       <div class="eyebrow">Sammlung</div>
@@ -1332,6 +1359,7 @@
   <script src="js/config.js"></script>
   <script src="js/multiplayer.js"></script>
   <script src="js/scenery.js"></script>
+  <script src="js/feste-bild.js"></script>
   <script src="js/collect.js"></script>
   <script src="js/takt.js"></script>
   <script src="js/game.js"></script>
@@ -1340,6 +1368,8 @@
   <script src="js/hall.js"></script>
   <script src="js/regeln.js"></script>
   <script src="js/duo.js"></script>
+  <script src="js/feste-karten.js"></script>
+  <script src="js/feste.js"></script>
   <script src="js/editor.js"></script>
   <script src="js/community.js"></script>
 </body>

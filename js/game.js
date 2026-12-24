@@ -49,7 +49,7 @@
     // Herausforderungen, Zu zweit
     ['#2b1b6b', '#ffe066'], ['#ff7a59', '#38d6c4'],
   ];
-  const FACE_COUNT = 55;
+  const FACE_COUNT = 61;
   /**
    * Bedingungen zum Freischalten (null = von Anfang an frei).
    * coins: Münzen in den eingebauten Leveln, levels: geschaffte Level,
@@ -180,6 +180,10 @@
   const MORE = {
     school: idSet(60),           // geschaffte Lektionen
     takt: best(100),             // Konzertsaal: beste Takt-Wertung je Level in Prozent
+    feste: {                     // Feste im Jahr: Fest → { n Versuche, best Sammelsachen, max, done }
+      clean(v) { const out = {}; if (v && typeof v === 'object' && !Array.isArray(v)) Object.keys(v).slice(0, 40).forEach((k) => { const q = v[k]; if (/^[a-z0-9-]{1,20}$/.test(k) && q && typeof q === 'object') out[k] = { n: clampInt(q.n, 1e6), best: clampInt(q.best, 999), max: clampInt(q.max, 999), done: q.done ? 1 : 0 }; }); return out; },
+      merge(a, b) { Object.keys(b).forEach((k) => { const x = a[k], y = b[k]; a[k] = x ? { n: Math.max(x.n, y.n), best: Math.max(x.best, y.best), max: Math.max(x.max, y.max), done: x.done | y.done } : y; }); return a; },
+    },
     duo: {                       // Zu zweit an einem Gerät: Spiele, bester Team-Lauf, Aussehen von Spieler 2
       clean(v) { const o = v && typeof v === 'object' ? v : {}; return { games: clampInt(o.games, 1e6), best: clampInt(o.best, 1e6), color: o.color === undefined ? 2 : clampInt(o.color, PLAYER_COLORS.length - 1), face: o.face === undefined ? 1 : clampInt(o.face, FACE_COUNT - 1) }; },
       merge: (a, b) => Object.assign(a, { games: Math.max(a.games, b.games), best: Math.max(a.best, b.best) }),
@@ -724,7 +728,9 @@
   /** Farben des Levels für Menüs und Anzeige übernehmen. */
   function setTheme(def) {
     const root = document.documentElement.style;
-    root.setProperty('--lvl', def.colors.accent);
+    // Schildchen haben dunkle Schrift: eine dunkle Akzentfarbe (heller Himmel) wird dafür aufgehellt
+    const n = parseInt(def.colors.accent.slice(1), 16), dark = (n >> 16) * 0.3 + (n >> 8 & 255) * 0.59 + (n & 255) * 0.11 < 110;
+    root.setProperty('--lvl', dark ? mix(def.colors.accent, 0.72) : def.colors.accent);
     root.setProperty('--bar', barColor(def.colors));
     root.setProperty('--lvl-bg', def.colors.bgBottom);
   }
@@ -1008,7 +1014,7 @@
     $('taskCount').textContent = stats.today.done.length + '/3';
     $('taskBtn').classList.toggle('all', stats.today.done.length === 3);
     const newbie = !window.LEVELS.some((d) => save.levels[d.id] && save.levels[d.id].done) && !Object.keys(more.school).length;
-    show('schoolHint', newbie); show('tagline', !newbie); $('hallBtn').classList.toggle('newbie', newbie);
+    show('schoolHint', newbie); show('tagline', !newbie && !(window.NeonFeste && window.NeonFeste.menu(newbie))); $('hallBtn').classList.toggle('newbie', newbie);
     $('shopBal').textContent = wallet().left;
     $('rushBtnBest').textContent = extra.rush || '';
     $('infBtnBest').textContent = save.infBest ? save.infBest + ' m' : '';
@@ -1259,7 +1265,7 @@
 
   /** Alle Fenster über dem Menü schliessen (z.B. wenn eine Toki-Einladung kommt). */
   function closeWindows() {
-    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo'].forEach((id) => { if ($(id)) show(id, false); });
+    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo', 'feste'].forEach((id) => { if ($(id)) show(id, false); });
   }
   /**
    * Ein laufender Versuch wird verlassen (Menü, Neustart, Einladung, Seite geschlossen): was bis hierher
@@ -2945,6 +2951,10 @@
     } else if (style === 12) {
       // Münzregen
       for (let i = 0; i < 26 * half; i++) particles.push({ gold: true, x, y, vx: (Math.random() - 0.4) * 9, vy: 7 + Math.random() * 9, life: 1.3 + Math.random() * 0.5, max: 1.8, size: 0.17 + Math.random() * 0.1, rot: Math.random() * 6, spin: 6 + Math.random() * 10, heavy: true, color: '#ffd84a' });
+    } else if (style === 18) {
+      // Überraschung: das Paket springt auf, Schleifen und kleine Päckli fliegen heraus
+      for (let i = 0; i < 9 * half; i++) { const a = Math.PI * (0.15 + Math.random() * 0.7), v = 7 + Math.random() * 6; particles.push({ loot: 'paeckli', k: i, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1.3 + Math.random() * 0.4, max: 1.7, size: 0.2 + Math.random() * 0.14, spin: (Math.random() - 0.5) * 9, rot: 0 }); }
+      for (let i = 0; i < 18 * half; i++) { const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 6; particles.push({ conf: true, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v + 3, life: 1.6, max: 1.6, w: 0.2, h: 0.08, rot: a, spin: 8, ph: i, drag: 1.5, color: ['#e0314f', '#ffe066', '#2f9e5a', cols[0]][i % 4] }); }
     } else if (style === 17) {
       // Sternenregen: Sterne springen in alle Richtungen und fallen herunter
       for (let i = 0; i < 22 * half; i++) { const a = Math.random() * Math.PI * 2, v = 4 + Math.random() * 8; particles.push({ star5: true, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v + 4, life: 1.2 + Math.random() * 0.6, max: 1.8, size: 0.16 + Math.random() * 0.2, spin: (Math.random() - 0.5) * 10, rot: i, color: ['#ffe066', '#ffffff', '#5ee6ff', '#ff8ae0', cols[0]][i % 5] }); }
@@ -3091,7 +3101,8 @@
       const p = particles[i];
       p.life -= dt;
       if (p.life <= 0) { particles.splice(i, 1); continue; }
-      if (p.star5) p.rot += p.spin * dt;
+      if (p.star5 || p.loot) p.rot += p.spin * dt;
+      if (p.loot) p.vy -= 16 * dt;
       if (p.streak) {
         /* bleibt stehen und verblasst */
       } else if (p.bar) {
@@ -3133,7 +3144,8 @@
   }
 
   /** Ansicht für js/scenery.js */
-  function sceneView() { return { W: viewW, H: viewH, ground: groundY, cam: camX, TS, time, soft: save.fxReduced || quality >= 2, snow: fx.groundStyle === 4 }; }
+  function sceneView() { return { W: viewW, H: viewH, ground: groundY, cam: camX, TS, time, soft: save.fxReduced || quality >= 2, snow: fx.groundStyle === 4, left: game.mod ? game.mod.left : undefined }; }
+  const FB = window.NeonFestBild;
   function drawBackground(colors, pulse, style) {
     style = style || 0;
     const g = ctx.createLinearGradient(0, 0, 0, viewH);
@@ -3152,6 +3164,7 @@
       ctx.beginPath(); ctx.arc(x, st.y + viewH / 2 - 270, st.r, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
+    if (style >= 15) { FB.back(style, ctx, sceneView(), colors, pulse || 0); return; }      // Fest-Kulissen (js/feste-bild.js)
     if (style >= 6) {
       // Landschaften: 6 Nordlicht über Tannen, 7 Berge, 8 Stadt, 9 Vulkane, 10 Datenstrom, 11 Uhrwerk, 12 Riff, 13 Jahrmarkt
       const v = sceneView();
@@ -3297,6 +3310,7 @@
     else if (style === 8) SC.sandGround(ctx, sceneView(), colors, pulse || 0);
     else if (style === 9) SC.plankGround(ctx, sceneView(), colors, pulse || 0);
     else if (style === 10) SC.pianoGround(ctx, sceneView(), colors, pulse || 0);
+    else if (style >= 11) FB.ground(style, ctx, sceneView(), colors, pulse || 0);
 
     // Decke (nur sichtbar in Rakete / umgekehrter Schwerkraft)
     if (game.roofAlpha > 0.01) {
@@ -3613,6 +3627,13 @@
   function drawCoin(o) {
     if (game.state && game.state.coins.has(o.id)) return;
     const cx = wx(o.x + 0.5), cy = wy(o.y + 0.5) + Math.sin(time * 3 + o.x) * 3;
+    if (game.level && game.level.def.loot && game.scene !== 'editor') {
+      // Fest-Level: Sammelsachen statt Münzen
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.sin(time * 2.4 + o.x) * 0.16);
+      FB.loot(ctx, game.level.def.loot, TS * 0.36, o.x, time);
+      ctx.restore();
+      return;
+    }
     const sx = Math.abs(Math.cos(time * 2.5));
     ctx.save();
     ctx.translate(cx, cy);
@@ -3922,6 +3943,8 @@
         g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, p.color); g.addColorStop(1, 'rgba(255,255,255,0)');
         ctx.fillStyle = g;
         ctx.fillRect(wx(p.x) - w, top, w * 2, bot - top);
+      } else if (p.loot) {
+        ctx.save(); ctx.translate(wx(p.x), wy(p.y)); ctx.rotate(p.rot); FB.loot(ctx, p.loot, p.size * TS, p.k, time); ctx.restore();
       } else if (p.star5) {
         ctx.fillStyle = p.color; ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath();
         for (let i = 0; i < 10; i++) { const w = p.rot + i * Math.PI / 5, q = p.size * TS * (i % 2 ? 0.45 : 1); ctx.lineTo(wx(p.x) + Math.cos(w) * q, wy(p.y) + Math.sin(w) * q); }
@@ -4073,6 +4096,7 @@
     }
     ctx.textBaseline = 'middle';
     if (game.takt) game.takt.hud(gfx, y + h + 17);
+    if (game.mod && game.mod.under) game.mod.under(y + h + 17);
     else if (game.ghost && game.ghost.g.w && game.rec) {
       const n = tapsOf(game.rec), rec = game.ghost.g.n;
       ctx.textAlign = 'center';
@@ -4577,7 +4601,7 @@
   // für Tests / Einbettung
   window.NeonHop = {
     fx: { explode, events: bodyEvents, wake, turn, grown, shake(v) { game.shake = Math.max(game.shake, v); } },
-    game, mapHash, unpackSteps, restartAttempt, icon, more, writeMore, buildMenu, input, blurActive, openWindow: show, now: () => time, unlocked, faces: FACE_COUNT,
+    game, mapHash, unpackSteps, restartAttempt, icon, more, writeMore, buildMenu, input, blurActive, openWindow: show, now: () => time, nowMs, unlocked, faces: FACE_COUNT,
     startLevel, startCustom, startInfinity, prefetchInfinity, goMenu, mp, save, writeSave, stats, writeStats, extra, writeExtra, ghosts, wallet, rememberGhost, checkAch, tasksToday, toast, show, drawCardArt, setTheme, barColor,
     quality: () => quality, setQuality,
     joinRoom: (code) => mpJoinCode(code),

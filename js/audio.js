@@ -469,7 +469,7 @@
       at.get(k).push({ len: parseInt(len, 36), midi: parseInt(midi, 36), kind: kind[0], tap: Number(kind[1]) });
     });
     const last = (list, n) => { let r = list[0]; for (const q of list) if (q[0] <= n) r = q; return r; };
-    return { m, sec, notes: at, total: def.total + m, end: def.total + m * 2, chord: (k) => last(def.chords, Math.max(0, k - m)), arr: (k) => (k < m ? 0 : last(def.arr, k - m)[1]), fresh: (k) => def.arr.some((q) => q[0] + m === k) || def.chords.some((q) => q[0] + m === k) };
+    return { m, sec, notes: at, total: def.total + m, end: def.total + m * (def.loop ? 1 : 2), chord: (k) => last(def.chords, Math.max(0, k - m)), arr: (k) => (k < m ? 0 : last(def.arr, k - m)[1]), fresh: (k) => def.arr.some((q) => q[0] + m === k) || def.chords.some((q) => q[0] + m === k) };
   }
   /** Melodie-Instrument je Fähigkeit; getippte Töne vorne, die übrigen leiser. */
   function melody(kind, t, midi, dur, tap) {

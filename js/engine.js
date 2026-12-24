@@ -790,7 +790,7 @@
     blur: { power: [1, 3, 2, true], dur: [0.1, 3, 0.8] },
     camera: { y: [-3, 3, 1], dur: [0, 3, 1] },
     area: { style: [0, 5, 1, true] },
-    bg: { style: [0, 14, 1, true], ground: [0, 10, 0, true] },
+    bg: { style: [0, 20, 1, true], ground: [0, 14, 0, true] },
     particles: { kind: [0, 9, 1, true] },
     boss: { kind: [0, 11, 1, true], hp: [0, 9, 3, true] },
   };

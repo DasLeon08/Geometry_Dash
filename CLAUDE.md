@@ -94,6 +94,9 @@
   (`mod.mirror/flip/dark/fade/rate`), nie die Physik. `mod.noLevel` = zählt nicht für den Level-Fortschritt (`forLevel()`).
 - Zu zweit an einem Gerät: `js/duo.js`, eigene Rechnung über `game.mod.simulate` (nicht `simulate()`), Tasten über `mod.key`, Finger über
   `mod.pointer`. Strecke = Infinity Version 2 (keine Wechsel-Blöcke). Browser-Tests, die von selbst spielen sollen: `tools/browser/bot.js`.
+- Feste im Jahr: `js/feste.js` (Daten in `FESTE`, Stand `more.feste`), Karten in `tools/feste-karten.js` → `node tools/make-feste.js` schreibt
+  `js/feste-karten.js` (nie von Hand ändern). `def.loot` = Sammelsache statt Münze, Kulissen `bg` 15–20 und Böden 11–14 in `js/feste-bild.js`. Fest-Level
+  stehen nicht in `LEVELS`; Prüfskripte nehmen sie als 139–144 mit. Neue Lieder dort auch nur gemeinfrei oder selbst geschrieben.
 - Welt 11 „Konzertsaal“: `js/world11.js` ist erzeugt aus `tools/partituren.js` (`node tools/make-klang.js`, dann `make-solutions.js`), nie von
   Hand ändern. Nur gemeinfreie Melodien. Musikstil `klang` in `js/audio.js` hängt über `A.sync(state.time)` an der Spielzeit; Wertung in
   `js/takt.js` (`game.takt`, bester Wert in `more.takt`). `def.takt` = Lauf genau auf den Tönen; `tighten`/`autoFx2` gelten dort nicht.

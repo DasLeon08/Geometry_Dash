@@ -15,7 +15,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 5. ✅ Zu zweit an einem Gerät
 6. **Begleiter:** kleine Figuren, die hinter dem Würfel herfliegen und auf das Spiel reagieren, zum Sammeln.
 7. **Level finden:** Filter (offen, Münzen fehlen, Stufe) und „Weiter spielen“; bei 125 Karten verliert man den Überblick.
-8. **Feste im Jahr:** Silvester, Fasnacht, Ostern, Sommer, Halloween, Advent, je mit eigenem Fest-Level und Geschenk.
+8. ✅ Feste im Jahr
 9. **Musikbox:** alle Lieder anhören, Lieblingslied fürs Menü wählen, mit Bild zur Musik.
 10. **Zufalls-Tour:** fünf zufällige Abschnitte aus geschafften Welten, drei Herzen, jede Runde schwerer.
 11. **Münzregen:** 60 Sekunden, so viele Münzen wie möglich; der erste Modus, in dem Sammeln statt Überleben zählt.
@@ -34,12 +34,15 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - **Welt 11 „Konzertsaal“** (Level 126–138): Jeder Tipp ist ein Ton. 13 berühmte, gemeinfreie Melodien von „Bruder Jakob“ bis Bachs Toccata, eigene Musik-Begleitung, Klavierboden mit leuchtenden Tasten, Takt-Wertung mit Medaillen, Boss Maestro, 4 Erfolge mit Belohnungen. Musik und Spiel laufen auf etwa 5 ms genau gleich.
 - **Herausforderungen** (Spielhalle): jedes geschaffte Level nochmals mit Spiegel, Kopfüber, Taschenlampe, Turbo oder Gedächtnis. 690 Sterne zum Sammeln, jeder ist eine Münze im Laden wert; nach jedem Sieg wird die nächste Regel angeboten.
 - **Zu zweit an einem Gerät** (Spielhalle): zwei Figuren auf derselben endlosen Strecke. Handy: linke und rechte Hälfte, Tastatur: W/Leertaste gegen Pfeile/Enter. Duell (je drei Herzen) oder Team (fünf gemeinsame Herzen); wer stirbt, steigt beim anderen wieder ein. Zwei Erfolge, Gesicht „Doppelgänger“.
+- **Feste im Jahr**: sechs Fest-Level (Advent, Silvester, Fasnacht, Ostern, 1. August, Halloween), jedes mit eigener Kulisse, eigenem Lied, 34–38 Sammelsachen und einem Gesicht als Geschenk. Festkalender in der Spielhalle, geschmücktes Menü während des Fests. Silvester zählt die Sekunden bis Mitternacht herunter. Zum Ausprobieren ausserhalb der Zeit: `?fest=halloween` an die Adresse hängen (speichert nichts).
 
 ## Fragen an Leon
 
 - Neue Spieler sehen statt des Untertitels einen gelben Knopf „Neu hier? Zur Schule“. Annahme: kein Zwang, man kann direkt losspielen. Soll die Schule beim allerersten Start von selbst aufgehen?
 - Das Vorspiel ist ab dem ersten Versuch offen. Annahme: Es hilft mehr, als es Spannung nimmt. Soll es erst nach z.B. 10 Toden erscheinen? (Eine Zeile in js/game.js bei watchBtn.)
 - Welt 11 benutzt bekannte Melodien (Beethoven, Mozart, Grieg, Brahms, Strauss, Vivaldi, Offenbach, Bach und Volkslieder). Alle sind gemeinfrei, Satz und Begleitung sind eigene. Annahme: Das passt zur Regel „Musik eigenständig“, die sich auf Geometry Dash bezieht. Falls nicht, lassen sich in `tools/partituren.js` andere Noten eintragen und mit einem Befehl neu bauen.
+- Fest-Level sind nur während des Fests offen und bleiben danach für alle, die sie gespielt haben. Annahme: Das macht sie besonders. Sollen sie lieber immer offen sein? (Eine Zeile: `playable` in js/feste.js.)
+- Advent geht bis 27. Dezember, Silvester vom 28. Dezember bis 6. Januar. Damit Silvester in diesem Jahr etwas bringt, müsste der Nacht-Branch vorher live gehen.
 
 ## Probleme
 

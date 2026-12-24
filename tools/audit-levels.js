@@ -16,7 +16,7 @@
 'use strict';
 const path = require('path');
 const E = require(path.join(__dirname, '..', 'js', 'engine.js'));
-const LEVELS = require(path.join(__dirname, '..', 'js', 'levels.js'));
+const LEVELS = require(path.join(__dirname, '..', 'js', 'levels.js')).concat(require(path.join(__dirname, '..', 'js', 'feste-karten.js')));      // hinter den Welten: Fest-Level (139–144)
 const { solve } = require('./verify-levels.js');
 
 const SIGMA = 1 / 28;                     // so genau tippt ein geübter Mensch (Sekunden, Standardabweichung)
@@ -237,11 +237,11 @@ if (require.main !== module) return;
     if (names[d.name.toLowerCase()].length > 1) r.notes.push('Name doppelt');
   });
   Object.values(songs).filter((q) => q.length > 1).forEach((q) => { hints++; console.log('Hinweis: gleiches Lied in Level ' + q.join(', ')); });
-  LEVELS.forEach((d, i) => { if (i && LEVELS[i - 1].world === d.world && d.difficulty < LEVELS[i - 1].difficulty) { hints++; console.log('Hinweis: Level ' + (i + 1) + ' ist leichter angegeben als das davor'); } });
+  LEVELS.forEach((d, i) => { if (i && d.world && LEVELS[i - 1].world === d.world && d.difficulty < LEVELS[i - 1].difficulty) { hints++; console.log('Hinweis: Level ' + (i + 1) + ' ist leichter angegeben als das davor'); } });
 
   res.forEach((r) => {
     hints += r.notes.length;
-    console.log(String(r.i + 1).padStart(3) + ' ' + r.name.padEnd(18) + ' W' + r.world + ' Stufe ' + r.diff + '  Versuche ~' + (r.tries < 100 ? r.tries.toFixed(1) : Math.round(r.tries)).toString().padStart(5) + '  Leerlauf ' + r.idle.toFixed(1) + ' s  kopiert ' + String(r.copy).padStart(3) + ' %  Kontrast ' + r.contrast.toFixed(1) + (process.env.LANG === '1' ? '\n      eng: ' + r.tight.join(', ') + (r.stuck.length ? '  | verrannt bei ' + r.stuck.join(', ') : '') : ''));
+    console.log(String(r.i + 1).padStart(3) + ' ' + r.name.padEnd(18) + ' ' + (r.world ? 'W' + r.world : 'Fest') + ' Stufe ' + r.diff + '  Versuche ~' + (r.tries < 100 ? r.tries.toFixed(1) : Math.round(r.tries)).toString().padStart(5) + '  Leerlauf ' + r.idle.toFixed(1) + ' s  kopiert ' + String(r.copy).padStart(3) + ' %  Kontrast ' + r.contrast.toFixed(1) + (process.env.LANG === '1' ? '\n      eng: ' + r.tight.join(', ') + (r.stuck.length ? '  | verrannt bei ' + r.stuck.join(', ') : '') : ''));
     r.notes.forEach((n) => console.log('      → ' + n));
   });
   // je Stufe zusammenfassen

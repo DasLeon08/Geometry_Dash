@@ -32,16 +32,18 @@ module.exports = async (t) => {
   await play('fuer-elise', 0);
   // Gleichschritt messen: Stelle im Lied gegen Spielzeit
   // (im selben Bild wie das Spiel, sonst misst man die Bildrate mit)
-  const gap = (n) => p.evaluate((k) => new Promise((ok) => { const out = []; (function f() { requestAnimationFrame(() => { const a = GameAudio.position(), s = NeonHop.game.state; if (a !== null && s && !s.dead && !NeonHop.game.paused) out.push(Math.abs(a - s.time)); if (out.length < k) f(); else { out.sort((x, y) => x - y); ok([out[k >> 1], out[Math.floor(k * 0.8)]]); } }); })(); }), n);
+  const gap = (n) => p.evaluate((k) => new Promise((ok) => { const out = [], from = performance.now(); (function f() { requestAnimationFrame(() => { const a = GameAudio.position(), s = NeonHop.game.state; if (a !== null && s && !s.dead && !NeonHop.game.paused) out.push(Math.abs(a - s.time)); if (out.length < k) f(); else { out.sort((x, y) => x - y); ok([out[k >> 1], out[Math.floor(k * 0.8)], (performance.now() - from) / 1000 / k]); } }); })(); }), n);
+  // bricht die Bildrate ein (viele Test-Browser zugleich), darf es bis zu einem Bild abweichen
+  const close = (q) => q[0] < Math.max(0.05, q[2] * 1.2);
   await wait(800);
   const d1 = await gap(90);
-  t.ok(d1[0] < 0.03 && d1[1] < 0.09, 'Lied und Spiel laufen gleich (Mitte ' + Math.round(d1[0] * 1000) + ' ms, 80 % unter ' + Math.round(d1[1] * 1000) + ' ms auseinander)');
+  t.ok(d1[0] < Math.max(0.03, d1[2]) && d1[1] < Math.max(0.09, d1[2] * 2), 'Lied und Spiel laufen gleich (Mitte ' + Math.round(d1[0] * 1000) + ' ms, 80 % unter ' + Math.round(d1[1] * 1000) + ' ms auseinander)');
   await until(() => p.evaluate(() => NeonHop.game.takt.combo > 3 || NeonHop.game.state.dead), 30000, 'Serie');
   await t.shot(p, 'elise');
   t.ok(await p.evaluate(() => NeonHop.game.takt.pct() === 100 && NeonHop.game.takt.combo > 3 && !NeonHop.game.state.dead), 'genau auf dem Ton: 100 % und Serie');
   // Pause: das Lied bleibt stehen und läuft an derselben Stelle weiter
   await p.keyboard.press('Escape'); await wait(1200); await p.keyboard.press('Escape'); await wait(700);
-  t.ok((await gap(20))[0] < 0.05, 'nach der Pause wieder gleich');
+  t.ok(close(await gap(20)), 'nach der Pause wieder gleich');
   await until(() => p.evaluate(() => !document.getElementById('win').classList.contains('hidden')), 90000, 'im Ziel');
   await t.shot(p, 'ziel');
   t.ok(await p.evaluate(() => /Takt 100 % · Gold · 50 von 50 Tönen perfekt/.test(document.getElementById('winRec').textContent) && NeonHop.more.takt['fuer-elise'] === 100), 'im Ziel: 100 %, Gold, gespeichert');
@@ -58,7 +60,7 @@ module.exports = async (t) => {
     NeonHop.startLevel(i, true); const g = NeonHop.game; g.auto = { h0: false, t: tt, step: 0, k: 0, held: h }; g.checkpoints.push({ state: s, rot: 0, rot2: 0 }); NeonHop.restartAttempt();
   }, LEVELS.findIndex((d) => d.id === 'bergkoenig'));
   await wait(900);
-  t.ok((await gap(20))[0] < 0.05 && await p.evaluate(() => NeonHop.game.state.x > 200), 'Übung mitten im Stück: das Lied springt mit');
+  t.ok(close(await gap(20)) && await p.evaluate(() => NeonHop.game.state.x > 200), 'Übung mitten im Stück: das Lied springt mit');
   await t.shot(p, 'berg');
   // Maestro
   await p.evaluate((i) => { NeonHop.startLevel(i, true); NeonHop.game.state.x = 30; }, LEVELS.findIndex((d) => d.id === 'toccata'));

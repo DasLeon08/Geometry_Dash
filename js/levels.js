@@ -1008,6 +1008,13 @@
     def.extras = (def.extras || []).concat(autoFx2(def, i, partner(i), manual)).sort((a, b) => a.x - b.x);
   });
 
+  // für Level ausserhalb der Welten (Fest-Level, tools/make-feste.js): gleiche Aufbereitung wie oben, Farben nur aus dem Level selbst
+  Object.defineProperty(SORTED, 'prepare', { value(def) {
+    tighten(def); takeFx(def);
+    def.extras = (def.extras || []).concat(autoFx2(def, 0, 0, true)).sort((a, b) => a.x - b.x);
+    return def;
+  } });
+
   if (typeof module !== 'undefined' && module.exports) module.exports = SORTED;
   else root.LEVELS = SORTED;
 })(this);

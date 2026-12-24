@@ -25,7 +25,7 @@ module.exports = async (t) => {
     await check('Menü', ['cmBtn', 'mpBtn', 'hallBtn', 'soundBtn', 'world1', 'world5', 'infBtn', 'dayBtn', 'rushBtn', 'boardBtn', 'world11', 'designBtn', 'taskBtn', 'achBtn', 'shopBtn', 'fxBtn']);
     for (const [label, open, close, extra] of [
       ['Designs', 'designBtn', 'dsDone', []], ['Erfolge', 'achBtn', 'acClose', ['acTabTasks', 'acTabAch']], ['Aufgaben', 'taskBtn', 'acClose', []], ['Rangliste', 'boardBtn', 'bdClose', ['bdDay', 'bdAll', 'bdTag']],
-      ['Laden', 'shopBtn', 'shClose', []], ['Spielhalle', 'hallBtn', 'hlClose', ['hall-school', 'hall-rules', 'hall-duo']], ['Schule', 'schoolHint', 'scClose', ['scGo']], ['Herausforderungen', 'hall-rules', 'ruClose', []], ['Zu zweit', 'hall-duo', 'duClose', ['duGo']], ['Bauen', 'cmBtn', 'cmBack', ['cmTabFind', 'cmTabMine']], ['Mehrspieler', 'mpBtn', 'mpBack', ['mpCreate', 'mpJoin']]]) {
+      ['Laden', 'shopBtn', 'shClose', []], ['Spielhalle', 'hallBtn', 'hlClose', ['hall-school', 'hall-rules', 'hall-duo', 'hall-feste']], ['Schule', 'schoolHint', 'scClose', ['scGo']], ['Herausforderungen', 'hall-rules', 'ruClose', []], ['Zu zweit', 'hall-duo', 'duClose', ['duGo']], ['Feste', 'hall-feste', 'feClose', []], ['Bauen', 'cmBtn', 'cmBack', ['cmTabFind', 'cmTabMine']], ['Mehrspieler', 'mpBtn', 'mpBack', ['mpCreate', 'mpJoin']]]) {
       await page.evaluate((i) => document.getElementById(i).click(), open);
       await wait(350);
       await t.shot(page, name + '-' + open);
