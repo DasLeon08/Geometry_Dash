@@ -26,6 +26,11 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 16. ✅ Bedienung
 17. **Wochen-Pokal:** jede Woche drei Level mit Sonderregel und Stempelkarte.
 18. **Englische Oberfläche:** Die Toki-Beschreibung ist zweisprachig, das Spiel nur deutsch.
+19. **Wochen-Rangliste für Münzregen und Zufalls-Tour**, damit man sich auch dort mit anderen misst.
+20. **Tägliche Überraschung:** ein kleines Geschenk pro Tag (Drehrad mit Münzen, Designs, Begleiter-Metern), ohne Zeitdruck und ohne Käufe.
+21. **Boss-Kämpfe zum Zurückschlagen:** Geschosse mit dem Sprung treffen und zurückwerfen, eigener Modus in der Spielhalle.
+22. **Eigene Würfel malen:** kleines Malfeld (12×12) für das Gesicht, auch im Mehrspieler sichtbar.
+23. **Geister-Rennen gegen Freunde:** Lauf als kurzer Code zum Verschicken, der andere läuft gegen den Geist.
 
 ## Erledigt
 
@@ -55,3 +60,4 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 ## Probleme
 
 - Im Konzertsaal haben fünf Töne nur 17–33 ms Spielraum nach hinten (Bergkönig 3, Frühling 2), weil die Figur dort schnell an einem Ring vorbeifällt. Zu früh tippen geht mit über 100 ms. Machbar geprüft, aber knapp.
+- Die Commits `4e4c032` (Welt 12) und `a555ac1` (Tipps) sind einzeln nicht lauffähig, erst zusammen mit `05661aa` (Münzregen). Ich hatte die drei Features gleichzeitig in Arbeit und beim Aufteilen ein paar gemeinsame Zeilen falsch zugeordnet. Beim Zurücknehmen also alle drei zusammen nehmen; der Stand ab `05661aa` ist vollständig geprüft.
