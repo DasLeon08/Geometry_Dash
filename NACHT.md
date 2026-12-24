@@ -19,7 +19,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 9. ✅ Musikbox
 10. ✅ Zufalls-Tour
 11. ✅ Münzregen
-12. **Spielerpass:** Statistik mit Titel, Lieblingswelt, Verlauf und einem Bild zum Teilen.
+12. ✅ Spielerpass
 13. **Editor: eigene Melodie** und „Würfel mir etwas“ als Startpunkt für eigene Level.
 14. ✅ Welt 12 „Weltall“
 15. ✅ Tipps nach mehreren Toden
@@ -51,6 +51,8 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - **Boss-Duell** (Spielhalle): goldene Kugeln mit einem Sprung zum Boss zurückschlagen, dunklen ausweichen. Genau in der Mitte getroffen zählt doppelt; sonst spielen spätere Bosse den Ball zurück, jedes Mal schneller. Zwölf Bosse mit eigener Kampfart (Strahlen, Schlangenlinien, unsichtbare Kugeln, gedrehte Schwerkraft …), drei Herzen, Stern für Siege ohne Kratzer. Drei Erfolge, Gesicht „Fechtmaske“.
 - **3. Runde Fehler, Leistung, Handy:** Alle Fenster im Menü laufen im Test mit 60 statt 35 Bildern pro Sekunde (das bewegte Menübild dahinter steht jetzt still). Knopf im Boss-Duell auf kleinen Handys repariert. Rund 4700 zufällige Aktionen (Computer, Handy, kaputter, gesperrter und voller Speicher) ohne Fehler.
 - **Selber malen** (Designs → Stift): eigenes Gesicht auf 12 × 12 Feldern mit Stift, Füllen, Spiegeln, Zurück und acht Vorlagen, sechs Plätze. Der Würfel trägt es überall im Spiel. Erfolg „Farbkasten“ mit eigener Farbe.
+- **Escape schliesst jedes Fenster im Menü** (vorher ging das nirgends).
+- **Spielerpass** (Spielhalle): Karte mit Figur, Begleiter, Titel, sechs Zahlen und Fortschritt je Welt, als Bild zum Speichern oder Teilen. 19 Titel und zwölf Hintergründe zum Freispielen, dazu die gelaufenen Meter der letzten 14 Tage. Das Bild entsteht auf dem Gerät, es wird nichts verschickt.
 
 ## Fragen an Leon
 
@@ -60,8 +62,10 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - Fest-Level sind nur während des Fests offen und bleiben danach für alle, die sie gespielt haben. Annahme: Das macht sie besonders. Sollen sie lieber immer offen sein? (Eine Zeile: `playable` in js/feste.js.)
 - Advent geht bis 27. Dezember, Silvester vom 28. Dezember bis 6. Januar. Damit Silvester in diesem Jahr etwas bringt, müsste der Nacht-Branch vorher live gehen.
 - **Selbst gemalte Gesichter im Mehrspieler zeigen?** Annahme: nein. Mitspieler sehen das normale Gesicht, weil sonst Fremde ungeprüft Bilder an andere (auch Kinder) schicken könnten. Für Räume, die man nur mit Code betritt, liesse sich das später einschalten.
+- **Adresse auf dem Spielerpass:** Unten auf der Karte steht „neon-hop.playtoki.app“, damit Freunde das Spiel finden. Annahme: Das ist die richtige Adresse. Ändern in `js/pass.js` (eine Zeile).
 
 ## Probleme
 
 - Im Konzertsaal haben fünf Töne nur 17–33 ms Spielraum nach hinten (Bergkönig 3, Frühling 2), weil die Figur dort schnell an einem Ring vorbeifällt. Zu früh tippen geht mit über 100 ms. Machbar geprüft, aber knapp.
 - Die Commits `4e4c032` (Welt 12) und `a555ac1` (Tipps) sind einzeln nicht lauffähig, erst zusammen mit `05661aa` (Münzregen). Ich hatte die drei Features gleichzeitig in Arbeit und beim Aufteilen ein paar gemeinsame Zeilen falsch zugeordnet. Beim Zurücknehmen also alle drei zusammen nehmen; der Stand ab `05661aa` ist vollständig geprüft.
+- Behoben: Mit dem Commit `63eb50f` (Selber malen) speicherten zwei gleichzeitig offene Tabs endlos abwechselnd. Es ging nichts verloren. Aufgefallen ist es erst beim nächsten Feature, weil ich nach dem Malen nur die betroffenen Test-Gruppen laufen liess. Seither läuft vor jedem Feature-Commit wieder der volle Browser-Lauf.

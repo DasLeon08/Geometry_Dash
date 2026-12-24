@@ -71,6 +71,8 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
     Stellen des geprüften Laufs und sind darum schaffbar
   - **Boss-Duell**: Goldene Kugeln mit einem Sprung zurückschlagen, dunklen ausweichen. Genau in der Mitte getroffen zählt doppelt,
     sonst spielen spätere Bosse zurück. Zwölf Bosse, jeder mit eigener Kampfart. Prüfung: `node tools/verify-konter.js`
+  - **Spielerpass**: Karte mit Figur, Titel, Zahlen und Fortschritt je Welt, als Bild zum Speichern oder Teilen. 19 Titel und zwölf
+    Hintergründe zum Freispielen, dazu die gelaufenen Meter der letzten 14 Tage
   - **Münzregen**: 60 Sekunden lang möglichst viele Münzen sammeln. Hohe zählen mehr, wer dranbleibt, vervielfacht bis ×5, alle
     15 Sekunden ist Goldrausch. Ein Sturz kostet nur drei Sekunden. Prüfung der Muster: `node tools/verify-regen.js`
 - **Vorspielen**: In der Pause zeigt das Spiel einen Lauf ins Ziel, mit eingezeichnetem Weg und Tasten-Anzeige. „Ab hier
@@ -441,6 +443,7 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `js/optionen.js` | Einstellungen |
 | `js/konter.js` | Boss-Duell: Regeln (auch in Node) und Bild |
 | `js/malen.js` | Selbst gemalte Gesichter |
+| `js/pass.js` | Spielerpass: Karte als Bild, Titel, Verlauf |
 | `js/regen.js` | Münzregen: Muster und Spiel |
 | `js/tipps.js` | Tipps beim Festhängen |
 | `js/watch.js` | Vorspielen, Weg zeigen |

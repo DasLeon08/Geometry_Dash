@@ -592,6 +592,17 @@
     .ml-side .btn-go { font-size: 15px; padding: 0 8px; }
     @media (max-height: 440px) { .ml-panel { padding-top: 10px; padding-bottom: 12px; } .ml-panel .eyebrow { display: none; } .ml-main { gap: 12px; margin-top: 0; } .ml-pad { width: min(44vw, calc(100vh - 62px)); } .ml-side { gap: 6px; } .ml-slot canvas { width: 26px; height: 26px; } .ml-col { height: 24px; } .ml-tools button { height: 28px; font-size: 12px; } .ml-foot canvas { width: 104px; height: 60px; } .ml-foot p { font-size: 10.5px; } .ml-side .btn-go { height: 36px; } }
     @media (max-height: 350px) { .ml-foot { display: none; } }
+    .pa-panel { width: min(860px, 96vw); } .pa-main { display: flex; gap: 16px; margin-top: 8px; align-items: stretch; } .pa-left { flex: 1.55; min-width: 0; } .pa-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 9px; }
+    #paImg { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; margin-bottom: 10px; -webkit-touch-callout: default; } .pa-panel .btn-go { font-size: 15px; padding: 0 8px; margin: 0; }
+    .pa-pick { display: flex; align-items: center; gap: 6px; } .pa-pick button { flex: none; width: 36px; height: 40px; border: 3px solid var(--ink); border-radius: 11px; background: #fff; color: var(--ink); font: 700 22px/1 inherit; font-family: inherit; cursor: pointer; } .pa-pick button:disabled { opacity: .3; cursor: default; }
+    .pa-pick span { flex: 1; min-width: 0; } .pa-pick b { display: block; font-size: 15.5px; line-height: 1.15; } .pa-pick small { display: block; font-size: 11.5px; opacity: .75; line-height: 1.2; }
+    .pa-chart { flex: 1; display: flex; flex-direction: column; min-height: 92px; padding: 8px 10px 4px; border-radius: 12px; background: rgba(29, 20, 66, .06); position: relative; } .pa-cap { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 21px; }
+    .pa-bars { flex: 1; display: flex; align-items: stretch; min-height: 60px; } .pa-day { flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 1px 17px; border: 0; background: none; cursor: pointer; color: var(--ink); font-family: inherit; }
+    .pa-day::after { content: ''; position: absolute; left: 0; right: 0; bottom: 16px; height: 1.5px; background: rgba(29, 20, 66, .3); } .pa-day i { display: block; width: 100%; max-width: 15px; background: #3b6bff; border-radius: 4px 4px 0 0; } .pa-day:hover i, .pa-day:focus-visible i { background: #1f47c9; }
+    .pa-day span { position: absolute; bottom: 0; white-space: nowrap; font-size: 11px; opacity: .8; } .pa-day:first-child span { left: 0; } .pa-day:last-child span { right: 0; }
+    .pa-day em { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); display: none; z-index: 2; padding: 3px 8px; border-radius: 8px; background: var(--ink); color: #fff; font: 600 12px/1.2 inherit; font-family: inherit; font-style: normal; white-space: nowrap; pointer-events: none; } .pa-day em.l { left: 0; transform: none; } .pa-day em.r { left: auto; right: 0; transform: none; } .pa-day:hover em, .pa-day:focus em { display: block; }
+    #paNone { position: absolute; left: 10px; right: 10px; top: 38px; margin: 0; font-size: 12px; opacity: .75; }
+    @media (max-height: 440px) { .pa-panel { padding-top: 10px; padding-bottom: 12px; } .pa-panel .eyebrow { display: none; } .pa-main { margin-top: 0; gap: 12px; } .pa-panel .btn-go { height: 36px; font-size: 13px; } .pa-side { gap: 5px; } .pa-pick button { height: 32px; width: 32px; } .pa-pick b { font-size: 13.5px; } .pa-pick small { font-size: 10px; } .pa-chart { min-height: 76px; padding-top: 5px; } .pa-bars { min-height: 40px; } .pa-cap { margin-bottom: 18px; } .pa-day em { font-size: 11px; padding: 2px 7px; top: -17px; } #paImg { margin-bottom: 7px; } }
     .star-ic { font-style: normal; font-size: 16px; line-height: 1; color: #e0a000; }
     .school-hint { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; height: 34px; padding: 0 14px 0 10px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--ink); background: var(--sun); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
     .school-hint svg.i { width: 19px; height: 19px; }
@@ -1440,6 +1451,27 @@
     </div>
   </div>
 
+  <div id="pass" class="overlay dim hidden">
+    <div class="panel pa-panel">
+      <div class="eyebrow">Spielerpass</div>
+      <div class="pa-main">
+        <div class="pa-left">
+          <img id="paImg" alt="Spielerpass">
+          <div class="ko-row">
+            <button class="btn-go" id="paSave"><svg class="i"><use href="#i-check"/></svg>Bild speichern</button>
+            <button class="btn-go hidden" id="paShare">Teilen</button>
+          </div>
+        </div>
+        <div class="pa-side">
+          <div class="pa-pick"><button id="paTitlePrev" aria-label="Vorheriger Titel">‹</button><span><b id="paTitle"></b><small id="paTitleInfo"></small></span><button id="paTitleNext" aria-label="Nächster Titel">›</button></div>
+          <div class="pa-pick"><button id="paBgPrev" aria-label="Vorheriger Hintergrund">‹</button><span><b id="paBg"></b><small id="paBgInfo"></small></span><button id="paBgNext" aria-label="Nächster Hintergrund">›</button></div>
+          <div class="pa-chart"><div class="pa-cap"><b>Gelaufen in 14 Tagen</b><span id="paSum"></span></div><div class="pa-bars" id="paBars"></div><p id="paNone">Hier siehst du ab jetzt, wie weit du jeden Tag läufst.</p></div>
+          <button class="btn-go secondary" id="paClose">Schliessen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="achieve" class="overlay dim hidden">
     <div class="panel">
       <div class="eyebrow">Sammlung</div>
@@ -1635,6 +1667,7 @@
   <script src="js/regen.js"></script>
   <script src="js/konter.js"></script>
   <script src="js/malen.js"></script>
+  <script src="js/pass.js"></script>
   <script src="js/editor.js"></script>
   <script src="js/community.js"></script>
 </body>

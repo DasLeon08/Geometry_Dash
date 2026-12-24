@@ -211,6 +211,14 @@
       },
       merge(a, b) { b.pics.forEach((q, i) => { if (q.t > a.pics[i].t) a.pics[i] = { p: q.p, t: q.t }; }); if (b.ut > a.ut) { a.ut = b.ut; a.use = b.use; } a.win = a.win || b.win; return a; },
     },
+    tage: {                      // gelaufene Meter pro Tag (Verlauf im Spielerpass), die letzten 40 Tage
+      clean(v) { const out = {}; if (v && typeof v === 'object' && !Array.isArray(v)) Object.keys(v).filter((k) => /^20\d\d-[01]\d-[0-3]\d$/.test(k)).sort().slice(-40).forEach((k) => { out[k] = clampInt(v[k], 1e7); }); return out; },
+      merge(a, b) { Object.keys(b).forEach((k) => { a[k] = Math.max(a[k] || 0, b[k]); }); return a; },
+    },
+    pass: {                      // Spielerpass: gewählter Titel und Hintergrund ('' und 0 = das Neuste)
+      clean(v) { const o = v && typeof v === 'object' ? v : {}; return { title: typeof o.title === 'string' && /^[a-z]{1,12}$/.test(o.title) ? o.title : '', bg: clampInt(o.bg, 99) }; },
+      merge: (a, b) => (news ? b : a),
+    },
     song: { clean: (v) => (typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v) ? v : ''), merge: (a, b) => a || b },      // Lied im Menü ('' = Original)
     last: { clean: (v) => (typeof v === 'string' && window.LEVELS.some((d) => d.id === v) ? v : ''), merge: (a, b) => a || b },      // zuletzt gespieltes Level
     pet: { clean: (v) => (typeof v === 'string' && /^(-|[a-z]{1,16})$/.test(v) ? v : ''), merge: (a, b) => a || b },      // gewählter Begleiter ('' = der neuste, '-' = keiner)
@@ -485,7 +493,7 @@
     [SAVE_KEY]: [() => save, writeSave, ['levels', 'infBest']],
     [STATS_KEY]: [() => stats, writeStats, STAT_NUMS.filter((k) => k !== 'streak').concat('ach')],
     [EXTRA_KEY]: [() => extra, writeExtra, ['own', 'rush']],
-    [MORE_KEY]: [() => more, writeMore, ['school', 'takt', 'stars', 'pets', 'feste', 'tour', 'regen', 'konter', 'mal']],
+    [MORE_KEY]: [() => more, writeMore, ['school', 'takt', 'stars', 'pets', 'feste', 'tour', 'regen', 'konter', 'mal', 'tage']],
   };
   const rescue = {};
   function giveBack(key, text) {
@@ -1352,14 +1360,27 @@
 
   /** Alle Fenster über dem Menü schliessen (z.B. wenn eine Toki-Einladung kommt). */
   function closeWindows() {
-    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo', 'feste', 'pets', 'karte', 'musik', 'tour', 'optionen', 'regen', 'konter', 'mal'].forEach((id) => { if ($(id)) show(id, false); });
+    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo', 'feste', 'pets', 'karte', 'musik', 'tour', 'optionen', 'regen', 'konter', 'mal', 'pass'].forEach((id) => { if ($(id)) show(id, false); });
   }
   /**
    * Ein laufender Versuch wird verlassen (Menü, Neustart, Einladung, Seite geschlossen): was bis hierher
    * geschafft ist, zählt. Infinity zählt so weit, wie der Lauf ohne weitere Eingabe käme (genau das rechnet
    * auch der Server nach). keep = Seite geht vielleicht nur in den Hintergrund: merken, aber noch nicht abgeben.
    */
+  // Gelaufene Meter pro Tag, egal in welchem Modus (Vorspielen zählt nicht); gutgeschrieben beim Sterben, im Ziel und beim Verlassen
+  let walkM = 0, walkX = 0, walkS = null;
+  function walk() {
+    const s = game.state;
+    if (game.scene !== 'play' || !s || game.paused || game.auto || (game.mod && game.mod.watch)) return;
+    if (walkS === s && s.x > walkX && s.x - walkX < 4) walkM += s.x - walkX;
+    walkS = s; walkX = s.x;
+  }
+  function bankWalk() {
+    const m = Math.floor(walkM); if (m < 1) return;
+    walkM -= m; const d = utcDay(); more.tage[d] = (more.tage[d] || 0) + m; writeMore();
+  }
   function bankRun(keep) {
+    bankWalk();
     const s = game.state;
     if (game.scene !== 'play' || !s || s.dead || s.won || game.auto || !game.level) return;
     if (game.infinite) {
@@ -2624,6 +2645,7 @@
     if (game.mod && game.mod.die) game.mod.die(s);
     if (TIP) TIP.death(s);
     rememberGhost(false);
+    bankWalk();
     const pct = progress();
     const sv = levelSave(game.level.def.id);
     if (!forLevel()) { /* Vorspielen und Zeitlupe zählen nicht */ }
@@ -2642,6 +2664,7 @@
   }
   function onWin() {
     const s = game.state;
+    bankWalk();
     A.stopMusic(true);
     A.sfx('win');
     game.scene = 'win';
@@ -4833,6 +4856,7 @@
         while (game.trail2.length > tl(s.twin)) game.trail2.shift();
       }
     }
+    walk();
     if (PET && (game.scene === 'play' || game.scene === 'win') && !game.paused) PET.frame(dt);
     if (game.mod && game.mod.frame && game.scene === 'play' && !game.paused) game.mod.frame(dt);
     // kurze Zeitlupe direkt nach dem Ziel
