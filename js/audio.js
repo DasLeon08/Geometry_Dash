@@ -474,7 +474,7 @@
     stopMusic();
     if (!ensure()) return;
     unlock();
-    const stepDur = 60 / def.bpm / 4;
+    const stepDur = 60 / def.bpm / 4 / rate;
     const start = ctx.currentTime + 0.06;
     song = {
       def, energy: energy || 1, step: 0, stepDur, nextTime: start, startTime: start,
@@ -488,6 +488,19 @@
     duck.gain.setValueAtTime(1, ctx.currentTime);
     tick();
     timer = setInterval(tick, 25);
+  }
+
+  /** Tempo der Musik (Zeitlupe beim Üben): 1 = normal. Läuft das Lied schon, geht es an derselben Stelle weiter. */
+  let rate = 1;
+  function setRate(r) {
+    if (r === rate) return;
+    const k = rate / r;
+    rate = r;
+    if (!song || !ctx) return;
+    const now = ctx.currentTime;
+    song.stepDur *= k;
+    song.nextTime = now + (song.nextTime - now) * k;
+    song.startTime = now + (song.startTime - now) * k;
   }
 
   function playMenuMusic() {
@@ -614,7 +627,7 @@
   }
 
   root.GameAudio = {
-    unlock, playMusic, playMenuMusic, stopMusic, pauseAll, resumeAll, beat, sfx, setMuted,
+    unlock, playMusic, playMenuMusic, setRate, stopMusic, pauseAll, resumeAll, beat, sfx, setMuted,
     isMuted: () => muted,
     isPlaying: () => !!song,
   };

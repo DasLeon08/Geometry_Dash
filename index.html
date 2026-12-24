@@ -495,11 +495,15 @@
     .hud { position: fixed; top: 12px; right: 12px; z-index: 5; display: flex; gap: 8px; }
     .practice-bar { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 5; display: flex; gap: 10px; }
     .pill-btn {
-      display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 16px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 16px; border-radius: 999px; white-space: nowrap;
       font-size: 15px; font-weight: 700; color: var(--ink); background: #fff; border: 4px solid var(--ink); box-shadow: 0 5px 0 var(--ink);
     }
     .pill-btn svg.i { color: #1fa85a; }
     .pill-btn.del svg.i { color: #e03a5f; }
+    .pill-btn.alt svg.i { color: #2a8fd0; }
+    .pill-btn.on { background: var(--sun); }
+    .pause-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    #watchBtn svg.i { color: #2a8fd0; }
     .pill-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
 
     /* ---------- Mehrspieler ---------- */
@@ -785,6 +789,8 @@
       .mp-open.hall.newbie::after { content: "Neu"; position: absolute; top: -9px; right: -9px; padding: 1px 7px; border-radius: 999px; font-size: 11px; color: var(--ink); text-shadow: none; background: var(--sun); border: 2px solid var(--ink); }
     }
     @media (max-height: 560px) {
+      .practice-bar { bottom: 7px; gap: 6px; }
+      .practice-bar .pill-btn { height: 34px; padding: 0 10px; gap: 5px; font-size: 12px; border-width: 3px; box-shadow: 0 3px 0 var(--ink); }
       .sc-list { gap: 5px; margin: 6px 0 9px; }
       .sc-item { padding: 2px 2px 4px; border-radius: 11px; }
       .sc-item canvas { width: 38px; height: 38px; }
@@ -799,6 +805,8 @@
 <body>
   <!-- Icons -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-eye" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 5c5 0 8.800 3.600 10.300 6.300a1.400 1.400 0 0 1 0 1.400C20.800 15.400 17 19 12 19S3.200 15.400 1.700 12.700a1.400 1.400 0 0 1 0-1.400C3.200 8.600 7 5 12 5zm0 2.800a4.200 4.200 0 1 0 0 8.400 4.200 4.200 0 0 0 0-8.400zm0 2.200a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></symbol>
+    <symbol id="i-way" viewBox="0 0 24 24"><path d="M5 15.500a3 3 0 1 1-1.100 5.800A3 3 0 0 1 5 15.500zM19 2.500a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM8.800 17.400c3.700-.3 2.700-3.300 1.900-5.300-1-2.700-1.200-6.400 4.200-7l.2 2.400c-2.700.3-2.900 1.500-2.100 3.800.9 2.300 2.700 7.700-3.900 8.500l-.3-2.400z"/></symbol>
     <symbol id="i-hall" viewBox="0 0 24 24"><path d="M7.5 6h9A6.5 6.5 0 0 1 23 12.5v2.7a3.8 3.8 0 0 1-6.9 2.2L15 16H9l-1.1 1.4A3.8 3.8 0 0 1 1 15.200v-2.700A6.5 6.5 0 0 1 7.500 6zM7 9a1 1 0 0 0-1 1v1H5a1 1 0 1 0 0 2h1v1a1 1 0 1 0 2 0v-1h1a1 1 0 1 0 0-2H8v-1a1 1 0 0 0-1-1zm9.500 0.200a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600zm2.400 2.800a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600z" fill-rule="evenodd"/></symbol>
     <symbol id="i-cap" viewBox="0 0 24 24"><path d="M12 3.500 1.500 8.500 12 13.500l8-3.800V15a1.100 1.100 0 0 0 2.200 0V8.600L12 3.500zM5.500 12.200V16c0 1.700 3 3.500 6.500 3.500s6.500-1.800 6.500-3.500v-3.800L12 15.300l-6.500-3.100z"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></symbol>
@@ -901,6 +909,13 @@
   <div id="practiceBar" class="practice-bar hidden">
     <button class="pill-btn" id="cpAdd"><svg class="i"><use href="#i-diamond"/></svg>Checkpoint</button>
     <button class="pill-btn del" id="cpDel"><svg class="i"><use href="#i-x"/></svg>Löschen</button>
+    <button class="pill-btn alt" id="cpWay" title="Den Weg ins Ziel einzeichnen"><svg class="i"><use href="#i-way"/></svg>Weg zeigen</button>
+    <button class="pill-btn alt" id="cpRate" title="Zeitlupe (Taste T). In Zeitlupe zählt der Übungs-Bestwert nicht."><svg class="i"><use href="#i-clock"/></svg>Tempo 100 %</button>
+  </div>
+  <div id="watchBar" class="practice-bar hidden">
+    <button class="pill-btn" id="wtTake"><svg class="i"><use href="#i-play"/></svg>Ab hier üben</button>
+    <button class="pill-btn alt" id="wtRate" title="Zeitlupe (Taste T)"><svg class="i"><use href="#i-clock"/></svg>Tempo 100 %</button>
+    <button class="pill-btn del" id="wtEnd"><svg class="i"><use href="#i-x"/></svg>Beenden</button>
   </div>
 
   <!-- Community: Online-Level und eigene Level -->
@@ -1153,7 +1168,10 @@
         <button class="tile" id="togglePracticeBtn"><svg class="i"><use href="#i-flag"/></svg><span>Übungsmodus</span></button>
         <button class="tile" id="menuBtn"><svg class="i"><use href="#i-home"/></svg>Menü</button>
       </div>
-      <button class="fx-toggle ghost-btn" id="ghostBtn" title="Dein bester Lauf läuft halb durchsichtig mit"><svg class="i"><use href="#i-ghost"/></svg><span>Geist: an</span></button>
+      <div class="pause-row">
+        <button class="fx-toggle ghost-btn" id="watchBtn" title="Zeigt einen Lauf ins Ziel"><svg class="i"><use href="#i-eye"/></svg><span>Vorspielen</span></button>
+        <button class="fx-toggle ghost-btn" id="ghostBtn" title="Dein bester Lauf läuft halb durchsichtig mit"><svg class="i"><use href="#i-ghost"/></svg><span>Geist: an</span></button>
+      </div>
       <div class="hint"><kbd>Esc</kbd> weiter · <kbd>R</kbd> neu starten</div>
     </div>
   </div>
@@ -1231,6 +1249,7 @@
   <script src="js/scenery.js"></script>
   <script src="js/collect.js"></script>
   <script src="js/game.js"></script>
+  <script src="js/watch.js"></script>
   <script src="js/school.js"></script>
   <script src="js/hall.js"></script>
   <script src="js/editor.js"></script>

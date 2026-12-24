@@ -87,6 +87,9 @@
   `game.mod` (Haken in `js/game.js`: `wait`, `input`, `step`, `world`, `hud`, `die`, `label` …) und `NeonHop.startCustom(def, { mod })`.
   Eigene Level der Modi haben `id: 'draft:…'`, damit sie nicht im Spielstand landen. Neue Speicherfelder kommen in
   `neonhop.more.v1` (`MORE` in `js/game.js`: `clean` + `merge`); unbekannte Felder bleiben dort erhalten.
+- Vorspielen: `js/watch.js`, Läufe in `js/solutions.js` (erst bei Bedarf geladen). Nach Änderungen an Karten oder Physik
+  `node tools/make-solutions.js` (rechnet nur veraltete neu; ein Lauf gilt nur, wenn der Fingerabdruck der Karte passt).
+  Zeitlupe = `game.rate`, wirkt nur über `rateNow()`; was nicht zählen darf, prüft `scoring()`.
 - Schule: `js/school.js`. Nach Änderungen an Lektionen oder Physik `node tools/verify-school.js` (`--write` = Tipps neu ausrechnen).
 - Infinity-Generator hat Versionen: bestehende Muster/Stufen nie ändern, neue `VERSION` anlegen.
 - Infinity: Bausteine in `js/kit.js`, Generator `js/infinite.js` (eigener Zufall aus dem Seed,

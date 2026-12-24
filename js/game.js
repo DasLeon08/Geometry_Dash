@@ -533,10 +533,12 @@
     flash: 0,
     attemptStartX: 0,
     /**
-     * Zusatz-Regeln eines Modus (z.B. Schule). Alles freiwillig: label (statt „Übung“), noBar, start(state), wait(state, input) = Spiel
+     * Zusatz-Regeln eines Modus (z.B. Schule). Alles freiwillig: label (statt „Übung“), noBar, noScore = zählt nirgends, slow = Zeitlupe erlaubt, finish() statt Ergebnis-Fenster, start(state), wait(state, input) = Spiel
      * steht, input(state, input) = Taste vorgeben (null = Spieler), step(state), world(), hud() (true = eigene Anzeige), die(state), win(state).
      */
     mod: null,
+    helper: null,         // eingezeichneter Weg im Übungsmodus (js/watch.js)
+    rate: 1,              // gewähltes Tempo beim Üben und Vorspielen (gilt sonst nirgends)
   };
   const particles = [];
   let held = false;
@@ -577,6 +579,16 @@
   };
   const JUMP_KEYS = new Set(['Space', 'ArrowUp', 'KeyW', 'Enter', 'NumpadEnter']);
 
+  /** Zählt gerade etwas für Fortschritt, Erfolge und Aufgaben? */
+  const scoring = () => !(game.mod && game.mod.noScore);
+  /** Tempo, mit dem das Spiel gerade läuft: Zeitlupe gibt es nur beim Üben und Vorspielen. */
+  const rateNow = () => (!game.race && (game.mod ? game.mod.slow : game.practice) ? game.rate : 1);
+  const RATES = [1, 0.75, 0.5];
+  function nextRate() {
+    game.rate = RATES[(RATES.indexOf(game.rate) + 1) % RATES.length];
+    A.setRate(rateNow()); A.sfx('click'); updateRate();
+  }
+  function updateRate() { ['cpRate', 'wtRate'].forEach((id) => { $(id).lastChild.textContent = 'Tempo ' + Math.round(game.rate * 100) + ' %'; $(id).classList.toggle('on', game.rate < 1); }); }
   /** Infinity-Ergebnis ist offen: das Spiel dahinter ist vorbei. */
   const runOver = () => !!(game.infinite && game.infinite.shown && !game.race);
   window.addEventListener('keydown', (e) => {
@@ -600,6 +612,7 @@
         if (e.code === 'KeyZ') placeCheckpoint(true);
         if (e.code === 'KeyX') removeCheckpoint();
       }
+      if (e.code === 'KeyT' && !e.repeat && !game.paused && !game.race && (game.mod ? game.mod.slow : game.practice)) nextRate();
     } else if (game.scene === 'menu' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) {
       e.preventDefault();   // sonst scrollt der Browser zusätzlich selbst und bremst die Animation
       scrollCards(e.code === 'ArrowLeft' ? -1 : 1, false);
@@ -1221,7 +1234,7 @@
     }
     if (game.custom && game.custom.startX > 0) return;
     const sv = levelSave(game.level.def.id), pct = progress(), k = game.practice ? 'practice' : 'best';
-    if (pct > sv[k]) { sv[k] = pct; writeSave(); }
+    if (pct > sv[k] && scoring() && rateNow() === 1) { sv[k] = pct; writeSave(); }
     rememberGhost(false);
     writeStats();
   }
@@ -1242,8 +1255,9 @@
     game.scene = 'menu';
     game.paused = false;
     if (!document.hidden) A.resumeAll();
+    A.setRate(1);
     A.playMenuMusic();
-    show('menu', true); show('hud', false); show('practiceBar', false); show('pause', false); show('win', false);
+    show('menu', true); show('hud', false); show('practiceBar', false); show('watchBar', false); show('pause', false); show('win', false);
     buildMenu();
   }
 
@@ -1269,6 +1283,7 @@
         if (game.infinite.mode === 'rush') { $('pausePct').textContent = game.infinite.bosses; $('pauseBest').textContent = 'Bestwert ' + bossText(extra.rush); }
       }
       show('ghostBtn', canGhost());
+      show('watchBtn', game.levelIndex >= 0 && !game.race && !game.mod);
       updateGhostBtn();
       show('pausePractice', game.practice && !game.mod);
       if (game.mod && game.mod.label) $('pauseAttempt').textContent = game.mod.label;
@@ -1302,6 +1317,7 @@
   $('nextBtn').onclick = () => { blurActive(); startLevel((game.levelIndex + 1) % window.LEVELS.length, false); };
   $('cpAdd').addEventListener('pointerdown', (e) => { e.stopPropagation(); placeCheckpoint(true); });
   $('cpDel').addEventListener('pointerdown', (e) => { e.stopPropagation(); removeCheckpoint(); });
+  ['cpRate', 'wtRate'].forEach((id) => $(id).addEventListener('pointerdown', (e) => { e.stopPropagation(); nextRate(); }));
 
   // ---------------------------------------------------------------------
   // Mehrspieler: Rennen im selben Level, die anderen sieht man als Geister.
@@ -1918,7 +1934,7 @@
   // ---------------------------------------------------------------------
   // Spielablauf
   // ---------------------------------------------------------------------
-  function startLevel(index, practice, race, noCountdown) {
+  function startLevel(index, practice, race, noCountdown, mod) {
     bankRun();
     A.unlock();
     A.stopMusic();
@@ -1927,7 +1943,8 @@
     game.countdown = race && !noCountdown ? COUNTDOWN : 0;
     game.custom = null;
     game.infinite = null;
-    game.mod = null;
+    game.mod = mod || null;
+    if (game.levelIndex !== index) game.helper = null;
     game.levelIndex = index;
     game.level = E.parseLevel(window.LEVELS[index]);
     startPrepared(practice);
@@ -1947,6 +1964,7 @@
     game.custom = Object.assign({ startX: 0 }, opts || {});
     game.infinite = null;
     game.mod = (opts && opts.mod) || null;
+    game.helper = null;
     game.levelIndex = -1;
     game.level = E.parseLevel(def);
     startPrepared(!!(opts && opts.practice));
@@ -1957,7 +1975,7 @@
     game.custom = null;
     game.mod = null;
     A.stopMusic(true);
-    show('hud', false); show('practiceBar', false); show('pause', false); show('win', false);
+    show('hud', false); show('practiceBar', false); show('watchBar', false); show('pause', false); show('win', false);
     game.paused = false;
     if (c && c.onExit) c.onExit(result || { won: false });
     else goMenu();
@@ -1975,8 +1993,11 @@
     game.paused = false;
     keysDown.clear(); pointers.clear(); setHeld();
     show('menu', false); show('win', false); show('pause', false);
-    show('hud', true); show('practiceBar', practice && !(game.mod && game.mod.noBar));
+    show('hud', true); show('practiceBar', practice && !(game.mod && game.mod.noBar)); show('watchBar', !!(game.mod && game.mod.watch));
+    show('cpWay', game.levelIndex >= 0);
     particles.length = 0;
+    updateRate();
+    A.setRate(rateNow());
     restartAttempt();
   }
 
@@ -2107,7 +2128,7 @@
     game.race = mode === 'mp';
     game.auto = null;
     game.countdown = mode === 'mp' ? COUNTDOWN : 0;
-    game.mod = null;
+    game.mod = null; game.helper = null;
     game.custom = null;
     game.levelIndex = -1;
     const def = {
@@ -2449,11 +2470,13 @@
     rememberGhost(false);
     const pct = progress();
     const sv = levelSave(game.level.def.id);
-    if (game.practice) sv.practice = Math.max(sv.practice, pct);
+    if (!scoring() || rateNow() < 1) { /* Vorspielen und Zeitlupe zählen nicht */ }
+    else if (game.practice) sv.practice = Math.max(sv.practice, pct);
     else sv.best = Math.max(sv.best, pct);
     writeSave();
     writeStats();
     checkAch();
+    if (game.attempts === 12 && !game.practice && !game.race && !game.mod && game.levelIndex >= 0) toast('Festgefahren? In der Pause kannst du dir das Level vorspielen lassen.');
   }
 
   /** Ergebnis eines geschafften eigenen Levels. */
@@ -2473,7 +2496,8 @@
     game.flash = 1;
     confetti();
     const sv = levelSave(game.level.def.id);
-    if (game.practice) sv.practice = 100;
+    if (!scoring() || rateNow() < 1) { /* Vorspielen und Zeitlupe zählen nicht */ }
+    else if (game.practice) sv.practice = 100;
     else {
       sv.best = 100;
       sv.done = true;
@@ -2501,7 +2525,7 @@
       setTimeout(() => burst(s.x - 2 + Math.random() * 4, 3 + Math.random() * 5,
         ['#ffd84a', '#5ee6ff', '#ff5ec8'], 24, 7), i * 160);
     }
-    show('hud', false); show('practiceBar', false);
+    show('hud', false); show('practiceBar', false); show('watchBar', false);
     const coinIds = game.level.objects.filter((o) => o.type === 'coin').map((o) => o.id);
     $('winLevel').textContent = 'Level ' + (game.levelIndex + 1) + ' · ' + game.level.def.name;
     $('winTitle').textContent = game.practice ? 'Übung geschafft!' : 'Geschafft!';
@@ -2542,7 +2566,7 @@
     return rot + (target - rot) * Math.min(1, dt * 20);
   }
 
-  function countJump() { game.jumps++; if (!game.auto) { stats.jumps++; bump('jumps'); } }
+  function countJump() { game.jumps++; if (!game.auto && scoring()) { stats.jumps++; bump('jumps'); } }
   function simulate(dt) {
     const s = game.state;
     if (s.dead) {
@@ -2585,13 +2609,13 @@
       else if (ev === 'die') onDeath();
       else if (ev === 'win') { onWin(); if (game.race) mpFinished(); }
       else if (ev === 'orb' || ev === 'pad') { countJump(); A.sfx(ev); shock(s.x + s.size / 2, s.y + s.size / 2, ev === 'pad' ? '#ffd84a' : '#ffffff', 10); }
-      else if (ev === 'dash') { countJump(); stats.dashes++; bump('dashes'); A.sfx('dash'); shock(s.x + s.size / 2, s.y + s.size / 2, '#ff8a3b', 12); }
+      else if (ev === 'dash') { countJump(); if (scoring()) { stats.dashes++; bump('dashes'); } A.sfx('dash'); shock(s.x + s.size / 2, s.y + s.size / 2, '#ff8a3b', 12); }
       else if (ev === 'splash' || ev === 'pop') waterEvent(ev, s);
-      else if (ev === 'bubble') { stats.bubbles++; bump('bubbles'); waterEvent(ev, s); }
-      else if (ev === 'lift') { stats.lifts++; bump('lifts'); A.sfx('lift'); dust(s.x, s.gs === 1 ? s.y : s.y + s.size, s.gs); }
-      else if (ev === 'switch') { stats.switches++; bump('switches'); A.sfx('switch'); ring(s.x + s.size / 2, s.y + s.size / 2, s.sw ? SWITCH.blockB : SWITCH.blockA); }
+      else if (ev === 'bubble') { if (scoring()) { stats.bubbles++; bump('bubbles'); } waterEvent(ev, s); }
+      else if (ev === 'lift') { if (scoring()) { stats.lifts++; bump('lifts'); } A.sfx('lift'); dust(s.x, s.gs === 1 ? s.y : s.y + s.size, s.gs); }
+      else if (ev === 'switch') { if (scoring()) { stats.switches++; bump('switches'); } A.sfx('switch'); ring(s.x + s.size / 2, s.y + s.size / 2, s.sw ? SWITCH.blockB : SWITCH.blockA); }
       else if (ev === 'twin' || ev === 'solo') {
-        if (ev === 'twin') { stats.twins++; bump('twins'); }
+        if (ev === 'twin' && scoring()) { stats.twins++; bump('twins'); }
         A.sfx(ev);
         game.flash = 0.35; game.rot2 = -game.rot; game.trail2.length = 0;
         shock(s.x + s.size / 2, s.y + s.size / 2, '#ff8ae0', 14);
@@ -3957,7 +3981,7 @@
     ctx.textAlign = 'left';
     outlinedText(pct + '%', x + w + 14, y + h / 2 + 1, 20, '#fff', 5);
     ctx.textAlign = 'right';
-    outlinedText(game.mod && game.mod.label ? game.mod.label : game.practice ? 'Übung' : 'Versuch ' + game.attempts, x - 14, y + h / 2 + 1, 16,
+    outlinedText(game.mod && game.mod.label ? game.mod.label : game.practice ? (game.rate < 1 ? 'Übung ' + Math.round(game.rate * 100) + ' %' : 'Übung') : 'Versuch ' + game.attempts, x - 14, y + h / 2 + 1, 16,
       game.practice ? '#4cc9f0' : '#ffe066', 4);
     ctx.textBaseline = 'alphabetic';
   }
@@ -4322,6 +4346,7 @@
     drawGhosts();
     drawOwnGhost();
     if (game.mod && game.mod.world) game.mod.world();
+    else if (game.helper) game.helper.world();
     drawTrail(game.trail, s, PLAYER_COLORS[save.color]);
     if (s.twin) drawTrail(game.trail2, s.twin, [PLAYER_COLORS[save.color][1], PLAYER_COLORS[save.color][0]]);
     drawPlayer();
@@ -4384,7 +4409,7 @@
       } else if (Math.ceil(game.countdown) !== before) A.sfx('checkpoint');
       acc = 0;
     } else if (game.scene === 'play' && !game.paused) {
-      acc += dt;
+      acc += dt * rateNow();
       while (acc >= C.DT) {
         if (game.mod && game.mod.wait && game.mod.wait(game.state, input)) { acc = 0; break; }
         simulate(C.DT);
@@ -4401,7 +4426,8 @@
         if (game.race) mpAfterFinish();
         else if (game.custom) {
           leaveCustom(customResult());
-        } else show('win', true);
+        } else if (game.mod && game.mod.finish) game.mod.finish();
+        else show('win', true);
       }
     }
     if (game.scene === 'play' && !game.paused && game.state && !game.state.dead) {
@@ -4435,7 +4461,7 @@
 
   // für Tests / Einbettung
   window.NeonHop = {
-    game, icon, more, writeMore, buildMenu, input, blurActive, openWindow: show, now: () => time,
+    game, mapHash, unpackSteps, restartAttempt, icon, more, writeMore, buildMenu, input, blurActive, openWindow: show, now: () => time,
     startLevel, startCustom, startInfinity, prefetchInfinity, goMenu, mp, save, writeSave, stats, writeStats, extra, writeExtra, ghosts, wallet, rememberGhost, checkAch, tasksToday, toast, show, drawCardArt, setTheme, barColor,
     quality: () => quality, setQuality,
     joinRoom: (code) => mpJoinCode(code),

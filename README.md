@@ -39,6 +39,8 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 - **Spielhalle** (Knopf im Menü): alles, was es neben den Leveln gibt
   - **Schule**: 15 kurze Lektionen für alle Fähigkeiten und Teile. Beim ersten Hindernis hält das Spiel an, zeigt den
     Weg der Figur und wartet auf den richtigen Tipp; danach macht man es selbst
+- **Vorspielen**: In der Pause zeigt das Spiel einen Lauf ins Ziel, mit eingezeichnetem Weg und Tasten-Anzeige. „Ab hier
+  üben“ übergibt an genau dieser Stelle. Im Übungsmodus gibt es dazu „Weg zeigen“ und **Zeitlupe** (100, 75, 50 %, Taste T)
 - **Infinity-Modus**: eine endlose, jedes Mal neue Strecke, die alle 300 Kacheln schwerer
   wird (10 Stufen); Rangliste „Heute“ und „Allzeit“ auf dem eigenen Server, Bestwert auch auf Toki
 - **Tages-Strecke**: jeden Tag eine neue endlose Strecke, für alle gleich, mit eigener Rangliste
@@ -384,6 +386,8 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `js/scenery.js` | Landschaften (Nordlicht, Berge, Stadt, Vulkane, Datenstrom, Uhrwerk; Schnee, Lava, Platine, Messing) und Bosse |
 | `js/collect.js` | Erfolge, Tagesaufgaben, Spuren, Todes-Effekte, neue Gesichter |
 | `js/game.js` | Grafik, Eingabe, Menüs, Speicherstand, Mehrspieler-Lobby und Rennen |
+| `js/watch.js` | Vorspielen, Weg zeigen |
+| `js/solutions.js` | Ein Lauf ins Ziel pro Level (erzeugt, wird bei Bedarf geladen) |
 | `js/school.js` | Schule: Lektionen, Tipps und Führung |
 | `js/hall.js` | Fenster „Spielhalle“ |
 | `js/multiplayer.js` | Verbindung zum Mehrspieler-Server |
@@ -401,6 +405,8 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `tools/verify-flights.js` | Findet Flug-Abschnitte, durch die man ohne Steuern kommt |
 | `tools/verify-infinite.js` | Prüft alle Infinity-Muster und viele Seeds |
 | `tools/verify-rush.js` | Prüft alle Muster und lange Strecken im Boss-Rush |
+| `tools/make-solutions.js` | Rechnet die Läufe zum Vorspielen (`--check` prüft nur) |
+| `tools/teach.js` | Sucht den natürlichsten Weg (für Schule und Vorspielen) |
 | `tools/verify-school.js` | Prüft die Lektionen der Schule, `--write` rechnet die Tipps neu aus |
 | `tools/browser/` | Browser-Tests, Bildschirmfotos, Tempo-Messung |
 

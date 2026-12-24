@@ -9,7 +9,7 @@ Auf diesem Branch wird nichts live gestellt: Toki und Render hängen am Branch
 Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 
 1. ✅ Schule
-2. **Vorspielen und Zeitlupe:** Wer festhängt, schaut sich die Lösung eines Levels an und übt in halbem Tempo.
+2. ✅ Vorspielen und Zeitlupe
 3. **Welt 11 im Takt:** Level, in denen jedes Hindernis genau auf einem Schlag der Musik liegt. Bisher laufen Musik
    und Hindernisse nebeneinander her, obwohl es ein Rhythmus-Runner ist.
 4. **Herausforderungen:** jedes Level nochmals mit Spielregel (gespiegelt, Taschenlampe, Turbo, ein Leben …), mit Medaillen.
@@ -31,10 +31,12 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 ## Erledigt
 
 - **Schule** (Menü → Spielhalle): 15 Lektionen. Beim ersten Hindernis hält das Spiel an, zeigt den Weg und wartet auf den richtigen Tipp. Wer zweimal an derselben Stelle scheitert, bekommt wieder Hilfe. Belohnung: Doktorhut.
+- **Vorspielen und Zeitlupe:** Pause → „Vorspielen“ zeigt für jedes der 125 Level einen Lauf ins Ziel mit eingezeichnetem Weg; „Ab hier üben“ übernimmt an derselben Stelle. Im Übungsmodus „Weg zeigen“ und Tempo 100/75/50 % (Taste T). Zählt nirgends.
 
 ## Fragen an Leon
 
 - Neue Spieler sehen statt des Untertitels einen gelben Knopf „Neu hier? Zur Schule“. Annahme: kein Zwang, man kann direkt losspielen. Soll die Schule beim allerersten Start von selbst aufgehen?
+- Das Vorspiel ist ab dem ersten Versuch offen. Annahme: Es hilft mehr, als es Spannung nimmt. Soll es erst nach z.B. 10 Toden erscheinen? (Eine Zeile in js/game.js bei watchBtn.)
 
 ## Probleme
 
