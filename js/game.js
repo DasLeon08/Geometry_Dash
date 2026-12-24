@@ -187,6 +187,7 @@
       clean(v) { const out = {}; if (v && typeof v === 'object' && !Array.isArray(v)) Object.keys(v).slice(0, 60).forEach((k) => { if (/^[a-z]{1,16}$/.test(k)) out[k] = clampInt(v[k], 1e8); }); return out; },
       merge(a, b) { Object.keys(b).forEach((k) => { a[k] = Math.max(a[k] || 0, b[k]); }); return a; },
     },
+    last: { clean: (v) => (typeof v === 'string' && window.LEVELS.some((d) => d.id === v) ? v : ''), merge: (a, b) => a || b },      // zuletzt gespieltes Level
     pet: { clean: (v) => (typeof v === 'string' && /^(-|[a-z]{1,16})$/.test(v) ? v : ''), merge: (a, b) => a || b },      // gewählter Begleiter ('' = der neuste, '-' = keiner)
     feste: {                     // Feste im Jahr: Fest → { n Versuche, best Sammelsachen, max, done }
       clean(v) { const out = {}; if (v && typeof v === 'object' && !Array.isArray(v)) Object.keys(v).slice(0, 40).forEach((k) => { const q = v[k]; if (/^[a-z0-9-]{1,20}$/.test(k) && q && typeof q === 'object') out[k] = { n: clampInt(q.n, 1e6), best: clampInt(q.best, 999), max: clampInt(q.max, 999), done: q.done ? 1 : 0 }; }); return out; },
@@ -868,7 +869,7 @@
     const n = window.LEVELS.length;
     const first = Math.round(wrap.scrollLeft / cardStep());
     const a = Math.min(n, first + 1), b = Math.min(n, first + visibleCards());
-    $('pgLabel').innerHTML = '<b>' + a + '–' + b + '</b>von ' + n;
+    $('pgLabel').innerHTML = '<b>' + a + '–' + b + '</b>von ' + n + ' ' + icon('grid');
     const mid = Math.min(n - 1, first + Math.floor(visibleCards() / 2));
     const w = (window.LEVELS[mid] && window.LEVELS[mid].world) || 1;
     for (let k = 1; k <= WORLDS; k++) {
@@ -996,8 +997,10 @@
   function buildMenu() {
     const wrap = $('levels'), look = artKey(), all = !window.IntersectionObserver;
     if (!menuBuilt) {
-      // beim ersten Öffnen: erstes noch nicht geschafftes Level zeigen
-      const first = window.LEVELS.findIndex((d) => !levelSave(d.id).done);
+      // beim ersten Öffnen: angefangenes Level zeigen, sonst das nächste offene danach
+      const last = window.LEVELS.findIndex((d) => d.id === more.last), n = window.LEVELS.length;
+      let first = last >= 0 && !levelSave(more.last).done ? last : -1;
+      for (let k = 0; k < n && first < 0; k++) if (!levelSave(window.LEVELS[(last + 1 + k) % n].id).done) first = (last + 1 + k) % n;
       focusLevel = first < 0 ? 0 : first;
       menuBuilt = true;
     }
@@ -1308,7 +1311,7 @@
 
   /** Alle Fenster über dem Menü schliessen (z.B. wenn eine Toki-Einladung kommt). */
   function closeWindows() {
-    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo', 'feste', 'pets'].forEach((id) => { if ($(id)) show(id, false); });
+    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo', 'feste', 'pets', 'karte'].forEach((id) => { if ($(id)) show(id, false); });
   }
   /**
    * Ein laufender Versuch wird verlassen (Menü, Neustart, Einladung, Seite geschlossen): was bis hierher
@@ -2044,6 +2047,7 @@
     if (game.levelIndex !== index) game.helper = null;
     game.levelIndex = index;
     game.level = E.parseLevel(window.LEVELS[index]);
+    if (!race && !mod && more.last !== window.LEVELS[index].id) { more.last = window.LEVELS[index].id; writeMore(); }
     startPrepared(practice);
   }
 
@@ -4649,7 +4653,7 @@
   // für Tests / Einbettung
   window.NeonHop = {
     fx: { explode, events: bodyEvents, wake, turn, grown, shake(v) { game.shake = Math.max(game.shake, v); } },
-    game, mapHash, unpackSteps, restartAttempt, icon, more, writeMore, buildMenu, input, blurActive, openWindow: show, now: () => time, nowMs, counts: () => scoring() && !game.auto, bossNear: () => !!(fx.boss && fx.boss.hp > 0), darkNow: () => fxDark(), unlocked, faces: FACE_COUNT,
+    game, mapHash, unpackSteps, restartAttempt, icon, more, writeMore, buildMenu, input, blurActive, openWindow: show, now: () => time, nowMs, coinsOf, scrollToLevel, paintArt: (cv, i) => { const q = cardEls[i], was = q && q.art; paintCard(cv, i); if (q) q.art = was; }, counts: () => scoring() && !game.auto, bossNear: () => !!(fx.boss && fx.boss.hp > 0), darkNow: () => fxDark(), unlocked, faces: FACE_COUNT,
     startLevel, startCustom, startInfinity, prefetchInfinity, goMenu, mp, save, writeSave, stats, writeStats, extra, writeExtra, ghosts, wallet, rememberGhost, checkAch, tasksToday, toast, show, drawCardArt, setTheme, barColor,
     quality: () => quality, setQuality,
     joinRoom: (code) => mpJoinCode(code),

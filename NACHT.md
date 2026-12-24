@@ -14,7 +14,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 4. ✅ Herausforderungen
 5. ✅ Zu zweit an einem Gerät
 6. ✅ Begleiter
-7. **Level finden:** Filter (offen, Münzen fehlen, Stufe) und „Weiter spielen“; bei 125 Karten verliert man den Überblick.
+7. ✅ Level finden
 8. ✅ Feste im Jahr
 9. **Musikbox:** alle Lieder anhören, Lieblingslied fürs Menü wählen, mit Bild zur Musik.
 10. **Zufalls-Tour:** fünf zufällige Abschnitte aus geschafften Welten, drei Herzen, jede Runde schwerer.
@@ -36,6 +36,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - **Zu zweit an einem Gerät** (Spielhalle): zwei Figuren auf derselben endlosen Strecke. Handy: linke und rechte Hälfte, Tastatur: W/Leertaste gegen Pfeile/Enter. Duell (je drei Herzen) oder Team (fünf gemeinsame Herzen); wer stirbt, steigt beim anderen wieder ein. Zwei Erfolge, Gesicht „Doppelgänger“.
 - **Feste im Jahr**: sechs Fest-Level (Advent, Silvester, Fasnacht, Ostern, 1. August, Halloween), jedes mit eigener Kulisse, eigenem Lied, 34–38 Sammelsachen und einem Gesicht als Geschenk. Festkalender in der Spielhalle, geschmücktes Menü während des Fests. Silvester zählt die Sekunden bis Mitternacht herunter. Zum Ausprobieren ausserhalb der Zeit: `?fest=halloween` an die Adresse hängen (speichert nichts).
 - **Begleiter**: zwölf kleine Figuren (eine pro Welt, dazu ein Gespenst für Infinity) fliegen hinter dem Würfel her und reagieren auf Münzen, Bosse und Stürze. Sie wachsen mit den gemeinsam gelaufenen Metern (Halstuch, Krone). Eigenes Fenster mit Streicheln, Knopf unten im Menü. Nebenbei behoben: Speicherten zwei Tabs in derselben Millisekunde, konnte Fortschritt des einen verloren gehen.
+- **Level-Übersicht**: Tipp auf „1–3 von 138“ im Menü. Alle Level auf einen Blick mit Fortschritt, Filter (offen, fast geschafft, Münzen fehlen, Stufen), Suche auch nach Inhalt („Welle“, „Boss“) und „Weiter“ mit dem passenden nächsten Level. Das Menü öffnet jetzt beim zuletzt angefangenen Level.
 
 ## Fragen an Leon
 

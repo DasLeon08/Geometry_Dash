@@ -50,6 +50,8 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
   - **Feste im Jahr**: sechs Fest-Level (Silvester, Fasnacht, Ostern, 1. August, Halloween, Advent) mit eigener Kulisse, Musik,
     Sammelsachen und einem Geschenk. Jedes ist während seines Fests offen (Datum nach der Server-Uhr); wer es dann spielt,
     behält es für immer. Das Menü ist in dieser Zeit geschmückt. Vorschau ohne Speichern: `?fest=ostern` an die Adresse hängen
+- **Level-Übersicht**: ein Tipp auf „1–3 von 138“ zeigt alle Level mit Fortschritt, Filtern (offen, fast geschafft, Münzen fehlen,
+  Stufe) und Suche, auch nach Inhalt („Welle“, „Boss“, „Wasser“). „Weiter“ schlägt das angefangene oder nächste offene Level vor
 - **Begleiter**: zwölf kleine Figuren (eine pro Welt, dazu ein Gespenst für Infinity) fliegen hinter dem Würfel her, freuen sich über
   Münzen, fürchten sich vor Bossen und trauern bei Stürzen. Mit den gemeinsam gelaufenen Metern wachsen sie: ab 1500 m mit
   Halstuch, ab 8000 m mit Krone. Reiner Schmuck
@@ -414,6 +416,7 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `js/duo.js` | Zu zweit an einem Gerät |
 | `js/feste.js`, `js/feste-karten.js` (erzeugt), `js/feste-bild.js` | Feste im Jahr: Kalender, Level, Kulissen und Sammelsachen |
 | `js/begleiter.js` | Begleiter: Zeichnung, Verhalten, Fenster |
+| `js/karte.js` | Level-Übersicht mit Filtern, Suche und „Weiter“ |
 | `js/watch.js` | Vorspielen, Weg zeigen |
 | `js/solutions.js` | Ein Lauf ins Ziel pro Level (erzeugt, wird bei Bedarf geladen) |
 | `js/school.js` | Schule: Lektionen, Tipps und Führung |

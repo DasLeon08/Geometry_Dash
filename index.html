@@ -348,7 +348,9 @@
     .pager { display: flex; align-items: center; gap: 8px; margin-right: 6px; }
     .pager .icon-btn { width: 46px; height: 46px; }
     .pager .icon-btn:disabled { opacity: 0.35; cursor: default; transform: none; }
-    .page-label { min-width: 80px; text-align: center; font-size: 13px; font-weight: 600; color: #e3d9ff; }
+    .page-label { min-width: 80px; padding: 3px 6px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .09); text-align: center; font-size: 13px; font-weight: 600; color: #e3d9ff; }
+    .page-label svg.i { width: 13px; height: 13px; vertical-align: -2px; }
+    .page-label:hover { background: rgba(255, 255, 255, .2); }
     .page-label b { display: block; font-size: 19px; color: #fff; }
     /* Scroll-Leiste mit allen Leveln (etwas mehr als 3 sichtbar, damit man sieht: hier geht's weiter) */
     .levels {
@@ -511,6 +513,25 @@
     .pe-item { aspect-ratio: 1; padding: 0; border-radius: 14px; border: 3px solid var(--ink); background: #fff; display: grid; place-items: center; min-width: 0; } .pe-item canvas { width: 46px; height: 46px; max-width: 94%; max-height: 94%; }
     .pe-item.locked { background: #ece6da; border-color: #b8aecb; } .pe-item.on { background: var(--sun); box-shadow: 0 3px 0 var(--ink); } .pe-item.sel { outline: 3px solid #5ec8ff; outline-offset: 1px; }
     .menu-bottom .pet-btn canvas { width: 34px; height: 34px; }
+    #karte .panel { width: min(860px, 100%); height: min(640px, 100%); display: flex; flex-direction: column; padding: 16px 18px; }
+    .ka-top { display: flex; gap: 10px; align-items: center; } .ka-top .input { flex: 1; min-width: 0; height: 46px; margin: 0; } .ka-top .btn-go { flex: 1.3; min-width: 0; width: auto; height: 50px; justify-content: flex-start; padding: 0 14px; text-transform: none; letter-spacing: 0; }
+    .ka-top .btn-go span { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; min-width: 0; } .ka-top .btn-go b { font-size: 17px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ka-top .btn-go small { font-size: 12px; font-weight: 600; opacity: .75; }
+    .ka-top .icon-btn { width: 44px; height: 44px; flex: none; }
+    .ka-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 8px; }
+    .ka-chip { height: 32px; padding: 0 12px; border-radius: 999px; border: 3px solid var(--ink); background: #fff; font-size: 13px; font-weight: 700; color: var(--ink); }
+    .ka-chip.d1 { background: #d6ffe2; } .ka-chip.d2 { background: #fff3b8; } .ka-chip.d3 { background: #ffd0dc; } .ka-chip.d4 { background: #e2cfff; } .ka-chip.on { background: var(--ink); color: #fff; }
+    .ka-list { flex: 1; min-height: 0; overflow-y: auto; padding: 0 4px 8px 2px; text-align: left; touch-action: pan-y; }
+    .ka-head { display: flex; align-items: center; gap: 10px; margin: 10px 0 6px; font-size: 14px; } .ka-head b { white-space: nowrap; } .ka-head span { font-size: 12px; font-weight: 600; color: var(--sub); white-space: nowrap; }
+    .ka-head i { flex: 1; height: 7px; border-radius: 5px; background: linear-gradient(90deg, #2fbf6b var(--p), var(--sand) 0); }
+    .ka-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+    .ka-cell { --f: #fff; --g: #cfc6e6; height: 38px; border-radius: 11px; border: 3px solid var(--ink); font-size: 14px; font-weight: 700; color: var(--ink); background: linear-gradient(90deg, var(--g) var(--p), var(--f) 0); }
+    .ka-cell.d1 { --f: #eafff0; --g: #9cecb4; } .ka-cell.d2 { --f: #fffbe2; --g: #ffe27a; } .ka-cell.d3 { --f: #ffeef2; --g: #ff9fb6; } .ka-cell.d4 { --f: #f4ecff; --g: #c39bff; }
+    .ka-cell.full { background: linear-gradient(180deg, #ffe88a, #ffc21f); } .ka-cell.done::after { content: "✓"; margin-left: 2px; font-size: 11px; } .ka-cell.full::after { content: "★"; }
+    .ka-cell.sel { outline: 3px solid #5ec8ff; outline-offset: 1px; }
+    .ka-none { text-align: center; font-weight: 600; color: var(--sub); margin: 30px 0; }
+    .ka-info { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 8px 10px; border-radius: 16px; border: 3px solid var(--ink); background: #fff; text-align: left; }
+    .ka-info canvas { width: 108px; height: 58px; border-radius: 10px; flex: none; } .ka-info > div { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; } .ka-info b { font-size: 18px; } .ka-info small { font-size: 12px; font-weight: 600; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ka-info > span { font-size: 12px; font-weight: 600; color: var(--sub); white-space: nowrap; } .ka-info .btn-go { width: auto; padding: 0 18px; height: 44px; font-size: 16px; flex: none; } .ka-info .btn-practice { height: 44px; flex: none; }
     .star-ic { font-style: normal; font-size: 16px; line-height: 1; color: #e0a000; }
     .school-hint { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; height: 34px; padding: 0 14px 0 10px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--ink); background: var(--sun); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
     .school-hint svg.i { width: 19px; height: 19px; }
@@ -877,6 +898,7 @@
       #duo .panel { padding: 10px 18px 12px; } .du-box canvas { width: 46px; height: 46px; } .du-box { padding: 4px 4px 6px; } .du-pair { margin: 4px 0 6px; } #duo .btn-go { height: 42px; } #duo .btn-go.secondary { margin-top: 8px !important; } #duo .bd-status { margin: 2px 0; font-size: 12px; } #duo .bd-tabs { margin: 0 0 8px; }
       #feste .panel { padding: 10px 16px 12px; } #feste .title { font-size: 22px; } #feste .bd-status { font-size: 12px; margin: 2px 0; } .fe-list { gap: 6px; margin-bottom: 8px; } .fe-item { padding: 3px 8px; } .fe-item canvas { width: 34px; height: 34px; } .fe-item b { font-size: 14px; } .fe-item .btn-go, .fe-item .btn-practice { height: 34px; } #feste > .panel > .btn-go { height: 40px; }
       #pets .panel { grid-template-columns: 170px 1fr; gap: 12px; padding: 10px 16px 12px; } .pe-view canvas { width: 152px; height: 120px; } .pe-list { gap: 5px; margin-bottom: 8px; grid-template-columns: repeat(7, 1fr); } .pe-item canvas { width: 36px; height: 36px; } #pets .btn-go { height: 40px; } .pe-name { font-size: 20px; } .pe-left small { font-size: 11.5px; }
+      #karte .panel { padding: 8px 12px; } .ka-top .input { height: 36px; } .ka-top .btn-go { height: 38px; } .ka-top .btn-go b { font-size: 14px; } .ka-top .btn-go small { font-size: 10.5px; } .ka-top .icon-btn { width: 36px; height: 36px; } .ka-filter { margin: 7px 0 3px; gap: 5px; flex-wrap: nowrap; overflow-x: auto; flex: none; } .ka-chip { height: 26px; padding: 0 10px; font-size: 12px; white-space: nowrap; flex: none; border-width: 2px; } .ka-cell { height: 32px; } .ka-head { margin: 5px 0 4px; } .ka-info { padding: 4px 8px; margin-top: 5px; } .ka-info canvas { width: 76px; height: 42px; } .ka-info > span, #kaNum { display: none; } .ka-info b { font-size: 15px; } .ka-info small { font-size: 11px; } .ka-info .btn-go, .ka-info .btn-practice { height: 36px; }
       .hl-list { margin: 10px 0; }
       .hl-item canvas { width: 48px; height: 48px; }
       .hl-item b { font-size: 15px; } .hl-item small { font-size: 11.5px; }
@@ -921,6 +943,7 @@
     <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 3h9a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-1v-2.4h1a.6.6 0 0 0 .6-.6V6a.6.6 0 0 0-.6-.6H9a.6.6 0 0 0-.6.6v1H6V6a3 3 0 0 1 3-3zM6 8h9a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3z"/></symbol>
     <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 3h10a1 1 0 0 1 1 1v1h2.5a1 1 0 0 1 1 1v1.5a4.5 4.5 0 0 1-4.3 4.5A6 6 0 0 1 13.2 15v2.6h2.6a1.2 1.2 0 1 1 0 2.4H8.2a1.2 1.2 0 1 1 0-2.4h2.6V15a6 6 0 0 1-4-3A4.5 4.5 0 0 1 2.5 7.5V6a1 1 0 0 1 1-1H6V4a1 1 0 0 1 1-1zM4.7 7.2v.3a2.3 2.3 0 0 0 1.4 2.1A6 6 0 0 1 6 8.5V7.2H4.7zm14.6 0H18v1.3l-.1 1.1a2.3 2.3 0 0 0 1.4-2.1v-.3z"/></symbol>
     <symbol id="i-ghost" viewBox="0 0 24 24"><path d="M12 2.5a8 8 0 0 0-8 8V20a1 1 0 0 0 1.7.7l1.6-1.6 1.7 1.7a1 1 0 0 0 1.4 0l1.6-1.7 1.6 1.7a1 1 0 0 0 1.4 0l1.7-1.7 1.6 1.6A1 1 0 0 0 20 20v-9.5a8 8 0 0 0-8-8zM9 8.5a1.6 2 0 1 1 0 4 1.6 2 0 0 1 0-4zm6 0a1.6 2 0 1 1 0 4 1.6 2 0 0 1 0-4z"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></symbol>
     <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M7 2a1.2 1.2 0 0 1 1.2 1.2V4h7.6v-.8a1.2 1.2 0 1 1 2.4 0V4H19a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h.8v-.8A1.2 1.2 0 0 1 7 2zM4.4 10v9c0 .3.3.6.6.6h14c.3 0 .6-.3.6-.6v-9zm7.6 1.6 1 2 2.2.3-1.6 1.6.4 2.2-2-1-2 1 .4-2.2-1.6-1.6 2.2-.3z"/></symbol>
   </svg>
 
@@ -943,7 +966,7 @@
           <button class="mp-open hall" id="hallBtn" title="Schule und weitere Modi"><svg class="i"><use href="#i-hall"/></svg><span>Spielhalle</span></button>
           <div class="pager">
             <button class="icon-btn" id="pgPrev" aria-label="Vorherige Seite"><svg class="i"><use href="#i-left"/></svg></button>
-            <div class="page-label" id="pgLabel"><b>1–3</b>von 15</div>
+            <button class="page-label" id="pgLabel" title="Alle Level: Übersicht, Suche und Filter"><b>1–3</b>von 15</button>
             <button class="icon-btn" id="pgNext" aria-label="Nächste Seite"><svg class="i"><use href="#i-right"/></svg></button>
           </div>
           <button class="icon-btn" id="soundBtn" aria-label="Ton an/aus"><svg class="i"><use href="#i-sound"/></svg></button>
@@ -1215,6 +1238,25 @@
     </div>
   </div>
 
+  <div id="karte" class="overlay dim hidden">
+    <div class="panel">
+      <div class="ka-top">
+        <button class="btn-go" id="kaNext"><svg class="i"><use href="#i-play"/></svg><span><b id="kaNextName"></b><small id="kaNextWhy"></small></span></button>
+        <input class="input" id="kaSearch" maxlength="24" placeholder="Name, Nummer, Welle, Boss …" aria-label="Level suchen" autocomplete="off" spellcheck="false">
+        <button class="icon-btn" id="kaClose" title="Schliessen"><svg class="i"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="ka-filter" id="kaFilter"></div>
+      <div class="ka-list" id="kaList"></div>
+      <div class="ka-info">
+        <canvas id="kaArt"></canvas>
+        <div><small id="kaNum"></small><b id="kaName"></b><small id="kaTags"></small><small id="kaBest"></small></div>
+        <span id="kaCount"></span>
+        <button class="btn-go" id="kaPlay"><svg class="i"><use href="#i-play"/></svg>Spielen</button>
+        <button class="btn-practice" id="kaPrac" title="Üben"><svg class="i"><use href="#i-flag"/></svg></button>
+      </div>
+    </div>
+  </div>
+
   <div id="achieve" class="overlay dim hidden">
     <div class="panel">
       <div class="eyebrow">Sammlung</div>
@@ -1400,6 +1442,7 @@
   <script src="js/feste-karten.js"></script>
   <script src="js/feste.js"></script>
   <script src="js/begleiter.js"></script>
+  <script src="js/karte.js"></script>
   <script src="js/editor.js"></script>
   <script src="js/community.js"></script>
 </body>
