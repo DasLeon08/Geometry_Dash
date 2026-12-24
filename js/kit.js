@@ -505,12 +505,114 @@
     return finish(s, o);
   }
 
+  // ====================================================================
+  // Bausteine fürs Weltall (Welt 12). 0 = schwerelos ab hier, 9 = wieder normale Schwerkraft (beide gelten für die ganze Spalte),
+  // s = Stern (ein Extra-Sprung in der Luft), k = Schlüssel, G = Tor (öffnet mit dem letzten Schlüssel davor).
+  // ====================================================================
+  const extras = (s, o) => {
+    (o.floor || []).forEach((f) => s.floor(f[0], f[1], f[2]));
+    (o.ceil || []).forEach((c) => s.ceil(c[0], c[1], c[2]));
+    (o.blocks || []).forEach((b) => s.fill('#', b[0], b[1], b[2], b[3]));
+    (o.low || []).forEach((r) => s.fill('^', r[0], 0, r[1], 1));
+    (o.high || []).forEach((r) => s.fill('v', r[0], 9, r[1], 1));
+    (o.spikes || []).forEach((p) => s.put(p[0], p[1], p[2]));
+    return finish(s, o);
+  };
+  /**
+   * Schwerelos-Strecke: man treibt schräg hinauf und hinunter und prallt an Boden und Decke ab; Tippen kehrt um.
+   * o.taps = x-Stellen, an denen man tippen soll. Daraus entsteht der Weg, und dort, wo man ohne den Tipp weitergetrieben wäre,
+   * steht ein Hindernis: o.kinds = Folge aus z (Säge), Q (Geschoss), # (Block 2×2), am Rand immer Stacheln.
+   * o.coin / o.key = Nummer des Tipps: Münze liegt ein Stück weiter (spät tippen), Schlüssel genau auf dem Weg.
+   * o.gate = Spalte eines Tors, o.speed = Tempo-Zeichen (davor und danach stehen die Tempo-Portale).
+   */
+  const TEMPO = { 1: 0.8, 3: 1.3, 4: 1.6 };
+  function drift(o) {
+    const taps = o.taps, last = taps[taps.length - 1], w = o.w || last + 22, s = seg(w), slope = 7.2 / (10.4 * (TEMPO[o.speed] || 1)), kinds = o.kinds || 'z';
+    s.put('0', 4, 0).put('9', w - 9, 0);
+    if (o.speed) s.put(o.speed, 2, 1).put('2', w - 5, 1);
+    // Weg in Zehntel-Kacheln (linke untere Ecke der Figur), dazu Lage und Richtung bei jedem Tipp
+    const way = [], at = [];
+    let y = 0, dir = 1, n = 0;
+    for (let i = 31; i <= (w - 9) * 10; i++) {
+      if (n < taps.length && i >= taps[n] * 10) { at.push([i / 10, y, dir]); dir = -dir; n++; }
+      way[i] = y;
+      y += dir * slope / 10;
+      if (y >= 9) { y = 9; dir = -1; } else if (y <= 0) { y = 0; dir = 1; }
+    }
+    // Abstand eines Punktes (Mitte) zum Weg (Mitte der Figur)
+    const near = (cx, cy) => { let m = 99; for (let i = Math.max(31, Math.floor(cx * 10) - 30); i < cx * 10 + 20 && i < way.length; i++) { if (way[i] === undefined) continue; const dx = i / 10 + 0.5 - cx, dy = way[i] + 0.5 - cy; m = Math.min(m, Math.max(Math.abs(dx), Math.abs(dy))); } return m; };
+    at.forEach(([x, y0, d], i) => {
+      const kind = kinds[i % kinds.length], room = kind === '#' ? 1.75 : 1.3;
+      for (let far = 2.4; far < 8; far += 0.25) {
+        const cx = x + 0.5 + far, cy = y0 + 0.5 + d * far * slope;
+        if (cy < 0.9 || cy > 9.1) {
+          // ohne Tipp prallte man hier ab: Stacheln an Decke oder Boden
+          const edge = Math.floor(cx) - 1;
+          for (let q = 0; q < 4; q++) if (near(edge + q + 0.5, d > 0 ? 9.6 : 0.4) > 1.05) s.put(d > 0 ? 'v' : '^', edge + q, d > 0 ? 9 : 0);
+          break;
+        }
+        const bx = Math.floor(cx), by = Math.floor(cy);
+        if (kind === '#') { if (near(bx + 1, by + 1) < room || by > 8) continue; s.fill('#', bx, by, 2, 2); break; }
+        if (near(bx + 0.5, by + 0.5) < room) continue;
+        s.put(kind, bx, by);
+        break;
+      }
+    });
+    // Auch wer an anderer Stelle tippt, soll nicht lange ohne Tipp durchtreiben: jede der möglichen Zickzack-Linien (Phase p)
+    // absuchen und in zu lange freie Stücke eine Säge stellen, wo sie dem geplanten Weg nicht in die Quere kommt
+    const rows = () => s.rows(), hit = (g, x, y0) => { for (let cx = Math.floor(x); cx <= Math.floor(x + 1); cx++) for (let cy = Math.floor(y0); cy <= Math.floor(y0 + 1); cy++) { const ch = cy >= 0 && cy < 10 ? g[9 - cy][cx] : '.'; if (ch === 'z' || ch === 'Q' || ch === '#') { if (Math.abs(x - cx) < 0.7 && Math.abs(y0 - cy) < 0.7) return true; } else if ((ch === '^' && y0 < cy + 0.4 || ch === 'v' && y0 > cy - 0.4) && Math.abs(x - cx) < 0.55) return true; } return false; };
+    const loop = 18 / slope, most = (o.rest || 24) * (TEMPO[o.speed] || 1);
+    for (let p = 0; p < loop; p += 0.75) {
+      const line = (x) => { const q = (((x - p) % loop) + loop) % loop; return q < loop / 2 ? q * slope : 18 - q * slope; };
+      let from = 4, g = rows();
+      for (let x = 4; x < w - 9; x += 0.25) {
+        if (hit(g, x, line(x))) { from = x; continue; }
+        if (x - from < most) continue;
+        // Mitte des freien Stücks zuerst, dann nach aussen
+        for (let d = 0; d < most / 2 - 3; d += 0.5) {
+          const c = [x - most / 2 + d, x - most / 2 - d].find((q) => { const cx = Math.floor(q + 0.5), cy = Math.round(line(q)); return cx > 8 && cx < w - 12 && cy >= 0 && cy < 10 && g[9 - cy][cx] === '.' && near(cx + 0.5, cy + 0.5) > 1.45; });
+          if (c === undefined) continue;
+          s.put(kinds.replace(/#/g, '')[0] || 'z', Math.floor(c + 0.5), Math.round(line(c)));
+          g = rows(); break;
+        }
+        from = x;
+      }
+    }
+    const spot = (i, d) => { const q = at[i]; return [Math.floor(q[0] + 0.5 + d), Math.max(0, Math.min(9, Math.floor(q[1] + 0.5 + q[2] * d * slope)))]; };
+    if (o.key !== undefined) { const q = spot(o.key, 0); s.put('k', q[0], q[1]); }
+    if (o.gate) s.fill('G', o.gate, 0, 1, 10);
+    extras(s, o);
+    if (o.coin !== undefined) { const q = spot(o.coin, 1.6); s.put('c', q[0], q[1]); }
+    return s.rows();
+  }
+  /** Stachelfeld, für das man n Sterne braucht (1 bis 3); sie liegen davor. */
+  function starGap(n, o = {}) {
+    const len = o.len || [0, 7, 10, 14][n], from = 9 + n * 2, s = seg(from + len + 10);
+    for (let i = 0; i < n; i++) s.put('s', 4 + i * 2, 0);
+    s.fill('^', from, 0, len, 1);
+    return extras(s, o);
+  }
+  /** Turm, auf den man nur mit n Sternen kommt (Höhe 3 oder 5), oben o.top = Stacheln [x auf dem Turm]. */
+  function starTower(n, o = {}) {
+    const h = [0, 3, 5][n], from = 10 + n * 2, w = o.w || 7, s = seg(from + w + 12);
+    for (let i = 0; i < n; i++) s.put('s', 4 + i * 2, 0);
+    s.floor(from, w, h);
+    (o.top || []).forEach((x) => s.put('^', from + x, h));
+    return extras(s, o);
+  }
+  /** Schlüssel bei key = [x, y], Tor über die ganze Höhe bei gateX. */
+  function lock(w, key, gateX, o = {}) {
+    const s = seg(w);
+    s.put('k', key[0], key[1]).fill('G', gateX, 0, 1, 10);
+    return extras(s, o);
+  }
+
   const START = run('..................');
   const END = run('................................');
 
   const Kit = {
     seg, finish, run, pillars, stairs, padTower, orbOver, orbChain, plats, ship, grav, blue,
-    flyer, roller, robot, tele, teleSafe, greens, saws, gate, dashOver, dashChain, dual, volley, lift, geysers, switchWalls, switchBridge, hoist, hoists, pendulums, presses, swell, pool, sea, bubbleTower, bubbles, cave, rings, flips, lanes, segs, fx, takeFx, START, END,
+    flyer, roller, robot, tele, teleSafe, greens, saws, gate, dashOver, dashChain, dual, volley, lift, geysers, switchWalls, switchBridge, hoist, hoists, pendulums, presses, swell, pool, sea, bubbleTower, bubbles, cave, rings, flips, lanes, drift, starGap, starTower, lock, segs, fx, takeFx, START, END,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Kit;
   else root.NeonKit = Kit;

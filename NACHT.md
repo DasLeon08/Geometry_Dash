@@ -21,7 +21,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 11. **Münzregen:** 60 Sekunden, so viele Münzen wie möglich; der erste Modus, in dem Sammeln statt Überleben zählt.
 12. **Spielerpass:** Statistik mit Titel, Lieblingswelt, Verlauf und einem Bild zum Teilen.
 13. **Editor: eigene Melodie** und „Würfel mir etwas“ als Startpunkt für eigene Level.
-14. **Welt 12 „Weltall“** mit neuen Teilen: Schlüssel und Tore, bröckelnde Blöcke, Kanonen.
+14. ✅ Welt 12 „Weltall“
 15. **Tipps nach mehreren Toden** an derselben Stelle, passend zum Hindernis.
 16. ✅ Bedienung
 17. **Wochen-Pokal:** jede Woche drei Level mit Sonderregel und Stempelkarte.
@@ -40,6 +40,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - **Musikbox** (Spielhalle): alle schon gehörten Lieder (147 insgesamt) anhören, mit drei Bildern zur Musik (Disco mit tanzenden Begleitern, Kreis, Welle), Zufall, Wiederholen und Tempo. Jedes Lied lässt sich als Menü-Musik wählen.
 - **Zufalls-Tour** (Spielhalle): kurze Abschnitte aus allen Leveln, nach jedem wählt man eine von drei Karten mit Ziel und Belohnung (Herz, Schutzengel, Sanduhr, Abkürzung, Karte, Schatz). Drei Herzen, jede fünfte Runde ein Boss. Schätze geben Münzen für den Laden.
 - **Einstellungen** (Menü unten rechts und in der Pause): Musik und Effekte getrennt regeln, eigene Sprung-Taste, starker Kontrast, kein Blitzen und Wackeln, Vibration, Ausgleich für Funk-Kopfhörer. Der alte Knopf „Effekte: voll“ ist jetzt dort drin.
+- **Welt 12 „Weltall“** (Level 139–151) mit drei neuen Spielteilen: Schwerelos-Zonen (man treibt schräg, prallt ab, Tippen kehrt um), Sterne (Extra-Sprung in der Luft, wann man will) und Schlüssel mit Toren. Boss Mondkaiser, Weltall-Kulisse, eigener Musikstil, Infinity Version 6, neue Muster im Boss-Rush, zwei Schul-Lektionen, neue Teile und Bausteine im Editor.
 
 ## Fragen an Leon
 

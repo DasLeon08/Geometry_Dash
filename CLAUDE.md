@@ -96,7 +96,7 @@
   `mod.pointer`. Strecke = Infinity Version 2 (keine Wechsel-Blöcke). Browser-Tests, die von selbst spielen sollen: `tools/browser/bot.js`.
 - Feste im Jahr: `js/feste.js` (Daten in `FESTE`, Stand `more.feste`), Karten in `tools/feste-karten.js` → `node tools/make-feste.js` schreibt
   `js/feste-karten.js` (nie von Hand ändern). `def.loot` = Sammelsache statt Münze, Kulissen `bg` 15–20 und Böden 11–14 in `js/feste-bild.js`. Fest-Level
-  stehen nicht in `LEVELS`; Prüfskripte nehmen sie als 139–144 mit. Neue Lieder dort auch nur gemeinfrei oder selbst geschrieben.
+  stehen nicht in `LEVELS`; Prüfskripte nehmen sie hinter den Welten mit. Neue Lieder dort auch nur gemeinfrei oder selbst geschrieben.
 - Begleiter: `js/begleiter.js` (`PETS`: Bedingungen nie verschärfen), Meter in `more.pets`, Wahl in `more.pet`. Nur Zeichnung; Anschluss über `PET` in
   `js/game.js` (`on`, `frame`, `world`, `flush` in `bankRun`). Beim Laden wird `NeonPets.menu()` aus `buildMenu` aufgerufen.
 - Musikbox: `js/musikbox.js`; Menü-Musik über `A.setMenuSong`/`isMenuSong` (Wahl in `more.song`), Bilddaten aus `A.spectrum()`. Neue Lieder erscheinen
@@ -108,6 +108,9 @@
 - Welt 11 „Konzertsaal“: `js/world11.js` ist erzeugt aus `tools/partituren.js` (`node tools/make-klang.js`, dann `make-solutions.js`), nie von
   Hand ändern. Nur gemeinfreie Melodien. Musikstil `klang` in `js/audio.js` hängt über `A.sync(state.time)` an der Spielzeit; Wertung in
   `js/takt.js` (`game.takt`, bester Wert in `more.takt`). `def.takt` = Lauf genau auf den Tönen; `tighten`/`autoFx2` gelten dort nicht.
+- Welt 12 „Weltall“ in `js/world12.js`: Schwerelos-Zone (`0`/`9`, ganze Spalte) = `s.zg` (Richtung, nur Würfel), Stern (`s`) = `s.star` (Extra-Sprung in der Luft;
+  gilt nicht, wenn ein Ring oder der Boden im Klick-Puffer liegt, `landsSoon`), Schlüssel/Tor (`k`/`G`) = `s.key` und `o.need` (Tor gehört zum letzten Schlüssel davor,
+  ohne Schlüssel offen). `solid(type, s, o)` braucht für Tore das Objekt. Bausteine `drift` (Hindernisse entstehen aus `taps`), `starGap`, `starTower`, `lock`.
 - Schule: `js/school.js`. Nach Änderungen an Lektionen oder Physik `node tools/verify-school.js` (`--write` = Tipps neu ausrechnen).
 - Infinity-Generator hat Versionen: bestehende Muster/Stufen nie ändern, neue `VERSION` anlegen.
 - Infinity: Bausteine in `js/kit.js`, Generator `js/infinite.js` (eigener Zufall aus dem Seed,

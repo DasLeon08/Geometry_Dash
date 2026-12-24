@@ -362,5 +362,44 @@ ok(rr.won, 'Level mit neuen Objekten lässt sich nachspielen');
   const out = E.cleanExtras([{ x: odd, y: 1, t: 'zoom' }, { x: 3, y: 1, t: 'zoom', p: { zoom: odd, dur: [2] } }, { x: 4, y: 1, t: 'constructor' }, { x: 5, y: 1, t: odd }, null, 7]);
   ok(out.length === 1 && out[0].p.zoom === E.fxDefaults('zoom').zoom, 'absurde Effekt-Daten werden sauber aussortiert');
 }
+// ----- Weltall: schwerelos, Sterne, Schlüssel und Tore -----
+{
+  const tap = (xs) => (s) => xs.some((x) => s.x >= x && s.x < x + 0.12);
+  // schwerelos: abheben, an der Decke und am Boden abprallen, nach dem Ende wieder fallen
+  const lvl = E.parseLevel({ map: [rowsWith(90, [['0', 5, 0], ['9', 60, 0]])] });
+  const s = E.createState(), seen = { bounce: 0, high: 0 }; let vs = new Set();
+  while (s.x < 59) { E.step(s, lvl, false, E.C.DT); s.events.forEach((e) => { if (e === 'bounce') seen.bounce++; }); s.events.length = 0; seen.high = Math.max(seen.high, s.y); if (s.x > 6) vs.add(Math.abs(s.vy)); }
+  ok(seen.high === E.C.ROOF - 1 && seen.bounce >= 3 && vs.size === 1 && !s.onGround, 'schwerelos treibt man gleichmässig und prallt an Boden und Decke ab (' + seen.bounce + ' Mal)');
+  while (s.x < 75) { E.step(s, lvl, false, E.C.DT); s.events.length = 0; }
+  ok(s.zg === 0 && s.y === 0 && s.onGround, 'am Ende der Zone fällt man wieder auf den Boden');
+  const up = run(rowsWith(60, [['0', 5, 0]]), 11).s, flip = run(rowsWith(60, [['0', 5, 0]]), 11, tap([9])).s;
+  ok(up.zg === 1 && flip.zg === -1 && flip.y < up.y - 1, 'antippen kehrt die Richtung um');
+  ok(run(rowsWith(60, [['0', 5, 0]]), 11, (q) => q.x > 8.9).s.zg === -1, 'halten kehrt nur einmal um');
+  const blk = []; for (let x = 9; x < 20; x++) blk.push(['#', x, 6]);
+  ok(run(rowsWith(60, [['0', 5, 0]].concat(blk)), 19).s.y <= 5 && !run(rowsWith(60, [['0', 5, 0]].concat(blk)), 19).s.dead, 'auch an der Unterseite von Blöcken prallt man ab');
+  ok(run(rowsWith(60, [['0', 5, 0], ['v', 17, 9], ['v', 18, 9], ['v', 19, 9]]), 30).s.dead, 'Stacheln tun auch schwerelos weh');
+
+  // Sterne: ein Tipp in der Luft springt nochmals, einer pro Stern
+  const jump2 = (stars, xs) => run(rowsWith(60, stars.map((x) => ['s', x, 0])), 40, tap(xs));
+  const one = jump2([], [10, 11.8]), two = jump2([5], [10, 11.8]), three = jump2([5, 6], [10, 11.8, 13.6]);
+  ok(two.maxY > one.maxY + 1 && three.maxY > two.maxY + 0.8, 'Stern-Sprung in der Luft (' + [one, two, three].map((r) => r.maxY.toFixed(2)).join(' < ') + ')');
+  ok(two.s.star === 0 && jump2([5], [10]).s.star === 1, 'jeder Extra-Sprung kostet einen Stern, normale Sprünge nicht');
+  ok(jump2([4, 5, 6, 7, 8], []).s.star === E.C.STAR_MAX, 'höchstens drei Sterne');
+  ok(jump2([5], [10, 14.25]).s.star === 1, 'kurz vor der Landung getippt: normaler Sprung, der Stern bleibt');
+  ok(run(rowsWith(60, [['s', 5, 0], ['o', 12, 2]]), 40, tap([10, 12.1])).s.star === 1, 'ein Ring geht vor');
+  const plat = [['s', 5, 0]]; for (let x = 13; x < 24; x++) plat.push(['#', x, 0], ['#', x, 1]);
+  ok(run(rowsWith(60, plat), 22, tap([10, 12.7])).s.star === 1, 'auch kurz vor der Landung auf einem Block bleibt der Stern');
+
+  // Schlüssel und Tore
+  const gate = (x) => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((y) => ['G', x, y]);
+  ok(run(rowsWith(60, [['k', 10, 3]].concat(gate(20))), 30).s.dead, 'ohne Schlüssel bleibt das Tor zu');
+  ok(!run(rowsWith(60, [['k', 10, 0]].concat(gate(20))), 30).s.dead, 'mit Schlüssel ist es offen');
+  ok(run(rowsWith(80, [['k', 10, 0], ['k', 25, 4]].concat(gate(20), gate(35))), 50).s.dead && !run(rowsWith(80, [['k', 10, 0], ['k', 25, 0]].concat(gate(20), gate(35))), 50).s.dead, 'jedes Tor braucht den Schlüssel davor');
+  ok(!run(rowsWith(60, gate(20)), 30).s.dead, 'ein Tor ohne Schlüssel davor steht offen (kein unlösbares Level)');
+  ok(!run(rowsWith(80, [['Z', 5, 5], ['k', 14, 9]].concat(gate(24))), 34).s.dead, 'zwei Figuren: ein Schlüssel gilt für beide');
+  // endlose Strecke: Schlüssel im einen Stück, Tor im nächsten
+  const inf = E.endlessLevel({ id: 'x' }); E.extendLevel(inf, rowsWith(20, [['k', 10, 5]])); E.extendLevel(inf, rowsWith(20, gate(5)));
+  ok(inf.objects.filter((o) => o.type === 'gate').every((o) => o.need === inf.objects.find((q) => q.type === 'key').id + 1), 'Tore finden ihren Schlüssel auch über Stücke hinweg');
+}
 console.log(failed ? failed + ' Test(s) fehlgeschlagen' : 'Alle Objekt-Tests bestanden');
 process.exit(failed ? 1 : 0);

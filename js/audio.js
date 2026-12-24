@@ -428,6 +428,19 @@
     }
     if (s === 0 && bar % 4 === 0) bell(t, sg.def.root + 36, 0.05, 0.3);
   }
+  /** Weltall: rollende Synthesizer-Läufe mit Echo, weite Flächen, ab und zu ein Funkspruch. */
+  function scheduleSternen(sg, step, t) {
+    const s = step % 16, bar = Math.floor(step / 16), sec = sectionAt(bar, false), calm = sec.name === 'break' || sec.name === 'intro';
+    const chord = sg.def.prog[bar % sg.def.prog.length], seq = [0, 4, 7, 11, 7, 4, 9, 7, 0, 4, 7, 14, 11, 7, 4, 2], k = seq[(s + (bar % 2) * 4) % 16];
+    if (!calm || s % 2 === 0) {
+      const o = osc('sawtooth', midiToHz(sg.def.root + 24 + semis(sg.hept, chord + k)), t, s % 2 ? 7 : -7), f = ctx.createBiquadFilter(), g = env(t, 0.004, calm ? 0.034 : 0.027, 0.01, 0.13);
+      f.type = 'lowpass'; f.Q.value = 6; f.frequency.setValueAtTime(700 + 1500 * (0.5 + 0.5 * Math.sin(step * 0.11)), t); f.frequency.exponentialRampToValueAtTime(380, t + 0.16);
+      o.connect(f); f.connect(g); route(g, [musicBus, [echo, 0.4]]); o.start(t); o.stop(t + 0.2);
+    }
+    if (s === 0 && bar % 2 === 0) pad(t, [0, 2, 4].map((q) => sg.def.root + 24 + semis(sg.hept, chord + q)), sg.stepDur * 26, calm ? 0.034 : 0.02);
+    if (calm && s === 12 && bar % 4 === 3) [0, 0.07, 0.21].forEach((d, i) => { const o = osc('square', 1240 + i * 180, t + d), g = env(t + d, 0.003, 0.018, 0.03, 0.02); o.connect(g); route(g, [musicBus, [echo, 0.5]]); o.start(t + d); o.stop(t + d + 0.08); });
+    if (s === 8 && bar % 8 === 7) bell(t, sg.def.root + 48, 0.05, 0.4);
+  }
   /** Unterwasser: Sonar, aufsteigende Blasen und weiche Glocken. */
   function scheduleMeer(sg, step, t) {
     const s = step % 16, bar = Math.floor(step / 16), sec = sectionAt(bar, false), calm = sec.name === 'break' || sec.name === 'intro';
@@ -576,6 +589,7 @@
       else if (song.def.style === 'uhr') scheduleUhr(song, song.step, song.nextTime);
       else if (song.def.style === 'meer') scheduleMeer(song, song.step, song.nextTime);
       else if (song.def.style === 'zirkus') scheduleZirkus(song, song.step, song.nextTime);
+      else if (song.def.style === 'sternen') scheduleSternen(song, song.step, song.nextTime);
       song.step++;
       song.nextTime += song.stepDur;
     }
@@ -729,6 +743,21 @@
       case 'switch':
         blip('square', 660, 0, t, 0.05, 0.1);
         blip('square', 990, 0, t + 0.06, 0.09, 0.1);
+        break;
+      case 'star':
+        [1320, 1760, 2640].forEach((f, i) => blip('sine', f, 0, t + i * 0.045, 0.16, 0.13));
+        break;
+      case 'starjump':
+        blip('triangle', 520, 1900, t, 0.16, 0.24); blip('sine', 2100, 2800, t + 0.05, 0.12, 0.1);
+        break;
+      case 'key':
+        [988, 1319, 1976].forEach((f, i) => blip('square', f, 0, t + i * 0.07, 0.12, 0.09));
+        break;
+      case 'bounce':
+        blip('sine', 260, 420, t, 0.09, 0.16);
+        break;
+      case 'zero':
+        blip('sine', 300, 900, t, 0.5, 0.16); blip('sine', 600, 1500, t + 0.05, 0.45, 0.07);
         break;
       case 'twin':
         blip('sine', 520, 1560, t, 0.3, 0.16);

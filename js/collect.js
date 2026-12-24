@@ -31,6 +31,7 @@
     a('welt-9', 'Tieftaucher', 'Schaffe alle Level in Welt 9', count(9), (st) => st.world9),
     a('welt-10', 'Stammgast', 'Schaffe alle Level in Welt 10', count(10), (st) => st.world10),
     a('welt-11', 'Konzertreife', 'Schaffe alle Level in Welt 11', count(11), (st) => st.world11),
+    a('welt-12', 'Raumfahrer', 'Schaffe alle Level in Welt 12', count(12), (st) => st.world12),
     a('fuenfzig', 'Halbes Hundert', 'Schaffe 50 Level', 50, (st) => st.levels),
     a('alle-level', 'Neon-Legende', 'Schaffe alle Level', LEVELS.length, (st) => st.levels),
     a('eisbrecher', 'Eisbrecher', 'Besiege den Frostkönig', 1, (st, s, save) => (save.levels.frostkoenig && save.levels.frostkoenig.done ? 1 : 0)),
@@ -43,6 +44,7 @@
     a('auftauchen', 'Frische Luft', 'Schaffe Level 112 mit fünf Bossen', 1, (st, s, save) => (save.levels.auftauchen && save.levels.auftauchen.done ? 1 : 0)),
     a('zampano', 'Vorhang zu!', 'Besiege Zampano', 1, (st, s, save) => (save.levels.zampano && save.levels.zampano.done ? 1 : 0)),
     a('parade', 'Ehrenrunde', 'Schaffe Level 125 mit sechs Bossen', 1, (st, s, save) => (save.levels['grosse-parade'] && save.levels['grosse-parade'].done ? 1 : 0)),
+    a('mondkaiser', 'Mondlandung', 'Besiege den Mondkaiser', 1, (st, s, save) => (save.levels.mondkaiser && save.levels.mondkaiser.done ? 1 : 0)),
     a('maestro', 'Bravo!', 'Besiege den Maestro', 1, (st, s, save) => (save.levels.toccata && save.levels.toccata.done ? 1 : 0)),
     a('takt-90', 'Taktgefühl', 'Hol im Konzertsaal eine Goldmedaille (90 % im Takt)', 1, (st, s, save, x, m) => Object.values((m && m.takt) || {}).filter((v) => v >= 90).length),
     a('takt-alle', 'Absolutes Gehör', 'Hol in allen Konzert-Leveln mindestens Silber (75 % im Takt)', count(11), (st, s, save, x, m) => Object.values((m && m.takt) || {}).filter((v) => v >= 75).length),
@@ -103,14 +105,14 @@
     a('tour-15', 'Weltenbummler', 'Schaffe 15 Abschnitte in einer Zufalls-Tour', 15, (st, s, save, x, m) => (m && m.tour && m.tour.best) || 0),
     a('schule', 'Schulabschluss', 'Bestehe alle Lektionen der Schule', 15, (st, s, save, x, m) => Object.keys((m && m.school) || {}).length),
   ];
-  const TRAILS = ['Leuchtspur', 'Punkte', 'Regenbogen', 'Glitzer', 'Eis', 'Feuer', 'Geister', 'Sterne', 'Glut', 'Pixel', 'Blitze', 'Blasen', 'Zahnräder', 'Sekunden', 'Noten', 'Herzen', 'Doppelband', 'Konfetti', 'Wellen', 'Luftschlangen', 'Notenlinien', 'Sternschnuppe', 'Girlande'];
-  const BOOMS = ['Zerspringen', 'Ringe', 'Konfetti', 'Pixelregen', 'Schneeflocken', 'Supernova', 'Vulkan', 'Systemfehler', 'Herzen', 'Uhrwerk', 'Feuerwerk', 'Schwarzes Loch', 'Münzregen', 'Spukgestalt', 'Platsch', 'Luftballons', 'Schlussakkord', 'Sternenregen', 'Überraschung'];
+  const TRAILS = ['Leuchtspur', 'Punkte', 'Regenbogen', 'Glitzer', 'Eis', 'Feuer', 'Geister', 'Sterne', 'Glut', 'Pixel', 'Blitze', 'Blasen', 'Zahnräder', 'Sekunden', 'Noten', 'Herzen', 'Doppelband', 'Konfetti', 'Wellen', 'Luftschlangen', 'Notenlinien', 'Sternschnuppe', 'Girlande', 'Komet'];
+  const BOOMS = ['Zerspringen', 'Ringe', 'Konfetti', 'Pixelregen', 'Schneeflocken', 'Supernova', 'Vulkan', 'Systemfehler', 'Herzen', 'Uhrwerk', 'Feuerwerk', 'Schwarzes Loch', 'Münzregen', 'Spukgestalt', 'Platsch', 'Luftballons', 'Schlussakkord', 'Sternenregen', 'Überraschung', 'Urknall'];
   // Belohnungen: welcher Erfolg schaltet was frei (Index 0 bei Spur und Effekt ist frei)
   const REWARDS = {
-    face: { 16: 'welt-5', 17: 'eisbrecher', 18: 'hartnaeckig', 19: 'sieg-1', 20: 'inf-600', 21: 'inf-2000', 22: 'serie-3', 23: 'extrem', 24: 'feuerwehr', 25: 'fehlerfrei', 26: 'koenig', 27: 'welt-6', 28: 'welt-7', 29: 'aufgabe-tage', 30: 'sieg-10', 31: 'muenzen-150', 32: 'welt-8', 33: 'taktgeber', 34: 'hundert', 35: 'lifts-100', 44: 'rush-8', 45: 'geist-25', 46: 'welt-9', 47: 'krake', 48: 'welt-10', 49: 'zampano', 50: 'schule', 51: 'welt-11', 52: 'maestro', 53: 'stern-25', 54: 'duo-600', 55: 'fest-advent', 56: 'fest-silvester', 57: 'fest-fasnacht', 58: 'fest-ostern', 59: 'fest-august', 60: 'fest-halloween', 61: 'tour-5' },
-    color: { 12: 'unterwegs', 13: 'welt-2', 14: 'muenzen-75', 15: 'auf-anhieb', 16: 'halbzeit', 17: 'perfekt-20', 18: 'welt-1', 19: 'schalter-100', 20: 'sprint-50', 21: 'aufgabe-1', 22: 'sprung-10000', 23: 'welt-4', 24: 'fuenfzig', 25: 'muenzen-250', 32: 'rush-4', 33: 'rush-16', 34: 'bosse-50', 35: 'kunde', 36: 'blasen-100', 37: 'auftauchen', 38: 'parade', 39: 'welt-10', 40: 'takt-90', 41: 'takt-alle', 42: 'stern-voll', 43: 'duo-1', 44: 'pet-3', 45: 'pet-gross', 46: 'tour-15' },
-    trail: { 1: 'ankommen', 2: 'welt-3', 3: 'muenzen-25', 4: 'tag-1', 5: 'inf-300', 6: 'marathon', 7: 'serie-7', 8: 'feuerwehr', 9: 'fehlerfrei', 10: 'aufgabe-30', 11: 'halbzeit', 12: 'lifts-100', 13: 'fuenfzig', 18: 'welt-9', 19: 'zampano', 20: 'takt-90', 21: 'stern-1', 22: 'fest-alle' },
-    boom: { 1: 'sprung-1000', 2: 'perfekt-1', 3: 'rennen-1', 4: 'baumeister', 5: 'inf-1200', 6: 'welt-6', 7: 'welt-7', 8: 'sieg-1', 9: 'taktgeber', 14: 'krake', 15: 'parade', 16: 'maestro', 17: 'stern-100', 18: 'fest-voll' },
+    face: { 16: 'welt-5', 17: 'eisbrecher', 18: 'hartnaeckig', 19: 'sieg-1', 20: 'inf-600', 21: 'inf-2000', 22: 'serie-3', 23: 'extrem', 24: 'feuerwehr', 25: 'fehlerfrei', 26: 'koenig', 27: 'welt-6', 28: 'welt-7', 29: 'aufgabe-tage', 30: 'sieg-10', 31: 'muenzen-150', 32: 'welt-8', 33: 'taktgeber', 34: 'hundert', 35: 'lifts-100', 44: 'rush-8', 45: 'geist-25', 46: 'welt-9', 47: 'krake', 48: 'welt-10', 49: 'zampano', 50: 'schule', 51: 'welt-11', 52: 'maestro', 53: 'stern-25', 54: 'duo-600', 55: 'fest-advent', 56: 'fest-silvester', 57: 'fest-fasnacht', 58: 'fest-ostern', 59: 'fest-august', 60: 'fest-halloween', 61: 'tour-5', 62: 'welt-12', 63: 'mondkaiser', 64: 'regen-1000' },
+    color: { 12: 'unterwegs', 13: 'welt-2', 14: 'muenzen-75', 15: 'auf-anhieb', 16: 'halbzeit', 17: 'perfekt-20', 18: 'welt-1', 19: 'schalter-100', 20: 'sprint-50', 21: 'aufgabe-1', 22: 'sprung-10000', 23: 'welt-4', 24: 'fuenfzig', 25: 'muenzen-250', 32: 'rush-4', 33: 'rush-16', 34: 'bosse-50', 35: 'kunde', 36: 'blasen-100', 37: 'auftauchen', 38: 'parade', 39: 'welt-10', 40: 'takt-90', 41: 'takt-alle', 42: 'stern-voll', 43: 'duo-1', 44: 'pet-3', 45: 'pet-gross', 46: 'tour-15', 47: 'welt-12', 48: 'regen-300' },
+    trail: { 1: 'ankommen', 2: 'welt-3', 3: 'muenzen-25', 4: 'tag-1', 5: 'inf-300', 6: 'marathon', 7: 'serie-7', 8: 'feuerwehr', 9: 'fehlerfrei', 10: 'aufgabe-30', 11: 'halbzeit', 12: 'lifts-100', 13: 'fuenfzig', 18: 'welt-9', 19: 'zampano', 20: 'takt-90', 21: 'stern-1', 22: 'fest-alle', 23: 'mondkaiser' },
+    boom: { 1: 'sprung-1000', 2: 'perfekt-1', 3: 'rennen-1', 4: 'baumeister', 5: 'inf-1200', 6: 'welt-6', 7: 'welt-7', 8: 'sieg-1', 9: 'taktgeber', 14: 'krake', 15: 'parade', 16: 'maestro', 17: 'stern-100', 18: 'fest-voll', 19: 'welt-12' },
   };
 
   /**
@@ -178,7 +180,7 @@
     c.restore();
   }
   /** Länge der Spur in Bildern je nach Stil */
-  const TRAIL_LEN = [14, 24, 28, 26, 24, 20, 22, 26, 26, 28, 18, 26, 26, 28, 30, 28, 32, 26, 30, 32, 34, 34, 36];
+  const TRAIL_LEN = [14, 24, 28, 26, 24, 20, 22, 26, 26, 28, 18, 26, 26, 28, 30, 28, 32, 26, 30, 32, 34, 34, 36, 36];
   /**
    * Spur zeichnen. p = Punkte [{x, y}] in Pixeln (alt -> neu), size = Figurengrösse in Pixeln,
    * ghost(x, y, alpha) zeichnet eine blasse Kopie der Figur (Stil 6).
@@ -268,6 +270,11 @@
         c.strokeStyle = ['#0f7fd0', '#5ec8ff', '#ffffff'][b]; c.lineWidth = size * [0.3, 0.16, 0.06][b];
         for (let i = 1; i < n; i++) { const f = (q) => p[q].y + Math.sin(q * 0.55 - time * 11) * size * 0.2 - b * size * 0.09; c.globalAlpha = 0.8 * i / n; c.beginPath(); c.moveTo(p[i - 1].x, f(i - 1)); c.lineTo(p[i].x, f(i)); c.stroke(); }
       }
+    } else if (style === 23) {
+      // Komet: Eisschweif, der auffächert, mit Glut am Kopf
+      c.lineCap = 'round';
+      [-1, 0, 1].forEach((k) => { for (let i = 1; i < n; i++) { const q = i / n, w = (1 - q) * size * 0.34 * k; c.globalAlpha = 0.5 * q * q; c.strokeStyle = k ? '#7af0ff' : '#ffffff'; c.lineWidth = size * (0.1 + 0.24 * q); c.beginPath(); c.moveTo(p[i - 1].x, p[i - 1].y + w * 1.08); c.lineTo(p[i].x, p[i].y + w); c.stroke(); } });
+      for (let i = 3; i < n; i += 4) { const h = Math.abs(Math.floor(p[i].x / 17)), q = i / n; c.globalAlpha = 0.8 * q; c.fillStyle = h % 3 ? '#e8fdff' : '#ffd84a'; c.beginPath(); c.arc(p[i].x, p[i].y + ((h % 7) - 3) * size * 0.07 * (1.4 - q), size * 0.05 + (h % 3) * 0.6, 0, Math.PI * 2); c.fill(); }
     } else if (style === 22) {
       // Girlande: Schnur mit bunten Fähnchen und Lichtern
       c.globalAlpha = 0.8; c.strokeStyle = '#1d1442'; c.lineWidth = 2; c.beginPath(); p.forEach((q, i) => c.lineTo(q.x, q.y + Math.sin(i * 0.9) * size * 0.08)); c.stroke();
@@ -328,6 +335,7 @@
     else if (style === 12) { [[-0.45, -0.4, 0.34], [0.4, -0.5, 0.28], [0, 0.15, 0.42], [-0.6, 0.5, 0.26], [0.6, 0.45, 0.3]].forEach((q) => { c.fillStyle = '#ffd84a'; c.strokeStyle = '#8a5a00'; c.lineWidth = r * 0.07; c.beginPath(); c.arc(q[0] * r, q[1] * r, q[2] * r, 0, Math.PI * 2); c.fill(); c.stroke(); c.beginPath(); c.arc(q[0] * r, q[1] * r, q[2] * r * 0.5, 0, Math.PI * 2); c.stroke(); }); }
     else if (style === 15) { [[-0.4, -0.25, 0.36, '#ff5a6e'], [0.42, -0.35, 0.32, '#ffd84a'], [0, 0.12, 0.4, '#5ec8ff']].forEach((q) => { c.strokeStyle = '#1d1442'; c.lineWidth = r * 0.04; c.beginPath(); c.moveTo(q[0] * r, (q[1] + q[2]) * r); c.quadraticCurveTo(q[0] * r * 0.4, r * 0.7, 0, r); c.stroke(); c.fillStyle = q[3]; c.beginPath(); c.ellipse(q[0] * r, q[1] * r, q[2] * r * 0.85, q[2] * r, 0, 0, Math.PI * 2); c.fill(); }); }
     else if (style === 14) { c.fillStyle = '#5ec8ff'; [[0, -0.1, 0.42], [-0.55, 0.2, 0.26], [0.5, 0.15, 0.3], [-0.25, 0.62, 0.18], [0.3, 0.66, 0.16]].forEach((q) => { c.beginPath(); c.moveTo(q[0] * r, (q[1] - q[2] * 1.7) * r); c.quadraticCurveTo((q[0] + q[2]) * r, (q[1] - q[2] * 0.2) * r, (q[0] + q[2] * 0.7) * r, (q[1] + q[2] * 0.6) * r); c.arc(q[0] * r, (q[1] + q[2] * 0.3) * r, q[2] * r * 0.78, 0.35, Math.PI - 0.35); c.closePath(); c.fill(); }); ring(0.94, '#bff0ff', r * 0.07); }
+    else if (style === 19) { [[0.95, '#7a5aff'], [0.66, '#ff6fd1'], [0.4, '#ffe066'], [0.2, '#ffffff']].forEach((q) => { c.fillStyle = q[1]; star(c, 0, 0, r * q[0], q[0] * 2, 9); }); }
     else if (style === 18) { c.fillStyle = '#e0314f'; c.fillRect(-r * 0.62, -r * 0.2, r * 1.24, r * 0.95); c.fillStyle = '#ffe066'; c.fillRect(-r * 0.12, -r * 0.2, r * 0.24, r * 0.95); c.save(); c.rotate(-0.25); c.fillStyle = '#c0203c'; c.fillRect(-r * 0.7, -r * 0.62, r * 1.4, r * 0.24); c.fillStyle = '#ffe066'; c.fillRect(-r * 0.12, -r * 0.62, r * 0.24, r * 0.24); c.restore(); [[-0.6, -0.8, 1], [0.1, -0.95, 2], [0.7, -0.55, 3]].forEach((q) => { c.fillStyle = HUES[q[2]]; star(c, q[0] * r, q[1] * r, r * 0.2, q[2], 5); }); }
     else if (style === 17) { [[0, -0.1, 0.5], [-0.6, 0.45, 0.24], [0.58, 0.5, 0.28], [0.62, -0.6, 0.2], [-0.62, -0.5, 0.22]].forEach((q, i) => { c.fillStyle = i ? HUES[i] : '#ffe066'; star(c, q[0] * r, q[1] * r, q[2] * r, i, 5); }); }
     else if (style === 16) { ring(0.92, '#ffd84a', r * 0.1); [[-0.34, 0.2], [0.36, -0.02]].forEach((q, k) => { c.fillStyle = k ? cols[0] : '#1d1442'; c.beginPath(); c.ellipse(q[0] * r, (q[1] + 0.2) * r, r * 0.2, r * 0.15, -0.35, 0, Math.PI * 2); c.fill(); c.fillRect(q[0] * r + r * 0.13, (q[1] - 0.55) * r, r * 0.08, r * 0.75); }); c.fillStyle = '#1d1442'; c.beginPath(); c.moveTo(-0.21 * r, -0.35 * r); c.lineTo(0.57 * r, -0.57 * r); c.lineTo(0.57 * r, -0.36 * r); c.lineTo(-0.21 * r, -0.14 * r); c.closePath(); c.fill(); }
@@ -338,7 +346,7 @@
   }
 
   // Gesichter, die oben über den Würfel ragen (in der Auswahl etwas kleiner zeichnen)
-  const TALL = { 13: 1, 15: 1, 16: 1, 21: 1, 22: 1, 23: 1, 24: 1, 26: 1, 27: 1, 30: 1, 34: 1, 35: 1, 41: 1, 42: 1, 43: 1, 44: 1, 49: 1, 50: 1, 55: 1, 56: 1, 57: 1, 58: 1, 61: 1, 51: 1, 52: 1 };
+  const TALL = { 13: 1, 15: 1, 16: 1, 21: 1, 22: 1, 23: 1, 24: 1, 26: 1, 27: 1, 30: 1, 34: 1, 35: 1, 41: 1, 42: 1, 43: 1, 44: 1, 49: 1, 50: 1, 55: 1, 56: 1, 57: 1, 58: 1, 61: 1, 62: 1, 63: 1, 64: 1, 51: 1, 52: 1 };
   /**
    * Gesichter 16–35 auf den fertigen Würfel zeichnen (Mitte 0,0).
    * h = halbe Grösse, lw = Linienbreite, e = Augengrösse, eyes(y, höhe) zeichnet zwei Augen.
@@ -607,6 +615,22 @@
         c.beginPath(); c.moveTo(-size * 0.38, -h * 1.02); c.quadraticCurveTo(-size * 0.36, -h * 1.72, 0, -h * 1.7); c.quadraticCurveTo(size * 0.36, -h * 1.72, size * 0.38, -h * 1.02); c.closePath(); c.fill(); c.stroke();
         c.fillStyle = '#6a3a1a'; c.fillRect(-size * 0.37, -h * 1.2, size * 0.74, size * 0.09);
         c.fillStyle = '#000'; eyes(-size * 0.16, e * 1.3); c.lineWidth = lw * 1.3; c.beginPath(); c.arc(size * 0.03, size * 0.06, size * 0.16, 0.1 * Math.PI, 0.8 * Math.PI); c.stroke(); c.lineWidth = lw;
+        break;
+      case 62:  // Ausserirdischer
+        [-1, 1].forEach((s) => { c.lineWidth = lw; c.beginPath(); c.moveTo(s * size * 0.2, -h); c.quadraticCurveTo(s * size * 0.24, -h * 1.4, s * size * 0.36, -h * 1.55); c.stroke(); c.fillStyle = '#7dff9a'; c.beginPath(); c.arc(s * size * 0.36, -h * 1.6, size * 0.08, 0, Math.PI * 2); c.fill(); c.stroke(); });
+        c.fillStyle = '#7dff9a'; c.beginPath(); c.ellipse(0, 0, size * 0.34, size * 0.32, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.fillStyle = '#0c1a14'; [-1, 1].forEach((s) => { c.beginPath(); c.ellipse(s * size * 0.14, -size * 0.04, size * 0.1, size * 0.14, s * 0.45, 0, Math.PI * 2); c.fill(); }); c.fillStyle = '#ffffff'; [-1, 1].forEach((s) => { c.beginPath(); c.arc(s * size * 0.14 - size * 0.03, -size * 0.09, size * 0.03, 0, Math.PI * 2); c.fill(); });
+        c.lineWidth = lw; c.beginPath(); c.arc(0, size * 0.14, size * 0.07, 0.1 * Math.PI, 0.9 * Math.PI); c.stroke();
+        break;
+      case 63:  // Mondgesicht mit Krone
+        c.fillStyle = '#ffd84a'; c.beginPath(); [[-0.34, -1], [-0.38, -1.62], [-0.17, -1.28], [0, -1.78], [0.17, -1.28], [0.38, -1.62], [0.34, -1]].forEach((q) => c.lineTo(size * q[0], h * q[1])); c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = '#fff2b8'; c.beginPath(); c.arc(0, 0, size * 0.33, 0, Math.PI * 2); c.fill(); c.stroke(); c.fillStyle = 'rgba(160,122,48,0.35)'; [[0.17, -0.14, 0.05], [0.2, 0.1, 0.035], [-0.2, 0.16, 0.04]].forEach((q) => { c.beginPath(); c.arc(size * q[0], size * q[1], size * q[2], 0, Math.PI * 2); c.fill(); });
+        c.fillStyle = '#000'; c.fillRect(-size * 0.17, -size * 0.1, e, e * 1.1); c.fillRect(size * 0.05, -size * 0.1, e, e * 1.1); c.fillStyle = '#8f8fb8'; c.beginPath(); c.moveTo(-size * 0.2, size * 0.08); c.quadraticCurveTo(0, size * 0.02, size * 0.2, size * 0.08); c.quadraticCurveTo(size * 0.1, size * 0.18, 0, size * 0.12); c.quadraticCurveTo(-size * 0.1, size * 0.18, -size * 0.2, size * 0.08); c.fill(); c.lineWidth = lw * 0.8; c.stroke(); c.lineWidth = lw;
+        break;
+      case 64:  // Goldgräber: Helm mit Lampe, Goldzahn
+        c.fillStyle = '#ffd84a'; c.beginPath(); c.arc(0, -h * 0.94, size * 0.46, Math.PI, 0); c.closePath(); c.fill(); c.stroke(); c.fillRect(-size * 0.56, -h * 1.02, size * 1.12, size * 0.09); c.strokeRect(-size * 0.56, -h * 1.02, size * 1.12, size * 0.09);
+        c.fillStyle = '#ffffff'; c.beginPath(); c.arc(0, -h * 1.42, size * 0.12, 0, Math.PI * 2); c.fill(); c.stroke(); c.fillStyle = '#5ee6ff'; c.beginPath(); c.arc(0, -h * 1.42, size * 0.06, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#000'; eyes(-size * 0.17, e * 1.2); c.beginPath(); c.arc(0, size * 0.06, size * 0.2, 0.08 * Math.PI, 0.92 * Math.PI); c.closePath(); c.fill(); c.fillStyle = '#ffffff'; c.fillRect(-size * 0.09, size * 0.09, size * 0.07, size * 0.07); c.fillStyle = '#ffd84a'; c.fillRect(size * 0.01, size * 0.09, size * 0.08, size * 0.07);
         break;
       default:  // 23: Hörnchen
         c.fillStyle = '#ff4f4f';

@@ -8,7 +8,7 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 
 ## Features
 
-- 138 Level in elf Welten, jede von Leicht bis Extrem (Tabs im Menü):
+- 151 Level in zwölf Welten, jede von Leicht bis Extrem (Tabs im Menü):
   - Welt 1: *Erster Sprung*, *Sonnenpfad*, *Kristallhöhle*, *Erster Flug*, *Neon-Himmel*,
     *Tiefsee*, *Vulkan*, *Polarlicht*, *Turbo-Tunnel*, *Umkehr*, *Schattenwerk*,
     *Sternenstaub*, *Glitch*, *Nachtschicht*, *Neon-Kern*
@@ -40,8 +40,11 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
     *Morgenstimmung*, *Wiegenlied*, *Donauwalzer*, *Für Elise*, *Frühling*, *Halle des Bergkönigs*, *Höllengalopp*,
     *Türkischer Marsch*, *Toccata*, *Zugabe*. Gemeinfreie Melodien, die man beim Spielen selbst spielt: Noten auf dem Weg und
     goldene Klaviertasten zeigen den Takt, im Ziel gibt es eine **Takt-Wertung** in Prozent mit Medaille
+  - Welt 12 „Weltall“ (Schwerelos-Zonen, Stern-Sprünge, Schlüssel und Tore, Boss Mondkaiser): *Startrampe*, *Mondspaziergang*,
+    *Luftschleuse*, *Sternfänger*, *Satellit*, *Asteroidengürtel*, *Umlaufbahn*, *Raumstation*, *Sonnensturm*, *Saturnringe*,
+    *Wurmloch*, *Mondkaiser*, *Heimflug*
 - **Spielhalle** (Knopf im Menü): alles, was es neben den Leveln gibt
-  - **Schule**: 15 kurze Lektionen für alle Fähigkeiten und Teile. Beim ersten Hindernis hält das Spiel an, zeigt den
+  - **Schule**: 17 kurze Lektionen für alle Fähigkeiten und Teile. Beim ersten Hindernis hält das Spiel an, zeigt den
     Weg der Figur und wartet auf den richtigen Tipp; danach macht man es selbst
   - **Herausforderungen**: geschaffte Level nochmals mit Spielregel (Spiegel, Kopfüber, Taschenlampe, Turbo, Gedächtnis). Jede
     Regel gibt pro Level einen Stern (690 insgesamt), jeder Stern eine Münze für den Laden
@@ -69,16 +72,16 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 - **Tages-Strecke**: jeden Tag eine neue endlose Strecke, für alle gleich, mit eigener Rangliste
   und Serie („5 Tage in Folge“)
 - **Tagesaufgaben**: jeden Tag drei Aufgaben (leicht, mittel, schwer), für alle gleich
-- **Elf Bosse**: Frostkönig, Glutkern, Störbild, Taktgeber, Tiefenkrake, Zampano und Maestro in ihren Leveln, dazu Stachelbold,
+- **Zwölf Bosse**: Frostkönig, Glutkern, Störbild, Taktgeber, Tiefenkrake, Zampano, Maestro und Mondkaiser in ihren Leveln, dazu Stachelbold,
   Wandler, Sternschlund und Zeitfresser im Boss-Rush und in Level 112. Sie fliegen mit und schiessen; pro Runde verlieren sie ein Leben
 - **Boss-Rush**: alle Bosse hintereinander mit einem einzigen Leben; gezählt werden die besiegten Bosse.
-  Nach jeder Runde (11 Bosse) wird es schwerer
+  Nach jeder Runde (12 Bosse) wird es schwerer
 - **Geist**: der eigene beste Lauf läuft halb durchsichtig mit. Weil alle gleich schnell laufen, gibt es keine
   Bestzeit: im Ziel zählt, wer mit weniger Tippern durchkommt. Ausschalten im Pause-Menü
 - **Laden**: gesammelte Münzen gegen Gesichter, Farben, Spuren und Todes-Effekte tauschen (nur Spielgeld)
-- **85 Erfolge** mit Fortschritt, die Spuren, Todes-Effekte, Gesichter und Farben freischalten
+- **89 Erfolge** mit Fortschritt, die Spuren, Todes-Effekte, Gesichter und Farben freischalten
 - Optik im Stil grosser Showcase-Level: Objekte fliegen ins Bild, wechselnde Hintergründe
-  (Quadrate, Ringe, Dreiecke, Gitter, Waben, Tunnel, Nordlicht, Berge, Stadt, Vulkane, Datenstrom, Uhrwerk, Riff, Jahrmarkt, Konzertsaal) mit Silhouetten-Ebene, Boden-Stile,
+  (Quadrate, Ringe, Dreiecke, Gitter, Waben, Tunnel, Nordlicht, Berge, Stadt, Vulkane, Datenstrom, Uhrwerk, Riff, Jahrmarkt, Konzertsaal, Weltall) mit Silhouetten-Ebene, Boden-Stile,
   Schockwellen, Farbversatz, Glitch, Unschärfe, Kamera-Fahrten, Partikel – in allen Leveln
   im Takt der Musik (Intro, Drop, Break, zweiter Drop)
 - 8 Spielmodi: Würfel, Rakete, Kugel, Ufo, Welle, Roboter, Spinne, Schaukel
@@ -100,7 +103,7 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 - Mehrspieler-Rennen für bis zu 4 Spieler mit Raumcode, auch als Infinity-Rennen (siehe unten)
 - Level-Editor mit 35 fertigen Bausteinen: eigene Level bauen, testen und – wenn man sie geschafft hat – online
   veröffentlichen; Online-Level anderer Spieler entdecken, spielen, liken und melden
-- Designs: 62 Würfel-Gesichter, 47 Farben, 23 Spuren und 19 Todes-Effekte; die meisten schaltet
+- Designs: 65 Würfel-Gesichter, 49 Farben, 24 Spuren und 20 Todes-Effekte; die meisten schaltet
   man mit Münzen, geschafften Leveln und Erfolgen frei (Knopf „Designs“ im Menü). Das Gesicht sieht man in jedem
   Modus, auch bei den Mitspielern
 - Effekt-Trigger (auch im Editor): Farbwechsel, Blitz, Wackeln, Puls, Zoom, Neigen, Spiegeln,
@@ -412,6 +415,7 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `js/world9.js` | Welt 9 „Meeresgrund“ |
 | `js/world10.js` | Welt 10 „Jahrmarkt“ |
 | `js/world11.js` | Welt 11 „Konzertsaal“ (erzeugt) |
+| `js/world12.js` | Welt 12 „Weltall“ |
 | `js/takt.js` | Takt-Wertung: Noten auf dem Weg, Urteil, Medaillen |
 | `js/infinite.js` | Infinity-Generator (Seed → endlose Strecke) und Nachspielen |
 | `js/rush.js` | Boss-Rush: alle Bosse hintereinander |

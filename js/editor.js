@@ -45,6 +45,7 @@
     { ch: 'w', name: 'Wechsel-Ring' }, { ch: 'q', name: 'Wechsel-Feld' },
     { ch: 'M', name: 'Lift hinauf' }, { ch: 'L', name: 'Lift hinunter' }, { ch: 'Y', name: 'Säge: springen' }, { ch: 'y', name: 'Säge: unten' },
     { ch: 'h', name: 'Wasser (Höhe)' }, { ch: 'i', name: 'Wasser endet' }, { ch: 'O', name: 'Luftblase' },
+    { ch: '0', name: 'Schwerelos' }, { ch: '9', name: 'Schwerkraft' }, { ch: 's', name: 'Stern-Sprung' }, { ch: 'k', name: 'Schlüssel' }, { ch: 'G', name: 'Tor' },
     { ch: 'fx:color', name: 'Farbe', fx: 'color' }, { ch: 'fx:shake', name: 'Wackeln', fx: 'shake' },
     { ch: 'fx:flash', name: 'Blitz', fx: 'flash' }, { ch: 'fx:pulse', name: 'Puls', fx: 'pulse' },
     { ch: 'fx:zoom', name: 'Zoom', fx: 'zoom' },
@@ -72,9 +73,9 @@
     blur: { col: '#b6c8ff', sym: '◍', title: 'Unschärfe', hint: 'Das Bild verschwimmt kurz nach aussen.' },
     camera: { col: '#ffd84a', sym: '↕', title: 'Kamera', hint: 'Schiebt die Kamera hoch (+) oder runter (−), 0 = normal.' },
     area: { col: '#7dffea', sym: '⇱', title: 'Einflug', hint: 'Wie Objekte ab hier ins Bild kommen: 0 normal, 1 von unten, 2 von oben, 3 Zoom, 4 Drehen, 5 Einblenden.' },
-    bg: { col: '#9d7dff', sym: '▦', title: 'Hintergrund', hint: 'Hintergrund 0 Quadrate, 1 Ringe, 2 Dreiecke, 3 Gitter, 4 Waben, 5 Tunnel, 6 Nordlicht, 7 Berge, 8 Stadt, 9 Vulkane, 10 Datenstrom, 11 Uhrwerk, 12 Riff, 13 Jahrmarkt, 14 Konzertsaal, 15 Advent, 16 Silvester, 17 Fasnacht, 18 Ostern, 19 1. August, 20 Halloween. Boden 0 Kacheln, 1 Streifen, 2 Gitter, 3 glatt, 4 Schnee, 5 Lava, 6 Platine, 7 Messing, 8 Sand, 9 Bretter, 10 Klavier, 11 Pflaster, 12 Ziegeldach, 13 Wiese, 14 Friedhof.' },
+    bg: { col: '#9d7dff', sym: '▦', title: 'Hintergrund', hint: 'Hintergrund 0 Quadrate, 1 Ringe, 2 Dreiecke, 3 Gitter, 4 Waben, 5 Tunnel, 6 Nordlicht, 7 Berge, 8 Stadt, 9 Vulkane, 10 Datenstrom, 11 Uhrwerk, 12 Riff, 13 Jahrmarkt, 14 Konzertsaal, 15 Advent, 16 Silvester, 17 Fasnacht, 18 Ostern, 19 1. August, 20 Halloween, 21 Weltall. Boden 0 Kacheln, 1 Streifen, 2 Gitter, 3 glatt, 4 Schnee, 5 Lava, 6 Platine, 7 Messing, 8 Sand, 9 Bretter, 10 Klavier, 11 Pflaster, 12 Ziegeldach, 13 Wiese, 14 Friedhof, 15 Mond.' },
     particles: { col: '#ffb347', sym: '∴', title: 'Partikel', hint: 'Umgebung: 0 aus, 1 Funken, 2 Schnee, 3 Blasen, 4 Glühwürmchen, 5 Glut, 6 Daten, 7 Dampf.' },
-    boss: { col: '#ff5a78', sym: '☠', title: 'Boss', hint: 'Ein Boss fliegt mit und feuert die Geschosse ab, die du setzt. Art 1 Frostkönig, 2 Glutkern, 3 Störbild, 4 Taktgeber, 5 Stachelbold, 6 Wandler, 7 Sternschlund, 8 Zeitfresser, 9 Tiefenkrake, 10 Zampano, 11 Maestro, 0 verschwindet. Setze später weitere Boss-Effekte mit weniger Leben; bei 0 zerspringt er.' },
+    boss: { col: '#ff5a78', sym: '☠', title: 'Boss', hint: 'Ein Boss fliegt mit und feuert die Geschosse ab, die du setzt. Art 1 Frostkönig, 2 Glutkern, 3 Störbild, 4 Taktgeber, 5 Stachelbold, 6 Wandler, 7 Sternschlund, 8 Zeitfresser, 9 Tiefenkrake, 10 Zampano, 11 Maestro, 12 Mondkaiser, 0 verschwindet. Setze später weitere Boss-Effekte mit weniger Leben; bei 0 zerspringt er.' },
   };
   const FLASH_SWATCHES = ['#ffffff', '#ffe066', '#5ee6ff', '#ff5ec8', '#7dff9a', '#ff5a5a'];
   const FX_LABELS = { fade: 'Übergang (s)', power: 'Stärke', dur: 'Dauer (s)', zoom: 'Zoom', angle: 'Winkel (°)', on: 'An (1) / Aus (0)', y: 'Höhe (Kacheln)', style: 'Stil', ground: 'Boden', kind: 'Art', hp: 'Leben' };
@@ -456,6 +457,16 @@
         break;
       }
       case 'O': c.fillStyle = '#d8f8ff'; c.strokeStyle = '#3a9ad0'; c.lineWidth = 2.5; c.beginPath(); c.arc(16, 16, 11, 0, Math.PI * 2); c.fill(); c.stroke(); c.strokeStyle = ink; c.lineCap = 'round'; c.beginPath(); c.moveTo(11, 18); c.lineTo(16, 12); c.lineTo(21, 18); c.stroke(); break;
+      case '0': case '9': {
+        const inn = t.ch === '0';
+        c.fillStyle = inn ? '#8fb4ff' : '#d8dcf0'; c.fillRect(4, 4, 24, 24); c.strokeStyle = ink; c.lineWidth = 2; c.strokeRect(4, 4, 24, 24);
+        c.lineWidth = 2.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(12, 23); c.lineTo(12, 9); c.moveTo(8.5, 12.5); c.lineTo(12, 9); c.lineTo(15.5, 12.5); c.moveTo(21, 9); c.lineTo(21, 23); c.moveTo(17.5, 19.5); c.lineTo(21, 23); c.lineTo(24.5, 19.5); c.stroke();
+        if (!inn) { c.strokeStyle = '#ff4a4a'; c.lineWidth = 3; c.beginPath(); c.moveTo(6, 26); c.lineTo(26, 6); c.stroke(); }
+        break;
+      }
+      case 's': c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 6 : 13; c.lineTo(16 + Math.cos(a) * r, 17 + Math.sin(a) * r); } c.closePath(); c.fillStyle = '#c8f6ff'; c.fill(); c.strokeStyle = '#1a6ab0'; c.lineWidth = 2.5; c.stroke(); break;
+      case 'k': [[ink, 7], ['#ffd84a', 3.4]].forEach((q) => { c.strokeStyle = q[0]; c.lineWidth = q[1]; c.lineCap = 'round'; c.beginPath(); c.arc(9.5, 16, 4.8, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.moveTo(14.5, 16); c.lineTo(27, 16); c.moveTo(22, 16); c.lineTo(22, 21); c.moveTo(27, 16); c.lineTo(27, 21.5); c.stroke(); }); break;
+      case 'G': c.fillStyle = '#4d5680'; c.fillRect(8, 2, 16, 28); c.strokeStyle = '#ff5a6e'; c.lineWidth = 2.5; c.strokeRect(8, 2, 16, 28); c.beginPath(); c.moveTo(8, 16); c.lineTo(24, 16); c.stroke(); c.fillStyle = '#ffd84a'; c.beginPath(); c.arc(16, 13.5, 3.2, 0, Math.PI * 2); c.fill(); c.fillRect(14.6, 14, 2.8, 8); break;
       case 'q': c.fillStyle = '#ff9b3b'; c.fillRect(5, 20, 11, 7); c.fillStyle = '#3bd8ff'; c.fillRect(16, 20, 11, 7); c.strokeStyle = ink; c.lineWidth = 2; c.strokeRect(5, 20, 22, 7); break;
       case 'Z': portal('#ff8ae0'); c.fillStyle = ink; c.fillRect(13, 8, 6, 6); c.fillRect(13, 18, 6, 6); break;
       case 'E': portal('#8ad8ff'); c.fillStyle = ink; c.fillRect(13, 13, 6, 6); break;
@@ -638,6 +649,8 @@
       ['Roboter', () => K.robot({ w: 60, walls: [[14, 3, 1], [21, 3, 2], [28, 3, 3]], low: [[17, 4], [24, 4], [31, 5]] })],
     ]],
     ['Neu', [
+      ['Schwerelos', () => K.drift({ taps: [11, 22, 32, 43], kinds: 'z#' })], ['Stern-Feld', () => K.starGap(2)], ['Stern-Turm', () => K.starTower(1)],
+      ['Schleuse', () => K.lock(34, [16, 3], 25, { floor: [[10, 3, 1], [15, 3, 2]] })],
       ['Sprint', () => K.dashOver(9)], ['Sprint-Kette', () => K.dashChain([2, 2])],
       ['Doppel-Würfel', () => K.dual({ w: 66, both: [[20, 1], [32, 2]] })],
       ['Doppel-Rakete', () => K.dual({ w: 88, mode: 'S', walls: [[20, 3, 1], [34, 3, 2], [50, 3, 1]], blocks: [[27, 4, 3, 2], [42, 4, 3, 2]] })],

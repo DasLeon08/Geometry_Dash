@@ -583,9 +583,66 @@
   // ---------------------------------------------------------------------
   // Bosse: Mitte = (0, 0), Radius r. mad = 0…1 (wütender bei weniger Leben), hurt = 0…1
   // ---------------------------------------------------------------------
-  const BOSS_NAMES = ['', 'Frostkönig', 'Glutkern', 'Störbild', 'Taktgeber', 'Stachelbold', 'Wandler', 'Sternschlund', 'Zeitfresser', 'Tiefenkrake', 'Zampano', 'Maestro'];
+  // ----- Weltall (Welt 12): Planeten, Raumstation, Mondboden, Asteroiden -----
+  const ROCKS = shapes(121, 26, (i, r) => ({ x: i * 110 + r() * 80, y: 0.1 + r() * 0.62, r: 5 + r() * 15, d: 0.1 + r() * 0.2, s: r() * 6 }));
+  const RIDGE = shapes(131, 18, (i, r) => ({ x: i * 150 + r() * 60, w: 170 + r() * 150, h: 34 + r() * 60, d: i % 2 ? 0.16 : 0.3 }));
+  function planet(c, x, y, r, a, b, ring) {
+    const g = c.createRadialGradient(x - r * 0.4, y - r * 0.45, r * 0.1, x, y, r);
+    g.addColorStop(0, a); g.addColorStop(1, b);
+    const half = (from, to) => { c.save(); c.translate(x, y); c.rotate(-0.32); c.scale(1, 0.28); c.strokeStyle = ring; c.lineWidth = r * 0.2; c.beginPath(); c.arc(0, 0, r * 1.62, from, to); c.stroke(); c.globalAlpha *= 0.5; c.lineWidth = r * 0.1; c.beginPath(); c.arc(0, 0, r * 1.95, from, to); c.stroke(); c.restore(); };
+    if (ring) half(Math.PI, Math.PI * 2);
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+    c.save(); c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.clip(); c.globalAlpha *= 0.22; c.fillStyle = '#ffffff'; for (let i = 0; i < 4; i++) { c.beginPath(); c.ellipse(x, y - r * 0.6 + i * r * 0.42, r * 1.1, r * 0.09, -0.32, 0, Math.PI * 2); c.fill(); } c.restore();
+    if (ring) half(0, Math.PI);
+  }
+  function asteroid(c, r, time, seed) {
+    c.save(); c.rotate(time * (0.8 + (Math.abs(seed) % 3) * 0.3) * (Math.floor(seed) % 2 ? -1 : 1) + seed);
+    c.fillStyle = '#6a5a56'; c.strokeStyle = '#ffd8b0'; c.lineWidth = 2.5; c.lineJoin = 'round'; c.beginPath();
+    for (let i = 0; i < 11; i++) { const a = i / 11 * Math.PI * 2, q = r * (0.86 + 0.2 * Math.sin(i * 2.7 + seed * 1.3)); c.lineTo(Math.cos(a) * q, Math.sin(a) * q); }
+    c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#4a3c3c'; [[-0.3, -0.25, 0.24], [0.32, 0.12, 0.18], [-0.1, 0.42, 0.14]].forEach((q) => { c.beginPath(); c.arc(q[0] * r, q[1] * r, q[2] * r, 0, Math.PI * 2); c.fill(); });
+    c.restore();
+  }
+  function space(c, v, colors, pulse) {
+    const cam = v.cam * v.TS, G = v.ground;
+    c.save();
+    // Nebel
+    if (!v.soft) for (let i = 0; i < 4; i++) { const x = wrap(i * 420 - cam * 0.02, v.W + 700) - 350, y = G * (0.2 + (i % 3) * 0.22), g = c.createRadialGradient(x, y, 0, x, y, 280); g.addColorStop(0, ['rgba(255,110,200,0.17)', 'rgba(90,170,255,0.17)', 'rgba(160,110,255,0.19)', 'rgba(90,255,214,0.11)'][i]); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - 280, y - 280, 560, 560); }
+    // Sterne in zwei Ebenen
+    for (let i = 0; i < 70; i++) { const d = i % 3 ? 0.03 : 0.07, x = wrap(i * 173.3 - cam * d, v.W + 40) - 20, y = (i * 97.7) % (G * 0.94), tw = 0.35 + 0.65 * Math.abs(Math.sin(v.time * (0.8 + i % 5 * 0.3) + i)); c.globalAlpha = tw * 0.8; c.fillStyle = i % 9 === 0 ? colors.accent : '#ffffff'; const q = i % 7 === 0 ? 2.6 : 1.5; c.fillRect(x, y, q, q); }
+    // Planeten ziehen langsam vorbei
+    c.globalAlpha = 0.85;
+    const W = v.W + 900, P = [[120, 0.24, 62, '#ffd9a0', '#b0603a', 'rgba(255,226,180,0.75)', 0.05], [760, 0.42, 30, '#c0f0ff', '#2a6ab0', '', 0.075], [1180, 0.2, 42, '#ff9ac8', '#7a2a8a', '', 0.06], [1520, 0.34, 26, '#c8ffb0', '#2a8a5a', 'rgba(200,255,220,0.6)', 0.09]];
+    P.forEach((p) => { const x = wrap(p[0] - cam * p[6], W) - 300; planet(c, x, G * p[1], p[2], p[3], p[4], p[5]); });
+    // Raumstation
+    const sx = wrap(560 - cam * 0.1, 1700) - 300, sy = G * 0.5 + Math.sin(v.time * 0.5) * 6;
+    c.save(); c.translate(sx, sy); c.rotate(-0.08); c.globalAlpha = 0.8; c.fillStyle = '#b8c4dc'; c.fillRect(-54, -7, 108, 14); c.fillStyle = '#e8eefc'; c.beginPath(); c.arc(0, 0, 21, 0, Math.PI * 2); c.fill(); c.fillStyle = '#2a4a8a';
+    [-98, 58].forEach((x) => { c.fillStyle = '#2a4a8a'; c.fillRect(x, -24, 40, 48); c.strokeStyle = '#8ab8ff'; c.lineWidth = 1.5; for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(x + i * 10, -24); c.lineTo(x + i * 10, 24); c.stroke(); } c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 40, 0); c.stroke(); });
+    c.fillStyle = Math.floor(v.time * 1.6) % 2 ? '#ff5a5a' : '#5a1a1a'; c.beginPath(); c.arc(0, -26, 4, 0, Math.PI * 2); c.fill(); c.fillStyle = '#5ec8ff'; [-9, 0, 9].forEach((x) => { c.beginPath(); c.arc(x, 0, 3, 0, Math.PI * 2); c.fill(); }); c.restore();
+    // Sternschnuppe
+    if (!v.soft) { const q = wrap(v.time * 0.31, 1.9); if (q < 0.5) { const n = Math.floor(v.time * 0.31 / 1.9), x = v.W * (0.3 + (n * 0.37 % 0.6)) + q * 380, y = G * 0.08 + q * 190, g = c.createLinearGradient(x, y, x - 90, y - 45); g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.globalAlpha = 1 - q * 1.6 > 0 ? 1 - q * 1.6 : 0; c.strokeStyle = g; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 90, y - 45); c.stroke(); } }
+    // kleine Felsen
+    ROCKS.forEach((o) => { const x = wrap(o.x - cam * o.d, 2860) - 40; if (x > v.W + 40) return; c.save(); c.globalAlpha = 0.4; c.translate(x, G * o.y + Math.sin(v.time * 0.6 + o.s) * 6); c.rotate(v.time * 0.2 + o.s); c.fillStyle = '#8a8098'; c.beginPath(); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, q = o.r * (0.8 + 0.3 * Math.sin(i * 2.3 + o.s)); c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); c.fill(); c.restore(); });
+    // Kraterränder am Horizont
+    RIDGE.forEach((o) => { const x = wrap(o.x - cam * o.d, 2700) - 330; if (x > v.W) return; c.globalAlpha = o.d > 0.2 ? 0.75 : 0.42; c.fillStyle = o.d > 0.2 ? '#4a4a66' : '#6a6a8c'; c.beginPath(); c.moveTo(x, G + 60); c.lineTo(x, G + 2); c.quadraticCurveTo(x + o.w * 0.22, G - o.h, x + o.w * 0.34, G - o.h); c.quadraticCurveTo(x + o.w * 0.5, G - o.h * 0.62, x + o.w * 0.66, G - o.h); c.quadraticCurveTo(x + o.w * 0.78, G - o.h, x + o.w, G + 2); c.lineTo(x + o.w, G + 60); c.closePath(); c.fill(); });
+    c.restore();
+  }
+  function moonGround(c, v, colors, pulse) {
+    const off = v.cam * v.TS, y = v.ground;
+    c.save();
+    const g = c.createLinearGradient(0, y, 0, v.H); g.addColorStop(0, '#b6b8cc'); g.addColorStop(0.35, '#8486a2'); g.addColorStop(1, '#3a3b56'); c.fillStyle = g; c.fillRect(0, y, v.W, v.H - y);
+    for (let k = Math.floor(off / 96) - 1; k * 96 - off < v.W + 96; k++) {
+      const s1 = Math.abs(Math.sin(k * 12.9898) * 43758.5) % 1, s2 = Math.abs(Math.sin(k * 78.233) * 12543.1) % 1, x = k * 96 - off + s1 * 40, r = 10 + s2 * 20, cy = y + 17 + s1 * 38;
+      c.fillStyle = '#6c6e8a'; c.beginPath(); c.ellipse(x, cy, r, r * 0.36, 0, 0, Math.PI * 2); c.fill(); c.strokeStyle = '#d4d6e8'; c.lineWidth = 2; c.beginPath(); c.ellipse(x, cy + 1, r, r * 0.36, 0, 0.1, Math.PI - 0.1); c.stroke();
+      if (s2 > 0.55) { c.fillStyle = '#9a9cb6'; c.beginPath(); c.ellipse(x + 46, y + 3, 9 + s1 * 8, 5, 0, Math.PI, 0); c.fill(); }
+    }
+    c.fillStyle = '#eceefa'; c.fillRect(0, y - 1, v.W, 3); c.globalAlpha = 0.35 + pulse * 0.5; c.fillStyle = colors.accent; c.fillRect(0, y - 1, v.W, 3);
+    c.restore();
+  }
+
+  const BOSS_NAMES = ['', 'Frostkönig', 'Glutkern', 'Störbild', 'Taktgeber', 'Stachelbold', 'Wandler', 'Sternschlund', 'Zeitfresser', 'Tiefenkrake', 'Zampano', 'Maestro', 'Mondkaiser'];
   // Funken, wenn er getroffen wird
-  const BOSS_COLORS = [['#ffffff'], ['#d8f4ff', '#6cc4ff'], ['#ff8a2b', '#ffe28a'], ['#2bf0ff', '#ff2bd6'], ['#ffcf6b', '#d98a3a'], ['#ff4f9a', '#8a9bff'], ['#5ee6ff', '#ffe14a'], ['#b980ff', '#ffb86b'], ['#ffe0a0', '#5effd8'], ['#ff7ab8', '#7a3ad0'], ['#ffd84a', '#d8344a'], ['#fff4c8', '#c9a0ff']];
+  const BOSS_COLORS = [['#ffffff'], ['#d8f4ff', '#6cc4ff'], ['#ff8a2b', '#ffe28a'], ['#2bf0ff', '#ff2bd6'], ['#ffcf6b', '#d98a3a'], ['#ff4f9a', '#8a9bff'], ['#5ee6ff', '#ffe14a'], ['#b980ff', '#ffb86b'], ['#ffe0a0', '#5effd8'], ['#ff7ab8', '#7a3ad0'], ['#ffd84a', '#d8344a'], ['#fff4c8', '#c9a0ff'], ['#fff2b8', '#8fa0ff']];
   /** Abstand vom Mittelpunkt zum Rand eines n-Ecks in Richtung a. */
   function edge(n, a) { const q = 2 * Math.PI / n; return Math.cos(Math.PI / n) / Math.cos(((a % q) + q) % q - Math.PI / n); }
   function face(c, r, look, mad, col) {
@@ -747,6 +804,27 @@
       c.fillStyle = '#1c1424'; c.beginPath(); c.ellipse(0, -r * 0.58, r * 0.92, r * 0.13, 0, 0, Math.PI * 2); c.fill(); c.stroke();
       c.restore();
       c.fillStyle = '#ffd84a'; c.strokeStyle = '#1a0408'; c.lineWidth = r * 0.04; [-1, 1].forEach((s) => { c.beginPath(); c.moveTo(0, r * 0.72); c.lineTo(s * r * 0.26, r * 0.6); c.lineTo(s * r * 0.26, r * 0.86); c.closePath(); c.fill(); c.stroke(); });
+    } else if (kind === 12) {
+      // Mondkaiser: Mondsichel mit Krone, Schnauz und Umhang aus Nacht
+      const ink = '#0c0a1e', nod = Math.sin(time * 1.6) * 0.06;
+      c.strokeStyle = ink; c.lineCap = 'round'; c.lineWidth = r * 0.07;
+      // Umhang mit Sternen, weht nach rechts
+      c.fillStyle = hurt > 0.5 ? '#ffffff' : '#2a2a7a'; c.beginPath(); c.moveTo(r * 0.1, r * 0.62); c.quadraticCurveTo(r * 0.9, r * 0.5, r * 1.5, r * (0.95 + Math.sin(time * 4) * 0.12)); c.quadraticCurveTo(r * 1.2, r * 1.2, r * (1.35), r * (1.5 + Math.sin(time * 4 + 1) * 0.1)); c.quadraticCurveTo(r * 0.4, r * 1.5, -r * 0.5, r * 1.02); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#ffe066'; [[0.7, 0.85, 0.06], [1.05, 1.1, 0.05], [0.4, 1.15, 0.045]].forEach((q) => { c.beginPath(); c.arc(q[0] * r, q[1] * r, q[2] * r, 0, Math.PI * 2); c.fill(); });
+      c.save(); c.rotate(nod);
+      // Sichel, Öffnung nach links
+      const g = c.createLinearGradient(-r * 0.4, -r, r, r); g.addColorStop(0, '#fffbe0'); g.addColorStop(1, '#e0b860');
+      c.fillStyle = hurt > 0.5 ? '#ffffff' : g; c.lineWidth = r * 0.08; c.beginPath(); c.arc(0, 0, r * 1.02, -Math.PI * 0.72, Math.PI * 0.72); c.quadraticCurveTo(-r * 0.05, r * 0.5, -r * 0.42, r * 0.3); c.lineTo(-r * 0.72, r * 0.06); c.quadraticCurveTo(-r * 0.6, -r * 0.02, -r * 0.46, -r * 0.18); c.quadraticCurveTo(-r * 0.12, -r * 0.5, -r * 0.65, -r * 0.79); c.closePath(); c.fill(); c.stroke();
+      c.globalAlpha = 0.28; c.fillStyle = '#a07a30'; [[0.55, -0.35, 0.16], [0.7, 0.25, 0.12], [0.35, 0.62, 0.1], [0.3, -0.68, 0.09]].forEach((q) => { c.beginPath(); c.arc(q[0] * r, q[1] * r, q[2] * r, 0, Math.PI * 2); c.fill(); }); c.globalAlpha = 1;
+      // Auge mit strenger Braue und Monokel
+      c.fillStyle = '#ffffff'; c.lineWidth = r * 0.05; c.beginPath(); c.ellipse(-r * 0.02, -r * 0.2, r * 0.17, r * (0.2 - mad * 0.04), 0, 0, Math.PI * 2); c.fill(); c.stroke(); c.fillStyle = mad > 0.6 ? '#e0203a' : ink; c.beginPath(); c.arc(-r * 0.08, -r * 0.18, r * 0.08, 0, Math.PI * 2); c.fill();
+      c.lineWidth = r * 0.09; c.beginPath(); c.moveTo(-r * 0.24, -r * (0.36 - mad * 0.06)); c.lineTo(r * 0.2, -r * 0.5); c.stroke(); c.strokeStyle = '#ffd84a'; c.lineWidth = r * 0.05; c.beginPath(); c.arc(-r * 0.02, -r * 0.2, r * 0.24, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.moveTo(r * 0.18, -r * 0.08); c.quadraticCurveTo(r * 0.3, r * 0.3, r * 0.16, r * 0.5); c.stroke();
+      // Schnauz und Mund
+      c.strokeStyle = ink; c.lineWidth = r * 0.05; c.fillStyle = '#5a1a3a'; c.beginPath(); c.ellipse(-r * 0.16, r * 0.44, r * 0.15, r * (0.06 + mad * 0.07 + Math.abs(Math.sin(time * 5)) * 0.03), 0.3, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#8f8fb8'; c.beginPath(); c.moveTo(-r * 0.4, r * 0.24); c.quadraticCurveTo(-r * 0.1, r * 0.16, r * 0.14, r * 0.34); c.quadraticCurveTo(r * 0.3, r * 0.4, r * 0.4, r * 0.24); c.quadraticCurveTo(r * 0.36, r * 0.56, r * 0.06, r * 0.46); c.quadraticCurveTo(-r * 0.2, r * 0.32, -r * 0.4, r * 0.24); c.fill(); c.stroke();
+      // Krone
+      c.fillStyle = '#ffd84a'; c.lineWidth = r * 0.06; c.save(); c.translate(r * 0.12, -r * 0.98); c.rotate(0.12); c.beginPath(); [[-0.5, 0.16], [-0.58, -0.44], [-0.3, -0.16], [0, -0.6], [0.3, -0.16], [0.58, -0.44], [0.5, 0.16]].forEach((q) => c.lineTo(q[0] * r, q[1] * r)); c.closePath(); c.fill(); c.stroke(); [['#5ec8ff', -0.28], ['#ff5a8a', 0], ['#7dff9a', 0.28]].forEach((q) => { c.fillStyle = q[0]; c.beginPath(); c.arc(q[1] * r, r * 0.02, r * 0.07, 0, Math.PI * 2); c.fill(); }); c.restore();
+      c.restore();
     } else if (kind === 11) {
       // Maestro: Dirigent mit wilder Mähne, Frack und Taktstock
       const beatK = Math.sin(time * 7), ink = '#120a1a';
@@ -848,7 +926,8 @@
   /** Geschoss des Bosses; fly = 1 direkt nach dem Schuss, 0 = an seinem Platz. */
   function shot(c, kind, r, time, fly, accent) {
     c.save();
-    if (kind === 11) kind = 12;             // der Maestro wirft Noten
+    if (kind === 12) kind = 13;             // der Mondkaiser wirft Mondsicheln
+    else if (kind === 11) kind = 12;        // der Maestro wirft Noten
     if (kind === 10) kind = 11;             // Zampano wirft Jonglierbälle
     else if (kind === 'fisch') kind = 10;
     // Schweif in Flugrichtung (nach rechts, zurück zum Boss)
@@ -867,6 +946,13 @@
       c.beginPath(); c.ellipse(0, 0, r, r * 0.72, 0, 0, Math.PI * 2); c.fill(); c.stroke();
       c.fillStyle = '#0c2010'; c.beginPath(); c.arc(-r * 0.42, -r * 0.14, r * 0.17, 0, Math.PI * 2); c.fill();
       c.beginPath(); c.moveTo(-r * 0.92, r * 0.16); c.lineTo(-r * 0.5, r * 0.3); c.stroke();
+      c.restore();
+      return;
+    }
+    if (kind === 13) {
+      // Mondsichel, dreht sich wie ein Bumerang
+      c.rotate(-time * 9); c.fillStyle = '#fff2b8'; c.strokeStyle = '#2a2a5a'; c.lineWidth = 2.5; c.lineJoin = 'round';
+      c.beginPath(); c.arc(0, 0, r * 1.05, -Math.PI * 0.78, Math.PI * 0.78); c.quadraticCurveTo(r * 0.5, 0, -r * 0.8, -r * 0.66); c.closePath(); c.fill(); c.stroke();
       c.restore();
       return;
     }
@@ -924,5 +1010,5 @@
     c.restore();
   }
 
-  root.NeonScenery = { aurora, pines, mountains, city, volcanoes, dataRain, clockwork, cogPath, snowGround, lavaGround, circuitGround, brassGround, reef, sandGround, weedCap, urchin, puffer, hall, pianoGround, fair, plankGround, snowCap, boss, shot, BOSS_NAMES, BOSS_COLORS };
+  root.NeonScenery = { aurora, pines, mountains, city, volcanoes, dataRain, clockwork, cogPath, snowGround, lavaGround, circuitGround, brassGround, reef, sandGround, weedCap, urchin, puffer, hall, pianoGround, fair, plankGround, space, moonGround, asteroid, snowCap, boss, shot, BOSS_NAMES, BOSS_COLORS };
 })(this);

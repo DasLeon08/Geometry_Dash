@@ -21,7 +21,7 @@ module.exports = async (t) => {
   await page.click('#acClose');
   await page.click('#designBtn');
   await wait(300);
-  t.ok(await page.locator('#dsTrails .ds-item.locked').count() === 20 && await page.locator('#dsBooms .ds-item.locked').count() === 17, 'Spuren und Effekte passend frei oder gesperrt');
+  t.ok(await page.locator('#dsTrails .ds-item.locked').count() === 21 && await page.locator('#dsBooms .ds-item.locked').count() === 18, 'Spuren und Effekte passend frei oder gesperrt');
   await t.shot(page, 'designs');
   await page.locator('#dsTrails .ds-item').nth(5).click();
   await page.locator('#dsBooms .ds-item').nth(5).click();   // gesperrt
@@ -55,7 +55,7 @@ module.exports = async (t) => {
   // jede Spur, jeder Effekt, jedes Gesicht wird fehlerfrei gezeichnet
   for (let i = 0; i < 20; i++) {
     await page.evaluate(async (k) => {
-      const N = NeonHop; N.stats.trail = (k + 3) % 23; N.stats.boom = (k + 3) % 19; N.save.icon = 42 + k; N.save.color = 27 + k;
+      const N = NeonHop; N.stats.trail = (k + 4) % 24; N.stats.boom = (k + 4) % 20; N.save.icon = 45 + k; N.save.color = 29 + k;
       N.startLevel(2, false);
       const g = N.game;
       await new Promise((r) => setTimeout(r, 420));

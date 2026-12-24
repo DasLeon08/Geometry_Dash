@@ -62,7 +62,7 @@ if (require.main !== module) return;
   if (!same || r1.distance !== r2.distance) { failed++; console.log('FEHLER Determinismus'); } else console.log('OK     gleicher Seed = gleiche Strecke, Nachspielen gleich (' + r1.distance + ')');
 
   // 4. Alte Versionen dürfen sich nie ändern: der Server spielt alte Läufe damit nach
-  const FROZEN = { 1: 'd6df3a9c9380eab714160529', 2: '743928efdd8ce2da13421e4c', 3: 'fe7a0a287a0d9baf5db10b6c', 4: '7e717ff0529ebbff866621a0', 5: '33a867d951d7c0adf96fe958' };
+  const FROZEN = { 1: 'd6df3a9c9380eab714160529', 2: '743928efdd8ce2da13421e4c', 3: 'fe7a0a287a0d9baf5db10b6c', 4: '7e717ff0529ebbff866621a0', 5: '33a867d951d7c0adf96fe958', 6: '95819eda16c14d9c126b4fff' };
   Object.keys(FROZEN).forEach((v) => {
     const h = require('crypto').createHash('sha256');
     for (let k = 1; k <= 40; k++) { const g = I.create(k * 104729, Number(v)); while (g.length < 3000) g.next().rows.forEach((rows) => h.update(rows.join('/') + '|')); }

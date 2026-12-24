@@ -10,7 +10,7 @@ module.exports = async (t) => {
   const first = LEVELS.findIndex((d) => d.world === 10), n = LEVELS.filter((d) => d.world === 10).length;
   await p.click('#world10');
   await until(() => p.evaluate(() => document.getElementById('world10').classList.contains('on')), 4000, 'Welt 10 gewählt');
-  t.eq([first, n, await p.evaluate(() => LEVELS.length), await p.locator('#levels .card').nth(first).locator('h3').textContent()], [112, 13, 138, 'Kassenhäuschen'], '13 neue Level in Welt 10');
+  t.eq([first, n, await p.evaluate(() => LEVELS.length), await p.locator('#levels .card').nth(first).locator('h3').textContent()], [112, 13, 151, 'Kassenhäuschen'], '13 neue Level in Welt 10');
   await wait(400);
   await t.shot(p, 'menue');
   // die gekürzten und neu gebauten Karten kommen im Browser gleich an wie im Prüf-Werkzeug

@@ -22,7 +22,7 @@ module.exports = async (t) => {
       t.ok(!bad.length && await flat(), name + ': ' + label + (bad.length ? ' – nicht erreichbar: ' + bad.join(', ') : ''));
     };
     await t.shot(page, name + '-menue');
-    await check('Menü', ['cmBtn', 'mpBtn', 'hallBtn', 'soundBtn', 'world1', 'world5', 'infBtn', 'dayBtn', 'rushBtn', 'boardBtn', 'world11', 'designBtn', 'taskBtn', 'achBtn', 'shopBtn', 'optBtn']);
+    await check('Menü', ['cmBtn', 'mpBtn', 'hallBtn', 'soundBtn', 'world1', 'world5', 'infBtn', 'dayBtn', 'rushBtn', 'boardBtn', 'world12', 'designBtn', 'taskBtn', 'achBtn', 'shopBtn', 'optBtn']);
     for (const [label, open, close, extra] of [
       ['Designs', 'designBtn', 'dsDone', []], ['Erfolge', 'achBtn', 'acClose', ['acTabTasks', 'acTabAch']], ['Aufgaben', 'taskBtn', 'acClose', []], ['Rangliste', 'boardBtn', 'bdClose', ['bdDay', 'bdAll', 'bdTag']],
       ['Laden', 'shopBtn', 'shClose', []], ['Spielhalle', 'hallBtn', 'hlClose', ['hall-school', 'hall-rules', 'hall-duo', 'hall-feste', 'hall-musik', 'hall-tour']], ['Schule', 'schoolHint', 'scClose', ['scGo']], ['Herausforderungen', 'hall-rules', 'ruClose', []], ['Zu zweit', 'hall-duo', 'duClose', ['duGo']], ['Feste', 'hall-feste', 'feClose', []], ['Zufalls-Tour', 'hall-tour', 'toEnd', ['toAgain']], ['Musikbox', 'hall-musik', 'mbClose', ['mbPlay', 'mbNext', 'mbMenu', 'mbRate']], ['Einstellungen', 'optBtn', 'opClose', ['opMusic', 'opSfx', 'opLag', 'opKey', 'opContrast', 'opCalm', 'fxBtn']], ['Begleiter', 'petBtn', 'peClose', ['pet-none']], ['Übersicht', 'pgLabel', 'kaClose', ['kaNext', 'kaPlay', 'kaPrac', 'kaSearch']], ['Bauen', 'cmBtn', 'cmBack', ['cmTabFind', 'cmTabMine']], ['Mehrspieler', 'mpBtn', 'mpBack', ['mpCreate', 'mpJoin']]]) {
@@ -53,8 +53,8 @@ module.exports = async (t) => {
   for (const [w, h] of [[1920, 1080], [1280, 720], [1100, 700], [1024, 768], [1000, 600], [900, 500], [844, 390], [740, 360], [667, 375], [568, 320]]) {
     await bar.setViewportSize({ width: w, height: h });
     await wait(120);
-    for (const k of [1, 5, 11]) {
-      const over = await bar.evaluate((n) => { for (let i = 1; i <= 11; i++) document.getElementById('world' + i).classList.toggle('on', i === n); const b = document.getElementById('worlds'); return b.scrollWidth - b.clientWidth; }, k);
+    for (const k of [1, 5, 10, 12]) {
+      const over = await bar.evaluate((n) => { for (let i = 1; i <= 12; i++) document.getElementById('world' + i).classList.toggle('on', i === n); const b = document.getElementById('worlds'); return b.scrollWidth - b.clientWidth; }, k);
       if (over > 1) cut.push(w + ' px, Welt ' + k + ': ' + over + ' zu breit');
     }
   }

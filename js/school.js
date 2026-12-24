@@ -13,7 +13,7 @@
 (function (root) {
   'use strict';
   const K = typeof module !== 'undefined' && module.exports ? require('./kit.js') : root.NeonKit;
-  const { run, pillars, stairs, padTower, orbOver, orbChain, flyer, roller, robot, dashOver, dual, switchWalls, hoist, hoists, pool, bubbleTower, lift, blue, greens } = K;
+  const { run, pillars, stairs, padTower, orbOver, orbChain, flyer, roller, robot, dashOver, dual, switchWalls, hoist, hoists, pool, bubbleTower, lift, blue, greens, drift, starGap, starTower, lock } = K;
   const START = K.run('....................'), END = K.run('................................');
   const segs = (...parts) => K.segs(START, ...parts, END);
   const col = (bgTop, bgBottom, accent, ground) => ({ bgTop, bgBottom, accent, ground });
@@ -69,6 +69,12 @@
     { id: 'wasser', name: 'Wasser und Wind', icon: 'bubble', colors: col('#04202e', '#0f7f9a', '#9dffe8', '#06303e'), music: song(112, 47, DUR, [0, 3, 4, 5], [0, 2, 4, 6, 4, 2, 3, 1]),
       stop: 3, show: 3, say: [[3, 'Im Wasser springst du höher und weiter und sinkst langsam.'], [62, 'Blasen tragen dich hinauf, bis du tippst. Und Aufwind hebt dich ganz von selbst.']],
       map: segs(pool(44, { low: [[14, 5], [28, 5]] }), bubbleTower(5, { len: 9 }), lift(5, { len: 8 })) },
+    { id: 'schwerelos', name: 'Schwerelos', icon: 'zero', colors: col('#04061a', '#2a2a7a', '#bfe8ff', '#0a0e2c'), music: song(112, 45, DUR, [0, 4, 5, 3], [0, 4, 2, 6, 4, 2, 5, 4]),
+      stop: 4, show: 4, say: [[3, 'In dieser Zone gibt es keine Schwerkraft. Du treibst schräg hinauf, jeder Tipp kehrt um. An Boden und Decke prallst du ab.']],
+      map: segs(drift({ taps: [11, 25, 38, 51], rest: 40 }), run('........'), drift({ taps: [13, 24, 36, 48], rest: 40, kinds: '#' })) },
+    { id: 'sterne', name: 'Sterne und Schlüssel', icon: 'starjump', colors: col('#10062a', '#6a2a9a', '#ffe066', '#180a38'), music: song(116, 41, PENTA, [0, 3, 5, 4], [0, 3, 4, 2, 4, 3, 1, 2]),
+      stop: 4, show: 4, say: [[3, 'Ein Stern ist ein Extra-Sprung: springen und in der Luft nochmals tippen, wann du willst.'], [62, 'Tore öffnen sich nur mit dem Schlüssel davor. Hol ihn dir!']],
+      map: segs(starGap(1), run('........'), starTower(1), run('......'), lock(30, [11, 2], 20, { low: [[9, 2]] }), run('......'), starGap(2)) },
     { id: 'pruefung', name: 'Abschlussprüfung', icon: 'cap', colors: col('#14102e', '#4a38a0', '#ffe066', '#1c1640'), music: song(128, 45, DUR, [0, 5, 3, 4], [0, 4, 2, 6, 4, 7, 5, 2]),
       stop: 0, show: 0, say: [[3, 'Jetzt kommt alles nochmals, ohne Hilfe. Bestehst du, gehört der Doktorhut dir.']],
       map: segs(run('....^^...........'), stairs([1, 2, 3], { spikes: 2 }), orbChain(2), flyer('S', { w: 62, floor: [[18, 3, 3]], ceil: [[32, 3, 3]] }), roller('B', { w: 58, low: [[16, 6]], high: [[30, 5]] }),
@@ -90,6 +96,8 @@
     sprint: [[27.21,14],[28.55,200],[82.68,14],[97.19,14],[110.67,14]],
     schalter: [[40.64,14],[90.78,14],[130.69,14],[135.24,14],[143.43,14]],
     wasser: [[31.37,14],[45.37,14],[107.72,14]],
+    schwerelos: [[27.9,14],[35.57,14],[44.37,14],[54.9,14],[110.41,14],[120.68,14],[131.12,14]],
+    sterne: [[29.63,14],[32.71,14],[61.96,14],[64.35,14],[100.18,14],[139.4,14],[142.39,14],[146.25,14]],
     pruefung: [[22.18,14],[37.83,14],[42.38,14],[48.83,14],[53.9,14],[77,14],[79.9,14],[83.85,14],[104.08,1],[117.91,0],[165.87,14],[179.87,14],[224.63,48],[236.2,48],[274.73,1],[288.72,0],[332.19,14],[333.53,200],[356.63,14]],
   };
   LESSONS.forEach((l) => { l.cues = CUES[l.id] || []; l.difficulty = 1; l.level = Object.assign({ look: { bg: 2, ground: 0, area: 0, particles: 0 } }, l, { id: 'draft:schule-' + l.id }); });
@@ -301,6 +309,8 @@
     flip: (c) => { c.fillStyle = '#4cc9f0'; c.fillRect(4, 6, 52, 4); av(c, 30, 28, Math.PI, 'cube', 0.8); c.strokeStyle = '#2a8fd0'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(30, 57); c.lineTo(30, 49); c.moveTo(25, 53); c.lineTo(30, 48); c.lineTo(35, 53); c.stroke(); },
     dash: (c) => { ring(c, 26, 30, 18, '#ff8a3b', '#fff'); c.fillStyle = '#fff'; c.strokeStyle = G.INK; c.lineWidth = 2; c.beginPath(); c.moveTo(20, 20); c.lineTo(36, 30); c.lineTo(20, 40); c.closePath(); c.fill(); c.stroke(); c.strokeStyle = '#ff8a3b'; c.lineWidth = 3; c.lineCap = 'round'; [[22, 0], [30, 5], [38, 0]].forEach((q) => { c.beginPath(); c.moveTo(48 + q[1], q[0]); c.lineTo(54 + q[1] / 2, q[0]); c.stroke(); }); },
     switch: (c) => { [['#4cc9f0', 9], ['#ff9b3b', 33]].forEach((q, k) => { c.fillStyle = k ? 'rgba(255,155,59,0.15)' : q[0]; c.strokeStyle = k ? q[0] : G.INK; c.lineWidth = 3; c.setLineDash(k ? [5, 4] : []); c.fillRect(q[1], 10, 17, 40); c.strokeRect(q[1], 10, 17, 40); }); c.setLineDash([]); },
+    zero: (c) => { c.strokeStyle = '#5ec8ff'; c.lineWidth = 3; c.lineCap = 'round'; c.setLineDash([4, 6]); c.beginPath(); c.moveTo(5, 50); c.lineTo(24, 12); c.lineTo(46, 48); c.lineTo(56, 28); c.stroke(); c.setLineDash([]); av(c, 30, 26, 0.5, 'cube', 0.62); },
+    starjump: (c) => { c.fillStyle = '#e8fdff'; c.strokeStyle = '#1a6ab0'; c.lineWidth = 3; c.lineJoin = 'round'; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? 6.5 : 14; c.lineTo(42 + Math.cos(a) * q, 17 + Math.sin(a) * q); } c.closePath(); c.stroke(); c.fill(); av(c, 22, 38, -0.2, 'cube', 0.75); },
     bubble: (c) => { c.fillStyle = 'rgba(120,220,255,0.35)'; c.strokeStyle = '#2a8fd0'; c.lineWidth = 3; c.beginPath(); c.arc(30, 30, 25, 0, Math.PI * 2); c.fill(); c.stroke(); av(c, 30, 30, 0.2, 'cube', 0.72); c.strokeStyle = '#fff'; c.beginPath(); c.arc(30, 30, 18, Math.PI * 1.1, Math.PI * 1.4); c.stroke(); },
     cap: (c) => { c.save(); c.translate(30, 37); G.cubeOn(c, 32, TEACHER, 50); c.restore(); },
   };

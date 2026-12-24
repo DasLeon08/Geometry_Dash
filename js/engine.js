@@ -47,6 +47,9 @@
     WATER_ACC: 0.7,     // Rakete und Schaukel sind im Wasser träger
     BUB_V: 6,           // Luftblase: so schnell trägt sie …
     BUB_T: 1.3,         // … und so lange hält sie, wenn man sie nicht vorher antippt
+    ZERO_V: 7.2,        // schwerelos: so schnell treibt der Würfel hinauf oder hinunter; antippen kehrt um
+    STAR_MAX: 3,        // so viele Sterne (Extra-Sprünge in der Luft) kann man tragen
+    STAR_V: 18.6,       // Extra-Sprung mit einem Stern
     PORTAL_DROP: 22,    // verdreht ins Würfel-Portal: so schnell geht es zurück auf den Boden
   };
   // Spielmodi; die Nummer wird im Mehrspieler verschickt
@@ -108,6 +111,11 @@
     'h': 'waterIn',
     'i': 'waterOut',
     'O': 'bubble',
+    '0': 'zeroIn',
+    '9': 'zeroOut',
+    's': 'star',
+    'k': 'key',
+    'G': 'gate',
   };
 
   const HAZARDS = { spike: 1, spikeDown: 1, mini: 1, saw: 1, shot: 1, sawUp: 1, sawDown: 1 };
@@ -139,6 +147,7 @@
       case 'blockB':
       case 'liftUp':
       case 'liftDown':
+      case 'gate':
       case 'windUp':
       case 'windDown': return [x, y, x + 1, y + 1];
       case 'spike': return [x + 0.3, y, x + 0.7, y + 0.55];
@@ -161,13 +170,26 @@
       case 'bubble':
       case 'gorb': return [x - 0.1, y - 0.1, x + 1.1, y + 1.1];
       // Wasser beginnt bzw. endet in der ganzen Spalte; bei waterIn sagt die Höhe, wie hoch es steht
+      case 'zeroIn':
+      case 'zeroOut':
       case 'waterIn':
       case 'waterOut': return [x + 0.1, 0, x + 0.9, C.ROOF];
+      case 'star':
+      case 'key':
       case 'coin': return [x + 0.1, y + 0.1, x + 0.9, y + 0.9];
       default: return [x + 0.1, y - 1, x + 0.9, y + 2]; // Portale: 3 Kacheln hoch
     }
   }
 
+  /**
+   * Tore: jedes gehört zum letzten Schlüssel davor (need = dessen Nummer + 1). Ein Tor ohne Schlüssel davor steht offen.
+   * list ist nach x sortiert, before = Schlüssel aus dem Stück davor (endlose Strecken).
+   */
+  function markGates(list, before) {
+    let need = before || 0;
+    list.forEach((o) => { if (o.type === 'key') need = o.id + 1; else if (o.type === 'gate') o.need = need; });
+    return need;
+  }
   /**
    * Bewegte Blöcke und Sägen. Zusammenhängende Stücke derselben Art bewegen sich gemeinsam; ax = linke
    * Kante des Stücks. Die Höhe hängt nur davon ab, wie weit die Spielfigur (x) davon entfernt ist, nicht
@@ -261,6 +283,7 @@
     // Nachbarn von Blöcken merken (für schönere Umrisse beim Zeichnen)
     markNeighbours(objects);
     markMovers(objects);
+    markGates(objects);
 
     const length = offset;
     const cols = [];
@@ -312,6 +335,7 @@
       }
       if (o.type === 'coin') level.coinCount++;
     });
+    level.lastKey = markGates(fresh, level.lastKey);
     level.length = offset + width;
     while (level.cols.length <= level.length + 4) level.cols.push([]);
     fresh.forEach((o) => {
@@ -338,6 +362,9 @@
       wl: 0,              // Wasserstand (Kacheln über dem Boden), 0 = kein Wasser
       wet: false,         // Figur ist gerade im Wasser
       bub: 0,             // Luftblase: verbleibende Zeit
+      zg: 0,              // schwerelos: 1 = treibt hinauf, -1 = hinunter, 0 = normale Schwerkraft
+      star: 0,            // gesammelte Sterne: Extra-Sprünge in der Luft
+      key: 0,             // zuletzt gefundener Schlüssel (Nummer + 1), öffnet die Tore dahinter
       ride: null,         // bewegter Block, auf dem die Figur gerade steht (sie fährt mit)
       size: 1,            // 1 = normal, 0.5 = Mini
       speed: 1,           // Tempo-Faktor (Tempo-Portale)
@@ -373,7 +400,7 @@
     const t = createState();
     t.isTwin = true;
     t.x = s.x; t.y = C.ROOF - s.size - s.y; t.vy = -s.vy; t.gs = -s.gs;
-    t.mode = s.mode; t.boost = s.boost; t.dash = s.dash; t.sw = s.sw; t.wl = s.wl; t.size = s.size; t.speed = s.speed;
+    t.mode = s.mode; t.boost = s.boost; t.dash = s.dash; t.sw = s.sw; t.wl = s.wl; t.zg = -s.zg; t.star = s.star; t.key = s.key; t.size = s.size; t.speed = s.speed;
     t.onGround = s.onGround; t.prevHeld = s.prevHeld; t.buffer = 0; t.time = s.time;
     t.coins = s.coins;    // Münzen zählen gemeinsam
     return t;
@@ -385,7 +412,7 @@
   }
 
   /** Ist das Objekt gerade ein fester Block? */
-  function solid(type, s) { return type === 'block' || type === 'liftUp' || type === 'liftDown' || (type === 'blockA' && !s.sw) || (type === 'blockB' && !!s.sw); }
+  function solid(type, s, o) { return type === 'block' || type === 'liftUp' || type === 'liftDown' || (type === 'blockA' && !s.sw) || (type === 'blockB' && !!s.sw) || (type === 'gate' && !!o && !!o.need && s.key !== o.need); }
 
   /**
    * Spinne: springt sofort an die nächste Fläche gegenüber (Unterseite eines
@@ -400,7 +427,7 @@
       const col = level.cols[c];
       for (let k = 0; k < col.length; k++) {
         const b = boxAt(col[k], s.x);
-        if (!solid(col[k].type, s) || b[2] <= x0 || b[0] >= x1) continue;
+        if (!solid(col[k].type, s, col[k]) || b[2] <= x0 || b[0] >= x1) continue;
         if (s.gs === 1 && b[1] >= s.y + z - e && b[1] < target) target = b[1];
         if (s.gs === -1 && b[3] <= s.y + e && b[3] > target) target = b[3];
       }
@@ -425,13 +452,15 @@
       // zweite Figur: gleiche Taste, gleicher Weg nach rechts, eigene Höhe und Schwerkraft
       w.events.length = 0;
       w.x = x0; w.speed = speed0;
-      const sw0 = s.sw;
+      const sw0 = s.sw, key0 = s.key;
       w.sw = sw0;                // Wechsel-Blöcke schalten für beide
+      w.key = key0;              // Schlüssel gelten für beide
       moveBody(w, level, held, dt);
       if (w.dead) { s.dead = true; s.events.push('die'); return s; }
       // ein Tempo-Portal, das nur eine der beiden trifft, gilt für beide
       if (s.speed === speed0) s.speed = w.speed;
       if (w.sw !== sw0) s.sw = w.sw;
+      if (w.key !== key0) s.key = w.key;
     }
     if (!level.endless && s.x >= level.length) {
       s.won = true;
@@ -441,6 +470,26 @@
   }
 
   /** Eine Figur einen Schritt bewegen (Taste, Schwerkraft, Blöcke, Objekte). */
+  /** Kommt die Figur in der Zeit des Klick-Puffers auf festem Boden an? Dann gilt ein Tipp dem Sprung dort, nicht dem Stern. */
+  function landsSoon(s, level, z) {
+    const v = -s.vy * s.gs;
+    if (v <= 0) return false;
+    const d = v * C.BUFFER + 0.5 * C.GRAVITY * C.BUFFER * C.BUFFER;
+    if (s.gs === 1 ? s.y - d <= 0 : s.y + z + d >= C.ROOF) return true;
+    const x0 = s.x, x1 = s.x + z + C.SPEED * s.speed * C.BUFFER;
+    const c0 = Math.max(0, Math.floor(x0)), c1 = Math.min(level.cols.length - 1, Math.floor(x1));
+    for (let c = c0; c <= c1; c++) {
+      const col = level.cols[c];
+      for (let k = 0; k < col.length; k++) {
+        if (!solid(col[k].type, s, col[k])) continue;
+        const b = boxAt(col[k], s.x);
+        if (b[2] <= x0 || b[0] >= x1) continue;
+        if (s.gs === 1 ? b[3] <= s.y + C.SNAP && b[3] >= s.y - d : b[1] >= s.y + z - C.SNAP && b[1] <= s.y + z + d) return true;
+      }
+    }
+    return false;
+  }
+
   function moveBody(s, level, held, dt) {
     const pressed = held && !s.prevHeld;
     s.prevHeld = held;
@@ -455,7 +504,7 @@
       if (s.onGround) s.y += rise(ride, s.x) - rise(ride, x0);
       s.ride = null;
     }
-    const y0 = s.y;
+    const y0 = s.y, inAir = !s.onGround;
 
     const mini = z < 1 ? C.MINI_JUMP : 1;
     const mode = s.mode;
@@ -472,6 +521,11 @@
       else if (!s.bub) { s.vy = 0; s.events.push('pop'); }
     } else if (s.dash > 0) {
       s.vy = 0;                         // Sprint-Ring: geradeaus, solange gehalten wird
+    } else if (mode === 'cube' && s.zg) {
+      // schwerelos: gleichmässig schräg treiben, antippen kehrt um, an Flächen prallt man ab
+      if (pressed) { s.zg = -s.zg; s.events.push('flip'); }
+      s.buffer = 0;
+      s.vy = s.zg * C.ZERO_V;
     } else if (mode === 'cube') {
       if (s.onGround && (held || s.buffer > 0)) {
         s.vy = s.gs * C.JUMP_V * mini * wv;
@@ -543,7 +597,8 @@
     s.y += s.vy * dt;
     s.onGround = false;
 
-    const ship = !!FLYERS[mode] || s.bub > 0;      // gleitet oben und unten (auch in einer Luftblase)
+    const float = mode === 'cube' && s.zg !== 0 && !(s.bub > 0) && !(s.dash > 0);
+    const ship = !!FLYERS[mode] || s.bub > 0 || float;      // gleitet oben und unten (auch in einer Luftblase und schwerelos)
     const air = mode === 'ship' || mode === 'swing';   // Sprungfelder/Ringe wirken schwächer
     const c0 = Math.max(0, Math.floor(s.x) - 1);
     const c1 = Math.min(level.cols.length - 1, Math.floor(s.x) + 2);
@@ -555,7 +610,7 @@
       const col = level.cols[c];
       for (let k = 0; k < col.length; k++) {
         const o = col[k];
-        if (!solid(o.type, s) || seen.indexOf(o) !== -1) continue;
+        if (!solid(o.type, s, o) || seen.indexOf(o) !== -1) continue;
         seen.push(o);
         const b = boxAt(o, s.x);
         if (!overlap(s.x, s.y, s.x + z, s.y + z, b)) continue;
@@ -596,6 +651,12 @@
       if (s.gs === -1) s.onGround = true;
     }
 
+    // schwerelos an Boden, Decke oder Block gestossen: abprallen
+    if (float) {
+      if (s.vy === 0) { s.zg = -s.zg; s.vy = s.zg * C.ZERO_V; s.events.push('bounce'); }
+      s.onGround = false; s.ride = null;
+    }
+
     // Blase stösst oben an: sie platzt
     if (s.bub > 0 && s.vy * s.gs <= 0) { s.bub = 0; s.events.push('pop'); }
 
@@ -614,7 +675,7 @@
       for (let k = 0; k < col.length; k++) {
         const o = col[k];
         const t = o.type;
-        if (t === 'block' || t === 'blockA' || t === 'blockB' || t === 'liftUp' || t === 'liftDown') continue;
+        if (t === 'block' || t === 'blockA' || t === 'blockB' || t === 'liftUp' || t === 'liftDown' || t === 'gate') continue;
         if (HAZARDS[t]) {
           if (overlap(hx0, hy0, hx1, hy1, boxAt(o, s.x))) {
             s.dead = true;
@@ -632,6 +693,14 @@
           s.wl = o.y + 1;
         } else if (t === 'waterOut') {
           s.wl = 0;
+        } else if (t === 'zeroIn') {
+          if (!s.zg) { s.zg = s.gs; s.onGround = false; s.boost = 0; s.events.push('zero'); }
+        } else if (t === 'zeroOut') {
+          if (s.zg) { s.zg = 0; s.vy *= 0.5; s.events.push('zeroOut'); }
+        } else if (t === 'star') {
+          if (!s.used.has(o.id)) { s.used.add(o.id); s.star = Math.min(C.STAR_MAX, s.star + 1); s.events.push('star'); }
+        } else if (t === 'key') {
+          if (!s.used.has(o.id)) { s.used.add(o.id); s.key = o.id + 1; s.events.push('key'); }
         } else if (t === 'bubble') {
           if (!s.used.has(o.id)) {
             s.used.add(o.id);
@@ -731,6 +800,14 @@
       }
     }
 
+    // Stern: Extra-Sprung in der Luft, wenn der Tipp nichts anderem galt (Ring, Boden gleich darunter)
+    if (pressed && inAir && s.star > 0 && s.buffer > 0 && !s.onGround && (mode === 'cube' || mode === 'robot') && !s.zg && !(s.bub > 0) && !(s.dash > 0) && !landsSoon(s, level, z)) {
+      s.star--;
+      s.buffer = 0;
+      s.boost = 0;
+      s.vy = s.gs * C.STAR_V * mini * wv;
+      s.events.push('starjump');
+    }
     s.wind = wind;
     return s;
   }
@@ -776,7 +853,7 @@
    *   boss: Boss fliegt mit (kind 0 weg, 1–11 Art; hp Lebenspunkte, 0 = er zerspringt)
    */
   const FX = {
-    color: { theme: [0, 137, 0, true], fade: [0, 3, 1] },
+    color: { theme: [0, 150, 0, true], fade: [0, 3, 1] },
     shake: { power: [1, 3, 2, true], dur: [0.1, 2, 0.6] },
     flash: { color: [0, 5, 0, true], dur: [0.1, 1.5, 0.5] },
     pulse: { power: [1, 3, 2, true], dur: [0.5, 10, 4] },
@@ -790,9 +867,9 @@
     blur: { power: [1, 3, 2, true], dur: [0.1, 3, 0.8] },
     camera: { y: [-3, 3, 1], dur: [0, 3, 1] },
     area: { style: [0, 5, 1, true] },
-    bg: { style: [0, 20, 1, true], ground: [0, 14, 0, true] },
-    particles: { kind: [0, 9, 1, true] },
-    boss: { kind: [0, 11, 1, true], hp: [0, 9, 3, true] },
+    bg: { style: [0, 21, 1, true], ground: [0, 15, 0, true] },
+    particles: { kind: [0, 10, 1, true] },
+    boss: { kind: [0, 12, 1, true], hp: [0, 9, 3, true] },
   };
   const MAX_EXTRAS = 200;
   function fxDefaults(t) {

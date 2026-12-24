@@ -11,7 +11,7 @@
   const isNode = typeof module !== 'undefined' && module.exports;
   const K = isNode ? require('./kit.js') : root.NeonKit;
   const I = isNode ? require('./infinite.js') : root.NeonInfinite;
-  const { seg, run, pillars, stairs, orbOver, orbChain, grav, blue, flyer, roller, robot, greens, dashOver, dashChain, dual, volley, lift, geysers, switchWalls, switchBridge, hoists, pendulums, presses, pool, sea, bubbleTower, bubbles, cave, rings, lanes } = K;
+  const { seg, run, pillars, stairs, orbOver, orbChain, grav, blue, flyer, roller, robot, greens, dashOver, dashChain, dual, volley, lift, geysers, switchWalls, switchBridge, hoists, pendulums, presses, pool, sea, bubbleTower, bubbles, cave, rings, lanes, drift, starGap, starTower, lock } = K;
 
   const Q = (list) => list.map((p) => ['Q', p[0], p[1]]);
   const rim = (top, low) => {
@@ -93,13 +93,19 @@
       [() => volley(62, [[8, 0], [15, 0], [22, 0], [23, 0], [30, 0], [37, 0], [44, 0], [45, 0], [52, 0]]), () => roller('P', { w: 66, low: [[14, 5], [30, 5]], high: [[22, 5], [38, 5]] }), () => rings([['o', 0, 2], ['o', 3, 3], ['r', 4, 4], ['r', 4, 3]])],
       [() => roller('P', { w: 84, low: [[14, 4], [26, 4], [38, 4], [50, 4]], high: [[20, 4], [32, 4], [44, 4], [56, 4]] }), () => cave('W', [[14, 4], [19, 7], [25, 3], [31, 7], [37, 3], [43, 7], [47, 4]], 2.3, {}), () => volley(82, [[8, 0], [9, 0], [16, 0], [23, 0], [24, 0], [25, 0], [33, 2], [40, 0], [41, 0], [48, 0], [55, 0], [56, 0], [57, 0], [65, 2], [72, 0]])],
     ],
+    // Mondkaiser (Welt 12): er stellt die Schwerkraft ab, wirft Mondsicheln und schliesst Tore
+    12: [
+      [() => drift({ taps: [11, 24, 37], kinds: 'Q' }), () => volley(56, [[8, 0], [18, 2], [28, 0], [29, 0], [40, 0]]), () => starGap(1, { spikes: Q([[13, 5]]) })],
+      [() => drift({ taps: [10, 18, 28, 37, 47], kinds: 'Qz' }), () => starGap(2, { spikes: Q([[18, 4]]) }), () => lock(34, [16, 3], 25, { floor: [[10, 3, 1], [15, 3, 2]] })],
+      [() => drift({ taps: [9, 15, 23, 30, 39, 46, 55], kinds: 'zQ' }), () => starGap(3, { len: 14, spikes: Q([[22, 4]]) }), () => lock(42, [18, 4], 31, { floor: [[10, 2, 1], [15, 2, 2]], low: [[17, 5]] }), () => starTower(2, { top: [3], w: 8 })],
+    ],
   };
   // Bühne je Boss: Farben eines Levels, Hintergrund, Boden, Teilchen
   const STAGE = {
     5: { theme: 14, bg: 4, ground: 1, part: 1 }, 6: { theme: 29, bg: 2, ground: 3, part: 3 }, 7: { theme: 39, bg: 3, ground: 2, part: 4 }, 8: { theme: 49, bg: 5, ground: 0, part: 1 },
-    1: { theme: 61, bg: 7, ground: 4, part: 2 }, 2: { theme: 73, bg: 9, ground: 5, part: 5 }, 3: { theme: 85, bg: 10, ground: 6, part: 6 }, 4: { theme: 98, bg: 11, ground: 7, part: 7 }, 9: { theme: 110, bg: 12, ground: 8, part: 3 }, 10: { theme: 123, bg: 13, ground: 9, part: 8 }, 11: { theme: 136, bg: 14, ground: 10, part: 9 },
+    1: { theme: 61, bg: 7, ground: 4, part: 2 }, 2: { theme: 73, bg: 9, ground: 5, part: 5 }, 3: { theme: 85, bg: 10, ground: 6, part: 6 }, 4: { theme: 98, bg: 11, ground: 7, part: 7 }, 9: { theme: 110, bg: 12, ground: 8, part: 3 }, 10: { theme: 123, bg: 13, ground: 9, part: 8 }, 11: { theme: 136, bg: 14, ground: 10, part: 9 }, 12: { theme: 149, bg: 21, ground: 15, part: 10 },
   };
-  const ORDER = [5, 6, 7, 8, 1, 2, 3, 4, 9, 10, 11];
+  const ORDER = [5, 6, 7, 8, 1, 2, 3, 4, 9, 10, 11, 12];
   const HP = 3;
 
   function flat(out) {

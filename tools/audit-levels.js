@@ -16,7 +16,7 @@
 'use strict';
 const path = require('path');
 const E = require(path.join(__dirname, '..', 'js', 'engine.js'));
-const LEVELS = require(path.join(__dirname, '..', 'js', 'levels.js')).concat(require(path.join(__dirname, '..', 'js', 'feste-karten.js')));      // hinter den Welten: Fest-Level (139–144)
+const LEVELS = require(path.join(__dirname, '..', 'js', 'levels.js')).concat(require(path.join(__dirname, '..', 'js', 'feste-karten.js')));      // hinter den Welten: Fest-Level
 const { solve } = require('./verify-levels.js');
 
 const SIGMA = 1 / 28;                     // so genau tippt ein geübter Mensch (Sekunden, Standardabweichung)

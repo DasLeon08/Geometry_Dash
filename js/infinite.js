@@ -16,7 +16,7 @@
   const isNode = typeof module !== 'undefined' && module.exports;
   const E = isNode ? require('./engine.js') : root.Engine;
   const K = isNode ? require('./kit.js') : root.NeonKit;
-  const { seg, run, pillars, stairs, padTower, orbOver, orbChain, ship, grav, blue, flyer, roller, robot, tele, greens, saws, gate, dashOver, dashChain, dual, lift, geysers, switchWalls, switchBridge, hoist, hoists, pendulums, presses, swell, pool, sea, bubbleTower, bubbles } = K;
+  const { seg, run, pillars, stairs, padTower, orbOver, orbChain, ship, grav, blue, flyer, roller, robot, tele, greens, saws, gate, dashOver, dashChain, dual, lift, geysers, switchWalls, switchBridge, hoist, hoists, pendulums, presses, swell, pool, sea, bubbleTower, bubbles, drift, starGap, starTower, lock } = K;
 
   // Version des Generators. Der Server spielt Läufe mit der Version nach, mit der sie gespielt wurden:
   // Muster und Stufen einer Version nie mehr ändern, sondern eine neue Version anlegen.
@@ -24,7 +24,7 @@
   //   3: dazu Geysire, Wind, Wechsel-Tore und -Brücken, 9 Stufen
   //   4: dazu Lifte, Pendelsägen und Pressen, kein Kleben mehr im Geschoss-Flug, 10 Stufen
   //   5: dazu Wasser und Luftblasen, 10 Stufen
-  const VERSION = 5;
+  const VERSION = 6;
   const TIER_LEN = 300;      // alle 300 Kacheln wird es eine Stufe schwerer
   const AHEAD = 120;         // so weit vor der Spielfigur muss die Strecke schon stehen
 
@@ -282,8 +282,38 @@
     ['poolShots', 'bubblesLong'],
   ];
   const TIERS5 = TIERS4.map((t, i) => t.map((n) => (n === 'shipLiftFast' ? 'shipLiftFast5' : n)).concat(NEW5[i]));
+  // ----- Version 6: schwerelos, Sterne, Schlüssel -------------------------------
+  // Übrige Sterne behält man (höchstens drei): sie helfen beim nächsten Muster.
+  const P6 = {
+    driftEasy: (r) => drift({ taps: r.pick([[11, 25, 38], [13, 24, 37], [10, 23, 35]]), rest: 30 }),
+    drift: (r) => drift({ taps: r.pick([[10, 21, 30, 42, 52], [12, 20, 31, 41, 50], [9, 19, 29, 38, 49]]), kinds: r.pick(['z', '#z']) }),
+    driftHard: (r) => drift({ taps: r.pick([[9, 17, 26, 33, 43, 51, 60], [10, 16, 25, 34, 41, 50, 58], [9, 16, 23, 32, 39, 47, 56]]), kinds: r.pick(['zQ', 'z#', 'Q']) }),
+    driftFast: (r) => drift({ taps: r.pick([[12, 22, 33, 43, 55], [13, 24, 34, 46, 56]]), kinds: 'z#', speed: '3' }),
+    starGap: () => starGap(1),
+    starGap2: (r) => starGap(2, { spikes: r.pick([[], [['z', 18, 5]]]) }),
+    starGap3: (r) => starGap(3, { len: r.pick([14, 15]) }),
+    starTower: () => starTower(1),
+    starTowerHigh: () => starTower(2, { top: [3], w: 8 }),
+    lock: () => lock(30, [11, 2], 20, { low: [[9, 2]] }),
+    lockStep: () => lock(34, [16, 3], 25, { floor: [[10, 3, 1], [15, 3, 2]] }),
+    lockHigh: () => lock(42, [18, 4], 31, { floor: [[10, 2, 1], [15, 2, 2]], low: [[17, 5]] }),
+  };
+  const ALL6 = Object.assign({}, ALL5, P6);
+  const NEW6 = [
+    ['driftEasy', 'starGap', 'lock'],
+    ['driftEasy', 'drift', 'starGap', 'starTower', 'lock', 'lockStep'],
+    ['drift', 'starGap', 'starGap2', 'starTower', 'lockStep'],
+    ['drift', 'driftHard', 'starGap2', 'starTowerHigh', 'lockStep', 'lockHigh'],
+    ['drift', 'driftHard', 'starGap2', 'starGap3', 'starTowerHigh', 'lockHigh'],
+    ['driftHard', 'driftFast', 'starGap3', 'starTowerHigh', 'lockHigh'],
+    ['driftHard', 'driftFast', 'starGap3', 'starTowerHigh', 'lockHigh'],
+    ['driftHard', 'driftFast', 'starGap3', 'lockHigh'],
+    ['driftHard', 'driftFast', 'starGap3', 'lockHigh'],
+    ['driftHard', 'driftFast', 'starGap3', 'lockHigh'],
+  ];
+  const TIERS6 = TIERS5.map((t, i) => t.concat(NEW6[i]));
   /** Höchste Stufe (ab 0) einer Version. */
-  function maxTier(version) { return (version >= 5 ? TIERS5 : version >= 4 ? TIERS4 : version >= 3 ? TIERS3 : version >= 2 ? TIERS2 : TIERS).length - 1; }
+  function maxTier(version) { return (version >= 6 ? TIERS6 : version >= 5 ? TIERS5 : version >= 4 ? TIERS4 : version >= 3 ? TIERS3 : version >= 2 ? TIERS2 : TIERS).length - 1; }
 
   // Welche Muster es in welcher Stufe gibt (Gewicht durch Mehrfachnennung)
   const TIERS = [
@@ -307,8 +337,8 @@
    * { rows: [Abschnitte], fx: [Effekt-Trigger mit absoluter Spalte] }
    */
   function create(seed, version) {
-    const two = version >= 2, three = version >= 3, four = version >= 4, five = version >= 5, top = maxTier(version);
-    const tiers = five ? TIERS5 : four ? TIERS4 : three ? TIERS3 : two ? TIERS2 : TIERS, lib = five ? ALL5 : four ? ALL4 : three ? ALL3 : two ? ALL2 : P;
+    const two = version >= 2, three = version >= 3, four = version >= 4, five = version >= 5, six = version >= 6, top = maxTier(version);
+    const tiers = six ? TIERS6 : five ? TIERS5 : four ? TIERS4 : three ? TIERS3 : two ? TIERS2 : TIERS, lib = six ? ALL6 : five ? ALL5 : four ? ALL4 : three ? ALL3 : two ? ALL2 : P;
     const r = rng(seed);
     let x = 0, tier = -1, n = 0, last = '';
     const looks = [1, 3, 4, 2, 5, 0];
@@ -320,10 +350,10 @@
       if (t !== tier) {
         // neue Stufe: Farben, Hintergrund, Einflug, Schockwelle
         tier = t;
-        fx.push({ x: at + 2, y: 9, t: 'color', p: { theme: r.int(five ? 112 : four ? 100 : three ? 87 : two ? 62 : 50), fade: 0.8 } });
-        fx.push({ x: at + 2, y: 8, t: 'bg', p: two ? { style: 1 + r.int(five ? 12 : four ? 11 : three ? 10 : 8), ground: r.int(five ? 9 : four ? 8 : three ? 7 : 5) } : { style: looks[(t + r.int(6)) % 6], ground: r.int(4) } });
+        fx.push({ x: at + 2, y: 9, t: 'color', p: { theme: r.int(six ? 151 : five ? 112 : four ? 100 : three ? 87 : two ? 62 : 50), fade: 0.8 } });
+        fx.push({ x: at + 2, y: 8, t: 'bg', p: six ? (([s, q]) => ({ style: s === 15 ? 21 : s, ground: q === 11 ? 15 : q }))([1 + r.int(15), r.int(12)]) : two ? { style: 1 + r.int(five ? 12 : four ? 11 : three ? 10 : 8), ground: r.int(five ? 9 : four ? 8 : three ? 7 : 5) } : { style: looks[(t + r.int(6)) % 6], ground: r.int(4) } });
         fx.push({ x: at + 2, y: 7, t: 'area', p: { style: 1 + r.int(5) } });
-        fx.push({ x: at + 2, y: 6, t: 'particles', p: { kind: 1 + r.int(four ? 7 : three ? 6 : two ? 4 : 3) } });
+        fx.push({ x: at + 2, y: 6, t: 'particles', p: { kind: 1 + r.int(six ? 10 : four ? 7 : three ? 6 : two ? 4 : 3) } });
         if (t > 0) {
           fx.push({ x: at + 2, y: 5, t: 'shock', p: { power: 3 } });
           fx.push({ x: at + 2, y: 4, t: 'flash', p: { color: r.int(6), dur: 0.5 } });
@@ -395,7 +425,7 @@
     return r.result;
   }
 
-  const Infinite = { VERSION, create, fill, replayer, runReplay, rng, seedFor, daySeed, maxTier, AHEAD, TIER_LEN, PATTERNS: ALL5, TIERS };
+  const Infinite = { VERSION, create, fill, replayer, runReplay, rng, seedFor, daySeed, maxTier, AHEAD, TIER_LEN, PATTERNS: ALL6, TIERS };
   if (isNode) module.exports = Infinite;
   else root.NeonInfinite = Infinite;
 })(this);

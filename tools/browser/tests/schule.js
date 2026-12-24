@@ -7,7 +7,7 @@ module.exports = async (t) => {
   const { env } = t;
   LESSONS.forEach((l) => { const r = follow(E, l); if (!r.s.won || r.bad || r.k !== l.cues.length) t.ok(false, 'Lektion ' + l.name + ' geht mit den Tipps nicht auf'); });
   const collect = require('fs').readFileSync(require('path').join(__dirname, '../../../js/collect.js'), 'utf8');
-  t.ok(new RegExp("a\\('schule', 'Schulabschluss', '[^']*', " + LESSONS.length + ',').test(collect), 'Erfolg verlangt alle ' + LESSONS.length + ' Lektionen');
+  t.ok(/a\('schule', 'Schulabschluss', '[^']*', 15,/.test(collect) && LESSONS.length >= 15, 'Erfolg verlangt weiterhin 15 Lektionen, auch wenn es mehr gibt (' + LESSONS.length + ')');
 
   // ganze Lektionen geführt spielen: nur auf das hören, was das Spiel verlangt
   const run = async (id, touch) => {

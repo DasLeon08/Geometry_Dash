@@ -6,13 +6,13 @@
 (function () {
   'use strict';
   const N = window.NeonHop, A = window.GameAudio, $ = (id) => document.getElementById(id), L = window.LEVELS;
-  const WORLD = ['', 'Neon', 'Neue Formen', 'Tiefer Himmel', 'Ferne Sterne', 'Frostnacht', 'Glutland', 'Störzone', 'Uhrwerk', 'Meeresgrund', 'Jahrmarkt', 'Konzertsaal'];
+  const WORLD = ['', 'Neon', 'Neue Formen', 'Tiefer Himmel', 'Ferne Sterne', 'Frostnacht', 'Glutland', 'Störzone', 'Uhrwerk', 'Meeresgrund', 'Jahrmarkt', 'Konzertsaal', 'Weltall'];
   const STUFE = ['', 'Leicht', 'Mittel', 'Schwer', 'Extrem'];
   // was im Level vorkommt → Suchwort
   const PARTS = {
     ship: 'Rakete', ball: 'Kugel', ufo: 'Ufo', wave: 'Welle', robot: 'Roboter', spider: 'Spinne', swing: 'Schaukel', gravUp: 'Schwerkraft', gravDown: 'Schwerkraft', gorb: 'Schwerkraft', orbGreen: 'Schwerkraft', padBlue: 'Schwerkraft',
     miniPortal: 'Mini', orbDash: 'Sprint-Ring', twinPortal: 'Doppel-Portal', teleIn: 'Teleport', shot: 'Geschosse', saw: 'Säge', windUp: 'Wind', windDown: 'Wind', blockA: 'Wechsel-Blöcke', blockB: 'Wechsel-Blöcke',
-    liftUp: 'Lift', liftDown: 'Lift', sawUp: 'Pendelsäge', sawDown: 'Pendelsäge', waterIn: 'Wasser', bubble: 'Luftblase',
+    liftUp: 'Lift', liftDown: 'Lift', sawUp: 'Pendelsäge', sawDown: 'Pendelsäge', waterIn: 'Wasser', bubble: 'Luftblase', zeroIn: 'Schwerelos', star: 'Stern-Sprung', key: 'Schlüssel',
   };
   const tags = L.map((d) => {
     const chars = new Set(d.map.map((rows) => rows.join('')).join('')), out = [];
