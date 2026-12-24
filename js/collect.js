@@ -97,6 +97,8 @@
     a('fest-advent', 'Bescherung', 'Schaffe das Fest-Level im Advent (1. bis 27. Dezember)', 1, (st, s, save, x, m) => festDone(m, 'advent')),
     a('fest-voll', 'Alles eingesammelt', 'Sammle in einem Fest-Level mindestens 90 %', 90, (st, s, save, x, m) => Object.values((m && m.feste) || {}).reduce((n, q) => Math.max(n, q.max ? Math.floor(q.best / q.max * 100) : 0), 0)),
     a('fest-alle', 'Festkalender', 'Schaffe alle sechs Fest-Level', 6, (st, s, save, x, m) => Object.values((m && m.feste) || {}).filter((q) => q.done).length),
+    a('pet-3', 'Rasselbande', 'Finde drei Begleiter', 3, (st, s, save, x, m) => Object.keys((m && m.pets) || {}).length),
+    a('pet-gross', 'Beste Freunde', 'Lauf mit einem Begleiter, bis er eine Krone trägt', 8000, (st, s, save, x, m) => Math.max(0, ...Object.values((m && m.pets) || {}))),
     a('schule', 'Schulabschluss', 'Bestehe alle Lektionen der Schule', 15, (st, s, save, x, m) => Object.keys((m && m.school) || {}).length),
   ];
   const TRAILS = ['Leuchtspur', 'Punkte', 'Regenbogen', 'Glitzer', 'Eis', 'Feuer', 'Geister', 'Sterne', 'Glut', 'Pixel', 'Blitze', 'Blasen', 'Zahnräder', 'Sekunden', 'Noten', 'Herzen', 'Doppelband', 'Konfetti', 'Wellen', 'Luftschlangen', 'Notenlinien', 'Sternschnuppe', 'Girlande'];
@@ -104,7 +106,7 @@
   // Belohnungen: welcher Erfolg schaltet was frei (Index 0 bei Spur und Effekt ist frei)
   const REWARDS = {
     face: { 16: 'welt-5', 17: 'eisbrecher', 18: 'hartnaeckig', 19: 'sieg-1', 20: 'inf-600', 21: 'inf-2000', 22: 'serie-3', 23: 'extrem', 24: 'feuerwehr', 25: 'fehlerfrei', 26: 'koenig', 27: 'welt-6', 28: 'welt-7', 29: 'aufgabe-tage', 30: 'sieg-10', 31: 'muenzen-150', 32: 'welt-8', 33: 'taktgeber', 34: 'hundert', 35: 'lifts-100', 44: 'rush-8', 45: 'geist-25', 46: 'welt-9', 47: 'krake', 48: 'welt-10', 49: 'zampano', 50: 'schule', 51: 'welt-11', 52: 'maestro', 53: 'stern-25', 54: 'duo-600', 55: 'fest-advent', 56: 'fest-silvester', 57: 'fest-fasnacht', 58: 'fest-ostern', 59: 'fest-august', 60: 'fest-halloween' },
-    color: { 12: 'unterwegs', 13: 'welt-2', 14: 'muenzen-75', 15: 'auf-anhieb', 16: 'halbzeit', 17: 'perfekt-20', 18: 'welt-1', 19: 'schalter-100', 20: 'sprint-50', 21: 'aufgabe-1', 22: 'sprung-10000', 23: 'welt-4', 24: 'fuenfzig', 25: 'muenzen-250', 32: 'rush-4', 33: 'rush-16', 34: 'bosse-50', 35: 'kunde', 36: 'blasen-100', 37: 'auftauchen', 38: 'parade', 39: 'welt-10', 40: 'takt-90', 41: 'takt-alle', 42: 'stern-voll', 43: 'duo-1' },
+    color: { 12: 'unterwegs', 13: 'welt-2', 14: 'muenzen-75', 15: 'auf-anhieb', 16: 'halbzeit', 17: 'perfekt-20', 18: 'welt-1', 19: 'schalter-100', 20: 'sprint-50', 21: 'aufgabe-1', 22: 'sprung-10000', 23: 'welt-4', 24: 'fuenfzig', 25: 'muenzen-250', 32: 'rush-4', 33: 'rush-16', 34: 'bosse-50', 35: 'kunde', 36: 'blasen-100', 37: 'auftauchen', 38: 'parade', 39: 'welt-10', 40: 'takt-90', 41: 'takt-alle', 42: 'stern-voll', 43: 'duo-1', 44: 'pet-3', 45: 'pet-gross' },
     trail: { 1: 'ankommen', 2: 'welt-3', 3: 'muenzen-25', 4: 'tag-1', 5: 'inf-300', 6: 'marathon', 7: 'serie-7', 8: 'feuerwehr', 9: 'fehlerfrei', 10: 'aufgabe-30', 11: 'halbzeit', 12: 'lifts-100', 13: 'fuenfzig', 18: 'welt-9', 19: 'zampano', 20: 'takt-90', 21: 'stern-1', 22: 'fest-alle' },
     boom: { 1: 'sprung-1000', 2: 'perfekt-1', 3: 'rennen-1', 4: 'baumeister', 5: 'inf-1200', 6: 'welt-6', 7: 'welt-7', 8: 'sieg-1', 9: 'taktgeber', 14: 'krake', 15: 'parade', 16: 'maestro', 17: 'stern-100', 18: 'fest-voll' },
   };

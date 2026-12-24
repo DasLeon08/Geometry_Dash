@@ -503,6 +503,14 @@
     #menu > .menu-wrap { position: relative; }
     .mp-open.hall.fest { position: relative; }
     .mp-open.hall.fest::after { content: attr(data-fest); position: absolute; top: -11px; right: -9px; font-size: 19px; text-shadow: none; }
+    #pets .panel { width: min(620px, 100%); display: grid; grid-template-columns: 210px 1fr; gap: 18px; align-items: center; }
+    .pe-left { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; } .pe-left small { font-size: 13px; font-weight: 600; color: var(--sub); text-align: center; line-height: 1.2; }
+    .pe-view { padding: 0; border: 0; background: none; cursor: pointer; } .pe-view canvas { width: 190px; height: 150px; display: block; }
+    .pe-name { font-size: 24px; line-height: 1.1; } .pe-track { width: 100%; margin: 6px 0 2px; --c: #ff6fa8; }
+    .pe-list { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 4px 0 14px; }
+    .pe-item { aspect-ratio: 1; padding: 0; border-radius: 14px; border: 3px solid var(--ink); background: #fff; display: grid; place-items: center; min-width: 0; } .pe-item canvas { width: 46px; height: 46px; max-width: 94%; max-height: 94%; }
+    .pe-item.locked { background: #ece6da; border-color: #b8aecb; } .pe-item.on { background: var(--sun); box-shadow: 0 3px 0 var(--ink); } .pe-item.sel { outline: 3px solid #5ec8ff; outline-offset: 1px; }
+    .menu-bottom .pet-btn canvas { width: 34px; height: 34px; }
     .star-ic { font-style: normal; font-size: 16px; line-height: 1; color: #e0a000; }
     .school-hint { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; height: 34px; padding: 0 14px 0 10px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--ink); background: var(--sun); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
     .school-hint svg.i { width: 19px; height: 19px; }
@@ -842,6 +850,7 @@
       .menu-bottom .design-btn, .menu-bottom .fx-toggle { font-size: 11.5px; padding: 0 7px 0 5px; gap: 5px; white-space: nowrap; }
       .menu-bottom .design-btn canvas { width: 26px; height: 26px; }
     }
+    @media (max-width: 960px) { .menu-bottom .pet-btn span { display: none; } .menu-bottom .pet-btn { padding: 0 8px; } }
     @media (max-width: 620px) {
       .menu-actions .mp-open { font-size: 0; gap: 0; padding: 0 11px; }
       .menu-bottom .design-btn > span > b, .menu-bottom .fx-toggle { font-size: 11px; }
@@ -867,6 +876,7 @@
       #rules .bd-status { margin: 3px 0; font-size: 12px; } .ru-text { font-size: 12px; margin: 2px 0; } .ru-list { max-height: none; margin-bottom: 8px; } .ru-cell { height: 32px; }
       #duo .panel { padding: 10px 18px 12px; } .du-box canvas { width: 46px; height: 46px; } .du-box { padding: 4px 4px 6px; } .du-pair { margin: 4px 0 6px; } #duo .btn-go { height: 42px; } #duo .btn-go.secondary { margin-top: 8px !important; } #duo .bd-status { margin: 2px 0; font-size: 12px; } #duo .bd-tabs { margin: 0 0 8px; }
       #feste .panel { padding: 10px 16px 12px; } #feste .title { font-size: 22px; } #feste .bd-status { font-size: 12px; margin: 2px 0; } .fe-list { gap: 6px; margin-bottom: 8px; } .fe-item { padding: 3px 8px; } .fe-item canvas { width: 34px; height: 34px; } .fe-item b { font-size: 14px; } .fe-item .btn-go, .fe-item .btn-practice { height: 34px; } #feste > .panel > .btn-go { height: 40px; }
+      #pets .panel { grid-template-columns: 170px 1fr; gap: 12px; padding: 10px 16px 12px; } .pe-view canvas { width: 152px; height: 120px; } .pe-list { gap: 5px; margin-bottom: 8px; grid-template-columns: repeat(7, 1fr); } .pe-item canvas { width: 36px; height: 36px; } #pets .btn-go { height: 40px; } .pe-name { font-size: 20px; } .pe-left small { font-size: 11.5px; }
       .hl-list { margin: 10px 0; }
       .hl-item canvas { width: 48px; height: 48px; }
       .hl-item b { font-size: 15px; } .hl-item small { font-size: 11.5px; }
@@ -966,6 +976,7 @@
         <button class="design-btn ach task" id="taskBtn"><svg class="i"><use href="#i-calendar"/></svg><span>Aufgaben <small id="taskCount"></small></span></button>
         <button class="design-btn ach" id="achBtn"><svg class="i"><use href="#i-trophy"/></svg><span>Erfolge <small id="achCount"></small></span></button>
         <button class="design-btn ach" id="shopBtn"><i class="coin-ic"></i><span>Laden <small id="shopBal"></small></span></button>
+        <button class="design-btn pet-btn" id="petBtn"><canvas id="petPrev"></canvas><span>Begleiter</span></button>
         <button class="fx-toggle" id="fxBtn"><svg class="i"><use href="#i-spark"/></svg><span>Effekte: voll</span></button>
         <div class="controls">
           <span><kbd>Leertaste</kbd> / Klick / Tippen: springen</span>
@@ -1186,6 +1197,24 @@
     </div>
   </div>
 
+  <div id="pets" class="overlay dim hidden">
+    <div class="panel">
+      <div class="pe-left">
+        <div class="eyebrow">Begleiter</div>
+        <button class="pe-view" title="Streicheln"><canvas id="peView"></canvas></button>
+        <b class="pe-name" id="peName"></b>
+        <small id="peText"></small>
+        <div class="track pe-track"><div id="peBar"></div></div>
+        <small id="peMeter"></small>
+      </div>
+      <div class="pe-right">
+        <p class="bd-status" id="peStats"></p>
+        <div class="pe-list" id="peList"></div>
+        <button class="btn-go" id="peClose"><svg class="i"><use href="#i-check"/></svg>Fertig</button>
+      </div>
+    </div>
+  </div>
+
   <div id="achieve" class="overlay dim hidden">
     <div class="panel">
       <div class="eyebrow">Sammlung</div>
@@ -1370,6 +1399,7 @@
   <script src="js/duo.js"></script>
   <script src="js/feste-karten.js"></script>
   <script src="js/feste.js"></script>
+  <script src="js/begleiter.js"></script>
   <script src="js/editor.js"></script>
   <script src="js/community.js"></script>
 </body>

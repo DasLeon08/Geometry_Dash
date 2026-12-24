@@ -46,8 +46,8 @@
     ['#d8344a', '#fff6dc'], ['#4a2068', '#ffe08a'],
     // Welt 11
     ['#17131f', '#fdf6e6'], ['#a01a30', '#ffd88a'],
-    // Herausforderungen, Zu zweit
-    ['#2b1b6b', '#ffe066'], ['#ff7a59', '#38d6c4'],
+    // Herausforderungen, Zu zweit, Begleiter
+    ['#2b1b6b', '#ffe066'], ['#ff7a59', '#38d6c4'], ['#ffd84a', '#ff5a9a'], ['#58c8ff', '#ffffff'],
   ];
   const FACE_COUNT = 61;
   /**
@@ -112,6 +112,9 @@
   // Jeder Tab hält den Stand im Speicher. Hat ein anderer Tab inzwischen geschrieben, wird vor dem eigenen
   // Schreiben zusammengeführt (Bestwerte, Münzen, Zähler: das Höhere gewinnt), sonst ginge dessen Fortschritt verloren.
   const written = {};       // zuletzt selbst geschriebener Text pro Schlüssel
+  // Meldung aus einem anderen Tab, die gerade übernommen wird. Schreiben zwei Tabs gleichzeitig, liefert localStorage kurz noch
+  // den eigenen Text; was der andere geschrieben hat, steht dann nur in der Meldung (readJson).
+  var news = null;          // var: readJson läuft schon beim Laden, vor dieser Zeile
   function store(key, data, merge) {
     try {
       const now = localStorage.getItem(key);
@@ -180,6 +183,11 @@
   const MORE = {
     school: idSet(60),           // geschaffte Lektionen
     takt: best(100),             // Konzertsaal: beste Takt-Wertung je Level in Prozent
+    pets: {                      // Begleiter: gefunden → gemeinsam gelaufene Meter
+      clean(v) { const out = {}; if (v && typeof v === 'object' && !Array.isArray(v)) Object.keys(v).slice(0, 60).forEach((k) => { if (/^[a-z]{1,16}$/.test(k)) out[k] = clampInt(v[k], 1e8); }); return out; },
+      merge(a, b) { Object.keys(b).forEach((k) => { a[k] = Math.max(a[k] || 0, b[k]); }); return a; },
+    },
+    pet: { clean: (v) => (typeof v === 'string' && /^(-|[a-z]{1,16})$/.test(v) ? v : ''), merge: (a, b) => a || b },      // gewählter Begleiter ('' = der neuste, '-' = keiner)
     feste: {                     // Feste im Jahr: Fest → { n Versuche, best Sammelsachen, max, done }
       clean(v) { const out = {}; if (v && typeof v === 'object' && !Array.isArray(v)) Object.keys(v).slice(0, 40).forEach((k) => { const q = v[k]; if (/^[a-z0-9-]{1,20}$/.test(k) && q && typeof q === 'object') out[k] = { n: clampInt(q.n, 1e6), best: clampInt(q.best, 999), max: clampInt(q.max, 999), done: q.done ? 1 : 0 }; }); return out; },
       merge(a, b) { Object.keys(b).forEach((k) => { const x = a[k], y = b[k]; a[k] = x ? { n: Math.max(x.n, y.n), best: Math.max(x.best, y.best), max: Math.max(x.max, y.max), done: x.done | y.done } : y; }); return a; },
@@ -263,7 +271,7 @@
   // Der Spielstand kann von aussen kommen (z.B. von Toki zurückgespielt),
   // darum nur bekannte Felder mit geprüften Werten übernehmen.
   function readJson(key) {
-    try { const v = JSON.parse(localStorage.getItem(key)); return v && typeof v === 'object' ? v : null; } catch (e) { return null; }
+    try { const v = JSON.parse(news && news.key === key ? news.newValue : localStorage.getItem(key)); return v && typeof v === 'object' ? v : null; } catch (e) { return null; }
   }
   function loadSave() {
     const data = { levels: {}, color: 0, icon: 0, muted: false, name: '', nameTyped: false, fxReduced: false, infBest: 0, seen: null };
@@ -437,12 +445,37 @@
     return o;
   }
   function writeSave() { store(SAVE_KEY, save, mergeSave); }
+  // Zwei Tabs schreiben fast gleichzeitig: der zweite kannte den Stand des ersten noch nicht und hat ihn überschrieben.
+  // Fehlt in seinem Text etwas, was dieser Tab hat, wird der vereinte Stand kurz darauf zurückgeschrieben. Verglichen wird nur,
+  // was ausschliesslich wächst (darum schaukeln sich die Tabs nicht gegenseitig hoch).
+  const grows = (mine, theirs) => {
+    if (typeof mine === 'number') return mine > (typeof theirs === 'number' ? theirs : 0);
+    if (mine === true) return !theirs;
+    if (Array.isArray(mine)) return mine.some((v) => !Array.isArray(theirs) || theirs.indexOf(v) === -1);
+    if (mine && typeof mine === 'object') return Object.keys(mine).some((k) => grows(mine[k], theirs && typeof theirs === 'object' ? theirs[k] : undefined));
+    return false;
+  };
+  const GROWING = {
+    [SAVE_KEY]: [() => save, writeSave, ['levels', 'infBest']],
+    [STATS_KEY]: [() => stats, writeStats, STAT_NUMS.filter((k) => k !== 'streak').concat('ach')],
+    [EXTRA_KEY]: [() => extra, writeExtra, ['own', 'rush']],
+    [MORE_KEY]: [() => more, writeMore, ['school', 'takt', 'stars', 'pets', 'feste']],
+  };
+  const rescue = {};
+  function giveBack(key, text) {
+    const q = GROWING[key];
+    if (!q) return;
+    let theirs = null;
+    try { theirs = JSON.parse(text); } catch (e) { return; }
+    if (!theirs || !q[2].some((k) => grows(q[0]()[k], theirs[k]))) return;
+    clearTimeout(rescue[key]);
+    rescue[key] = setTimeout(q[1], 150);
+  }
   // Anderer Tab hat geschrieben: gleich übernehmen, auch Design, Name und Ton (dort zuletzt geändert)
-  window.addEventListener('storage', (e) => {
-    if (e.newValue === null) return;
+  function takeNews(e) {
     if (e.key === SAVE_KEY) {
       const o = mergeSave();
-      if (!o) return;
+      if (!o) return false;
       ['color', 'icon', 'name', 'nameTyped', 'fxReduced', 'muted'].forEach((k) => { save[k] = o[k]; });
       A.setMuted(save.muted); updateSoundBtn(); updateFxBtn();
     } else if (e.key === STATS_KEY) {
@@ -451,7 +484,16 @@
     } else if (e.key === EXTRA_KEY) extra.ghostOff = mergeExtra().ghostOff;
     else if (e.key === GHOST_KEY) mergeGhosts();
     else if (e.key === MORE_KEY) mergeMore();
-    else return;
+    else return false;
+    return true;
+  }
+  window.addEventListener('storage', (e) => {
+    if (e.newValue === null) return;
+    news = e;
+    let known = false;
+    try { known = takeNews(e); } finally { news = null; }
+    if (!known) return;
+    giveBack(e.key, e.newValue);
     if (game.scene === 'menu') buildMenu();
   });
   const scratchStats = {};   // Test-Läufe im Editor: Werte nur im Speicher
@@ -1014,6 +1056,7 @@
     $('taskCount').textContent = stats.today.done.length + '/3';
     $('taskBtn').classList.toggle('all', stats.today.done.length === 3);
     const newbie = !window.LEVELS.some((d) => save.levels[d.id] && save.levels[d.id].done) && !Object.keys(more.school).length;
+    if (window.NeonPets) { PET = window.NeonPets; PET.menu(); }
     show('schoolHint', newbie); show('tagline', !newbie && !(window.NeonFeste && window.NeonFeste.menu(newbie))); $('hallBtn').classList.toggle('newbie', newbie);
     $('shopBal').textContent = wallet().left;
     $('rushBtnBest').textContent = extra.rush || '';
@@ -1265,7 +1308,7 @@
 
   /** Alle Fenster über dem Menü schliessen (z.B. wenn eine Toki-Einladung kommt). */
   function closeWindows() {
-    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo', 'feste'].forEach((id) => { if ($(id)) show(id, false); });
+    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo', 'feste', 'pets'].forEach((id) => { if ($(id)) show(id, false); });
   }
   /**
    * Ein laufender Versuch wird verlassen (Menü, Neustart, Einladung, Seite geschlossen): was bis hierher
@@ -1287,6 +1330,7 @@
     if (pct > sv[k] && forLevel()) { sv[k] = pct; writeSave(); }
     rememberGhost(false);
     writeStats();
+    if (PET) PET.flush();
   }
   /** Alles schliessen, was gerade offen ist (Editor speichert vorher), z.B. bei einer Toki-Einladung oder einem Rennen. */
   function leaveScreens() {
@@ -2662,6 +2706,7 @@
     }
     b.events.length = 0;
   }
+  let PET = null;      // Begleiter (js/begleiter.js), beim Start unten gesetzt
   function countJump() { game.jumps++; if (!game.auto && scoring()) { stats.jumps++; bump('jumps'); } }
   function simulate(dt) {
     if (game.mod && game.mod.simulate) { game.mod.simulate(dt); return; }      // eigene Rechnung (z.B. zwei Spieler)
@@ -2703,6 +2748,7 @@
     if (game.ghost) ghostStep(dt);
     for (let i = 0; i < s.events.length; i++) {
       const ev = s.events[i];
+      if (PET) PET.on(ev, s);
       if (ev === 'jump') countJump();
       else if (ev === 'die') onDeath();
       else if (ev === 'win') { onWin(); if (game.race) mpFinished(); }
@@ -4480,6 +4526,7 @@
     if (game.mod && game.mod.world) game.mod.world();
     else if (game.helper) game.helper.world();
     if (!(game.mod && game.mod.hideMain)) {
+      if (PET) PET.world();
       drawTrail(game.trail, s, PLAYER_COLORS[save.color]);
       if (s.twin) drawTrail(game.trail2, s.twin, [PLAYER_COLORS[save.color][1], PLAYER_COLORS[save.color][0]]);
       drawPlayer();
@@ -4578,6 +4625,7 @@
         while (game.trail2.length > tl(s.twin)) game.trail2.shift();
       }
     }
+    if (PET && (game.scene === 'play' || game.scene === 'win') && !game.paused) PET.frame(dt);
     if (game.mod && game.mod.frame && game.scene === 'play' && !game.paused) game.mod.frame(dt);
     // kurze Zeitlupe direkt nach dem Ziel
     const slow = game.scene === 'win' && game.winTimer > 0.7 && !save.fxReduced ? 0.35 : 1;
@@ -4601,7 +4649,7 @@
   // für Tests / Einbettung
   window.NeonHop = {
     fx: { explode, events: bodyEvents, wake, turn, grown, shake(v) { game.shake = Math.max(game.shake, v); } },
-    game, mapHash, unpackSteps, restartAttempt, icon, more, writeMore, buildMenu, input, blurActive, openWindow: show, now: () => time, nowMs, unlocked, faces: FACE_COUNT,
+    game, mapHash, unpackSteps, restartAttempt, icon, more, writeMore, buildMenu, input, blurActive, openWindow: show, now: () => time, nowMs, counts: () => scoring() && !game.auto, bossNear: () => !!(fx.boss && fx.boss.hp > 0), darkNow: () => fxDark(), unlocked, faces: FACE_COUNT,
     startLevel, startCustom, startInfinity, prefetchInfinity, goMenu, mp, save, writeSave, stats, writeStats, extra, writeExtra, ghosts, wallet, rememberGhost, checkAch, tasksToday, toast, show, drawCardArt, setTheme, barColor,
     quality: () => quality, setQuality,
     joinRoom: (code) => mpJoinCode(code),

@@ -13,7 +13,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 3. ✅ Welt 11 im Takt
 4. ✅ Herausforderungen
 5. ✅ Zu zweit an einem Gerät
-6. **Begleiter:** kleine Figuren, die hinter dem Würfel herfliegen und auf das Spiel reagieren, zum Sammeln.
+6. ✅ Begleiter
 7. **Level finden:** Filter (offen, Münzen fehlen, Stufe) und „Weiter spielen“; bei 125 Karten verliert man den Überblick.
 8. ✅ Feste im Jahr
 9. **Musikbox:** alle Lieder anhören, Lieblingslied fürs Menü wählen, mit Bild zur Musik.
@@ -35,6 +35,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - **Herausforderungen** (Spielhalle): jedes geschaffte Level nochmals mit Spiegel, Kopfüber, Taschenlampe, Turbo oder Gedächtnis. 690 Sterne zum Sammeln, jeder ist eine Münze im Laden wert; nach jedem Sieg wird die nächste Regel angeboten.
 - **Zu zweit an einem Gerät** (Spielhalle): zwei Figuren auf derselben endlosen Strecke. Handy: linke und rechte Hälfte, Tastatur: W/Leertaste gegen Pfeile/Enter. Duell (je drei Herzen) oder Team (fünf gemeinsame Herzen); wer stirbt, steigt beim anderen wieder ein. Zwei Erfolge, Gesicht „Doppelgänger“.
 - **Feste im Jahr**: sechs Fest-Level (Advent, Silvester, Fasnacht, Ostern, 1. August, Halloween), jedes mit eigener Kulisse, eigenem Lied, 34–38 Sammelsachen und einem Gesicht als Geschenk. Festkalender in der Spielhalle, geschmücktes Menü während des Fests. Silvester zählt die Sekunden bis Mitternacht herunter. Zum Ausprobieren ausserhalb der Zeit: `?fest=halloween` an die Adresse hängen (speichert nichts).
+- **Begleiter**: zwölf kleine Figuren (eine pro Welt, dazu ein Gespenst für Infinity) fliegen hinter dem Würfel her und reagieren auf Münzen, Bosse und Stürze. Sie wachsen mit den gemeinsam gelaufenen Metern (Halstuch, Krone). Eigenes Fenster mit Streicheln, Knopf unten im Menü. Nebenbei behoben: Speicherten zwei Tabs in derselben Millisekunde, konnte Fortschritt des einen verloren gehen.
 
 ## Fragen an Leon
 

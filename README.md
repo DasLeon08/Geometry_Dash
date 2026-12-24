@@ -50,6 +50,9 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
   - **Feste im Jahr**: sechs Fest-Level (Silvester, Fasnacht, Ostern, 1. August, Halloween, Advent) mit eigener Kulisse, Musik,
     Sammelsachen und einem Geschenk. Jedes ist während seines Fests offen (Datum nach der Server-Uhr); wer es dann spielt,
     behält es für immer. Das Menü ist in dieser Zeit geschmückt. Vorschau ohne Speichern: `?fest=ostern` an die Adresse hängen
+- **Begleiter**: zwölf kleine Figuren (eine pro Welt, dazu ein Gespenst für Infinity) fliegen hinter dem Würfel her, freuen sich über
+  Münzen, fürchten sich vor Bossen und trauern bei Stürzen. Mit den gemeinsam gelaufenen Metern wachsen sie: ab 1500 m mit
+  Halstuch, ab 8000 m mit Krone. Reiner Schmuck
 - **Vorspielen**: In der Pause zeigt das Spiel einen Lauf ins Ziel, mit eingezeichnetem Weg und Tasten-Anzeige. „Ab hier
   üben“ übergibt an genau dieser Stelle. Im Übungsmodus gibt es dazu „Weg zeigen“ und **Zeitlupe** (100, 75, 50 %, Taste T)
 - **Infinity-Modus**: eine endlose, jedes Mal neue Strecke, die alle 300 Kacheln schwerer
@@ -64,7 +67,7 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 - **Geist**: der eigene beste Lauf läuft halb durchsichtig mit. Weil alle gleich schnell laufen, gibt es keine
   Bestzeit: im Ziel zählt, wer mit weniger Tippern durchkommt. Ausschalten im Pause-Menü
 - **Laden**: gesammelte Münzen gegen Gesichter, Farben, Spuren und Todes-Effekte tauschen (nur Spielgeld)
-- **81 Erfolge** mit Fortschritt, die Spuren, Todes-Effekte, Gesichter und Farben freischalten
+- **83 Erfolge** mit Fortschritt, die Spuren, Todes-Effekte, Gesichter und Farben freischalten
 - Optik im Stil grosser Showcase-Level: Objekte fliegen ins Bild, wechselnde Hintergründe
   (Quadrate, Ringe, Dreiecke, Gitter, Waben, Tunnel, Nordlicht, Berge, Stadt, Vulkane, Datenstrom, Uhrwerk, Riff, Jahrmarkt, Konzertsaal) mit Silhouetten-Ebene, Boden-Stile,
   Schockwellen, Farbversatz, Glitch, Unschärfe, Kamera-Fahrten, Partikel – in allen Leveln
@@ -88,7 +91,7 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 - Mehrspieler-Rennen für bis zu 4 Spieler mit Raumcode, auch als Infinity-Rennen (siehe unten)
 - Level-Editor mit 35 fertigen Bausteinen: eigene Level bauen, testen und – wenn man sie geschafft hat – online
   veröffentlichen; Online-Level anderer Spieler entdecken, spielen, liken und melden
-- Designs: 61 Würfel-Gesichter, 44 Farben, 23 Spuren und 19 Todes-Effekte; die meisten schaltet
+- Designs: 61 Würfel-Gesichter, 46 Farben, 23 Spuren und 19 Todes-Effekte; die meisten schaltet
   man mit Münzen, geschafften Leveln und Erfolgen frei (Knopf „Designs“ im Menü). Das Gesicht sieht man in jedem
   Modus, auch bei den Mitspielern
 - Effekt-Trigger (auch im Editor): Farbwechsel, Blitz, Wackeln, Puls, Zoom, Neigen, Spiegeln,
@@ -410,6 +413,7 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `js/regeln.js` | Herausforderungen: Spielregeln und Sterne |
 | `js/duo.js` | Zu zweit an einem Gerät |
 | `js/feste.js`, `js/feste-karten.js` (erzeugt), `js/feste-bild.js` | Feste im Jahr: Kalender, Level, Kulissen und Sammelsachen |
+| `js/begleiter.js` | Begleiter: Zeichnung, Verhalten, Fenster |
 | `js/watch.js` | Vorspielen, Weg zeigen |
 | `js/solutions.js` | Ein Lauf ins Ziel pro Level (erzeugt, wird bei Bedarf geladen) |
 | `js/school.js` | Schule: Lektionen, Tipps und Führung |

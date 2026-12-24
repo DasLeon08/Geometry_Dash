@@ -97,6 +97,8 @@
 - Feste im Jahr: `js/feste.js` (Daten in `FESTE`, Stand `more.feste`), Karten in `tools/feste-karten.js` → `node tools/make-feste.js` schreibt
   `js/feste-karten.js` (nie von Hand ändern). `def.loot` = Sammelsache statt Münze, Kulissen `bg` 15–20 und Böden 11–14 in `js/feste-bild.js`. Fest-Level
   stehen nicht in `LEVELS`; Prüfskripte nehmen sie als 139–144 mit. Neue Lieder dort auch nur gemeinfrei oder selbst geschrieben.
+- Begleiter: `js/begleiter.js` (`PETS`: Bedingungen nie verschärfen), Meter in `more.pets`, Wahl in `more.pet`. Nur Zeichnung; Anschluss über `PET` in
+  `js/game.js` (`on`, `frame`, `world`, `flush` in `bankRun`). Beim Laden wird `NeonPets.menu()` aus `buildMenu` aufgerufen.
 - Welt 11 „Konzertsaal“: `js/world11.js` ist erzeugt aus `tools/partituren.js` (`node tools/make-klang.js`, dann `make-solutions.js`), nie von
   Hand ändern. Nur gemeinfreie Melodien. Musikstil `klang` in `js/audio.js` hängt über `A.sync(state.time)` an der Spielzeit; Wertung in
   `js/takt.js` (`game.takt`, bester Wert in `more.takt`). `def.takt` = Lauf genau auf den Tönen; `tighten`/`autoFx2` gelten dort nicht.

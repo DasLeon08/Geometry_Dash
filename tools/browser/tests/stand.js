@@ -16,8 +16,18 @@ module.exports = async (t) => {
     NeonHop.save.levels = { 'erster-sprung': { best: 40, practice: 70, attempts: 5, coins: [1], done: false }, 'kristallhoehle': { best: 100, practice: 0, attempts: 1, coins: [1], done: true } };
     NeonHop.save.infBest = 50; NeonHop.stats.jumps = 20; NeonHop.stats.ach = {}; NeonHop.stats.today.done = [0]; NeonHop.writeSave(); NeonHop.writeStats();
   });
+  await wait(700);     // schrieb b, bevor es vom Stand aus a wusste, ergänzt a das Fehlende von selbst
   const both = await b.evaluate(() => { const s = JSON.parse(localStorage.getItem('neonhop.save.v2')), q = JSON.parse(localStorage.getItem('neonhop.stats.v1')); return [s.levels['erster-sprung'], s.levels['neon-himmel'].best, s.levels['kristallhoehle'].best, s.infBest, q.jumps, q.ach.ankommen, q.today.done]; });
   t.eq([both[0].best, both[0].practice, both[0].done, both[0].coins.slice().sort(), ...both.slice(1)], [100, 70, true, [0, 1, 2], 60, 100, 321, 500, 1, [0, 1]], 'zwei Tabs: Bestwerte, Münzen, Erfolge und Aufgaben beider bleiben');
+  // genau gleichzeitig, viele Male: am Ende steht immer alles da, und die Tabs kommen zur Ruhe
+  await a.evaluate(() => { window.writes = 0; const s = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (/^neonhop/.test(k)) window.writes++; return s.call(this, k, v); }; });
+  for (let i = 0; i < 12; i++) {
+    await Promise.all([a, b].map((q, k) => q.evaluate(([n, who]) => { NeonHop.stats.ach['test-' + who + n] = 1; NeonHop.more.stars['s' + who + n] = 1; NeonHop.save.levels['online:t' + who + n] = { best: 50, practice: 0, attempts: 1, coins: [], done: false }; NeonHop.writeSave(); NeonHop.writeStats(); NeonHop.writeMore(); }, [i, k])));
+  }
+  await wait(1200);
+  const calm = await a.evaluate(() => window.writes); await wait(800);
+  t.eq(await b.evaluate(() => { const j = (k) => JSON.parse(localStorage.getItem(k)), n = (o, r) => Object.keys(o).filter((k) => r.test(k)).length; return [n(j('neonhop.stats.v1').ach, /^test-/), n(j('neonhop.more.v1').stars, /^s\d/), n(j('neonhop.save.v2').levels, /^online:t\d/)]; }), [24, 24, 24], 'zwölfmal genau gleichzeitig gespeichert: nichts fehlt');
+  t.eq(await a.evaluate(() => window.writes), calm, 'danach schreibt kein Tab mehr von selbst');
   await until(() => a.evaluate(() => (NeonHop.save.levels['kristallhoehle'] || {}).best === 100), 4000, 'Tab A erfährt es');
   t.ok(await a.evaluate(() => { NeonHop.save.color = 5; NeonHop.writeSave(); return true; }) && await until(() => b.evaluate(() => NeonHop.save.color === 5), 4000, 'Design im anderen Tab'), 'der andere Tab übernimmt neuen Fortschritt und Design sofort');
 
