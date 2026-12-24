@@ -83,6 +83,11 @@
   Versionen unbekannte Felder in anderen Schlüsseln löschen. Guthaben wird nie gespeichert, sondern in `wallet()` aus
   Einnahmen minus Käufen gerechnet: Preise in `CO.SHOP` nie erhöhen, Einnahmen nie senken.
 - Alle laufen gleich schnell: „Zeit“ ist kein Rekord. Es zählen Weite, Tipper oder besiegte Bosse.
+- Spielhalle: `js/hall.js` (`NeonHall.add({id, name, text, paint, badge, open})`). Modi mit eigenen Regeln laufen über
+  `game.mod` (Haken in `js/game.js`: `wait`, `input`, `step`, `world`, `hud`, `die`, `label` …) und `NeonHop.startCustom(def, { mod })`.
+  Eigene Level der Modi haben `id: 'draft:…'`, damit sie nicht im Spielstand landen. Neue Speicherfelder kommen in
+  `neonhop.more.v1` (`MORE` in `js/game.js`: `clean` + `merge`); unbekannte Felder bleiben dort erhalten.
+- Schule: `js/school.js`. Nach Änderungen an Lektionen oder Physik `node tools/verify-school.js` (`--write` = Tipps neu ausrechnen).
 - Infinity-Generator hat Versionen: bestehende Muster/Stufen nie ändern, neue `VERSION` anlegen.
 - Infinity: Bausteine in `js/kit.js`, Generator `js/infinite.js` (eigener Zufall aus dem Seed,
   deterministisch), `Engine.extendLevel`; Rangliste `server/infinity.js`. Nach Änderungen an

@@ -74,12 +74,13 @@
     a('geist-1', 'Buh!', 'Komm weiter als dein eigener Geist', 1, (st, s, save, x) => x.records),
     a('geist-25', 'Geisterjäger', 'Schlag deinen Geist 25 Mal', 25, (st, s, save, x) => x.records),
     a('kunde', 'Stammkunde', 'Kauf 5 Dinge im Laden', 5, (st, s, save, x) => Object.keys(x.own).length),
+    a('schule', 'Schulabschluss', 'Bestehe alle Lektionen der Schule', 15, (st, s, save, x, m) => Object.keys((m && m.school) || {}).length),
   ];
   const TRAILS = ['Leuchtspur', 'Punkte', 'Regenbogen', 'Glitzer', 'Eis', 'Feuer', 'Geister', 'Sterne', 'Glut', 'Pixel', 'Blitze', 'Blasen', 'Zahnräder', 'Sekunden', 'Noten', 'Herzen', 'Doppelband', 'Konfetti', 'Wellen', 'Luftschlangen'];
   const BOOMS = ['Zerspringen', 'Ringe', 'Konfetti', 'Pixelregen', 'Schneeflocken', 'Supernova', 'Vulkan', 'Systemfehler', 'Herzen', 'Uhrwerk', 'Feuerwerk', 'Schwarzes Loch', 'Münzregen', 'Spukgestalt', 'Platsch', 'Luftballons'];
   // Belohnungen: welcher Erfolg schaltet was frei (Index 0 bei Spur und Effekt ist frei)
   const REWARDS = {
-    face: { 16: 'welt-5', 17: 'eisbrecher', 18: 'hartnaeckig', 19: 'sieg-1', 20: 'inf-600', 21: 'inf-2000', 22: 'serie-3', 23: 'extrem', 24: 'feuerwehr', 25: 'fehlerfrei', 26: 'koenig', 27: 'welt-6', 28: 'welt-7', 29: 'aufgabe-tage', 30: 'sieg-10', 31: 'muenzen-150', 32: 'welt-8', 33: 'taktgeber', 34: 'hundert', 35: 'lifts-100', 44: 'rush-8', 45: 'geist-25', 46: 'welt-9', 47: 'krake', 48: 'welt-10', 49: 'zampano' },
+    face: { 16: 'welt-5', 17: 'eisbrecher', 18: 'hartnaeckig', 19: 'sieg-1', 20: 'inf-600', 21: 'inf-2000', 22: 'serie-3', 23: 'extrem', 24: 'feuerwehr', 25: 'fehlerfrei', 26: 'koenig', 27: 'welt-6', 28: 'welt-7', 29: 'aufgabe-tage', 30: 'sieg-10', 31: 'muenzen-150', 32: 'welt-8', 33: 'taktgeber', 34: 'hundert', 35: 'lifts-100', 44: 'rush-8', 45: 'geist-25', 46: 'welt-9', 47: 'krake', 48: 'welt-10', 49: 'zampano', 50: 'schule' },
     color: { 12: 'unterwegs', 13: 'welt-2', 14: 'muenzen-75', 15: 'auf-anhieb', 16: 'halbzeit', 17: 'perfekt-20', 18: 'welt-1', 19: 'schalter-100', 20: 'sprint-50', 21: 'aufgabe-1', 22: 'sprung-10000', 23: 'welt-4', 24: 'fuenfzig', 25: 'muenzen-250', 32: 'rush-4', 33: 'rush-16', 34: 'bosse-50', 35: 'kunde', 36: 'blasen-100', 37: 'auftauchen', 38: 'parade', 39: 'welt-10' },
     trail: { 1: 'ankommen', 2: 'welt-3', 3: 'muenzen-25', 4: 'tag-1', 5: 'inf-300', 6: 'marathon', 7: 'serie-7', 8: 'feuerwehr', 9: 'fehlerfrei', 10: 'aufgabe-30', 11: 'halbzeit', 12: 'lifts-100', 13: 'fuenfzig', 18: 'welt-9', 19: 'zampano' },
     boom: { 1: 'sprung-1000', 2: 'perfekt-1', 3: 'rennen-1', 4: 'baumeister', 5: 'inf-1200', 6: 'welt-6', 7: 'welt-7', 8: 'sieg-1', 9: 'taktgeber', 14: 'krake', 15: 'parade' },
@@ -289,7 +290,7 @@
   }
 
   // Gesichter, die oben über den Würfel ragen (in der Auswahl etwas kleiner zeichnen)
-  const TALL = { 13: 1, 15: 1, 16: 1, 21: 1, 22: 1, 23: 1, 24: 1, 26: 1, 27: 1, 30: 1, 34: 1, 35: 1, 41: 1, 42: 1, 43: 1, 44: 1, 49: 1 };
+  const TALL = { 13: 1, 15: 1, 16: 1, 21: 1, 22: 1, 23: 1, 24: 1, 26: 1, 27: 1, 30: 1, 34: 1, 35: 1, 41: 1, 42: 1, 43: 1, 44: 1, 49: 1, 50: 1 };
   /**
    * Gesichter 16–35 auf den fertigen Würfel zeichnen (Mitte 0,0).
    * h = halbe Grösse, lw = Linienbreite, e = Augengrösse, eyes(y, höhe) zeichnet zwei Augen.
@@ -486,6 +487,14 @@
         c.fillStyle = '#c02038'; c.beginPath(); c.moveTo(-h * 0.58, -h * 0.98); c.lineTo(-h * 0.68, -h * 1.85); c.lineTo(h * 0.68, -h * 1.85); c.lineTo(h * 0.58, -h * 0.98); c.closePath(); c.fill(); c.stroke();
         c.fillStyle = '#ffd84a'; c.fillRect(-h * 0.6, -h * 1.26, h * 1.2, h * 0.2);
         c.fillStyle = '#c02038'; c.beginPath(); c.ellipse(0, -h * 0.96, h * 1.08, h * 0.15, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+        break;
+      case 50:  // Doktorhut (Schule)
+        eyes(-size * 0.1, e * 1.3); c.lineWidth = lw * 1.3; c.beginPath(); c.arc(0, size * 0.04, size * 0.16, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke(); c.lineWidth = lw;
+        c.strokeStyle = '#000'; [-1, 1].forEach((s) => { c.beginPath(); c.arc(s * size * 0.2, -size * 0.02, size * 0.13, 0, Math.PI * 2); c.stroke(); }); c.beginPath(); c.moveTo(-size * 0.07, -size * 0.02); c.lineTo(size * 0.07, -size * 0.02); c.stroke();
+        c.fillStyle = '#2a2350'; c.beginPath(); c.moveTo(-h * 0.62, -h * 0.98); c.lineTo(-h * 0.62, -h * 1.34); c.lineTo(h * 0.62, -h * 1.34); c.lineTo(h * 0.62, -h * 0.98); c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = '#3b3270'; c.beginPath(); c.moveTo(0, -h * 1.9); c.lineTo(h * 1.25, -h * 1.5); c.lineTo(0, -h * 1.1); c.lineTo(-h * 1.25, -h * 1.5); c.closePath(); c.fill(); c.stroke();
+        c.strokeStyle = '#ffd84a'; c.lineWidth = lw * 1.1; c.beginPath(); c.moveTo(0, -h * 1.5); c.lineTo(h * 0.95, -h * 1.42); c.lineTo(h * 0.95, -h * 0.95); c.stroke(); c.strokeStyle = '#000'; c.lineWidth = lw;
+        c.fillStyle = '#ffd84a'; c.beginPath(); c.arc(h * 0.95, -h * 0.86, size * 0.07, 0, Math.PI * 2); c.fill(); c.stroke();
         break;
       default:  // 23: Hörnchen
         c.fillStyle = '#ff4f4f';

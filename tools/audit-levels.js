@@ -210,7 +210,7 @@ function audit(i) {
   if (out.tries > max) notes.push('zu schwer für Stufe ' + def.difficulty);
   return out;
 }
-module.exports = { audit, play };
+module.exports = { audit, play, goesOn, reach, run1, HOLDERS };
 if (require.main !== module) return;
 
 (async () => {

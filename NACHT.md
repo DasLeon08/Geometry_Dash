@@ -8,8 +8,7 @@ Auf diesem Branch wird nichts live gestellt: Toki und Render hängen am Branch
 
 Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 
-1. **Schule:** kurze Lektionen für alle 8 Fähigkeiten und die wichtigsten Teile, mit Hinweisen im Spiel. Neue Spieler
-   landen heute ohne Erklärung in Level 1 und treffen später unvorbereitet auf Welle, Spinne oder Schaukel.
+1. ✅ Schule
 2. **Vorspielen und Zeitlupe:** Wer festhängt, schaut sich die Lösung eines Levels an und übt in halbem Tempo.
 3. **Welt 11 im Takt:** Level, in denen jedes Hindernis genau auf einem Schlag der Musik liegt. Bisher laufen Musik
    und Hindernisse nebeneinander her, obwohl es ein Rhythmus-Runner ist.
@@ -31,11 +30,11 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 
 ## Erledigt
 
-(noch nichts)
+- **Schule** (Menü → Spielhalle): 15 Lektionen. Beim ersten Hindernis hält das Spiel an, zeigt den Weg und wartet auf den richtigen Tipp. Wer zweimal an derselben Stelle scheitert, bekommt wieder Hilfe. Belohnung: Doktorhut.
 
 ## Fragen an Leon
 
-(noch keine)
+- Neue Spieler sehen statt des Untertitels einen gelben Knopf „Neu hier? Zur Schule“. Annahme: kein Zwang, man kann direkt losspielen. Soll die Schule beim allerersten Start von selbst aufgehen?
 
 ## Probleme
 

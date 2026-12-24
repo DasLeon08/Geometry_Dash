@@ -257,7 +257,7 @@
     .menu-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
     .logo-block { text-align: left; }
     h1.logo {
-      margin: 0; font-size: clamp(38px, 7vw, 68px); line-height: 1; font-weight: 700; letter-spacing: .02em;
+      margin: 0; font-size: clamp(38px, 5.4vw, 54px); line-height: 1; white-space: nowrap; font-weight: 700; letter-spacing: .02em;
       color: var(--sun); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill;
       transform: rotate(-3deg); transform-origin: left center; filter: drop-shadow(0 6px 0 var(--ink));
     }
@@ -445,6 +445,28 @@
     .sh-item.armed .sh-price { background: #1fa85a; color: #fff; }
     .sh-item.own .sh-price { background: #d6fff2; }
     .sh-item.on { background: #e9fff6; outline: 3px solid #1fa85a; outline-offset: -1px; }
+    #hall .panel, #school .panel { width: min(640px, 100%); max-height: 100%; display: flex; flex-direction: column; }
+    #hall .eyebrow, #school .eyebrow { align-self: center; }
+    #hall .btn-go, #school .btn-go { flex: none; }
+    .hl-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; overflow-y: auto; min-height: 0; padding: 2px 4px 6px 2px; touch-action: pan-y; }
+    .hl-item { position: relative; display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; text-align: left; border-radius: 18px; border: 3px solid var(--ink); background: #fff; box-shadow: 0 4px 0 var(--ink); }
+    .hl-item:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+    .hl-item canvas { width: 60px; height: 60px; flex: none; border-radius: 14px; background: linear-gradient(180deg, #e9e2ff, #cfe6ff); }
+    .hl-item b { display: block; font-size: 17px; line-height: 1.15; }
+    .hl-item small { display: block; font-size: 12.5px; line-height: 1.25; font-weight: 600; color: var(--sub); }
+    .hl-item em { position: absolute; top: -8px; right: 10px; font-style: normal; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--sun); border: 2px solid var(--ink); }
+    .sc-list { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 10px 0 14px; overflow-y: auto; min-height: 0; padding: 3px 4px 6px 3px; touch-action: pan-y; }
+    .sc-item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 3px 8px; border-radius: 14px; border: 3px solid var(--ink); background: #fff; min-width: 0; }
+    .sc-item canvas { width: 54px; height: 54px; }
+    .sc-item b { font-size: 12px; line-height: 1.1; min-height: 26px; display: grid; place-items: center; text-align: center; }
+    .sc-item.done { background: #e2ffe9; }
+    .sc-item.next { background: #fff3c4; outline: 3px solid var(--sun-dark); outline-offset: -1px; }
+    .sc-item.fresh { animation: pop .4s cubic-bezier(.2, 1.5, .4, 1); }
+    .sc-item i { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #7dff9a; border: 2px solid var(--ink); }
+    .sc-item i svg.i { width: 12px; height: 12px; }
+    .sc-foot { display: grid; grid-template-columns: 1.7fr 1fr; gap: 10px; }
+    .school-hint { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; height: 34px; padding: 0 14px 0 10px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--ink); background: var(--sun); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
+    .school-hint svg.i { width: 19px; height: 19px; }
     .ghost-btn { margin-top: 12px; }
     .ghost-btn svg.i { color: #8a7ab8; }
     .ds-head { display: flex; align-items: center; gap: 14px; margin: 6px 0 8px; }
@@ -552,6 +574,8 @@
 
     /* ---------- Community & Editor ---------- */
     .mp-open.cm { background: var(--grape); }
+    .mp-open.hall { background: #35c98a; position: relative; }
+    @media (max-width: 1010px) { .menu-actions .mp-open.hall span { display: none; } }
     .panel.wide { width: min(760px, 100%); }
     .tabs { display: flex; gap: 8px; justify-content: center; margin: 12px 0; }
     .tabs button {
@@ -755,11 +779,28 @@
       .input { height: 42px; }
     }
     @media (max-width: 600px) { .levels { --peek: 1.6; } }
+    @media (max-width: 800px) { h1.logo { white-space: normal; } }
+    @media (max-height: 560px), (max-width: 800px) {
+      .school-hint { display: none; }
+      .mp-open.hall.newbie::after { content: "Neu"; position: absolute; top: -9px; right: -9px; padding: 1px 7px; border-radius: 999px; font-size: 11px; color: var(--ink); text-shadow: none; background: var(--sun); border: 2px solid var(--ink); }
+    }
+    @media (max-height: 560px) {
+      .sc-list { gap: 5px; margin: 6px 0 9px; }
+      .sc-item { padding: 2px 2px 4px; border-radius: 11px; }
+      .sc-item canvas { width: 38px; height: 38px; }
+      .sc-item b { font-size: 11px; min-height: 13px; }
+      #school .bd-status { margin: 3px 0 2px; font-size: 12px; }
+      .hl-list { margin: 10px 0; }
+      .hl-item canvas { width: 48px; height: 48px; }
+      .hl-item b { font-size: 15px; } .hl-item small { font-size: 11.5px; }
+    }
   </style>
 </head>
 <body>
   <!-- Icons -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-hall" viewBox="0 0 24 24"><path d="M7.5 6h9A6.5 6.5 0 0 1 23 12.5v2.7a3.8 3.8 0 0 1-6.9 2.2L15 16H9l-1.1 1.4A3.8 3.8 0 0 1 1 15.200v-2.700A6.5 6.5 0 0 1 7.500 6zM7 9a1 1 0 0 0-1 1v1H5a1 1 0 1 0 0 2h1v1a1 1 0 1 0 2 0v-1h1a1 1 0 1 0 0-2H8v-1a1 1 0 0 0-1-1zm9.500 0.200a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600zm2.400 2.800a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600z" fill-rule="evenodd"/></symbol>
+    <symbol id="i-cap" viewBox="0 0 24 24"><path d="M12 3.500 1.500 8.500 12 13.500l8-3.800V15a1.100 1.100 0 0 0 2.200 0V8.600L12 3.500zM5.500 12.200V16c0 1.700 3 3.500 6.500 3.500s6.500-1.800 6.500-3.500v-3.800L12 15.300l-6.500-3.100z"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.5"/></symbol>
     <symbol id="i-restart" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 1-7.6 5.5 1.2 1.2 0 1 1 2.3.8A5.6 5.6 0 1 0 12 6.4h-1.3l1.6 1.6a1.2 1.2 0 0 1-1.7 1.7L6.9 6a1.2 1.2 0 0 1 0-1.7L10.6.6a1.2 1.2 0 0 1 1.7 1.7L10.7 4H12z"/></symbol>
@@ -802,11 +843,13 @@
       <div class="menu-top">
         <div class="logo-block">
           <h1 class="logo">NEON HOP</h1>
-          <p class="tagline">Spring im Takt, flieg durch Tunnel, dreh die Schwerkraft um.</p>
+          <p class="tagline" id="tagline">Spring im Takt, flieg durch Tunnel, dreh die Schwerkraft um.</p>
+          <button class="school-hint hidden" id="schoolHint"><svg class="i"><use href="#i-cap"/></svg>Neu hier? Zur Schule</button>
         </div>
         <div class="menu-actions">
           <button class="mp-open cm" id="cmBtn"><svg class="i"><use href="#i-edit"/></svg>Bauen</button>
           <button class="mp-open" id="mpBtn"><svg class="i"><use href="#i-users"/></svg>Mehrspieler</button>
+          <button class="mp-open hall" id="hallBtn" title="Schule und weitere Modi"><svg class="i"><use href="#i-hall"/></svg><span>Spielhalle</span></button>
           <div class="pager">
             <button class="icon-btn" id="pgPrev" aria-label="Vorherige Seite"><svg class="i"><use href="#i-left"/></svg></button>
             <div class="page-label" id="pgLabel"><b>1–3</b>von 15</div>
@@ -997,6 +1040,27 @@
     </div>
   </div>
 
+  <!-- Spielhalle und Schule -->
+  <div id="hall" class="overlay dim hidden">
+    <div class="panel">
+      <div class="eyebrow">Spielhalle</div>
+      <div class="hl-list" id="hlList"></div>
+      <button class="btn-go" id="hlClose"><svg class="i"><use href="#i-check"/></svg>Schliessen</button>
+    </div>
+  </div>
+
+  <div id="school" class="overlay dim hidden">
+    <div class="panel">
+      <div class="eyebrow">Schule</div>
+      <p class="bd-status" id="scStats"></p>
+      <div class="sc-list" id="scList"></div>
+      <div class="sc-foot">
+        <button class="btn-go" id="scGo"><svg class="i"><use href="#i-play"/></svg>Los</button>
+        <button class="btn-go secondary" id="scClose">Schliessen</button>
+      </div>
+    </div>
+  </div>
+
   <div id="achieve" class="overlay dim hidden">
     <div class="panel">
       <div class="eyebrow">Sammlung</div>
@@ -1167,6 +1231,8 @@
   <script src="js/scenery.js"></script>
   <script src="js/collect.js"></script>
   <script src="js/game.js"></script>
+  <script src="js/school.js"></script>
+  <script src="js/hall.js"></script>
   <script src="js/editor.js"></script>
   <script src="js/community.js"></script>
 </body>

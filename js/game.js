@@ -45,7 +45,7 @@
     // Welt 10
     ['#d8344a', '#fff6dc'], ['#4a2068', '#ffe08a'],
   ];
-  const FACE_COUNT = 50;
+  const FACE_COUNT = 51;
   /**
    * Bedingungen zum Freischalten (null = von Anfang an frei).
    * coins: Münzen in den eingebauten Leveln, levels: geschaffte Level,
@@ -158,6 +158,29 @@
     const spent = CO.SHOP.reduce((n, q) => n + (extra.own[q.key] ? q.price : 0), 0);
     return { coins, tasks, bosses, left: Math.max(0, coins + tasks + bosses - spent) };
   }
+
+  // ----- Spielhalle (Schule und alles, was noch dazukommt) ------------------------------------------
+  // Eigener Schlüssel. Felder, die diese Version nicht kennt, bleiben unverändert stehen: so kann eine ältere Version
+  // (anderes Gerät, Cache) neue Felder nicht löschen. Jedes Feld: clean(roher Wert) und merge(meins, anderer Tab).
+  const MORE_KEY = 'neonhop.more.v1';
+  const idSet = (max) => ({
+    clean(v) { const out = {}; if (v && typeof v === 'object') Object.keys(v).slice(0, max).forEach((k) => { if (/^[a-z0-9-]{1,40}$/.test(k) && v[k]) out[k] = 1; }); return out; },
+    merge: (a, b) => Object.assign(a, b),
+  });
+  const MORE = {
+    school: idSet(60),           // geschaffte Lektionen
+  };
+  function loadMore() {
+    const raw = readJson(MORE_KEY), out = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    Object.keys(MORE).forEach((k) => { out[k] = MORE[k].clean(out[k]); });
+    return out;
+  }
+  const more = loadMore();
+  function mergeMore() {
+    const o = loadMore();
+    Object.keys(o).forEach((k) => { more[k] = MORE[k] ? MORE[k].merge(more[k], o[k]) : o[k]; });
+  }
+  function writeMore() { store(MORE_KEY, more, mergeMore); }
 
   // Geister: der beste Lauf pro Level als Tastendrücke. h = Taste am Anfang gedrückt, t = Schritte (packSteps),
   // n = Tipper, x = so weit, w = geschafft, m = Fingerabdruck der Karte (geändertes Level: Geist ungültig)
@@ -353,7 +376,7 @@
       writeStats();
     });
     const st = designStats();
-    const fresh = CO.ACHIEVEMENTS.filter((x) => !stats.ach[x.id] && x.value(st, stats, save, extra) >= x.goal);
+    const fresh = CO.ACHIEVEMENTS.filter((x) => !stats.ach[x.id] && x.value(st, stats, save, extra, more) >= x.goal);
     if (!fresh.length) return;
     fresh.forEach((x) => { stats.ach[x.id] = 1; });
     writeStats();
@@ -407,6 +430,7 @@
       stats.trail = o.trail; stats.boom = o.boom;
     } else if (e.key === EXTRA_KEY) extra.ghostOff = mergeExtra().ghostOff;
     else if (e.key === GHOST_KEY) mergeGhosts();
+    else if (e.key === MORE_KEY) mergeMore();
     else return;
     if (game.scene === 'menu') buildMenu();
   });
@@ -424,7 +448,7 @@
   // Canvas & Grösse
   // ---------------------------------------------------------------------
   const canvas = document.getElementById('game');
-  const ctx = canvas.getContext('2d');
+  let ctx = canvas.getContext('2d');      // paintOn() lenkt kurz auf ein anderes Bild um (Symbole in Fenstern)
   let viewW = 960, viewH = 540, scale = 1, groundY = 470;
 
   /**
@@ -439,7 +463,8 @@
   // Leuchtränder (shadowBlur) sind auf schwachen Geräten das Teuerste: in Stufe 2 überall wirkungslos machen
   const blurProp = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur');
   if (blurProp && blurProp.set) {
-    Object.defineProperty(ctx, 'shadowBlur', { get() { return blurProp.get.call(ctx); }, set(v) { blurProp.set.call(ctx, quality >= 2 ? 0 : quality === 1 ? v * 0.5 : v); } });
+    const main = ctx;
+    Object.defineProperty(main, 'shadowBlur', { get() { return blurProp.get.call(main); }, set(v) { blurProp.set.call(main, quality >= 2 ? 0 : quality === 1 ? v * 0.5 : v); } });
   }
   let slowTime = 0, slowFrames = 0, slowRuns = 0, maybe30 = quality === 0, capped30 = false;
   try { capped30 = sessionStorage.getItem('neonhop.cap30') === '1'; } catch (e) { /* egal */ }
@@ -507,6 +532,11 @@
     shake: 0,
     flash: 0,
     attemptStartX: 0,
+    /**
+     * Zusatz-Regeln eines Modus (z.B. Schule). Alles freiwillig: label (statt „Übung“), noBar, start(state), wait(state, input) = Spiel
+     * steht, input(state, input) = Taste vorgeben (null = Spieler), step(state), world(), hud() (true = eigene Anzeige), die(state), win(state).
+     */
+    mod: null,
   };
   const particles = [];
   let held = false;
@@ -539,6 +569,12 @@
   }
   /** Warteschlange leeren: was während Pause, Countdown oder nach dem Sterben getippt wurde, zählt nicht. */
   function syncInput() { held = wanted; changes.length = 0; }
+  /** Eingabe für Spielregeln (game.mod): gedrückt? neu angetippt? */
+  const input = {
+    get held() { return wanted; },
+    pressed() { if (changes.indexOf(true) === -1) return false; changes.length = 0; return true; },
+    clear() { changes.length = 0; },
+  };
   const JUMP_KEYS = new Set(['Space', 'ArrowUp', 'KeyW', 'Enter', 'NumpadEnter']);
 
   /** Infinity-Ergebnis ist offen: das Spiel dahinter ist vorbei. */
@@ -914,6 +950,8 @@
     tasksToday();
     $('taskCount').textContent = stats.today.done.length + '/3';
     $('taskBtn').classList.toggle('all', stats.today.done.length === 3);
+    const newbie = !window.LEVELS.some((d) => save.levels[d.id] && save.levels[d.id].done) && !Object.keys(more.school).length;
+    show('schoolHint', newbie); show('tagline', !newbie); $('hallBtn').classList.toggle('newbie', newbie);
     $('shopBal').textContent = wallet().left;
     $('rushBtnBest').textContent = extra.rush || '';
     $('infBtnBest').textContent = save.infBest ? save.infBest + ' m' : '';
@@ -1080,7 +1118,7 @@
     const st = designStats(), list = $('acList');
     list.textContent = '';
     $('acStats').textContent = achCount() + ' von ' + CO.ACHIEVEMENTS.length + ' geschafft · ' + stats.jumps.toLocaleString('de-CH') + ' Sprünge · ' + (stats.meters / 1000).toFixed(1) + ' km endlos gelaufen';
-    const rows = CO.ACHIEVEMENTS.map((x) => ({ x, done: !!stats.ach[x.id], v: Math.min(x.goal, Math.floor(x.value(st, stats, save, extra) || 0)) }));
+    const rows = CO.ACHIEVEMENTS.map((x) => ({ x, done: !!stats.ach[x.id], v: Math.min(x.goal, Math.floor(x.value(st, stats, save, extra, more) || 0)) }));
     // zuerst, was fast geschafft ist, Erledigtes ans Ende
     rows.sort((p, q) => p.done - q.done || q.v / q.x.goal - p.v / p.x.goal);
     rows.forEach(({ x, done, v }) => {
@@ -1164,7 +1202,7 @@
 
   /** Alle Fenster über dem Menü schliessen (z.B. wenn eine Toki-Einladung kommt). */
   function closeWindows() {
-    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve'].forEach((id) => { if ($(id)) show(id, false); });
+    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school'].forEach((id) => { if ($(id)) show(id, false); });
   }
   /**
    * Ein laufender Versuch wird verlassen (Menü, Neustart, Einladung, Seite geschlossen): was bis hierher
@@ -1195,6 +1233,7 @@
     game.groundOverride = null;
     game.custom = null;
     game.infinite = null;
+    game.mod = null;
     show('infResult', false);
   }
   function goMenu() {
@@ -1231,7 +1270,8 @@
       }
       show('ghostBtn', canGhost());
       updateGhostBtn();
-      show('pausePractice', game.practice);
+      show('pausePractice', game.practice && !game.mod);
+      if (game.mod && game.mod.label) $('pauseAttempt').textContent = game.mod.label;
       $('togglePracticeBtn').querySelector('span').textContent = game.practice ? 'Normal spielen' : 'Übungsmodus';
       $('togglePracticeBtn').classList.toggle('on', game.practice);
       show('restartBtn', !(game.race && game.infinite));
@@ -1887,6 +1927,7 @@
     game.countdown = race && !noCountdown ? COUNTDOWN : 0;
     game.custom = null;
     game.infinite = null;
+    game.mod = null;
     game.levelIndex = index;
     game.level = E.parseLevel(window.LEVELS[index]);
     startPrepared(practice);
@@ -1894,7 +1935,7 @@
 
   /**
    * Eigenes Level spielen (Editor-Test oder Online-Level).
-   * opts: { startX, onExit(result), label } – result = { won, replay, fromStart }
+   * opts: { startX, onExit(result), label, practice, mod } – result = { won, replay, fromStart }
    */
   function startCustom(def, opts) {
     bankRun();
@@ -1905,14 +1946,16 @@
     game.countdown = 0;
     game.custom = Object.assign({ startX: 0 }, opts || {});
     game.infinite = null;
+    game.mod = (opts && opts.mod) || null;
     game.levelIndex = -1;
     game.level = E.parseLevel(def);
-    startPrepared(false);
+    startPrepared(!!(opts && opts.practice));
   }
   function leaveCustom(result) {
     bankRun();
     const c = game.custom;
     game.custom = null;
+    game.mod = null;
     A.stopMusic(true);
     show('hud', false); show('practiceBar', false); show('pause', false); show('win', false);
     game.paused = false;
@@ -1932,7 +1975,7 @@
     game.paused = false;
     keysDown.clear(); pointers.clear(); setHeld();
     show('menu', false); show('win', false); show('pause', false);
-    show('hud', true); show('practiceBar', practice);
+    show('hud', true); show('practiceBar', practice && !(game.mod && game.mod.noBar));
     particles.length = 0;
     restartAttempt();
   }
@@ -2064,6 +2107,7 @@
     game.race = mode === 'mp';
     game.auto = null;
     game.countdown = mode === 'mp' ? COUNTDOWN : 0;
+    game.mod = null;
     game.custom = null;
     game.levelIndex = -1;
     const def = {
@@ -2256,6 +2300,7 @@
     game.trail = [];
     game.trail2 = [];
     game.wasGround = true;
+    if (game.mod && game.mod.start) game.mod.start(game.state);
     // Im Übungsmodus läuft die Musik beim Sterben einfach weiter; beim Countdown startet sie erst bei "LOS"
     if (game.countdown <= 0 && (!game.practice || !A.isPlaying())) A.playMusic(game.level.def.music, game.level.def.difficulty);
   }
@@ -2400,6 +2445,7 @@
     game.flash = Math.max(game.flash, 0.3);
     game.trail.length = 0; game.trail2.length = 0;
     if (game.infinite) { infinityDeath(); return; }
+    if (game.mod && game.mod.die) game.mod.die(s);
     rememberGhost(false);
     const pct = progress();
     const sv = levelSave(game.level.def.id);
@@ -2511,6 +2557,11 @@
       }
       return;
     }
+    if (game.mod && game.mod.input && !game.auto) {
+      const h = game.mod.input(s, input);
+      if (h !== null) { held = h; changes.length = 0; game.mod.forced = true; }
+      else if (game.mod.forced) { game.mod.forced = false; syncInput(); }
+    }
     if (!game.auto && changes.length) held = changes.shift();
     if (game.auto) {
       // Vorführung einer gespeicherten Lösung (Tests, Bilder); zählt nirgends
@@ -2526,6 +2577,7 @@
     }
     if (game.infinite && s.x > game.level.length - INF.AHEAD) growInfinity(s.x);
     E.step(s, game.level, held, dt);
+    if (game.mod && game.mod.step) game.mod.step(s, dt);
     if (game.ghost) ghostStep(dt);
     for (let i = 0; i < s.events.length; i++) {
       const ev = s.events[i];
@@ -3851,6 +3903,7 @@
 
   let hudPct = 0;
   function drawHud() {
+    if (game.mod && game.mod.hud && game.mod.hud()) return;
     if (game.infinite) { drawInfHud(); return; }
     const pct = progress();
     hudPct += (pct - hudPct) * 0.25;
@@ -3904,7 +3957,7 @@
     ctx.textAlign = 'left';
     outlinedText(pct + '%', x + w + 14, y + h / 2 + 1, 20, '#fff', 5);
     ctx.textAlign = 'right';
-    outlinedText(game.practice ? 'Übung' : 'Versuch ' + game.attempts, x - 14, y + h / 2 + 1, 16,
+    outlinedText(game.mod && game.mod.label ? game.mod.label : game.practice ? 'Übung' : 'Versuch ' + game.attempts, x - 14, y + h / 2 + 1, 16,
       game.practice ? '#4cc9f0' : '#ffe066', 4);
     ctx.textBaseline = 'alphabetic';
   }
@@ -4268,6 +4321,7 @@
     drawParticles();
     drawGhosts();
     drawOwnGhost();
+    if (game.mod && game.mod.world) game.mod.world();
     drawTrail(game.trail, s, PLAYER_COLORS[save.color]);
     if (s.twin) drawTrail(game.trail2, s.twin, [PLAYER_COLORS[save.color][1], PLAYER_COLORS[save.color][0]]);
     drawPlayer();
@@ -4297,6 +4351,16 @@
     drawCountdown();
   }
 
+  /** Mit den Zeichen-Funktionen des Spiels in ein kleines Bild malen (Symbole): fn(w, h) in Pixeln, Boden bei ground. */
+  function paintOn(cv, w, h, fn, opts) {
+    const o = opts || {}, z = o.zoom || 1, dpr = Math.min(window.devicePixelRatio || 1, 2), keep = [ctx, camX, groundY, viewW, viewH];
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    ctx = cv.getContext('2d');
+    ctx.setTransform(dpr * z, 0, 0, dpr * z, 0, 0);
+    camX = 0; viewW = w / z; viewH = h / z; groundY = o.ground === undefined ? h / z : o.ground;
+    try { fn(ctx, viewW, viewH); } finally { ctx = keep[0]; camX = keep[1]; groundY = keep[2]; viewW = keep[3]; viewH = keep[4]; }
+  }
+
   // ---------------------------------------------------------------------
   // Hauptschleife
   // ---------------------------------------------------------------------
@@ -4322,6 +4386,7 @@
     } else if (game.scene === 'play' && !game.paused) {
       acc += dt;
       while (acc >= C.DT) {
+        if (game.mod && game.mod.wait && game.mod.wait(game.state, input)) { acc = 0; break; }
         simulate(C.DT);
         acc -= C.DT;
         if (game.scene !== 'play') break;
@@ -4370,14 +4435,15 @@
 
   // für Tests / Einbettung
   window.NeonHop = {
-    game, startLevel, startCustom, startInfinity, prefetchInfinity, goMenu, mp, save, writeSave, stats, writeStats, extra, writeExtra, ghosts, wallet, rememberGhost, checkAch, tasksToday, toast, show, drawCardArt, setTheme, barColor,
+    game, icon, more, writeMore, buildMenu, input, blurActive, openWindow: show, now: () => time,
+    startLevel, startCustom, startInfinity, prefetchInfinity, goMenu, mp, save, writeSave, stats, writeStats, extra, writeExtra, ghosts, wallet, rememberGhost, checkAch, tasksToday, toast, show, drawCardArt, setTheme, barColor,
     quality: () => quality, setQuality,
     joinRoom: (code) => mpJoinCode(code),
     /** Level mit einer Lösung aus tools/verify-levels.js (solve) vorspielen. */
     demo(index, rep) { startLevel(index, true); game.auto = { h0: rep.h0, t: rep.t, step: 0, k: 0, held: rep.h0 }; game.state.prevHeld = rep.h0; },
     // Zeichnen für den Editor (benutzt dieselbe Kamera wie das Spiel)
     gfx: {
-      ctx, TS, get viewW() { return viewW; }, get viewH() { return viewH; }, get groundY() { return groundY; },
+      get ctx() { return ctx; }, TS, paintOn, cubeOn, drawPad, drawOrb, drawPortal, drawBlock, drawSpike, drawCoin, colors: PLAYER_COLORS, get viewW() { return viewW; }, get viewH() { return viewH; }, get groundY() { return groundY; },
       get scale() { return scale; }, get camX() { return camX; }, set camX(v) { camX = v; },
       wx, wy, drawBackground, drawGround, drawObjects, drawObject, drawEnd, drawAvatar, outlinedText, roundRect,
       playerColors: () => PLAYER_COLORS[save.color], INK, FONT,

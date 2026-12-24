@@ -22,10 +22,10 @@ module.exports = async (t) => {
       t.ok(!bad.length && await flat(), name + ': ' + label + (bad.length ? ' – nicht erreichbar: ' + bad.join(', ') : ''));
     };
     await t.shot(page, name + '-menue');
-    await check('Menü', ['cmBtn', 'mpBtn', 'soundBtn', 'world1', 'world5', 'infBtn', 'dayBtn', 'rushBtn', 'boardBtn', 'world10', 'designBtn', 'taskBtn', 'achBtn', 'shopBtn', 'fxBtn']);
+    await check('Menü', ['cmBtn', 'mpBtn', 'hallBtn', 'soundBtn', 'world1', 'world5', 'infBtn', 'dayBtn', 'rushBtn', 'boardBtn', 'world10', 'designBtn', 'taskBtn', 'achBtn', 'shopBtn', 'fxBtn']);
     for (const [label, open, close, extra] of [
       ['Designs', 'designBtn', 'dsDone', []], ['Erfolge', 'achBtn', 'acClose', ['acTabTasks', 'acTabAch']], ['Aufgaben', 'taskBtn', 'acClose', []], ['Rangliste', 'boardBtn', 'bdClose', ['bdDay', 'bdAll', 'bdTag']],
-      ['Laden', 'shopBtn', 'shClose', []], ['Bauen', 'cmBtn', 'cmBack', ['cmTabFind', 'cmTabMine']], ['Mehrspieler', 'mpBtn', 'mpBack', ['mpCreate', 'mpJoin']]]) {
+      ['Laden', 'shopBtn', 'shClose', []], ['Spielhalle', 'hallBtn', 'hlClose', ['hall-school']], ['Schule', 'schoolHint', 'scClose', ['scGo']], ['Bauen', 'cmBtn', 'cmBack', ['cmTabFind', 'cmTabMine']], ['Mehrspieler', 'mpBtn', 'mpBack', ['mpCreate', 'mpJoin']]]) {
       await page.evaluate((i) => document.getElementById(i).click(), open);
       await wait(350);
       await t.shot(page, name + '-' + open);

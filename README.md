@@ -36,6 +36,9 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
   - Welt 10 „Jahrmarkt“ (von jeder Welt das Beste, Boss): *Kassenhäuschen*, *Zuckerwatte*, *Kettenkarussell*, *Geisterbahn*,
     *Spiegelkabinett*, *Achterbahn*, *Wilde Maus*, *Schiessbude*, *Riesenrad*, *Autoscooter*, *Feuerwerk*, *Zampano*,
     *Die grosse Parade* (Level 125, sechs Bosse)
+- **Spielhalle** (Knopf im Menü): alles, was es neben den Leveln gibt
+  - **Schule**: 15 kurze Lektionen für alle Fähigkeiten und Teile. Beim ersten Hindernis hält das Spiel an, zeigt den
+    Weg der Figur und wartet auf den richtigen Tipp; danach macht man es selbst
 - **Infinity-Modus**: eine endlose, jedes Mal neue Strecke, die alle 300 Kacheln schwerer
   wird (10 Stufen); Rangliste „Heute“ und „Allzeit“ auf dem eigenen Server, Bestwert auch auf Toki
 - **Tages-Strecke**: jeden Tag eine neue endlose Strecke, für alle gleich, mit eigener Rangliste
@@ -48,7 +51,7 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 - **Geist**: der eigene beste Lauf läuft halb durchsichtig mit. Weil alle gleich schnell laufen, gibt es keine
   Bestzeit: im Ziel zählt, wer mit weniger Tippern durchkommt. Ausschalten im Pause-Menü
 - **Laden**: gesammelte Münzen gegen Gesichter, Farben, Spuren und Todes-Effekte tauschen (nur Spielgeld)
-- **62 Erfolge** mit Fortschritt, die Spuren, Todes-Effekte, Gesichter und Farben freischalten
+- **63 Erfolge** mit Fortschritt, die Spuren, Todes-Effekte, Gesichter und Farben freischalten
 - Optik im Stil grosser Showcase-Level: Objekte fliegen ins Bild, wechselnde Hintergründe
   (Quadrate, Ringe, Dreiecke, Gitter, Waben, Tunnel, Nordlicht, Berge, Stadt, Vulkane, Datenstrom, Uhrwerk, Riff, Jahrmarkt) mit Silhouetten-Ebene, Boden-Stile,
   Schockwellen, Farbversatz, Glitch, Unschärfe, Kamera-Fahrten, Partikel – in allen Leveln
@@ -72,7 +75,7 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 - Mehrspieler-Rennen für bis zu 4 Spieler mit Raumcode, auch als Infinity-Rennen (siehe unten)
 - Level-Editor mit 35 fertigen Bausteinen: eigene Level bauen, testen und – wenn man sie geschafft hat – online
   veröffentlichen; Online-Level anderer Spieler entdecken, spielen, liken und melden
-- Designs: 50 Würfel-Gesichter, 40 Farben, 20 Spuren und 16 Todes-Effekte; die meisten schaltet
+- Designs: 51 Würfel-Gesichter, 40 Farben, 20 Spuren und 16 Todes-Effekte; die meisten schaltet
   man mit Münzen, geschafften Leveln und Erfolgen frei (Knopf „Designs“ im Menü). Das Gesicht sieht man in jedem
   Modus, auch bei den Mitspielern
 - Effekt-Trigger (auch im Editor): Farbwechsel, Blitz, Wackeln, Puls, Zoom, Neigen, Spiegeln,
@@ -381,6 +384,8 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `js/scenery.js` | Landschaften (Nordlicht, Berge, Stadt, Vulkane, Datenstrom, Uhrwerk; Schnee, Lava, Platine, Messing) und Bosse |
 | `js/collect.js` | Erfolge, Tagesaufgaben, Spuren, Todes-Effekte, neue Gesichter |
 | `js/game.js` | Grafik, Eingabe, Menüs, Speicherstand, Mehrspieler-Lobby und Rennen |
+| `js/school.js` | Schule: Lektionen, Tipps und Führung |
+| `js/hall.js` | Fenster „Spielhalle“ |
 | `js/multiplayer.js` | Verbindung zum Mehrspieler-Server |
 | `js/config.js` | Einstellungen (Adresse des Mehrspieler-Servers) |
 | `js/editor.js` | Level-Editor und „Meine Level“ |
@@ -396,6 +401,7 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `tools/verify-flights.js` | Findet Flug-Abschnitte, durch die man ohne Steuern kommt |
 | `tools/verify-infinite.js` | Prüft alle Infinity-Muster und viele Seeds |
 | `tools/verify-rush.js` | Prüft alle Muster und lange Strecken im Boss-Rush |
+| `tools/verify-school.js` | Prüft die Lektionen der Schule, `--write` rechnet die Tipps neu aus |
 | `tools/browser/` | Browser-Tests, Bildschirmfotos, Tempo-Messung |
 
 ## Hinweis
