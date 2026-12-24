@@ -46,8 +46,10 @@
     ['#d8344a', '#fff6dc'], ['#4a2068', '#ffe08a'],
     // Welt 11
     ['#17131f', '#fdf6e6'], ['#a01a30', '#ffd88a'],
+    // Herausforderungen
+    ['#2b1b6b', '#ffe066'],
   ];
-  const FACE_COUNT = 53;
+  const FACE_COUNT = 54;
   /**
    * Bedingungen zum Freischalten (null = von Anfang an frei).
    * coins: Münzen in den eingebauten Leveln, levels: geschaffte Level,
@@ -157,8 +159,9 @@
   /** Guthaben im Laden: Einnahmen minus Käufe. Nur gerechnet, nie gespeichert – so kann es nicht auseinanderlaufen. */
   function wallet() {
     const coins = designStats().coins, tasks = stats.tasks * CO.PAY.task, bosses = stats.bosses * CO.PAY.boss;
+    const stars = Object.values(more.stars).reduce((n, b) => { for (; b; b &= b - 1) n++; return n; }, 0);
     const spent = CO.SHOP.reduce((n, q) => n + (extra.own[q.key] ? q.price : 0), 0);
-    return { coins, tasks, bosses, left: Math.max(0, coins + tasks + bosses - spent) };
+    return { coins, tasks, bosses, stars, left: Math.max(0, coins + tasks + bosses + stars - spent) };
   }
 
   // ----- Spielhalle (Schule und alles, was noch dazukommt) ------------------------------------------
@@ -173,9 +176,11 @@
     clean(v) { const out = {}; if (v && typeof v === 'object') Object.keys(v).slice(0, 400).forEach((k) => { const n = clampInt(v[k], top); if (/^[a-z0-9-]{1,40}$/.test(k) && n) out[k] = n; }); return out; },
     merge(a, b) { Object.keys(b).forEach((k) => { a[k] = Math.max(a[k] || 0, b[k]); }); return a; },
   });
+  const bitset = (top) => ({ clean: best(top).clean, merge(a, b) { Object.keys(b).forEach((k) => { a[k] = (a[k] || 0) | b[k]; }); return a; } });
   const MORE = {
     school: idSet(60),           // geschaffte Lektionen
     takt: best(100),             // Konzertsaal: beste Takt-Wertung je Level in Prozent
+    stars: bitset(255),          // Herausforderungen: geschaffte Regeln je Level (Bitmuster)
   };
   function loadMore() {
     const raw = readJson(MORE_KEY), out = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
@@ -590,8 +595,10 @@
 
   /** Zählt gerade etwas für Fortschritt, Erfolge und Aufgaben? */
   const scoring = () => !(game.mod && game.mod.noScore);
+  /** Zählt der Lauf für den Fortschritt des Levels (Bestwert, geschafft, Münzen)? */
+  const forLevel = () => scoring() && !game.slowed && !(game.mod && game.mod.noLevel);
   /** Tempo, mit dem das Spiel gerade läuft: Zeitlupe gibt es nur beim Üben und Vorspielen. */
-  const rateNow = () => (!game.race && (game.mod ? game.mod.slow : game.practice) ? game.rate : 1);
+  const rateNow = () => (game.mod && game.mod.rate ? game.mod.rate : !game.race && (game.mod ? game.mod.slow : game.practice) ? game.rate : 1);
   const RATES = [1, 0.75, 0.5];
   function nextRate() {
     game.rate = RATES[(RATES.indexOf(game.rate) + 1) % RATES.length];
@@ -1080,7 +1087,7 @@
   function renderShop() {
     const w = wallet(), box = $('shList');
     $('shLeft').textContent = w.left;
-    $('shInfo').textContent = w.coins + ' aus Leveln · ' + w.tasks + ' aus Tagesaufgaben · ' + w.bosses + ' von Bossen';
+    $('shInfo').textContent = w.coins + ' aus Leveln · ' + w.tasks + ' aus Tagesaufgaben · ' + w.bosses + ' von Bossen' + (w.stars ? ' · ' + w.stars + ' für Sterne' : '');
     box.textContent = '';
     SHOP_GROUPS.forEach(([kind, title]) => {
       const head = document.createElement('div'); head.className = 'ds-label'; head.textContent = title;
@@ -1225,7 +1232,7 @@
 
   /** Alle Fenster über dem Menü schliessen (z.B. wenn eine Toki-Einladung kommt). */
   function closeWindows() {
-    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school'].forEach((id) => { if ($(id)) show(id, false); });
+    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules'].forEach((id) => { if ($(id)) show(id, false); });
   }
   /**
    * Ein laufender Versuch wird verlassen (Menü, Neustart, Einladung, Seite geschlossen): was bis hierher
@@ -1244,7 +1251,7 @@
     }
     if (game.custom && game.custom.startX > 0) return;
     const sv = levelSave(game.level.def.id), pct = progress(), k = game.practice ? 'practice' : 'best';
-    if (pct > sv[k] && scoring() && !game.slowed) { sv[k] = pct; writeSave(); }
+    if (pct > sv[k] && forLevel()) { sv[k] = pct; writeSave(); }
     rememberGhost(false);
     writeStats();
   }
@@ -1323,8 +1330,8 @@
   $('togglePracticeBtn').onclick = () => { show('pause', false); blurActive(); startLevel(game.levelIndex, !game.practice); };
   $('menuBtn').onclick = () => { if (game.race) toLobby(); else if (game.custom) leaveCustom({ won: false }); else goMenu(); };
   $('winMenuBtn').onclick = goMenu;
-  $('againBtn').onclick = () => { blurActive(); startLevel(game.levelIndex, game.practice); };
-  $('nextBtn').onclick = () => { blurActive(); startLevel((game.levelIndex + 1) % window.LEVELS.length, false); };
+  $('againBtn').onclick = () => { blurActive(); if (game.mod && game.mod.again) { game.mod.again(); return; } startLevel(game.levelIndex, game.practice); };
+  $('nextBtn').onclick = () => { blurActive(); if (game.mod && game.mod.next) { game.mod.next(); return; } startLevel((game.levelIndex + 1) % window.LEVELS.length, false); };
   $('cpAdd').addEventListener('pointerdown', (e) => { e.stopPropagation(); placeCheckpoint(true); });
   $('cpDel').addEventListener('pointerdown', (e) => { e.stopPropagation(); removeCheckpoint(); });
   ['cpRate', 'wtRate'].forEach((id) => $(id).addEventListener('pointerdown', (e) => { e.stopPropagation(); nextRate(); }));
@@ -2302,7 +2309,7 @@
   function restartAttempt() {
     if (!game.auto) syncInput();
     game.attempts++;
-    if (!game.practice && !game.infinite) {
+    if (!game.practice && !game.infinite && !(game.mod && game.mod.noLevel)) {
       const sv = levelSave(game.level.def.id);
       sv.attempts = (sv.attempts || 0) + 1;
       writeSave();
@@ -2354,7 +2361,7 @@
   }
   /** Gibt es in diesem Lauf einen Geist? Level, Online-Level und Tages-Strecke, nicht in Rennen und Übung. */
   function canGhost() {
-    if (game.practice || game.race || game.auto || !game.level) return false;
+    if (game.practice || game.race || game.auto || !game.level || game.mod) return false;
     if (game.infinite) return game.infinite.mode === 'tag';
     return game.levelIndex >= 0 || (/^online:/.test(game.level.def.id) && !(game.custom && game.custom.startX > 0));
   }
@@ -2484,7 +2491,7 @@
     rememberGhost(false);
     const pct = progress();
     const sv = levelSave(game.level.def.id);
-    if (!scoring() || game.slowed) { /* Vorspielen und Zeitlupe zählen nicht */ }
+    if (!forLevel()) { /* Vorspielen und Zeitlupe zählen nicht */ }
     else if (game.practice) sv.practice = Math.max(sv.practice, pct);
     else sv.best = Math.max(sv.best, pct);
     writeSave();
@@ -2510,7 +2517,7 @@
     game.flash = 1;
     confetti();
     const sv = levelSave(game.level.def.id);
-    if (!scoring() || game.slowed) { /* Vorspielen und Zeitlupe zählen nicht */ }
+    if (!forLevel()) { /* Vorspielen und Zeitlupe zählen nicht */ }
     else if (game.practice) sv.practice = 100;
     else {
       sv.best = 100;
@@ -2887,6 +2894,10 @@
     } else if (style === 12) {
       // Münzregen
       for (let i = 0; i < 26 * half; i++) particles.push({ gold: true, x, y, vx: (Math.random() - 0.4) * 9, vy: 7 + Math.random() * 9, life: 1.3 + Math.random() * 0.5, max: 1.8, size: 0.17 + Math.random() * 0.1, rot: Math.random() * 6, spin: 6 + Math.random() * 10, heavy: true, color: '#ffd84a' });
+    } else if (style === 17) {
+      // Sternenregen: Sterne springen in alle Richtungen und fallen herunter
+      for (let i = 0; i < 22 * half; i++) { const a = Math.random() * Math.PI * 2, v = 4 + Math.random() * 8; particles.push({ star5: true, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v + 4, life: 1.2 + Math.random() * 0.6, max: 1.8, size: 0.16 + Math.random() * 0.2, spin: (Math.random() - 0.5) * 10, rot: i, color: ['#ffe066', '#ffffff', '#5ee6ff', '#ff8ae0', cols[0]][i % 5] }); }
+      particles.push({ ring: true, x, y, life: 0.55, max: 0.55, color: '#ffe066', big: true });
     } else if (style === 16) {
       // Schlussakkord: Noten fliegen im Bogen davon, dazu goldene Wellen
       for (let i = 0; i < 16 * half; i++) { const a = Math.PI * (0.1 + 0.8 * Math.random()), v = 5 + Math.random() * 7; particles.push({ note: true, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1.3 + Math.random() * 0.5, max: 1.8, size: 0.26 + Math.random() * 0.14, ph: i, four: i % 3 === 0, color: i % 2 ? cols[0] : '#ffe066' }); }
@@ -3029,6 +3040,7 @@
       const p = particles[i];
       p.life -= dt;
       if (p.life <= 0) { particles.splice(i, 1); continue; }
+      if (p.star5) p.rot += p.spin * dt;
       if (p.streak) {
         /* bleibt stehen und verblasst */
       } else if (p.bar) {
@@ -3859,6 +3871,10 @@
         g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, p.color); g.addColorStop(1, 'rgba(255,255,255,0)');
         ctx.fillStyle = g;
         ctx.fillRect(wx(p.x) - w, top, w * 2, bot - top);
+      } else if (p.star5) {
+        ctx.fillStyle = p.color; ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath();
+        for (let i = 0; i < 10; i++) { const w = p.rot + i * Math.PI / 5, q = p.size * TS * (i % 2 ? 0.45 : 1); ctx.lineTo(wx(p.x) + Math.cos(w) * q, wy(p.y) + Math.sin(w) * q); }
+        ctx.closePath(); ctx.stroke(); ctx.fill();
       } else if (p.note) {
         window.NeonTakt.note(ctx, wx(p.x), wy(p.y) + Math.sin(time * 4 + p.ph) * 4, p.size * TS, p.color, INK, p.four);
       } else if (p.ring2) {
@@ -4149,6 +4165,7 @@
   }
 
   /** Alle sichtbaren Objekte eines Levels zeichnen. */
+  const FADES = { block: 1, spike: 1, spikeDown: 1, mini: 1, saw: 1, shot: 1, sawUp: 1, sawDown: 1, liftUp: 1, liftDown: 1, blockA: 1, blockB: 1 };
   function drawObjects(level, colors, pulse, area) {
     const objs = level.objects;
     const left = camX - 3, right = camX + viewW / TS + 3;
@@ -4159,6 +4176,12 @@
     for (let i = lo; i < objs.length && objs[i].x <= right; i++) {
       const o = objs[i];
       if (o.type === 'shot' && fx.boss && game.scene !== 'editor') { drawBossShot(o, colors); continue; }
+      // Regel „Gedächtnis“: was einem gefährlich wird, verblasst kurz davor
+      if (game.mod && game.mod.fade && game.scene !== 'editor' && FADES[o.type]) {
+        const d = o.x - game.state.x, a = Math.max(0, Math.min(1, (d - 3.6) / 2.2));
+        if (a > 0) { ctx.save(); ctx.globalAlpha = a; drawObject(o, colors, pulse); ctx.restore(); }
+        continue;
+      }
       const k = area && o.ax === undefined ? areaK(o) : 0;    // Lifte und Pendelsägen nicht einfliegen lassen: man muss ihre Bewegung sehen
       if (k <= 0) { drawObject(o, colors, pulse); continue; }
       if (k >= 1) continue;
@@ -4341,8 +4364,8 @@
       ctx.translate((Math.random() - 0.5) * m, (Math.random() - 0.5) * m);
     } else fx.shakePower = 1;
     // Neigen und Spiegeln (Trigger) um die Bildmitte; Ecken in Hintergrundfarbe
-    const tilt = fxTilt() * Math.PI / 180, mirror = fxMirror();
-    if (tilt !== 0 || mirror !== 1) {
+    const tilt = fxTilt() * Math.PI / 180, mirror = fxMirror() * (game.mod && game.mod.mirror ? -1 : 1), flip = game.mod && game.mod.flip ? -1 : 1;
+    if (tilt !== 0 || mirror !== 1 || flip !== 1) {
       const gy = Math.max(0.05, Math.min(0.95, groundY / viewH));
       const cg = ctx.createLinearGradient(0, 0, 0, viewH);
       cg.addColorStop(0, playColors.bgTop); cg.addColorStop(gy, playColors.bgBottom); cg.addColorStop(Math.min(1, gy + 0.01), playColors.ground);
@@ -4351,7 +4374,7 @@
       const k = 1 + Math.abs(Math.sin(tilt)) * 0.7;
       ctx.translate(viewW / 2, viewH / 2);
       ctx.rotate(tilt);
-      ctx.scale(mirror * k, k);
+      ctx.scale(mirror * k, k * flip);
       ctx.translate(-viewW / 2, -viewH / 2);
     }
     const pulsing = time < fx.pulseUntil ? fx.pulsePower : 0;
@@ -4367,7 +4390,7 @@
     // Kamera-Versatz (Trigger): positive Werte zeigen mehr vom Himmel
     const camY = fxCam();
     if (camY) ctx.translate(0, camY * TS);
-    drawAttemptText();
+    if (!(game.mod && (game.mod.mirror || game.mod.flip))) drawAttemptText();
     drawGround(playColors, save.fxReduced ? 0 : pulse * pulse * (1 + pulsing), fx.groundStyle);
 
     drawWater(game.level, camX - 3, camX + viewW / TS + 3);
@@ -4390,7 +4413,7 @@
       const pt = m.transformPoint(new DOMPoint(wx(s.x + s.size / 2), wy(s.y + s.size / 2)));
       game.lightX = pt.x / scale; game.lightY = pt.y / scale;
     }
-    const dark = fxDark();
+    const dark = Math.max(fxDark(), (game.mod && game.mod.dark) || 0);
     ctx.restore();
     drawShocks();
     postFx();
@@ -4465,7 +4488,7 @@
         else if (game.custom) {
           leaveCustom(customResult());
         } else if (game.mod && game.mod.finish) game.mod.finish();
-        else show('win', true);
+        else { window.NeonRules.offer(!game.practice && game.levelIndex >= 0); show('win', true); }
       }
     }
     if (game.scene === 'play' && !game.paused && game.state && !game.state.dead) {

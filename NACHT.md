@@ -11,7 +11,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 1. ✅ Schule
 2. ✅ Vorspielen und Zeitlupe
 3. ✅ Welt 11 im Takt
-4. **Herausforderungen:** jedes Level nochmals mit Spielregel (gespiegelt, Taschenlampe, Turbo, ein Leben …), mit Medaillen.
+4. ✅ Herausforderungen
 5. **Zu zweit an einem Gerät:** zwei Figuren, zwei Tasten oder zwei Bildschirmhälften, ohne Internet.
 6. **Begleiter:** kleine Figuren, die hinter dem Würfel herfliegen und auf das Spiel reagieren, zum Sammeln.
 7. **Level finden:** Filter (offen, Münzen fehlen, Stufe) und „Weiter spielen“; bei 125 Karten verliert man den Überblick.
@@ -32,6 +32,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - **Schule** (Menü → Spielhalle): 15 Lektionen. Beim ersten Hindernis hält das Spiel an, zeigt den Weg und wartet auf den richtigen Tipp. Wer zweimal an derselben Stelle scheitert, bekommt wieder Hilfe. Belohnung: Doktorhut.
 - **Vorspielen und Zeitlupe:** Pause → „Vorspielen“ zeigt für jedes der 125 Level einen Lauf ins Ziel mit eingezeichnetem Weg; „Ab hier üben“ übernimmt an derselben Stelle. Im Übungsmodus „Weg zeigen“ und Tempo 100/75/50 % (Taste T). Zählt nirgends.
 - **Welt 11 „Konzertsaal“** (Level 126–138): Jeder Tipp ist ein Ton. 13 berühmte, gemeinfreie Melodien von „Bruder Jakob“ bis Bachs Toccata, eigene Musik-Begleitung, Klavierboden mit leuchtenden Tasten, Takt-Wertung mit Medaillen, Boss Maestro, 4 Erfolge mit Belohnungen. Musik und Spiel laufen auf etwa 5 ms genau gleich.
+- **Herausforderungen** (Spielhalle): jedes geschaffte Level nochmals mit Spiegel, Kopfüber, Taschenlampe, Turbo oder Gedächtnis. 690 Sterne zum Sammeln, jeder ist eine Münze im Laden wert; nach jedem Sieg wird die nächste Regel angeboten.
 
 ## Fragen an Leon
 

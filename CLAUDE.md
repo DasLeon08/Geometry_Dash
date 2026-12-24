@@ -90,6 +90,8 @@
 - Vorspielen: `js/watch.js`, Läufe in `js/solutions.js` (erst bei Bedarf geladen). Nach Änderungen an Karten oder Physik
   `node tools/make-solutions.js` (rechnet nur veraltete neu; ein Lauf gilt nur, wenn der Fingerabdruck der Karte passt).
   Zeitlupe = `game.rate`, wirkt nur über `rateNow()`; was nicht zählen darf, prüft `scoring()`.
+- Herausforderungen: `js/regeln.js` (`RULES`), Sterne als Bitmuster in `more.stars` (Bits nie umnummerieren). Regeln ändern nur Bild und Tempo
+  (`mod.mirror/flip/dark/fade/rate`), nie die Physik. `mod.noLevel` = zählt nicht für den Level-Fortschritt (`forLevel()`).
 - Welt 11 „Konzertsaal“: `js/world11.js` ist erzeugt aus `tools/partituren.js` (`node tools/make-klang.js`, dann `make-solutions.js`), nie von
   Hand ändern. Nur gemeinfreie Melodien. Musikstil `klang` in `js/audio.js` hängt über `A.sync(state.time)` an der Spielzeit; Wertung in
   `js/takt.js` (`game.takt`, bester Wert in `more.takt`). `def.takt` = Lauf genau auf den Tönen; `tighten`/`autoFx2` gelten dort nicht.

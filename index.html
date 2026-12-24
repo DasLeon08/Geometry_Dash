@@ -467,6 +467,21 @@
     .sc-item i { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #7dff9a; border: 2px solid var(--ink); }
     .sc-item i svg.i { width: 12px; height: 12px; }
     .sc-foot { display: grid; grid-template-columns: 1.7fr 1fr; gap: 10px; }
+    #rules .panel { width: min(680px, 100%); max-height: 100%; display: flex; flex-direction: column; }
+    #rules .eyebrow { align-self: center; } #rules .btn-go { flex: none; }
+    .ru-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin: 8px 0 4px; }
+    .ru-tab { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 2px 6px; border-radius: 14px; border: 3px solid var(--ink); background: #fff; min-width: 0; }
+    .ru-tab canvas { width: 44px; height: 44px; }
+    .ru-tab b { font-size: 12px; line-height: 1.1; }
+    .ru-tab.on { background: var(--sun); box-shadow: 0 3px 0 var(--ink); }
+    .ru-text { margin: 6px 0 4px; font-size: 14px; font-weight: 600; }
+    .ru-list { overflow-y: auto; min-height: 0; max-height: 46vh; padding: 0 6px 6px 2px; margin-bottom: 12px; text-align: left; touch-action: pan-y; }
+    .ru-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; }
+    .ru-cell { height: 38px; border-radius: 11px; border: 3px solid var(--ink); font-size: 14px; font-weight: 700; color: var(--ink); background: #fff; }
+    .ru-cell.d1 { background: #d6ffe2; } .ru-cell.d2 { background: #fff3b8; } .ru-cell.d3 { background: #ffd0dc; } .ru-cell.d4 { background: #e2cfff; }
+    .ru-cell.got { background: linear-gradient(180deg, #ffe88a, #ffc21f); font-size: 19px; line-height: 1; }
+    .ru-cell.locked { background: #ece6da; color: #a99fbd; border-color: #b8aecb; }
+    .star-ic { font-style: normal; font-size: 16px; line-height: 1; color: #e0a000; }
     .school-hint { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; height: 34px; padding: 0 14px 0 10px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--ink); background: var(--sun); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
     .school-hint svg.i { width: 19px; height: 19px; }
     .ghost-btn { margin-top: 12px; }
@@ -798,6 +813,8 @@
       .sc-item canvas { width: 38px; height: 38px; }
       .sc-item b { font-size: 11px; min-height: 13px; }
       #school .bd-status { margin: 3px 0 2px; font-size: 12px; }
+      .ru-tab { flex-direction: row; justify-content: center; gap: 4px; padding: 2px 4px; } .ru-tab canvas { width: 26px; height: 26px; } .ru-tab b { font-size: 11px; }
+      #rules .bd-status { margin: 3px 0; font-size: 12px; } .ru-text { font-size: 12px; margin: 2px 0; } .ru-list { max-height: none; margin-bottom: 8px; } .ru-cell { height: 32px; }
       .hl-list { margin: 10px 0; }
       .hl-item canvas { width: 48px; height: 48px; }
       .hl-item b { font-size: 15px; } .hl-item small { font-size: 11.5px; }
@@ -1079,6 +1096,17 @@
     </div>
   </div>
 
+  <div id="rules" class="overlay dim hidden">
+    <div class="panel">
+      <div class="eyebrow">Herausforderungen</div>
+      <p class="bd-status" id="ruStats"></p>
+      <div class="ru-tabs" id="ruTabs"></div>
+      <p class="ru-text" id="ruText"></p>
+      <div class="ru-list" id="ruList"></div>
+      <button class="btn-go" id="ruClose"><svg class="i"><use href="#i-check"/></svg>Schliessen</button>
+    </div>
+  </div>
+
   <div id="achieve" class="overlay dim hidden">
     <div class="panel">
       <div class="eyebrow">Sammlung</div>
@@ -1196,6 +1224,7 @@
         <button class="tile" id="againBtn"><svg class="i"><use href="#i-restart"/></svg>Nochmal</button>
         <button class="tile" id="winMenuBtn"><svg class="i"><use href="#i-home"/></svg>Menü</button>
       </div>
+      <button class="fx-toggle ghost-btn hidden" id="winRule"><i class="star-ic">★</i><span>Herausforderung</span></button>
     </div>
   </div>
 
@@ -1257,6 +1286,7 @@
   <script src="js/watch.js"></script>
   <script src="js/school.js"></script>
   <script src="js/hall.js"></script>
+  <script src="js/regeln.js"></script>
   <script src="js/editor.js"></script>
   <script src="js/community.js"></script>
 </body>

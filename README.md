@@ -43,6 +43,8 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 - **Spielhalle** (Knopf im Menü): alles, was es neben den Leveln gibt
   - **Schule**: 15 kurze Lektionen für alle Fähigkeiten und Teile. Beim ersten Hindernis hält das Spiel an, zeigt den
     Weg der Figur und wartet auf den richtigen Tipp; danach macht man es selbst
+  - **Herausforderungen**: geschaffte Level nochmals mit Spielregel (Spiegel, Kopfüber, Taschenlampe, Turbo, Gedächtnis). Jede
+    Regel gibt pro Level einen Stern (690 insgesamt), jeder Stern eine Münze für den Laden
 - **Vorspielen**: In der Pause zeigt das Spiel einen Lauf ins Ziel, mit eingezeichnetem Weg und Tasten-Anzeige. „Ab hier
   üben“ übergibt an genau dieser Stelle. Im Übungsmodus gibt es dazu „Weg zeigen“ und **Zeitlupe** (100, 75, 50 %, Taste T)
 - **Infinity-Modus**: eine endlose, jedes Mal neue Strecke, die alle 300 Kacheln schwerer
@@ -57,7 +59,7 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 - **Geist**: der eigene beste Lauf läuft halb durchsichtig mit. Weil alle gleich schnell laufen, gibt es keine
   Bestzeit: im Ziel zählt, wer mit weniger Tippern durchkommt. Ausschalten im Pause-Menü
 - **Laden**: gesammelte Münzen gegen Gesichter, Farben, Spuren und Todes-Effekte tauschen (nur Spielgeld)
-- **67 Erfolge** mit Fortschritt, die Spuren, Todes-Effekte, Gesichter und Farben freischalten
+- **71 Erfolge** mit Fortschritt, die Spuren, Todes-Effekte, Gesichter und Farben freischalten
 - Optik im Stil grosser Showcase-Level: Objekte fliegen ins Bild, wechselnde Hintergründe
   (Quadrate, Ringe, Dreiecke, Gitter, Waben, Tunnel, Nordlicht, Berge, Stadt, Vulkane, Datenstrom, Uhrwerk, Riff, Jahrmarkt, Konzertsaal) mit Silhouetten-Ebene, Boden-Stile,
   Schockwellen, Farbversatz, Glitch, Unschärfe, Kamera-Fahrten, Partikel – in allen Leveln
@@ -81,7 +83,7 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 - Mehrspieler-Rennen für bis zu 4 Spieler mit Raumcode, auch als Infinity-Rennen (siehe unten)
 - Level-Editor mit 35 fertigen Bausteinen: eigene Level bauen, testen und – wenn man sie geschafft hat – online
   veröffentlichen; Online-Level anderer Spieler entdecken, spielen, liken und melden
-- Designs: 53 Würfel-Gesichter, 42 Farben, 21 Spuren und 17 Todes-Effekte; die meisten schaltet
+- Designs: 54 Würfel-Gesichter, 43 Farben, 22 Spuren und 18 Todes-Effekte; die meisten schaltet
   man mit Münzen, geschafften Leveln und Erfolgen frei (Knopf „Designs“ im Menü). Das Gesicht sieht man in jedem
   Modus, auch bei den Mitspielern
 - Effekt-Trigger (auch im Editor): Farbwechsel, Blitz, Wackeln, Puls, Zoom, Neigen, Spiegeln,
@@ -400,6 +402,7 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `js/scenery.js` | Landschaften (Nordlicht, Berge, Stadt, Vulkane, Datenstrom, Uhrwerk; Schnee, Lava, Platine, Messing) und Bosse |
 | `js/collect.js` | Erfolge, Tagesaufgaben, Spuren, Todes-Effekte, neue Gesichter |
 | `js/game.js` | Grafik, Eingabe, Menüs, Speicherstand, Mehrspieler-Lobby und Rennen |
+| `js/regeln.js` | Herausforderungen: Spielregeln und Sterne |
 | `js/watch.js` | Vorspielen, Weg zeigen |
 | `js/solutions.js` | Ein Lauf ins Ziel pro Level (erzeugt, wird bei Bedarf geladen) |
 | `js/school.js` | Schule: Lektionen, Tipps und Führung |
