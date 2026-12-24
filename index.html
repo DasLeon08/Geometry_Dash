@@ -545,6 +545,15 @@
     .mb-song { width: 100%; display: grid; grid-template-columns: 26px 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; margin-bottom: 5px; padding: 5px 10px 5px 7px; border-radius: 13px; border: 3px solid transparent; background: #fff; text-align: left; }
     .mb-song i { grid-row: 1 / 3; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink); background: radial-gradient(circle, var(--ink) 0 2px, var(--d) 3px 7px, var(--c) 8px); } .mb-song b { font-size: 15px; line-height: 1.15; } .mb-song small { font-size: 11.5px; font-weight: 600; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .mb-song.on { border-color: var(--ink); background: var(--sun); } .mb-song.on i { animation: turn 2.4s linear infinite; } @keyframes turn { to { transform: rotate(360deg); } } .mb-song.locked { background: #ece6da; color: #8a8098; } .mb-song.locked i { background: #cfc6e0; border-color: #b8aecb; } .mb-song.fav b::after { content: " ⌂"; color: #2a8fd0; }
+    #tour .panel { width: min(780px, 100%); }
+    .to-state { margin: 2px 0 10px; font-size: 15px; font-weight: 700; color: #e0407a; min-height: 18px; }
+    .to-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 14px; } .to-cards:empty { display: none; }
+    .to-card { display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding: 0 0 10px; border-radius: 20px; border: 4px solid var(--ink); background: #fff; box-shadow: 0 5px 0 var(--ink); overflow: hidden; text-align: center; color: var(--ink); min-width: 0; transition: transform .1s; }
+    .to-card:hover { transform: translateY(-4px); } .to-card > canvas { width: 100%; height: 104px; border-bottom: 4px solid var(--ink); display: block; }
+    .to-card > b { font-size: 18px; margin-top: 5px; padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .to-card > small { font-size: 12px; font-weight: 600; color: var(--sub); padding: 0 8px; min-height: 30px; line-height: 1.2; }
+    .to-card.d1 { background: #eafff0; } .to-card.d2 { background: #fffbe2; } .to-card.d3 { background: #ffeef2; } .to-card.d4 { background: #f4ecff; }
+    .to-perk { display: flex; align-items: center; gap: 7px; margin: 4px 8px 0; padding: 5px 8px; border-radius: 14px; background: var(--sun); border: 3px solid var(--ink); text-align: left; min-height: 54px; } .to-perk canvas { width: 38px; height: 38px; flex: none; } .to-perk span { display: flex; flex-direction: column; line-height: 1.12; } .to-perk b { font-size: 14px; } .to-perk small { font-size: 11px; font-weight: 600; }
+    .to-end { margin: 10px auto 0; }
     .star-ic { font-style: normal; font-size: 16px; line-height: 1; color: #e0a000; }
     .school-hint { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; height: 34px; padding: 0 14px 0 10px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--ink); background: var(--sun); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
     .school-hint svg.i { width: 19px; height: 19px; }
@@ -913,6 +922,7 @@
       #pets .panel { grid-template-columns: 170px 1fr; gap: 12px; padding: 10px 16px 12px; } .pe-view canvas { width: 152px; height: 120px; } .pe-list { gap: 5px; margin-bottom: 8px; grid-template-columns: repeat(7, 1fr); } .pe-item canvas { width: 36px; height: 36px; } #pets .btn-go { height: 40px; } .pe-name { font-size: 20px; } .pe-left small { font-size: 11.5px; }
       #karte .panel { padding: 8px 12px; } .ka-top .input { height: 36px; } .ka-top .btn-go { height: 38px; } .ka-top .btn-go b { font-size: 14px; } .ka-top .btn-go small { font-size: 10.5px; } .ka-top .icon-btn { width: 36px; height: 36px; } .ka-filter { margin: 7px 0 3px; gap: 5px; flex-wrap: nowrap; overflow-x: auto; flex: none; } .ka-chip { height: 26px; padding: 0 10px; font-size: 12px; white-space: nowrap; flex: none; border-width: 2px; } .ka-cell { height: 32px; } .ka-head { margin: 5px 0 4px; } .ka-info { padding: 4px 8px; margin-top: 5px; } .ka-info canvas { width: 76px; height: 42px; } .ka-info > span, #kaNum { display: none; } .ka-info b { font-size: 15px; } .ka-info small { font-size: 11px; } .ka-info .btn-go, .ka-info .btn-practice { height: 36px; }
       #musik .panel { padding: 9px 12px; gap: 12px; } #mbView { width: auto; height: auto; max-width: 100%; flex: 1 1 0; } .mb-line { margin: 5px 0 3px; height: 6px; } .mb-name { font-size: 16px; } .mb-left small { font-size: 11px; } .mb-keys { margin: 5px 0; gap: 8px; } .mb-keys .icon-btn { width: 36px; height: 36px; } .mb-keys .icon-btn.big { width: 44px; height: 44px; } .mb-key { width: 32px; height: 32px; } .mb-more .fx-toggle { height: 28px; font-size: 12px; } .mb-list { margin: 5px 0 7px; } .mb-song { padding: 2px 8px 2px 5px; } #musik .btn-go { height: 38px; flex: none; }
+      #tour .panel { padding: 8px 14px 10px; } #tour .title { font-size: 21px; } #tour .bd-status { font-size: 12px; margin: 1px 0; } .to-state { margin: 0 0 5px; font-size: 13px; } .to-cards { gap: 9px; margin-bottom: 6px; } .to-card { padding-bottom: 6px; } .to-card > canvas { height: 56px; } .to-card > b { font-size: 15px; margin-top: 2px; } .to-card > small { font-size: 11px; min-height: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .to-perk { min-height: 46px; padding: 2px 6px; margin-top: 3px; } .to-perk canvas { width: 30px; height: 30px; } .to-end { margin-top: 4px; height: 28px; }
       .hl-list { margin: 10px 0; }
       .hl-item canvas { width: 48px; height: 48px; }
       .hl-item b { font-size: 15px; } .hl-item small { font-size: 11.5px; }
@@ -1295,6 +1305,18 @@
     </div>
   </div>
 
+  <div id="tour" class="overlay dim hidden">
+    <div class="panel">
+      <div class="eyebrow">Zufalls-Tour</div>
+      <div class="title" id="toTitle"></div>
+      <p class="bd-status" id="toText"></p>
+      <p class="to-state" id="toState"></p>
+      <div class="to-cards" id="toCards"></div>
+      <button class="btn-go" id="toAgain"><svg class="i"><use href="#i-play"/></svg>Neue Tour</button>
+      <button class="fx-toggle to-end" id="toEnd">Schliessen</button>
+    </div>
+  </div>
+
   <div id="achieve" class="overlay dim hidden">
     <div class="panel">
       <div class="eyebrow">Sammlung</div>
@@ -1482,6 +1504,7 @@
   <script src="js/begleiter.js"></script>
   <script src="js/karte.js"></script>
   <script src="js/musikbox.js"></script>
+  <script src="js/tour.js"></script>
   <script src="js/editor.js"></script>
   <script src="js/community.js"></script>
 </body>

@@ -17,7 +17,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 7. ✅ Level finden
 8. ✅ Feste im Jahr
 9. ✅ Musikbox
-10. **Zufalls-Tour:** fünf zufällige Abschnitte aus geschafften Welten, drei Herzen, jede Runde schwerer.
+10. ✅ Zufalls-Tour
 11. **Münzregen:** 60 Sekunden, so viele Münzen wie möglich; der erste Modus, in dem Sammeln statt Überleben zählt.
 12. **Spielerpass:** Statistik mit Titel, Lieblingswelt, Verlauf und einem Bild zum Teilen.
 13. **Editor: eigene Melodie** und „Würfel mir etwas“ als Startpunkt für eigene Level.
@@ -38,6 +38,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - **Begleiter**: zwölf kleine Figuren (eine pro Welt, dazu ein Gespenst für Infinity) fliegen hinter dem Würfel her und reagieren auf Münzen, Bosse und Stürze. Sie wachsen mit den gemeinsam gelaufenen Metern (Halstuch, Krone). Eigenes Fenster mit Streicheln, Knopf unten im Menü. Nebenbei behoben: Speicherten zwei Tabs in derselben Millisekunde, konnte Fortschritt des einen verloren gehen.
 - **Level-Übersicht**: Tipp auf „1–3 von 138“ im Menü. Alle Level auf einen Blick mit Fortschritt, Filter (offen, fast geschafft, Münzen fehlen, Stufen), Suche auch nach Inhalt („Welle“, „Boss“) und „Weiter“ mit dem passenden nächsten Level. Das Menü öffnet jetzt beim zuletzt angefangenen Level.
 - **Musikbox** (Spielhalle): alle schon gehörten Lieder (147 insgesamt) anhören, mit drei Bildern zur Musik (Disco mit tanzenden Begleitern, Kreis, Welle), Zufall, Wiederholen und Tempo. Jedes Lied lässt sich als Menü-Musik wählen.
+- **Zufalls-Tour** (Spielhalle): kurze Abschnitte aus allen Leveln, nach jedem wählt man eine von drei Karten mit Ziel und Belohnung (Herz, Schutzengel, Sanduhr, Abkürzung, Karte, Schatz). Drei Herzen, jede fünfte Runde ein Boss. Schätze geben Münzen für den Laden.
 
 ## Fragen an Leon
 

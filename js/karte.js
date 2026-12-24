@@ -118,5 +118,5 @@
   $('kaClose').onclick = () => { A.sfx('click'); N.openWindow('karte', false); N.scrollToLevel(sel); };
   $('pgLabel').onclick = () => { A.sfx('click'); open(); };
 
-  window.NeonKarte = { open, next, tags, WORLD, search(t) { $('kaSearch').value = t; return shown(); } };
+  window.NeonKarte = { open, PARTS, next, tags, WORLD, search(t) { $('kaSearch').value = t; return shown(); } };
 })();

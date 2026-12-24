@@ -163,5 +163,5 @@
   $('wtTake').addEventListener('pointerdown', (e) => { e.stopPropagation(); const g = N.game; if (g.mod && g.mod.calm && g.scene === 'play') { const s = g.mod.calm(); practise(g.levelIndex, s); N.toast(s ? 'Du bist dran!' : 'Du bist dran, von Anfang an!'); } });
   $('wtEnd').onclick = () => { A.sfx('click'); N.goMenu(); };
 
-  window.NeonWatch = { begin, setHelper, load, wayOf, practise };
+  window.NeonWatch = { begin, setHelper, load, wayOf, drawWay, practise };
 })();

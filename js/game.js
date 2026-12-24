@@ -47,9 +47,9 @@
     // Welt 11
     ['#17131f', '#fdf6e6'], ['#a01a30', '#ffd88a'],
     // Herausforderungen, Zu zweit, Begleiter
-    ['#2b1b6b', '#ffe066'], ['#ff7a59', '#38d6c4'], ['#ffd84a', '#ff5a9a'], ['#58c8ff', '#ffffff'],
+    ['#2b1b6b', '#ffe066'], ['#ff7a59', '#38d6c4'], ['#ffd84a', '#ff5a9a'], ['#58c8ff', '#ffffff'], ['#b87a3a', '#ffe9b0'],
   ];
-  const FACE_COUNT = 61;
+  const FACE_COUNT = 62;
   /**
    * Bedingungen zum Freischalten (null = von Anfang an frei).
    * coins: Münzen in den eingebauten Leveln, levels: geschaffte Level,
@@ -164,7 +164,7 @@
     const coins = designStats().coins, tasks = stats.tasks * CO.PAY.task, bosses = stats.bosses * CO.PAY.boss;
     const stars = Object.values(more.stars).reduce((n, b) => { for (; b; b &= b - 1) n++; return n; }, 0);
     const spent = CO.SHOP.reduce((n, q) => n + (extra.own[q.key] ? q.price : 0), 0);
-    return { coins, tasks, bosses, stars, left: Math.max(0, coins + tasks + bosses + stars - spent) };
+    return { coins, tasks, bosses, stars, tour: more.tour.gold, left: Math.max(0, coins + tasks + bosses + stars + more.tour.gold - spent) };
   }
 
   // ----- Spielhalle (Schule und alles, was noch dazukommt) ------------------------------------------
@@ -186,6 +186,10 @@
     pets: {                      // Begleiter: gefunden → gemeinsam gelaufene Meter
       clean(v) { const out = {}; if (v && typeof v === 'object' && !Array.isArray(v)) Object.keys(v).slice(0, 60).forEach((k) => { if (/^[a-z]{1,16}$/.test(k)) out[k] = clampInt(v[k], 1e8); }); return out; },
       merge(a, b) { Object.keys(b).forEach((k) => { a[k] = Math.max(a[k] || 0, b[k]); }); return a; },
+    },
+    tour: {                      // Zufalls-Tour: meiste Abschnitte, Anzahl Touren, gefundene Münzen (nur aufwärts: Guthaben im Laden)
+      clean(v) { const o = v && typeof v === 'object' ? v : {}; return { best: clampInt(o.best, 1e4), runs: clampInt(o.runs, 1e6), gold: clampInt(o.gold, 1e6) }; },
+      merge(a, b) { ['best', 'runs', 'gold'].forEach((k) => { a[k] = Math.max(a[k], b[k]); }); return a; },
     },
     song: { clean: (v) => (typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v) ? v : ''), merge: (a, b) => a || b },      // Lied im Menü ('' = Original)
     last: { clean: (v) => (typeof v === 'string' && window.LEVELS.some((d) => d.id === v) ? v : ''), merge: (a, b) => a || b },      // zuletzt gespieltes Level
@@ -461,7 +465,7 @@
     [SAVE_KEY]: [() => save, writeSave, ['levels', 'infBest']],
     [STATS_KEY]: [() => stats, writeStats, STAT_NUMS.filter((k) => k !== 'streak').concat('ach')],
     [EXTRA_KEY]: [() => extra, writeExtra, ['own', 'rush']],
-    [MORE_KEY]: [() => more, writeMore, ['school', 'takt', 'stars', 'pets', 'feste']],
+    [MORE_KEY]: [() => more, writeMore, ['school', 'takt', 'stars', 'pets', 'feste', 'tour']],
   };
   const rescue = {};
   function giveBack(key, text) {
@@ -1167,7 +1171,7 @@
   function renderShop() {
     const w = wallet(), box = $('shList');
     $('shLeft').textContent = w.left;
-    $('shInfo').textContent = w.coins + ' aus Leveln · ' + w.tasks + ' aus Tagesaufgaben · ' + w.bosses + ' von Bossen' + (w.stars ? ' · ' + w.stars + ' für Sterne' : '');
+    $('shInfo').textContent = w.coins + ' aus Leveln · ' + w.tasks + ' aus Tagesaufgaben · ' + w.bosses + ' von Bossen' + (w.stars ? ' · ' + w.stars + ' für Sterne' : '') + (w.tour ? ' · ' + w.tour + ' aus Schätzen' : '');
     box.textContent = '';
     SHOP_GROUPS.forEach(([kind, title]) => {
       const head = document.createElement('div'); head.className = 'ds-label'; head.textContent = title;
@@ -1312,7 +1316,7 @@
 
   /** Alle Fenster über dem Menü schliessen (z.B. wenn eine Toki-Einladung kommt). */
   function closeWindows() {
-    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo', 'feste', 'pets', 'karte', 'musik'].forEach((id) => { if ($(id)) show(id, false); });
+    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo', 'feste', 'pets', 'karte', 'musik', 'tour'].forEach((id) => { if ($(id)) show(id, false); });
   }
   /**
    * Ein laufender Versuch wird verlassen (Menü, Neustart, Einladung, Seite geschlossen): was bis hierher
@@ -4516,7 +4520,7 @@
     // Kamera-Versatz (Trigger): positive Werte zeigen mehr vom Himmel
     const camY = fxCam();
     if (camY) ctx.translate(0, camY * TS);
-    if (!(game.mod && (game.mod.mirror || game.mod.flip || game.mod.hideMain))) drawAttemptText();
+    if (!(game.mod && (game.mod.mirror || game.mod.flip || game.mod.hideMain || game.mod.tour))) drawAttemptText();
     drawGround(playColors, save.fxReduced ? 0 : pulse * pulse * (1 + pulsing), fx.groundStyle);
 
     drawWater(game.level, camX - 3, camX + viewW / TS + 3);
@@ -4653,7 +4657,7 @@
 
   // für Tests / Einbettung
   window.NeonHop = {
-    fx: { explode, events: bodyEvents, wake, turn, grown, shake(v) { game.shake = Math.max(game.shake, v); } },
+    fx: { explode, reset: fxReset, events: bodyEvents, wake, turn, grown, shake(v) { game.shake = Math.max(game.shake, v); } },
     game, mapHash, unpackSteps, restartAttempt, icon, more, writeMore, buildMenu, input, blurActive, openWindow: show, now: () => time, nowMs, INF_MUSIC, RUSH_MUSIC, coinsOf, scrollToLevel, paintArt: (cv, i) => { const q = cardEls[i], was = q && q.art; paintCard(cv, i); if (q) q.art = was; }, counts: () => scoring() && !game.auto, bossNear: () => !!(fx.boss && fx.boss.hp > 0), darkNow: () => fxDark(), unlocked, faces: FACE_COUNT,
     startLevel, startCustom, startInfinity, prefetchInfinity, goMenu, mp, save, writeSave, stats, writeStats, extra, writeExtra, ghosts, wallet, rememberGhost, checkAch, tasksToday, toast, show, drawCardArt, setTheme, barColor,
     quality: () => quality, setQuality,
