@@ -187,6 +187,7 @@
       clean(v) { const out = {}; if (v && typeof v === 'object' && !Array.isArray(v)) Object.keys(v).slice(0, 60).forEach((k) => { if (/^[a-z]{1,16}$/.test(k)) out[k] = clampInt(v[k], 1e8); }); return out; },
       merge(a, b) { Object.keys(b).forEach((k) => { a[k] = Math.max(a[k] || 0, b[k]); }); return a; },
     },
+    song: { clean: (v) => (typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v) ? v : ''), merge: (a, b) => a || b },      // Lied im Menü ('' = Original)
     last: { clean: (v) => (typeof v === 'string' && window.LEVELS.some((d) => d.id === v) ? v : ''), merge: (a, b) => a || b },      // zuletzt gespieltes Level
     pet: { clean: (v) => (typeof v === 'string' && /^(-|[a-z]{1,16})$/.test(v) ? v : ''), merge: (a, b) => a || b },      // gewählter Begleiter ('' = der neuste, '-' = keiner)
     feste: {                     // Feste im Jahr: Fest → { n Versuche, best Sammelsachen, max, done }
@@ -1311,7 +1312,7 @@
 
   /** Alle Fenster über dem Menü schliessen (z.B. wenn eine Toki-Einladung kommt). */
   function closeWindows() {
-    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo', 'feste', 'pets', 'karte'].forEach((id) => { if ($(id)) show(id, false); });
+    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo', 'feste', 'pets', 'karte', 'musik'].forEach((id) => { if ($(id)) show(id, false); });
   }
   /**
    * Ein laufender Versuch wird verlassen (Menü, Neustart, Einladung, Seite geschlossen): was bis hierher
@@ -4653,7 +4654,7 @@
   // für Tests / Einbettung
   window.NeonHop = {
     fx: { explode, events: bodyEvents, wake, turn, grown, shake(v) { game.shake = Math.max(game.shake, v); } },
-    game, mapHash, unpackSteps, restartAttempt, icon, more, writeMore, buildMenu, input, blurActive, openWindow: show, now: () => time, nowMs, coinsOf, scrollToLevel, paintArt: (cv, i) => { const q = cardEls[i], was = q && q.art; paintCard(cv, i); if (q) q.art = was; }, counts: () => scoring() && !game.auto, bossNear: () => !!(fx.boss && fx.boss.hp > 0), darkNow: () => fxDark(), unlocked, faces: FACE_COUNT,
+    game, mapHash, unpackSteps, restartAttempt, icon, more, writeMore, buildMenu, input, blurActive, openWindow: show, now: () => time, nowMs, INF_MUSIC, RUSH_MUSIC, coinsOf, scrollToLevel, paintArt: (cv, i) => { const q = cardEls[i], was = q && q.art; paintCard(cv, i); if (q) q.art = was; }, counts: () => scoring() && !game.auto, bossNear: () => !!(fx.boss && fx.boss.hp > 0), darkNow: () => fxDark(), unlocked, faces: FACE_COUNT,
     startLevel, startCustom, startInfinity, prefetchInfinity, goMenu, mp, save, writeSave, stats, writeStats, extra, writeExtra, ghosts, wallet, rememberGhost, checkAch, tasksToday, toast, show, drawCardArt, setTheme, barColor,
     quality: () => quality, setQuality,
     joinRoom: (code) => mpJoinCode(code),

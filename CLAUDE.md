@@ -99,6 +99,8 @@
   stehen nicht in `LEVELS`; Prüfskripte nehmen sie als 139–144 mit. Neue Lieder dort auch nur gemeinfrei oder selbst geschrieben.
 - Begleiter: `js/begleiter.js` (`PETS`: Bedingungen nie verschärfen), Meter in `more.pets`, Wahl in `more.pet`. Nur Zeichnung; Anschluss über `PET` in
   `js/game.js` (`on`, `frame`, `world`, `flush` in `bankRun`). Beim Laden wird `NeonPets.menu()` aus `buildMenu` aufgerufen.
+- Musikbox: `js/musikbox.js`; Menü-Musik über `A.setMenuSong`/`isMenuSong` (Wahl in `more.song`), Bilddaten aus `A.spectrum()`. Neue Lieder erscheinen
+  von selbst (Level, `NeonFesteKarten`).
 - Welt 11 „Konzertsaal“: `js/world11.js` ist erzeugt aus `tools/partituren.js` (`node tools/make-klang.js`, dann `make-solutions.js`), nie von
   Hand ändern. Nur gemeinfreie Melodien. Musikstil `klang` in `js/audio.js` hängt über `A.sync(state.time)` an der Spielzeit; Wertung in
   `js/takt.js` (`game.takt`, bester Wert in `more.takt`). `def.takt` = Lauf genau auf den Tönen; `tighten`/`autoFx2` gelten dort nicht.

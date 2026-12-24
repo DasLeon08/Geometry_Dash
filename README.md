@@ -55,6 +55,8 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 - **Begleiter**: zwölf kleine Figuren (eine pro Welt, dazu ein Gespenst für Infinity) fliegen hinter dem Würfel her, freuen sich über
   Münzen, fürchten sich vor Bossen und trauern bei Stürzen. Mit den gemeinsam gelaufenen Metern wachsen sie: ab 1500 m mit
   Halstuch, ab 8000 m mit Krone. Reiner Schmuck
+  - **Musikbox**: jedes Lied, das man im Spiel schon gehört hat, mit drei Bildern zur Musik (Disco mit tanzenden Begleitern,
+    Kreis, Welle), Tempo, Zufall und Wiederholen. Ein Lied lässt sich als Menü-Musik wählen
 - **Vorspielen**: In der Pause zeigt das Spiel einen Lauf ins Ziel, mit eingezeichnetem Weg und Tasten-Anzeige. „Ab hier
   üben“ übergibt an genau dieser Stelle. Im Übungsmodus gibt es dazu „Weg zeigen“ und **Zeitlupe** (100, 75, 50 %, Taste T)
 - **Infinity-Modus**: eine endlose, jedes Mal neue Strecke, die alle 300 Kacheln schwerer
@@ -417,6 +419,7 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `js/feste.js`, `js/feste-karten.js` (erzeugt), `js/feste-bild.js` | Feste im Jahr: Kalender, Level, Kulissen und Sammelsachen |
 | `js/begleiter.js` | Begleiter: Zeichnung, Verhalten, Fenster |
 | `js/karte.js` | Level-Übersicht mit Filtern, Suche und „Weiter“ |
+| `js/musikbox.js` | Musikbox mit Bild zur Musik |
 | `js/watch.js` | Vorspielen, Weg zeigen |
 | `js/solutions.js` | Ein Lauf ins Ziel pro Level (erzeugt, wird bei Bedarf geladen) |
 | `js/school.js` | Schule: Lektionen, Tipps und Führung |

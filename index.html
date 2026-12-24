@@ -532,6 +532,19 @@
     .ka-info { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 8px 10px; border-radius: 16px; border: 3px solid var(--ink); background: #fff; text-align: left; }
     .ka-info canvas { width: 108px; height: 58px; border-radius: 10px; flex: none; } .ka-info > div { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; } .ka-info b { font-size: 18px; } .ka-info small { font-size: 12px; font-weight: 600; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ka-info > span { font-size: 12px; font-weight: 600; color: var(--sub); white-space: nowrap; } .ka-info .btn-go { width: auto; padding: 0 18px; height: 44px; font-size: 16px; flex: none; } .ka-info .btn-practice { height: 44px; flex: none; }
+    #musik .panel { width: min(820px, 100%); height: min(560px, 100%); display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; padding: 18px; }
+    .mb-left { display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 0; } .mb-left small { font-size: 13px; font-weight: 600; color: var(--sub); }
+    #mbView { width: 100%; aspect-ratio: 400 / 230; border-radius: 18px; border: 4px solid var(--ink); cursor: pointer; display: block; min-height: 0; flex: 0 1 auto; }
+    .mb-line { width: 100%; height: 8px; margin: 10px 0 8px; border-radius: 5px; background: var(--sand); overflow: hidden; flex: none; } .mb-line div { height: 100%; background: var(--rose); }
+    .mb-name { font-size: 23px; line-height: 1.15; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mb-keys { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 12px 0; } .mb-keys .icon-btn { width: 48px; height: 48px; } .mb-keys .icon-btn.big { width: 62px; height: 62px; background: var(--sun); } .mb-keys .icon-btn.big svg.i { width: 30px; height: 30px; }
+    .mb-key { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--ink); background: #fff; color: var(--sub); display: grid; place-items: center; } .mb-key.on, .mb-more .fx-toggle.on { background: #5ec8ff; color: var(--ink); }
+    .mb-more { display: flex; gap: 8px; } .mb-right { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+    .mb-head { display: flex; justify-content: space-between; align-items: center; } .mb-head .eyebrow { margin: 0; } .mb-head span { font-size: 12px; font-weight: 600; color: var(--sub); }
+    .mb-list { flex: 1; min-height: 0; overflow-y: auto; margin: 8px 0 12px; padding: 0 6px 4px 0; text-align: left; touch-action: pan-y; }
+    .mb-song { width: 100%; display: grid; grid-template-columns: 26px 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; margin-bottom: 5px; padding: 5px 10px 5px 7px; border-radius: 13px; border: 3px solid transparent; background: #fff; text-align: left; }
+    .mb-song i { grid-row: 1 / 3; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink); background: radial-gradient(circle, var(--ink) 0 2px, var(--d) 3px 7px, var(--c) 8px); } .mb-song b { font-size: 15px; line-height: 1.15; } .mb-song small { font-size: 11.5px; font-weight: 600; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mb-song.on { border-color: var(--ink); background: var(--sun); } .mb-song.on i { animation: turn 2.4s linear infinite; } @keyframes turn { to { transform: rotate(360deg); } } .mb-song.locked { background: #ece6da; color: #8a8098; } .mb-song.locked i { background: #cfc6e0; border-color: #b8aecb; } .mb-song.fav b::after { content: " ⌂"; color: #2a8fd0; }
     .star-ic { font-style: normal; font-size: 16px; line-height: 1; color: #e0a000; }
     .school-hint { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; height: 34px; padding: 0 14px 0 10px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--ink); background: var(--sun); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
     .school-hint svg.i { width: 19px; height: 19px; }
@@ -899,6 +912,7 @@
       #feste .panel { padding: 10px 16px 12px; } #feste .title { font-size: 22px; } #feste .bd-status { font-size: 12px; margin: 2px 0; } .fe-list { gap: 6px; margin-bottom: 8px; } .fe-item { padding: 3px 8px; } .fe-item canvas { width: 34px; height: 34px; } .fe-item b { font-size: 14px; } .fe-item .btn-go, .fe-item .btn-practice { height: 34px; } #feste > .panel > .btn-go { height: 40px; }
       #pets .panel { grid-template-columns: 170px 1fr; gap: 12px; padding: 10px 16px 12px; } .pe-view canvas { width: 152px; height: 120px; } .pe-list { gap: 5px; margin-bottom: 8px; grid-template-columns: repeat(7, 1fr); } .pe-item canvas { width: 36px; height: 36px; } #pets .btn-go { height: 40px; } .pe-name { font-size: 20px; } .pe-left small { font-size: 11.5px; }
       #karte .panel { padding: 8px 12px; } .ka-top .input { height: 36px; } .ka-top .btn-go { height: 38px; } .ka-top .btn-go b { font-size: 14px; } .ka-top .btn-go small { font-size: 10.5px; } .ka-top .icon-btn { width: 36px; height: 36px; } .ka-filter { margin: 7px 0 3px; gap: 5px; flex-wrap: nowrap; overflow-x: auto; flex: none; } .ka-chip { height: 26px; padding: 0 10px; font-size: 12px; white-space: nowrap; flex: none; border-width: 2px; } .ka-cell { height: 32px; } .ka-head { margin: 5px 0 4px; } .ka-info { padding: 4px 8px; margin-top: 5px; } .ka-info canvas { width: 76px; height: 42px; } .ka-info > span, #kaNum { display: none; } .ka-info b { font-size: 15px; } .ka-info small { font-size: 11px; } .ka-info .btn-go, .ka-info .btn-practice { height: 36px; }
+      #musik .panel { padding: 9px 12px; gap: 12px; } #mbView { width: auto; height: auto; max-width: 100%; flex: 1 1 0; } .mb-line { margin: 5px 0 3px; height: 6px; } .mb-name { font-size: 16px; } .mb-left small { font-size: 11px; } .mb-keys { margin: 5px 0; gap: 8px; } .mb-keys .icon-btn { width: 36px; height: 36px; } .mb-keys .icon-btn.big { width: 44px; height: 44px; } .mb-key { width: 32px; height: 32px; } .mb-more .fx-toggle { height: 28px; font-size: 12px; } .mb-list { margin: 5px 0 7px; } .mb-song { padding: 2px 8px 2px 5px; } #musik .btn-go { height: 38px; flex: none; }
       .hl-list { margin: 10px 0; }
       .hl-item canvas { width: 48px; height: 48px; }
       .hl-item b { font-size: 15px; } .hl-item small { font-size: 11.5px; }
@@ -944,6 +958,7 @@
     <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 3h10a1 1 0 0 1 1 1v1h2.5a1 1 0 0 1 1 1v1.5a4.5 4.5 0 0 1-4.3 4.5A6 6 0 0 1 13.2 15v2.6h2.6a1.2 1.2 0 1 1 0 2.4H8.2a1.2 1.2 0 1 1 0-2.4h2.6V15a6 6 0 0 1-4-3A4.5 4.5 0 0 1 2.5 7.5V6a1 1 0 0 1 1-1H6V4a1 1 0 0 1 1-1zM4.7 7.2v.3a2.3 2.3 0 0 0 1.4 2.1A6 6 0 0 1 6 8.5V7.2H4.7zm14.6 0H18v1.3l-.1 1.1a2.3 2.3 0 0 0 1.4-2.1v-.3z"/></symbol>
     <symbol id="i-ghost" viewBox="0 0 24 24"><path d="M12 2.5a8 8 0 0 0-8 8V20a1 1 0 0 0 1.7.7l1.6-1.6 1.7 1.7a1 1 0 0 0 1.4 0l1.6-1.7 1.6 1.7a1 1 0 0 0 1.4 0l1.7-1.7 1.6 1.6A1 1 0 0 0 20 20v-9.5a8 8 0 0 0-8-8zM9 8.5a1.6 2 0 1 1 0 4 1.6 2 0 0 1 0-4zm6 0a1.6 2 0 1 1 0 4 1.6 2 0 0 1 0-4z"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M3 6h3.5c5 0 6 12 11 12H21M3 18h3.5c1.8 0 3-1.5 4-3.4M13.5 9.2c1-1.9 2.2-3.2 4-3.2H21M18 3l3 3-3 3M18 15l3 3-3 3"/></symbol>
     <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M7 2a1.2 1.2 0 0 1 1.2 1.2V4h7.6v-.8a1.2 1.2 0 1 1 2.4 0V4H19a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h.8v-.8A1.2 1.2 0 0 1 7 2zM4.4 10v9c0 .3.3.6.6.6h14c.3 0 .6-.3.6-.6v-9zm7.6 1.6 1 2 2.2.3-1.6 1.6.4 2.2-2-1-2 1 .4-2.2-1.6-1.6 2.2-.3z"/></symbol>
   </svg>
 
@@ -1257,6 +1272,29 @@
     </div>
   </div>
 
+  <div id="musik" class="overlay dim hidden">
+    <div class="panel">
+      <div class="mb-left">
+        <canvas id="mbView" title="Tippen: anderes Bild"></canvas>
+        <div class="mb-line"><div id="mbBar"></div></div>
+        <b class="mb-name" id="mbName"></b><small id="mbSub"></small>
+        <div class="mb-keys">
+          <button class="mb-key" id="mbShuffle" title="Zufällige Reihenfolge" aria-label="Zufällige Reihenfolge"><svg class="i"><use href="#i-shuffle"/></svg></button>
+          <button class="icon-btn" id="mbPrev" title="Voriges Lied" aria-label="Voriges Lied"><svg class="i"><use href="#i-left"/></svg></button>
+          <button class="icon-btn big" id="mbPlay"></button>
+          <button class="icon-btn" id="mbNext" title="Nächstes Lied" aria-label="Nächstes Lied"><svg class="i"><use href="#i-right"/></svg></button>
+          <button class="mb-key" id="mbRepeat" title="Lied wiederholen" aria-label="Lied wiederholen"><svg class="i"><use href="#i-restart"/></svg></button>
+        </div>
+        <div class="mb-more"><button class="fx-toggle" id="mbMenu"><svg class="i"><use href="#i-home"/></svg><span>Im Menü spielen</span></button><button class="fx-toggle" id="mbRate" title="Tempo">100 %</button></div>
+      </div>
+      <div class="mb-right">
+        <div class="mb-head"><div class="eyebrow">Musikbox</div><span id="mbCount"></span></div>
+        <div class="mb-list" id="mbList"></div>
+        <button class="btn-go" id="mbClose"><svg class="i"><use href="#i-check"/></svg>Fertig</button>
+      </div>
+    </div>
+  </div>
+
   <div id="achieve" class="overlay dim hidden">
     <div class="panel">
       <div class="eyebrow">Sammlung</div>
@@ -1443,6 +1481,7 @@
   <script src="js/feste.js"></script>
   <script src="js/begleiter.js"></script>
   <script src="js/karte.js"></script>
+  <script src="js/musikbox.js"></script>
   <script src="js/editor.js"></script>
   <script src="js/community.js"></script>
 </body>

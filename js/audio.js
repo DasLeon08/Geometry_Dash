@@ -579,7 +579,7 @@
   }
 
   /** Song starten. def = Musik-Daten des Levels, energy = Schwierigkeit 1–4. */
-  function playMusic(def, energy) {
+  function playMusic(def, energy, volume) {
     stopMusic();
     if (!ensure()) return;
     unlock();
@@ -593,7 +593,7 @@
     echoL.delayTime.setValueAtTime(stepDur * 3, ctx.currentTime);   // punktierte Achtel
     echoR.delayTime.setValueAtTime(stepDur * 4, ctx.currentTime);   // Viertel
     musicBus.gain.cancelScheduledValues(ctx.currentTime);
-    musicBus.gain.setValueAtTime(MUSIC_LEVEL * (def.menu ? 1.5 : 1), ctx.currentTime);
+    musicBus.gain.setValueAtTime(MUSIC_LEVEL * (def.menu ? 1.5 : volume || 1), ctx.currentTime);
     duck.gain.cancelScheduledValues(ctx.currentTime);
     duck.gain.setValueAtTime(1, ctx.currentTime);
     tick();
@@ -614,10 +614,26 @@
     song.startTime = now + (song.startTime - now) * k;
   }
 
+  // Lied im Menü: das Original oder eines aus der Musikbox (dort etwas leiser)
+  let menuSong = null, menuEnergy = 0;
+  function setMenuSong(def, energy) { menuSong = def || null; menuEnergy = energy || 1; }
+  const isMenuSong = () => !!song && song.def === (menuSong || MENU_SONG);
   function playMenuMusic() {
-    if (song && song.def === MENU_SONG) return;
-    playMusic(MENU_SONG, 0);
+    if (isMenuSong()) return;
+    if (menuSong) playMusic(menuSong, menuEnergy, 0.72); else playMusic(MENU_SONG, 0);
   }
+  // Bild zur Musik (Musikbox): Frequenzen und Schwingung der laufenden Musik. Hängt nur zum Messen am Ausgang der Musik.
+  let ear = null, earData = null;
+  function spectrum() {
+    if (!ctx || !song) return null;
+    if (!ear) { ear = ctx.createAnalyser(); ear.fftSize = 1024; ear.smoothingTimeConstant = 0.72; musicBus.connect(ear); earData = { freq: new Uint8Array(ear.frequencyBinCount), wave: new Uint8Array(ear.fftSize) }; }
+    ear.getByteFrequencyData(earData.freq); ear.getByteTimeDomainData(earData.wave);
+    return earData;
+  }
+  /** Ein Durchgang des Lieds in Sekunden (bei Tempo 1): Konzert-Lieder ganz, sonst 24 Takte. */
+  function songLength(def) { if (def.style !== 'klang') return 24 * 240 / def.bpm; const p = klangPlan(def); return p.sec(p.end) - p.sec(p.m); }
+  /** So weit ist das laufende Lied (bei Tempo 1 gerechnet). */
+  function songTime() { if (!song || !ctx) return 0; return song.plan ? song.ref.s + (ctx.currentTime - song.ref.c) * rate - song.plan.sec(song.plan.m) : (ctx.currentTime - song.startTime) * rate; }
 
   function stopMusic(fade) {
     if (timer) clearInterval(timer);
@@ -748,7 +764,7 @@
   }
 
   root.GameAudio = {
-    unlock, playMusic, playMenuMusic, setRate, sync,
+    MENU_SONG, unlock, playMusic, playMenuMusic, setMenuSong, isMenuSong, spectrum, songLength, songTime, setRate, sync,
     /** Stelle im Konzert-Lied in Sekunden (zum Vergleich mit der Spielzeit), sonst null. */
     position: () => (song && song.plan && ctx ? song.ref.s + (ctx.currentTime - song.ref.c) * rate : null),
     stopMusic, pauseAll, resumeAll, beat, sfx, setMuted,

@@ -16,7 +16,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 6. ✅ Begleiter
 7. ✅ Level finden
 8. ✅ Feste im Jahr
-9. **Musikbox:** alle Lieder anhören, Lieblingslied fürs Menü wählen, mit Bild zur Musik.
+9. ✅ Musikbox
 10. **Zufalls-Tour:** fünf zufällige Abschnitte aus geschafften Welten, drei Herzen, jede Runde schwerer.
 11. **Münzregen:** 60 Sekunden, so viele Münzen wie möglich; der erste Modus, in dem Sammeln statt Überleben zählt.
 12. **Spielerpass:** Statistik mit Titel, Lieblingswelt, Verlauf und einem Bild zum Teilen.
@@ -37,6 +37,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - **Feste im Jahr**: sechs Fest-Level (Advent, Silvester, Fasnacht, Ostern, 1. August, Halloween), jedes mit eigener Kulisse, eigenem Lied, 34–38 Sammelsachen und einem Gesicht als Geschenk. Festkalender in der Spielhalle, geschmücktes Menü während des Fests. Silvester zählt die Sekunden bis Mitternacht herunter. Zum Ausprobieren ausserhalb der Zeit: `?fest=halloween` an die Adresse hängen (speichert nichts).
 - **Begleiter**: zwölf kleine Figuren (eine pro Welt, dazu ein Gespenst für Infinity) fliegen hinter dem Würfel her und reagieren auf Münzen, Bosse und Stürze. Sie wachsen mit den gemeinsam gelaufenen Metern (Halstuch, Krone). Eigenes Fenster mit Streicheln, Knopf unten im Menü. Nebenbei behoben: Speicherten zwei Tabs in derselben Millisekunde, konnte Fortschritt des einen verloren gehen.
 - **Level-Übersicht**: Tipp auf „1–3 von 138“ im Menü. Alle Level auf einen Blick mit Fortschritt, Filter (offen, fast geschafft, Münzen fehlen, Stufen), Suche auch nach Inhalt („Welle“, „Boss“) und „Weiter“ mit dem passenden nächsten Level. Das Menü öffnet jetzt beim zuletzt angefangenen Level.
+- **Musikbox** (Spielhalle): alle schon gehörten Lieder (147 insgesamt) anhören, mit drei Bildern zur Musik (Disco mit tanzenden Begleitern, Kreis, Welle), Zufall, Wiederholen und Tempo. Jedes Lied lässt sich als Menü-Musik wählen.
 
 ## Fragen an Leon
 
