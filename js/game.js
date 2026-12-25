@@ -47,9 +47,9 @@
     // Welt 11
     ['#17131f', '#fdf6e6'], ['#a01a30', '#ffd88a'],
     // Herausforderungen, Zu zweit, Begleiter
-    ['#2b1b6b', '#ffe066'], ['#ff7a59', '#38d6c4'], ['#ffd84a', '#ff5a9a'], ['#58c8ff', '#ffffff'], ['#b87a3a', '#ffe9b0'], ['#2a2a8a', '#fff2b8'], ['#e08a4a', '#ffe066'], ['#ffd84a', '#7a1f3d'], ['#ff7ac8', '#7dff6a'],
+    ['#2b1b6b', '#ffe066'], ['#ff7a59', '#38d6c4'], ['#ffd84a', '#ff5a9a'], ['#58c8ff', '#ffffff'], ['#b87a3a', '#ffe9b0'], ['#2a2a8a', '#fff2b8'], ['#e08a4a', '#ffe066'], ['#ffd84a', '#7a1f3d'], ['#ff7ac8', '#7dff6a'], ['#fff6c0', '#b07a00'],
   ];
-  const FACE_COUNT = 66;
+  const FACE_COUNT = 67;
   /**
    * Bedingungen zum Freischalten (null = von Anfang an frei).
    * coins: Münzen in den eingebauten Leveln, levels: geschaffte Level,
@@ -163,8 +163,9 @@
   function wallet() {
     const coins = designStats().coins, tasks = stats.tasks * CO.PAY.task, bosses = stats.bosses * CO.PAY.boss;
     const stars = Object.values(more.stars).reduce((n, b) => { for (; b; b &= b - 1) n++; return n; }, 0);
+    const cups = Object.values(more.pokal).reduce((n, q) => { const p = Object.values(q).reduce((a, b) => a + b, 0); return n + (p >= 13 ? 10 : p >= 9 ? 6 : p >= 5 ? 3 : 0); }, 0);      // Bronze 3, Silber 6, Gold 10
     const spent = CO.SHOP.reduce((n, q) => n + (extra.own[q.key] ? q.price : 0), 0);
-    return { coins, tasks, bosses, stars, tour: more.tour.gold, left: Math.max(0, coins + tasks + bosses + stars + more.tour.gold - spent) };
+    return { coins, tasks, bosses, stars, cups, tour: more.tour.gold, left: Math.max(0, coins + tasks + bosses + stars + cups + more.tour.gold - spent) };
   }
 
   // ----- Spielhalle (Schule und alles, was noch dazukommt) ------------------------------------------
@@ -218,6 +219,14 @@
     pass: {                      // Spielerpass: gewählter Titel und Hintergrund ('' und 0 = das Neuste)
       clean(v) { const o = v && typeof v === 'object' ? v : {}; return { title: typeof o.title === 'string' && /^[a-z]{1,12}$/.test(o.title) ? o.title : '', bg: clampInt(o.bg, 99) }; },
       merge: (a, b) => (news ? b : a),
+    },
+    pokal: {                     // Wochen-Pokal (js/pokal.js): Woche → Stempel je Station (0–3); nie löschen, zählt zum Guthaben
+      clean(v) {
+        const out = {}; if (!v || typeof v !== 'object' || Array.isArray(v)) return out;
+        Object.keys(v).filter((k) => /^w\d{4}$/.test(k)).slice(0, 2000).forEach((k) => { const q = v[k], o = {}; if (q && typeof q === 'object') for (let i = 0; i < 5; i++) { const n = clampInt(q[i], 3); if (n) o[i] = n; } if (Object.keys(o).length) out[k] = o; });
+        return out;
+      },
+      merge(a, b) { Object.keys(b).forEach((k) => { if (!a[k]) a[k] = {}; Object.keys(b[k]).forEach((i) => { a[k][i] = Math.max(a[k][i] || 0, b[k][i]); }); }); return a; },
     },
     song: { clean: (v) => (typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v) ? v : ''), merge: (a, b) => a || b },      // Lied im Menü ('' = Original)
     last: { clean: (v) => (typeof v === 'string' && window.LEVELS.some((d) => d.id === v) ? v : ''), merge: (a, b) => a || b },      // zuletzt gespieltes Level
@@ -493,7 +502,7 @@
     [SAVE_KEY]: [() => save, writeSave, ['levels', 'infBest']],
     [STATS_KEY]: [() => stats, writeStats, STAT_NUMS.filter((k) => k !== 'streak').concat('ach')],
     [EXTRA_KEY]: [() => extra, writeExtra, ['own', 'rush']],
-    [MORE_KEY]: [() => more, writeMore, ['school', 'takt', 'stars', 'pets', 'feste', 'tour', 'regen', 'konter', 'mal', 'tage']],
+    [MORE_KEY]: [() => more, writeMore, ['school', 'takt', 'stars', 'pets', 'feste', 'tour', 'regen', 'konter', 'mal', 'tage', 'pokal']],
   };
   const rescue = {};
   function giveBack(key, text) {
@@ -692,7 +701,7 @@
   /** Infinity-Ergebnis ist offen: das Spiel dahinter ist vorbei. */
   const runOver = () => !!(game.infinite && game.infinite.shown && !game.race);
   // Escape im Menü schliesst das oberste Fenster, wie sein eigener Knopf (die Tour nur, wenn keine läuft)
-  const CLOSERS = { hall: 'hlClose', school: 'scClose', rules: 'ruClose', duo: 'duClose', feste: 'feClose', pets: 'peClose', karte: 'kaClose', musik: 'mbClose', tour: 'toEnd', optionen: 'opClose', regen: 'rgClose', konter: 'koClose', mal: 'mlClose', pass: 'paClose', designs: 'dsDone', shop: 'shClose', board: 'bdClose', achieve: 'acClose', community: 'cmBack' };
+  const CLOSERS = { hall: 'hlClose', school: 'scClose', rules: 'ruClose', duo: 'duClose', feste: 'feClose', pets: 'peClose', karte: 'kaClose', musik: 'mbClose', tour: 'toEnd', optionen: 'opClose', regen: 'rgClose', konter: 'koClose', mal: 'mlClose', pass: 'paClose', pokal: 'poClose', designs: 'dsDone', shop: 'shClose', board: 'bdClose', achieve: 'acClose', community: 'cmBack' };
   function closeTop() {
     const top = Array.from(document.querySelectorAll('.overlay:not(.hidden)')).pop(), b = top && CLOSERS[top.id] && $(CLOSERS[top.id]);
     if (!b || b.textContent === 'Aufhören') return false;
@@ -1215,7 +1224,7 @@
   function renderShop() {
     const w = wallet(), box = $('shList');
     $('shLeft').textContent = w.left;
-    $('shInfo').textContent = w.coins + ' aus Leveln · ' + w.tasks + ' aus Tagesaufgaben · ' + w.bosses + ' von Bossen' + (w.stars ? ' · ' + w.stars + ' für Sterne' : '') + (w.tour ? ' · ' + w.tour + ' aus Schätzen' : '');
+    $('shInfo').textContent = w.coins + ' aus Leveln · ' + w.tasks + ' aus Tagesaufgaben · ' + w.bosses + ' von Bossen' + (w.stars ? ' · ' + w.stars + ' für Sterne' : '') + (w.cups ? ' · ' + w.cups + ' für Pokale' : '') + (w.tour ? ' · ' + w.tour + ' aus Schätzen' : '');
     box.textContent = '';
     SHOP_GROUPS.forEach(([kind, title]) => {
       const head = document.createElement('div'); head.className = 'ds-label'; head.textContent = title;
@@ -1360,7 +1369,7 @@
 
   /** Alle Fenster über dem Menü schliessen (z.B. wenn eine Toki-Einladung kommt). */
   function closeWindows() {
-    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo', 'feste', 'pets', 'karte', 'musik', 'tour', 'optionen', 'regen', 'konter', 'mal', 'pass'].forEach((id) => { if ($(id)) show(id, false); });
+    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo', 'feste', 'pets', 'karte', 'musik', 'tour', 'optionen', 'regen', 'konter', 'mal', 'pass', 'pokal'].forEach((id) => { if ($(id)) show(id, false); });
   }
   /**
    * Ein laufender Versuch wird verlassen (Menü, Neustart, Einladung, Seite geschlossen): was bis hierher
@@ -2350,11 +2359,13 @@
     } else if (inf.mode === 'rush') {
       inf.newBest = inf.bosses > extra.rush;
       if (inf.newBest) { extra.rush = inf.bosses; writeExtra(); }
+      report('rush', { bosses: inf.bosses });
       inf.by = fx.boss && !fx.boss.gone ? fx.boss.kind : 0;
     } else {
       peak('infMax', dist);
       inf.newBest = dist > save.infBest;
       if (inf.newBest) { save.infBest = dist; writeSave(); }
+      report('inf', { dist });
       reportScore();   // immer den Bestwert melden: holt auch eine verpasste Meldung nach
     }
     writeStats();
@@ -2662,6 +2673,9 @@
     const r = game.rec;
     return { won: true, fromStart: !!r, replay: r ? { h0: r.h0, t: r.t.slice(), steps: r.steps } : null, coins: game.state.coins.size };
   }
+  // Meldestelle für Ergebnisse aller Modi (z.B. für den Wochen-Pokal): onResult((art, daten) => …)
+  const watchers = [];
+  function report(kind, d) { watchers.forEach((fn) => { try { fn(kind, d); } catch (e) { console.error(e); } }); }
   function onWin() {
     const s = game.state;
     bankWalk();
@@ -2703,10 +2717,12 @@
       const q = game.takt.result(), md = window.NeonTakt.medal(q.pct), old = more.takt[game.level.def.id] || 0;
       const counts = q.full && !game.practice && scoring();
       if (counts && q.pct > old) { more.takt[game.level.def.id] = q.pct; writeMore(); }
+      if (counts && forLevel()) report('takt', { id: game.level.def.id, pct: q.pct });
       $('winRec').textContent = !q.full ? 'Die Takt-Wertung gibt es nur für ganze Läufe.'
         : '♪ Takt ' + q.pct + ' %' + (md ? ' · ' + md[1] : '') + ' · ' + q.perfect + ' von ' + q.n + ' Tönen perfekt' + (counts ? (q.pct > old ? (old ? ' · neuer Rekord!' : '') : ' · Rekord ' + old + ' %') : '');
       $('winRec').classList.toggle('new', counts && q.pct > old);
     }
+    if (!game.practice && forLevel() && game.levelIndex >= 0) report('level', { id: game.level.def.id, coins: s.coins.size, attempts: game.attempts });
     if (!game.practice && forLevel() && typeof myFace() === 'string' && !more.mal.win) { more.mal.win = 1; writeMore(); }
     if (!game.practice) checkAch();
     for (let i = 0; i < 6; i++) {
@@ -4881,7 +4897,7 @@
   // für Tests / Einbettung
   window.NeonHop = {
     fx: { explode, reset: fxReset, events: bodyEvents, wake, turn, grown, burst, shock, shake(v) { game.shake = Math.max(game.shake, v); } },
-    game, mapHash, unpackSteps, restartAttempt, icon, more, writeMore, buildMenu, input, blurActive, openWindow: show, now: () => time, nowMs, carry: (b) => { if (b.star || b.key) drawCarry(b); }, buzz, INF_MUSIC, RUSH_MUSIC, coinsOf, scrollToLevel, paintArt: (cv, i) => { const q = cardEls[i], was = q && q.art; paintCard(cv, i); if (q) q.art = was; }, counts: () => scoring() && !game.auto, bossNear: () => !!(fx.boss && fx.boss.hp > 0), darkNow: () => fxDark(), unlocked, faces: FACE_COUNT, get face() { return myFace(); }, PALETTE, designs() { renderDesigns(); show('designs', true); },
+    game, mapHash, unpackSteps, restartAttempt, icon, more, writeMore, buildMenu, input, blurActive, openWindow: show, now: () => time, nowMs, carry: (b) => { if (b.star || b.key) drawCarry(b); }, buzz, INF_MUSIC, RUSH_MUSIC, coinsOf, scrollToLevel, paintArt: (cv, i) => { const q = cardEls[i], was = q && q.art; paintCard(cv, i); if (q) q.art = was; }, counts: () => scoring() && !game.auto, bossNear: () => !!(fx.boss && fx.boss.hp > 0), darkNow: () => fxDark(), unlocked, faces: FACE_COUNT, get face() { return myFace(); }, report, onResult(fn) { watchers.push(fn); }, PALETTE, designs() { renderDesigns(); show('designs', true); },
     startLevel, startCustom, startInfinity, prefetchInfinity, goMenu, mp, save, writeSave, stats, writeStats, extra, writeExtra, ghosts, wallet, rememberGhost, checkAch, tasksToday, toast, show, drawCardArt, setTheme, barColor,
     quality: () => quality, setQuality,
     joinRoom: (code) => mpJoinCode(code),

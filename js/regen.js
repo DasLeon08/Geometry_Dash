@@ -147,7 +147,7 @@
     function done() {
       const m = N.more.regen, rec = score > m.best;
       m.best = Math.max(m.best, score); m.runs++; m.most = Math.max(m.most, coins);
-      N.writeMore(); N.checkAch(); N.goMenu();
+      N.writeMore(); N.checkAch(); N.goMenu(); N.report('regen', { score, coins });
       show({ score, coins, top, falls, rec, old: m.best });
     }
   }

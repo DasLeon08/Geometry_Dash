@@ -603,6 +603,14 @@
     .pa-day em { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); display: none; z-index: 2; padding: 3px 8px; border-radius: 8px; background: var(--ink); color: #fff; font: 600 12px/1.2 inherit; font-family: inherit; font-style: normal; white-space: nowrap; pointer-events: none; } .pa-day em.l { left: 0; transform: none; } .pa-day em.r { left: auto; right: 0; transform: none; } .pa-day:hover em, .pa-day:focus em { display: block; }
     #paNone { position: absolute; left: 10px; right: 10px; top: 38px; margin: 0; font-size: 12px; opacity: .75; }
     @media (max-height: 440px) { .pa-panel { padding-top: 10px; padding-bottom: 12px; } .pa-panel .eyebrow { display: none; } .pa-main { margin-top: 0; gap: 12px; } .pa-panel .btn-go { height: 36px; font-size: 13px; } .pa-side { gap: 5px; } .pa-pick button { height: 32px; width: 32px; } .pa-pick b { font-size: 13.5px; } .pa-pick small { font-size: 10px; } .pa-chart { min-height: 76px; padding-top: 5px; } .pa-bars { min-height: 40px; } .pa-cap { margin-bottom: 18px; } .pa-day em { font-size: 11px; padding: 2px 7px; top: -17px; } #paImg { margin-bottom: 7px; } }
+    .po-panel { width: min(720px, 96vw); } .po-main { display: flex; gap: 16px; align-items: center; } .po-left { flex: none; width: 190px; display: flex; flex-direction: column; align-items: center; } .po-left canvas { width: 130px; height: 140px; margin: 6px 0 2px; } .po-left > b { font-size: 17px; line-height: 1.15; } .po-left small { font-size: 12.5px; opacity: .8; }
+    .po-state { margin-top: 7px; padding: 5px 14px; border-radius: 12px; background: #ffe58a; } .po-state b, .po-state small { display: block; } .po-state b { font-size: 14.5px; }
+    .po-list { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; } .po-item { display: flex; align-items: center; gap: 10px; padding: 4px 11px 4px 6px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; color: var(--ink); font-family: inherit; text-align: left; cursor: pointer; } .po-item:hover { background: #fff3c4; } .po-item.full { background: #d6f7dd; }
+    .po-item canvas { flex: none; width: 42px; height: 42px; } .po-item span { flex: 1; min-width: 0; } .po-item span b { display: block; font-size: 14.5px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .po-item span small { display: block; font-size: 12px; line-height: 1.2; opacity: .8; }
+    .po-item i { flex: none; display: flex; gap: 4px; } .po-item u { width: 20px; height: 20px; border-radius: 50%; border: 2.5px dashed rgba(29, 20, 66, .4); } .po-item u.on { border: 2.5px solid var(--ink); background: radial-gradient(circle at 35% 30%, #fff6c0 0 18%, #ffd84a 20%); }
+    #poShelfTitle { margin: 10px 0 2px; font-size: 13px; font-weight: 700; } .po-shelf { display: flex; gap: 6px; overflow-x: auto; justify-content: safe center; border-bottom: 7px solid #8a5a34; border-radius: 0 0 6px 6px; margin-bottom: 10px; } .po-shelf canvas { flex: none; width: 52px; height: 58px; } .po-shelf:empty { display: none; }
+    .po-panel .btn-go { margin: 0; }
+    @media (max-height: 440px) { .po-panel { padding-top: 12px; padding-bottom: 12px; } .po-left { width: 150px; } .po-left canvas { width: 88px; height: 95px; margin: 3px 0 0; } .po-left > b { font-size: 14.5px; } .po-state { margin-top: 4px; padding: 3px 10px; } .po-state b { font-size: 12.5px; } .po-left small { font-size: 11px; } .po-list { gap: 4px; } .po-item { padding: 1px 9px 1px 5px; } .po-item canvas { width: 32px; height: 32px; } .po-item span b { font-size: 13px; } .po-item span small { font-size: 11px; } .po-item u { width: 16px; height: 16px; } #poShelfTitle { margin: 5px 0 5px; font-size: 11.5px; } .po-shelf { border-bottom-width: 5px; margin-bottom: 6px; } .po-shelf canvas { width: 38px; height: 42px; } .po-panel .btn-go { height: 36px; } }
     .star-ic { font-style: normal; font-size: 16px; line-height: 1; color: #e0a000; }
     .school-hint { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; height: 34px; padding: 0 14px 0 10px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--ink); background: var(--sun); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
     .school-hint svg.i { width: 19px; height: 19px; }
@@ -1472,6 +1480,23 @@
     </div>
   </div>
 
+  <div id="pokal" class="overlay dim hidden">
+    <div class="panel po-panel">
+      <div class="po-main">
+        <div class="po-left">
+          <div class="eyebrow">Wochen-Pokal</div>
+          <canvas id="poCup"></canvas>
+          <b id="poName"></b><small id="poLeft"></small>
+          <div class="po-state"><b id="poState"></b><small id="poNext"></small></div>
+        </div>
+        <div class="po-list" id="poList"></div>
+      </div>
+      <p id="poShelfTitle"></p>
+      <div class="po-shelf" id="poShelf"></div>
+      <button class="btn-go secondary" id="poClose">Schliessen</button>
+    </div>
+  </div>
+
   <div id="achieve" class="overlay dim hidden">
     <div class="panel">
       <div class="eyebrow">Sammlung</div>
@@ -1668,6 +1693,7 @@
   <script src="js/konter.js"></script>
   <script src="js/malen.js"></script>
   <script src="js/pass.js"></script>
+  <script src="js/pokal.js"></script>
   <script src="js/editor.js"></script>
   <script src="js/community.js"></script>
 </body>

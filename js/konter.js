@@ -284,7 +284,7 @@ if (typeof window !== 'undefined' && window.NeonHop) (function () {
     function done() {
       const m = N.more.konter, bit = 1 << index, win = f.over === 'win', first = win && !(m.won & bit), clean = win && f.hearts === K.HEARTS, newClean = clean && !(m.heil & bit);
       m.runs++; m.rally = Math.max(m.rally, f.rally); if (win) m.won |= bit; if (clean) m.heil |= bit;
-      N.writeMore(); N.checkAch(); N.goMenu();
+      N.writeMore(); N.checkAch(); N.goMenu(); N.report('duell', { index, win, hearts: f.hearts });
       show({ index, win, first, clean, newClean, f });
     }
     return mod;

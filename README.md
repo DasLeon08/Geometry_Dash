@@ -69,6 +69,8 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
   - **Zufalls-Tour**: kurze Abschnitte aus allen Leveln, nach jedem wählt man eine von drei Karten mit Belohnung (Herz, Schutzengel,
     Sanduhr, Abkürzung, Karte, Schatz). Drei Herzen, jede fünfte Runde ein Boss. Alle Abschnitte beginnen und enden an ruhigen
     Stellen des geprüften Laufs und sind darum schaffbar
+  - **Wochen-Pokal**: jede Woche fünf Stationen quer durch alle Modi, je bis zu drei Stempel. Ab 5, 9 und 13 Stempeln gibt es den Pokal
+    der Woche in Bronze, Silber oder Gold fürs Regal, dazu 3, 6 oder 10 Münzen Guthaben. Es zählt jede Runde, egal von wo gestartet
   - **Boss-Duell**: Goldene Kugeln mit einem Sprung zurückschlagen, dunklen ausweichen. Genau in der Mitte getroffen zählt doppelt,
     sonst spielen spätere Bosse zurück. Zwölf Bosse, jeder mit eigener Kampfart. Prüfung: `node tools/verify-konter.js`
   - **Spielerpass**: Karte mit Figur, Titel, Zahlen und Fortschritt je Welt, als Bild zum Speichern oder Teilen. 19 Titel und zwölf
@@ -89,7 +91,7 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 - **Geist**: der eigene beste Lauf läuft halb durchsichtig mit. Weil alle gleich schnell laufen, gibt es keine
   Bestzeit: im Ziel zählt, wer mit weniger Tippern durchkommt. Ausschalten im Pause-Menü
 - **Laden**: gesammelte Münzen gegen Gesichter, Farben, Spuren und Todes-Effekte tauschen (nur Spielgeld)
-- **93 Erfolge** mit Fortschritt, die Spuren, Todes-Effekte, Gesichter und Farben freischalten
+- **96 Erfolge** mit Fortschritt, die Spuren, Todes-Effekte, Gesichter und Farben freischalten
 - Optik im Stil grosser Showcase-Level: Objekte fliegen ins Bild, wechselnde Hintergründe
   (Quadrate, Ringe, Dreiecke, Gitter, Waben, Tunnel, Nordlicht, Berge, Stadt, Vulkane, Datenstrom, Uhrwerk, Riff, Jahrmarkt, Konzertsaal, Weltall) mit Silhouetten-Ebene, Boden-Stile,
   Schockwellen, Farbversatz, Glitch, Unschärfe, Kamera-Fahrten, Partikel – in allen Leveln
@@ -113,7 +115,7 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 - Mehrspieler-Rennen für bis zu 4 Spieler mit Raumcode, auch als Infinity-Rennen (siehe unten)
 - Level-Editor mit 35 fertigen Bausteinen: eigene Level bauen, testen und – wenn man sie geschafft hat – online
   veröffentlichen; Online-Level anderer Spieler entdecken, spielen, liken und melden
-- Designs: 66 Würfel-Gesichter, 51 Farben, 24 Spuren und 20 Todes-Effekte; die meisten schaltet
+- Designs: 67 Würfel-Gesichter, 52 Farben, 24 Spuren und 20 Todes-Effekte; die meisten schaltet
   man mit Münzen, geschafften Leveln und Erfolgen frei (Knopf „Designs“ im Menü). Das Gesicht sieht man in jedem
   Modus, auch bei den Mitspielern
 - Effekt-Trigger (auch im Editor): Farbwechsel, Blitz, Wackeln, Puls, Zoom, Neigen, Spiegeln,
@@ -444,6 +446,7 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `js/konter.js` | Boss-Duell: Regeln (auch in Node) und Bild |
 | `js/malen.js` | Selbst gemalte Gesichter |
 | `js/pass.js` | Spielerpass: Karte als Bild, Titel, Verlauf |
+| `js/pokal.js` | Wochen-Pokal: Stationen aus der Wochennummer, Stempel, Regal |
 | `js/regen.js` | Münzregen: Muster und Spiel |
 | `js/tipps.js` | Tipps beim Festhängen |
 | `js/watch.js` | Vorspielen, Weg zeigen |

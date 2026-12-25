@@ -24,7 +24,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 14. ✅ Welt 12 „Weltall“
 15. ✅ Tipps nach mehreren Toden
 16. ✅ Bedienung
-17. **Wochen-Pokal:** jede Woche drei Level mit Sonderregel und Stempelkarte.
+17. ✅ Wochen-Pokal
 18. **Englische Oberfläche:** Die Toki-Beschreibung ist zweisprachig, das Spiel nur deutsch.
 19. **Wochen-Rangliste für Münzregen und Zufalls-Tour**, damit man sich auch dort mit anderen misst.
 20. **Tägliche Überraschung:** ein kleines Geschenk pro Tag (Drehrad mit Münzen, Designs, Begleiter-Metern), ohne Zeitdruck und ohne Käufe.
@@ -53,6 +53,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - **Selber malen** (Designs → Stift): eigenes Gesicht auf 12 × 12 Feldern mit Stift, Füllen, Spiegeln, Zurück und acht Vorlagen, sechs Plätze. Der Würfel trägt es überall im Spiel. Erfolg „Farbkasten“ mit eigener Farbe.
 - **Escape schliesst jedes Fenster im Menü** (vorher ging das nirgends).
 - **Spielerpass** (Spielhalle): Karte mit Figur, Begleiter, Titel, sechs Zahlen und Fortschritt je Welt, als Bild zum Speichern oder Teilen. 19 Titel und zwölf Hintergründe zum Freispielen, dazu die gelaufenen Meter der letzten 14 Tage. Das Bild entsteht auf dem Gerät, es wird nichts verschickt.
+- **Wochen-Pokal** (Spielhalle, erste Kachel): jede Woche fünf Stationen quer durch alle Modi, je bis zu drei Stempel. Ab 5, 9 und 13 Stempeln gehört der Pokal der Woche in Bronze, Silber oder Gold für immer ins Regal und bringt 3, 6 oder 10 Münzen Guthaben. Alle Spieler haben dieselben Stationen; es zählt jede Runde, egal von wo gestartet. Drei Erfolge, Gesicht „Siegerkranz“.
 
 ## Fragen an Leon
 
@@ -63,6 +64,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - Advent geht bis 27. Dezember, Silvester vom 28. Dezember bis 6. Januar. Damit Silvester in diesem Jahr etwas bringt, müsste der Nacht-Branch vorher live gehen.
 - **Selbst gemalte Gesichter im Mehrspieler zeigen?** Annahme: nein. Mitspieler sehen das normale Gesicht, weil sonst Fremde ungeprüft Bilder an andere (auch Kinder) schicken könnten. Für Räume, die man nur mit Code betritt, liesse sich das später einschalten.
 - **Adresse auf dem Spielerpass:** Unten auf der Karte steht „neon-hop.playtoki.app“, damit Freunde das Spiel finden. Annahme: Das ist die richtige Adresse. Ändern in `js/pass.js` (eine Zeile).
+- **Wochen-Pokal: Wochenwechsel am Montag um 0 Uhr UTC** (in der Schweiz 1 Uhr, im Sommer 2 Uhr). Annahme: passt so, weil die Tages-Strecke gleich rechnet. Verpasste Pokale kann man nicht nachholen.
 
 ## Probleme
 

@@ -7,6 +7,7 @@
  */
 (function (root) {
   'use strict';
+  const cups = (m, min) => Object.values((m && m.pokal) || {}).filter((q) => Object.values(q).reduce((a, b) => a + b, 0) >= min).length;
   const bits = (m) => { let n = 0; for (let q = m || 0; q; q >>= 1) n += q & 1; return n; };
   const LEVELS = root.LEVELS;
   const count = (w) => LEVELS.filter((d) => d.world === w).length;
@@ -110,14 +111,17 @@
     a('duell-12', 'Duellmeister', 'Besiege alle 12 Bosse im Boss-Duell', 12, (st, s, save, x, m) => bits(m && m.konter && m.konter.won)),
     a('duell-heil', 'Kein Kratzer', 'Besiege 6 Bosse im Duell, ohne ein Herz zu verlieren', 6, (st, s, save, x, m) => bits(m && m.konter && m.konter.heil)),
     a('farbkasten', 'Farbkasten', 'Schaffe ein Level mit einem selbst gemalten Gesicht', 1, (st, s, save, x, m) => (m && m.mal && m.mal.win) || 0),
+    a('pokal-1', 'Pokalregal', 'Gewinne einen Wochen-Pokal', 1, (st, s, save, x, m) => cups(m, 5)),
+    a('pokal-gold', 'Goldene Woche', 'Gewinne einen Wochen-Pokal in Gold', 1, (st, s, save, x, m) => cups(m, 13)),
+    a('pokal-8', 'Pokalsammlung', 'Gewinne 8 Wochen-Pokale', 8, (st, s, save, x, m) => cups(m, 5)),
     a('schule', 'Schulabschluss', 'Bestehe 15 Lektionen der Schule', 15, (st, s, save, x, m) => Object.keys((m && m.school) || {}).length),
   ];
   const TRAILS = ['Leuchtspur', 'Punkte', 'Regenbogen', 'Glitzer', 'Eis', 'Feuer', 'Geister', 'Sterne', 'Glut', 'Pixel', 'Blitze', 'Blasen', 'Zahnräder', 'Sekunden', 'Noten', 'Herzen', 'Doppelband', 'Konfetti', 'Wellen', 'Luftschlangen', 'Notenlinien', 'Sternschnuppe', 'Girlande', 'Komet'];
   const BOOMS = ['Zerspringen', 'Ringe', 'Konfetti', 'Pixelregen', 'Schneeflocken', 'Supernova', 'Vulkan', 'Systemfehler', 'Herzen', 'Uhrwerk', 'Feuerwerk', 'Schwarzes Loch', 'Münzregen', 'Spukgestalt', 'Platsch', 'Luftballons', 'Schlussakkord', 'Sternenregen', 'Überraschung', 'Urknall'];
   // Belohnungen: welcher Erfolg schaltet was frei (Index 0 bei Spur und Effekt ist frei)
   const REWARDS = {
-    face: { 16: 'welt-5', 17: 'eisbrecher', 18: 'hartnaeckig', 19: 'sieg-1', 20: 'inf-600', 21: 'inf-2000', 22: 'serie-3', 23: 'extrem', 24: 'feuerwehr', 25: 'fehlerfrei', 26: 'koenig', 27: 'welt-6', 28: 'welt-7', 29: 'aufgabe-tage', 30: 'sieg-10', 31: 'muenzen-150', 32: 'welt-8', 33: 'taktgeber', 34: 'hundert', 35: 'lifts-100', 44: 'rush-8', 45: 'geist-25', 46: 'welt-9', 47: 'krake', 48: 'welt-10', 49: 'zampano', 50: 'schule', 51: 'welt-11', 52: 'maestro', 53: 'stern-25', 54: 'duo-600', 55: 'fest-advent', 56: 'fest-silvester', 57: 'fest-fasnacht', 58: 'fest-ostern', 59: 'fest-august', 60: 'fest-halloween', 61: 'tour-5', 62: 'welt-12', 63: 'mondkaiser', 64: 'regen-1000', 65: 'duell-12' },
-    color: { 12: 'unterwegs', 13: 'welt-2', 14: 'muenzen-75', 15: 'auf-anhieb', 16: 'halbzeit', 17: 'perfekt-20', 18: 'welt-1', 19: 'schalter-100', 20: 'sprint-50', 21: 'aufgabe-1', 22: 'sprung-10000', 23: 'welt-4', 24: 'fuenfzig', 25: 'muenzen-250', 32: 'rush-4', 33: 'rush-16', 34: 'bosse-50', 35: 'kunde', 36: 'blasen-100', 37: 'auftauchen', 38: 'parade', 39: 'welt-10', 40: 'takt-90', 41: 'takt-alle', 42: 'stern-voll', 43: 'duo-1', 44: 'pet-3', 45: 'pet-gross', 46: 'tour-15', 47: 'welt-12', 48: 'regen-300', 49: 'duell-heil', 50: 'farbkasten' },
+    face: { 16: 'welt-5', 17: 'eisbrecher', 18: 'hartnaeckig', 19: 'sieg-1', 20: 'inf-600', 21: 'inf-2000', 22: 'serie-3', 23: 'extrem', 24: 'feuerwehr', 25: 'fehlerfrei', 26: 'koenig', 27: 'welt-6', 28: 'welt-7', 29: 'aufgabe-tage', 30: 'sieg-10', 31: 'muenzen-150', 32: 'welt-8', 33: 'taktgeber', 34: 'hundert', 35: 'lifts-100', 44: 'rush-8', 45: 'geist-25', 46: 'welt-9', 47: 'krake', 48: 'welt-10', 49: 'zampano', 50: 'schule', 51: 'welt-11', 52: 'maestro', 53: 'stern-25', 54: 'duo-600', 55: 'fest-advent', 56: 'fest-silvester', 57: 'fest-fasnacht', 58: 'fest-ostern', 59: 'fest-august', 60: 'fest-halloween', 61: 'tour-5', 62: 'welt-12', 63: 'mondkaiser', 64: 'regen-1000', 65: 'duell-12', 66: 'pokal-8' },
+    color: { 12: 'unterwegs', 13: 'welt-2', 14: 'muenzen-75', 15: 'auf-anhieb', 16: 'halbzeit', 17: 'perfekt-20', 18: 'welt-1', 19: 'schalter-100', 20: 'sprint-50', 21: 'aufgabe-1', 22: 'sprung-10000', 23: 'welt-4', 24: 'fuenfzig', 25: 'muenzen-250', 32: 'rush-4', 33: 'rush-16', 34: 'bosse-50', 35: 'kunde', 36: 'blasen-100', 37: 'auftauchen', 38: 'parade', 39: 'welt-10', 40: 'takt-90', 41: 'takt-alle', 42: 'stern-voll', 43: 'duo-1', 44: 'pet-3', 45: 'pet-gross', 46: 'tour-15', 47: 'welt-12', 48: 'regen-300', 49: 'duell-heil', 50: 'farbkasten', 51: 'pokal-gold' },
     trail: { 1: 'ankommen', 2: 'welt-3', 3: 'muenzen-25', 4: 'tag-1', 5: 'inf-300', 6: 'marathon', 7: 'serie-7', 8: 'feuerwehr', 9: 'fehlerfrei', 10: 'aufgabe-30', 11: 'halbzeit', 12: 'lifts-100', 13: 'fuenfzig', 18: 'welt-9', 19: 'zampano', 20: 'takt-90', 21: 'stern-1', 22: 'fest-alle', 23: 'mondkaiser' },
     boom: { 1: 'sprung-1000', 2: 'perfekt-1', 3: 'rennen-1', 4: 'baumeister', 5: 'inf-1200', 6: 'welt-6', 7: 'welt-7', 8: 'sieg-1', 9: 'taktgeber', 14: 'krake', 15: 'parade', 16: 'maestro', 17: 'stern-100', 18: 'fest-voll', 19: 'welt-12' },
   };
@@ -353,7 +357,7 @@
   }
 
   // Gesichter, die oben über den Würfel ragen (in der Auswahl etwas kleiner zeichnen)
-  const TALL = { 13: 1, 15: 1, 16: 1, 21: 1, 22: 1, 23: 1, 24: 1, 26: 1, 27: 1, 30: 1, 34: 1, 35: 1, 41: 1, 42: 1, 43: 1, 44: 1, 49: 1, 50: 1, 55: 1, 56: 1, 57: 1, 58: 1, 61: 1, 62: 1, 63: 1, 64: 1, 65: 1, 51: 1, 52: 1 };
+  const TALL = { 13: 1, 15: 1, 16: 1, 21: 1, 22: 1, 23: 1, 24: 1, 26: 1, 27: 1, 30: 1, 34: 1, 35: 1, 41: 1, 42: 1, 43: 1, 44: 1, 49: 1, 50: 1, 55: 1, 56: 1, 57: 1, 58: 1, 61: 1, 62: 1, 63: 1, 64: 1, 65: 1, 66: 1, 51: 1, 52: 1 };
   /**
    * Gesichter 16–35 auf den fertigen Würfel zeichnen (Mitte 0,0).
    * h = halbe Grösse, lw = Linienbreite, e = Augengrösse, eyes(y, höhe) zeichnet zwei Augen.
@@ -645,6 +649,12 @@
         c.save(); c.strokeStyle = '#aab2dd'; c.lineWidth = size * 0.025; c.beginPath(); c.ellipse(0, -h * 0.1, size * 0.33, size * 0.32, 0, 0, Math.PI * 2); c.clip(); c.beginPath(); for (let i = -4; i <= 4; i++) { c.moveTo(i * size * 0.085, -size); c.lineTo(i * size * 0.085, size); c.moveTo(-size, i * size * 0.085 - h * 0.1); c.lineTo(size, i * size * 0.085 - h * 0.1); } c.stroke(); c.restore();
         c.fillStyle = '#ffe066'; eyes(-size * 0.16, e * 0.9);
         c.fillStyle = '#e03a5f'; c.beginPath(); c.moveTo(-size * 0.4, size * 0.3); c.quadraticCurveTo(0, size * 0.56, size * 0.4, size * 0.3); c.lineTo(size * 0.34, size * 0.48); c.lineTo(-size * 0.34, size * 0.48); c.closePath(); c.fill(); c.stroke();
+        break;
+      case 66:  // Siegerkranz: Lorbeer und Sternchen in den Augen
+        c.strokeStyle = '#1f7a3a'; c.lineWidth = size * 0.05; c.beginPath(); c.arc(0, -h * 0.5, size * 0.47, Math.PI * 0.78, Math.PI * 2.22); c.stroke();
+        for (let i = 0; i < 12; i++) { const a = Math.PI * (0.8 + i * 1.4 / 11), x = Math.cos(a) * size * 0.47, y = -h * 0.5 + Math.sin(a) * size * 0.47; c.save(); c.translate(x, y); c.rotate(a + (i < 6 ? 0.5 : -0.5) + Math.PI / 2); c.fillStyle = i % 2 ? '#5dd66a' : '#3aa84a'; c.beginPath(); c.ellipse(0, 0, size * 0.1, size * 0.045, 0, 0, Math.PI * 2); c.fill(); c.restore(); }
+        c.fillStyle = '#000'; [-1, 1].forEach((s) => { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = size * (i % 2 ? 0.045 : 0.105); c.lineTo(s * size * 0.17 + Math.cos(a) * r, -size * 0.04 + Math.sin(a) * r); } c.closePath(); c.fill(); });
+        c.beginPath(); c.arc(0, size * 0.09, size * 0.15, 0.05 * Math.PI, 0.95 * Math.PI); c.closePath(); c.fill();
         break;
       default:  // 23: Hörnchen
         c.fillStyle = '#ff4f4f';

@@ -197,7 +197,7 @@
   function result() {
     const run = T, m = N.more.tour, record = run.done > 0 && run.done >= m.best && run.done > run.was;
     m.runs++; N.writeMore(); N.checkAch();
-    N.goMenu();
+    N.goMenu(); N.report('tour', { done: run.done });
     T = null;
     $('toTitle').textContent = run.done === 1 ? '1 Abschnitt geschafft' : run.done + ' Abschnitte geschafft';
     $('toText').textContent = record ? 'Neuer Rekord!' : 'Dein Rekord: ' + m.best;

@@ -26,6 +26,7 @@
       get label() { return rule.name + ' · ' + N.game.attempts; },
       finish() {
         const fresh = !has(def.id, r);
+        N.report('regel', { id: def.id, rule: r, coins: N.game.state.coins.size, attempts: N.game.attempts });
         if (fresh) { N.more.stars[def.id] = bits(def.id) | (1 << r); N.writeMore(); N.checkAch(); }
         const go = next(def, r + 1), n = RULES.filter((q, k) => has(def.id, k)).length;
         $('winTitle').textContent = fresh ? 'Stern geholt!' : 'Geschafft!';
