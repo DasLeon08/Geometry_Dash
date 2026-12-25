@@ -135,6 +135,13 @@ async function suite(label, store) {
       extras: [{ x: 5, y: 2, t: 'color', p: { theme: 3, fade: 1 } }, { x: 9, y: 2, t: 'zoom', p: { zoom: 9 } }, { x: 9, y: 3, t: 'kaputt' }] }))).json.id;
     r = await request(port, 'GET', '/api/levels/' + fxId);
     ok(r.json.extras.length === 2 && r.json.extras[1].p.zoom === 1.3 && r.json.rows.length === 10, 'Effekte gespeichert und geprüft (unbekannte entfernt, Werte begrenzt)');
+    // eigene Melodie: 32 Zeichen aus . und 0–9, alles andere wird weggelassen
+    for (const [tune, want, text] of [['0.2.4.5.'.repeat(4), '0.2.4.5.'.repeat(4), 'gespeichert'], ['<script>'.repeat(4), undefined, 'mit Text verworfen'], ['.'.repeat(32), undefined, 'ohne Ton verworfen'], [['0'.repeat(32)], undefined, 'als Liste verworfen']]) {
+      const made = await pub(Object.assign({}, base, { authorKey: 'melodie-schluessel-' + text.length, name: 'Lied', rows: NEW, replay: { h0: false, t: [] }, tune }));
+      r = await request(port, 'GET', '/api/levels/' + made.json.id);
+      ok(made.status < 300 && r.json.tune === want && r.json.rows.length === 10, 'Melodie ' + text);
+      await request(port, 'POST', '/api/admin/levels/' + made.json.id + '/delete', {}, { 'x-admin-token': 'admin-geheim-123' });
+    }
     r = await request(port, 'GET', '/api/levels/known?ids=' + fxId + ',gibtsnicht,../x');
     ok(r.status === 200 && JSON.stringify(r.json.ids) === JSON.stringify([fxId]), 'Server sagt, welche Level er (noch) kennt');
     await request(port, 'POST', '/api/admin/levels/' + fxId + '/delete', {}, { 'x-admin-token': 'admin-geheim-123' });

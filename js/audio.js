@@ -348,7 +348,15 @@
     }
 
     // --- Melodie
-    const leadOn = isDrop || (sec.name === 'menu' && sec.i >= 4);
+    if (def.tune) {
+      // selbst gemacht (js/werkstatt.js): vier Takte Achtel im Kreis, im Intro und in der Pause leiser
+      const k = Math.floor(step / 2) % 32, ch = def.tune[k];
+      if (step % 2 === 0 && ch && ch !== '.') {
+        let len = 1; while (len < 4 && def.tune[(k + len) % 32] === '.') len++;
+        lead(t, tuneMidi(def, H, Number(ch)), sg.stepDur * 2 * len * 0.9, isDrop ? 0.085 : 0.05);
+      }
+    }
+    const leadOn = !def.tune && (isDrop || (sec.name === 'menu' && sec.i >= 4));
     if (leadOn) {
       const pattern = RHYTHMS[sg.rhythm];
       if (pattern[s]) {
@@ -380,6 +388,16 @@
     }
   }
 
+  /** Tonhöhe 0–9 der eigenen Melodie: Fünftonleiter aus der Tonleiter des Lieds, zwei Oktaven. */
+  function tuneMidi(def, H, n) { const five = H[2] === 4 ? [0, 1, 2, 4, 5] : [0, 2, 3, 4, 6]; return def.root + 24 + semis(H, five[n % 5] + 7 * Math.floor(n / 5)); }
+  /** Lied mit eigener Melodie: Schlagzeug, Bass und Akkorde bleiben, die Melodiestimme kommt aus tune. */
+  function withTune(music, tune) {
+    if (!tune) return music;
+    const m = music.style === 'klang' ? { bpm: music.bpm, root: MENU_SONG.root, scale: MENU_SONG.scale, prog: MENU_SONG.prog, lead: MENU_SONG.lead } : music;
+    return Object.assign({}, m, { tune, style: undefined, bells: undefined });
+  }
+  /** Ein einzelner Ton beim Malen der Melodie. */
+  function note(music, n) { if (!ensure() || muted) return; unlock(); lead(ctx.currentTime + 0.02, tuneMidi(withTune(music, '.'), heptatonic(withTune(music, '.').scale), n), 0.22, 0.09); }
   /** Winter-Schmuck: Schellen auf den Achteln, Glöckchen-Melodie über Intro, Break und Drop 2. */
   function scheduleBells(sg, step, t) {
     const s = step % 16, bar = Math.floor(step / 16), sec = sectionAt(bar, false);
@@ -812,7 +830,7 @@
   }
 
   root.GameAudio = {
-    MENU_SONG, unlock, playMusic, playMenuMusic, setMenuSong, isMenuSong, spectrum, songLength, songTime, setRate, sync, coinNote, setLevels, setLag,
+    MENU_SONG, unlock, playMusic, playMenuMusic, setMenuSong, isMenuSong, spectrum, songLength, songTime, setRate, sync, withTune, note, coinNote, setLevels, setLag,
     /** Stelle im Konzert-Lied in Sekunden (zum Vergleich mit der Spielzeit), sonst null. */
     position: () => (song && song.plan && ctx ? song.ref.s + (ctx.currentTime - song.ref.c) * rate : null),
     stopMusic, pauseAll, resumeAll, beat, sfx, setMuted,

@@ -425,7 +425,7 @@
     return r.result;
   }
 
-  const Infinite = { VERSION, create, fill, replayer, runReplay, rng, seedFor, daySeed, maxTier, AHEAD, TIER_LEN, PATTERNS: ALL6, TIERS };
+  const Infinite = { VERSION, create, fill, replayer, runReplay, rng, seedFor, daySeed, maxTier, AHEAD, TIER_LEN, PATTERNS: ALL6, TIERS, TIERS6 };
   if (isNode) module.exports = Infinite;
   else root.NeonInfinite = Infinite;
 })(this);

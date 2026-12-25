@@ -611,6 +611,13 @@
     #poShelfTitle { margin: 10px 0 2px; font-size: 13px; font-weight: 700; } .po-shelf { display: flex; gap: 6px; overflow-x: auto; justify-content: safe center; border-bottom: 7px solid #8a5a34; border-radius: 0 0 6px 6px; margin-bottom: 10px; } .po-shelf canvas { flex: none; width: 52px; height: 58px; } .po-shelf:empty { display: none; }
     .po-panel .btn-go { margin: 0; }
     @media (max-height: 440px) { .po-panel { padding-top: 12px; padding-bottom: 12px; } .po-left { width: 150px; } .po-left canvas { width: 88px; height: 95px; margin: 3px 0 0; } .po-left > b { font-size: 14.5px; } .po-state { margin-top: 4px; padding: 3px 10px; } .po-state b { font-size: 12.5px; } .po-left small { font-size: 11px; } .po-list { gap: 4px; } .po-item { padding: 1px 9px 1px 5px; } .po-item canvas { width: 32px; height: 32px; } .po-item span b { font-size: 13px; } .po-item span small { font-size: 11px; } .po-item u { width: 16px; height: 16px; } #poShelfTitle { margin: 5px 0 5px; font-size: 11.5px; } .po-shelf { border-bottom-width: 5px; margin-bottom: 6px; } .po-shelf canvas { width: 38px; height: 42px; } .po-panel .btn-go { height: 36px; } }
+    .me-open { height: 44px; padding: 0 12px; border: 3px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); font: 700 13.5px/1.05 inherit; font-family: inherit; cursor: pointer; } .me-open.on { background: #ffe58a; }
+    .me-panel { width: min(760px, 97vw); } #meGrid { display: block; width: 100%; height: min(300px, 52vh); margin-top: 8px; border: 4px solid var(--ink); border-radius: 12px; touch-action: none; cursor: pointer; } #meInfo { margin: 7px 0; font-size: 13px; line-height: 1.3; min-height: 17px; }
+    .me-row { display: flex; gap: 8px; } .me-row button:not(.btn-go) { flex: 1; height: 46px; border: 3px solid var(--ink); border-radius: 13px; background: #fff; color: var(--ink); font: 700 15px/1 inherit; font-family: inherit; cursor: pointer; } .me-row .btn-go { flex: 1.3; margin: 0; }
+    .wu-panel { width: min(640px, 96vw); } #wuMap { display: block; width: 100%; height: auto !important; aspect-ratio: 560 / 156; margin-top: 8px; border: 4px solid var(--ink); border-radius: 12px; } #wuInfo { margin: 6px 0 8px; font-size: 13px; font-weight: 700; line-height: 1.25; }
+    .wu-top { display: flex; gap: 14px; justify-content: center; margin-bottom: 7px; flex-wrap: wrap; } .wu-chips { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; } .wu-chips button { height: 30px; padding: 0 11px; border: 2.5px solid var(--ink); border-radius: 15px; background: #fff; color: var(--ink); font: 700 13px/1 inherit; font-family: inherit; cursor: pointer; } .wu-chips button.on { background: #ffe14a; }
+    .wu-panel .ko-row { margin-top: 10px; } .wu-panel .btn-go, .me-panel .btn-go, #cmMine .ko-row .btn-go { font-size: 15px; padding: 0 8px; }
+    @media (max-height: 440px) { .me-panel, .wu-panel { padding-top: 10px; padding-bottom: 12px; } .me-panel .eyebrow, .wu-panel .eyebrow { display: none; } #meGrid, #wuMap { margin-top: 0; } #meGrid { height: calc(100vh - 122px); } #meInfo { margin: 5px 0; font-size: 11.5px; min-height: 15px; } .me-row button:not(.btn-go), .me-row .btn-go { height: 38px; } #wuMap { width: auto; max-width: 100%; height: 27vh !important; margin: 0 auto; } #wuInfo { margin: 4px 0 5px; font-size: 11.5px; } .wu-top { margin-bottom: 5px; gap: 10px; flex-wrap: nowrap; } .wu-chips { gap: 4px; } .wu-chips button { height: 26px; padding: 0 8px; font-size: 11.5px; } .wu-panel .ko-row { flex-direction: row; margin-top: 7px; } .wu-panel .btn-go { height: 36px; font-size: 12.5px; } }
     .star-ic { font-style: normal; font-size: 16px; line-height: 1; color: #e0a000; }
     .school-hint { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; height: 34px; padding: 0 14px 0 10px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--ink); background: var(--sun); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
     .school-hint svg.i { width: 19px; height: 19px; }
@@ -1147,7 +1154,7 @@
         </div>
       </div>
       <div id="cmMine" class="hidden">
-        <button class="btn-go" id="cmNew"><svg class="i"><use href="#i-plus"/></svg>Neues Level bauen</button>
+        <div class="ko-row"><button class="btn-go" id="cmNew"><svg class="i"><use href="#i-plus"/></svg>Neues Level bauen</button><button class="btn-go secondary" id="cmDice">🎲 Level würfeln</button></div>
         <div class="cm-list" id="cmMineList" style="margin-top: 10px"></div>
       </div>
       <div class="status" id="cmStatus"></div>
@@ -1194,6 +1201,7 @@
         <div class="row">
           <select class="select" id="edMusic"></select>
           <button class="icon-btn" id="edMusicPlay" aria-label="Anhören"><svg class="i"><use href="#i-play"/></svg></button>
+          <button class="me-open" id="edTune">Eigene Melodie</button>
         </div>
       </div>
       <div class="setting">
@@ -1203,6 +1211,30 @@
         </div>
       </div>
       <button class="btn-go" id="edSettingsDone">Fertig</button>
+    </div>
+  </div>
+
+  <div id="melodie" class="overlay dim hidden">
+    <div class="panel me-panel">
+      <div class="eyebrow">Eigene Melodie</div>
+      <canvas id="meGrid" aria-label="Notenfeld, 32 Achtel breit, 10 Töne hoch"></canvas>
+      <p id="meInfo"></p>
+      <div class="me-row"><button id="mePlay">Anhören</button><button id="meRoll">Würfeln</button><button id="meClear">Leeren</button><button class="btn-go" id="meDone">Fertig</button></div>
+    </div>
+  </div>
+
+  <div id="wuerfel" class="overlay dim hidden">
+    <div class="panel wu-panel">
+      <div class="eyebrow">Level würfeln</div>
+      <canvas id="wuMap"></canvas>
+      <p id="wuInfo"></p>
+      <div class="wu-top"><div class="wu-chips" id="wuLevel"></div><div class="wu-chips" id="wuLength"></div></div>
+      <div class="wu-chips" id="wuKinds"></div>
+      <div class="ko-row">
+        <button class="btn-go" id="wuTake"><svg class="i"><use href="#i-check"/></svg>Nehmen und bauen</button>
+        <button class="btn-go secondary" id="wuRoll">🎲 Nochmal</button>
+        <button class="btn-go secondary" id="wuClose">Schliessen</button>
+      </div>
     </div>
   </div>
 
@@ -1696,5 +1728,6 @@
   <script src="js/pokal.js"></script>
   <script src="js/editor.js"></script>
   <script src="js/community.js"></script>
+  <script src="js/werkstatt.js"></script>
 </body>
 </html>

@@ -88,7 +88,7 @@
       id: 'online:' + String(l.id).replace(/[^a-z0-9]/g, '').slice(0, 12),
       name: String(l.name || 'Level').slice(0, 24),
       difficulty: Math.max(1, Math.min(4, Number(l.difficulty) | 0)),
-      colors: LEVELS[theme].colors, music: LEVELS[music].music,
+      colors: LEVELS[theme].colors, music: A.withTune(LEVELS[music].music, E.cleanTune(l.tune)),
       map: [l.rows],
       extras: E.cleanExtras(l.extras || [], l.rows[0].length),
     };
@@ -276,7 +276,7 @@
       const r = await api('/api/levels', 'POST', {
         name: draft.name, author: NH.save.name || 'Spieler', theme: draft.theme, music: draft.music,
         difficulty: draft.difficulty, rows, replay: draft.verified.replay, authorKey: keys().author,
-        extras: E.cleanExtras(draft.extras || [], rows[0].length), replaces,
+        extras: E.cleanExtras(draft.extras || [], rows[0].length), tune: E.cleanTune(draft.tune) || undefined, replaces,
       });
       const id = String(r.id).slice(0, 40);
       draft.published = { id, hash };

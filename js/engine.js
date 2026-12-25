@@ -879,6 +879,8 @@
   }
   /** Zahl aus fremden Daten; Objekte und Listen werden nie umgewandelt (das kann Fehler werfen). */
   function plain(v) { return typeof v === 'number' || typeof v === 'string' ? Number(v) : NaN; }
+  /** Eigene Melodie eines Levels: 32 Zeichen, '.' oder 0–9, mindestens ein Ton; sonst ''. */
+  function cleanTune(v) { return typeof v === 'string' && /^[.0-9]{32}$/.test(v) && /[0-9]/.test(v) ? v : ''; }
   function cleanExtras(list, maxX) {
     if (!Array.isArray(list)) return [];
     const out = [];
@@ -903,7 +905,7 @@
     return out.sort((a, b) => a.x - b.x || a.y - b.y);
   }
 
-  const Engine = { C, MODES, FLYERS, MODE_PORTALS, FULL_PORTALS, solid, rise, boxAt, parseLevel, extendLevel, endlessLevel, createState, cloneState, step, runReplay, CHAR_TYPES, SPEEDS, FX, fxDefaults, cleanExtras, MAX_EXTRAS };
+  const Engine = { C, MODES, FLYERS, MODE_PORTALS, FULL_PORTALS, solid, rise, boxAt, parseLevel, extendLevel, endlessLevel, createState, cloneState, step, runReplay, CHAR_TYPES, SPEEDS, FX, fxDefaults, cleanTune, cleanExtras, MAX_EXTRAS };
   if (typeof module !== 'undefined' && module.exports) module.exports = Engine;
   else root.Engine = Engine;
 })(this);

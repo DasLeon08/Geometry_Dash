@@ -191,11 +191,11 @@ function createLevelApi({ store, engine, infinite, originAllowed, adminToken, lo
     const result = engine.runReplay({ id: 'pruefung', map: [rows] }, { h0: rp.h0 === true, t: rp.t });
     if (!result.won) return { error: 'unbeaten' };
     // Effekt-Trigger (nur Optik) mit denselben Regeln wie im Spiel prüfen
-    const extras = engine.cleanExtras(b.extras, w);
+    const extras = engine.cleanExtras(b.extras, w), tune = engine.cleanTune(b.tune);
     return {
       rec: {
         name, author, author_hash: hash(b.authorKey), theme, music, difficulty,
-        data: JSON.stringify(extras.length ? { rows, extras } : rows), length: w, objects,
+        data: JSON.stringify(tune ? { rows, extras, tune } : extras.length ? { rows, extras } : rows), length: w, objects,
       },
     };
   }

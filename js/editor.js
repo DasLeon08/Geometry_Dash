@@ -135,7 +135,7 @@
       music: clampInt(d.music, 0, LEVELS.length - 1),
       difficulty: clampInt(d.difficulty, 1, 4),
       rows, verified, published,
-      extras: E.cleanExtras(d.extras, MAX_COLS),
+      extras: E.cleanExtras(d.extras, MAX_COLS), tune: E.cleanTune(d.tune),
       updated: clampInt(d.updated, 0, 1e14),
     };
   }
@@ -200,7 +200,7 @@
   function buildDef(d) {
     return {
       id: 'draft:' + d.id, name: d.name, difficulty: d.difficulty,
-      colors: LEVELS[d.theme].colors, music: LEVELS[d.music].music,
+      colors: LEVELS[d.theme].colors, music: A.withTune(LEVELS[d.music].music, E.cleanTune(d.tune)),
       map: [canonicalRows(d.rows)],
       extras: E.cleanExtras(d.extras || []),
     };
@@ -219,7 +219,7 @@
   }
   /** Fingerabdruck inklusive Effekte (Effekte ändern die Physik nicht, die veröffentlichte Version aber schon). */
   function contentHash(d) {
-    const str = levelHash(d) + '|' + JSON.stringify(E.cleanExtras(d.extras || []));
+    const str = levelHash(d) + '|' + JSON.stringify(E.cleanExtras(d.extras || [])) + (d.tune ? '|' + d.tune : '');
     let h = 0x811c9dc5;
     for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
     return h.toString(36);
@@ -549,8 +549,17 @@
       sel.appendChild(o);
     });
     sel.value = String(cur.music);
+    showMusic();
     document.querySelectorAll('#edDiff button').forEach((b) => b.classList.toggle('on', Number(b.dataset.d) === cur.difficulty));
   }
+  function showMusic() { $('edTune').textContent = cur.tune ? 'Eigene Melodie ♪' : 'Eigene Melodie'; $('edTune').classList.toggle('on', !!cur.tune); }
+  /** Neuer Entwurf aus der Würfel-Werkstatt; öffnet ihn gleich. */
+  function create(card) {
+    if (drafts.length >= MAX_DRAFTS) { NH.toast('Du hast schon ' + MAX_DRAFTS + ' Level. Lösche zuerst eins.'); return false; }
+    const d = cleanDraft({ id: newId(), name: card.name, theme: card.theme, music: card.music, difficulty: card.difficulty, rows: card.rows, extras: card.extras, tune: card.tune, updated: Date.now() });
+    drafts.unshift(d); saveNow(); openEditor(d); return true;
+  }
+  function setTune(t) { if ((cur.tune || '') === t) return; cur.tune = t; changedSettings(); }
   function changedSettings() {
     cur.updated = Date.now();
     NH.setTheme({ colors: LEVELS[cur.theme].colors });
@@ -566,7 +575,7 @@
   $('edSettingsBtn').onclick = openSettings;
   $('edSettingsDone').onclick = closeSettings;
   $('edMusic').onchange = () => { cur.music = clampInt($('edMusic').value, 0, LEVELS.length - 1); changedSettings(); if (previewing) preview(); };
-  function preview() { const l = LEVELS[cur.music]; A.playMusic(l.music, l.difficulty); previewing = true; }
+  function preview() { const l = LEVELS[cur.music]; A.playMusic(A.withTune(l.music, E.cleanTune(cur.tune)), l.difficulty); previewing = true; }
   $('edMusicPlay').onclick = () => { if (previewing) { previewing = false; A.playMenuMusic(); } else preview(); };
   document.querySelectorAll('#edDiff button').forEach((b) => {
     b.onclick = () => { cur.difficulty = clampInt(b.dataset.d, 1, 4); changedSettings(); renderSettings(); };
@@ -869,6 +878,7 @@
   window.addEventListener('keydown', (ev) => {
     if (game.scene !== 'editor' || !cur) return;
     if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'SELECT')) return;
+    if (!$('melodie').classList.contains('hidden')) { if (ev.code === 'Escape') $('meDone').click(); else if (ev.code === 'Space') { ev.preventDefault(); $('mePlay').click(); } return; }
     if (!$('edSettings').classList.contains('hidden')) { if (ev.code === 'Escape') closeSettings(); return; }
     if (!$('edStamps').classList.contains('hidden')) { if (ev.code === 'Escape') show('edStamps', false); return; }
     if (!$('edFx').classList.contains('hidden')) { if (ev.code === 'Escape') closeFx(); return; }
@@ -1159,7 +1169,7 @@
   }
 
   const api = {
-    openFx, render, openCommunity, openEditor, buildDef, levelHash, contentHash, canonicalRows, isVerified, saveNow,
+    openFx, render, openCommunity, openEditor, buildDef, levelHash, contentHash, canonicalRows, isVerified, saveNow, create, setTune, showMusic,
     get drafts() { return drafts; },
     get current() { return cur; },
     refresh: updateUI,

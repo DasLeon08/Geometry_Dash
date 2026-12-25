@@ -57,6 +57,8 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
   Gefahren rot), kein Blitzen und Wackeln, Vibration, Ausgleich für Funk-Kopfhörer im Konzertsaal
 - **Selber malen** (Designs → Stift): eigenes Gesicht auf 12 × 12 Feldern mit Stift, Füllen, Spiegeln und Vorlagen, sechs Plätze. Das
   Bild trägt der Würfel überall im Spiel; Mitspieler sehen weiterhin das gewählte normale Gesicht
+- **Werkstatt im Editor**: „Level würfeln“ setzt aus geprüften Mustern ein fertiges Level zusammen (Härte, Länge und Figuren wählbar),
+  das man danach frei umbaut. „Eigene Melodie“ malt 32 Achtel über die Begleitung eines Lieds; veröffentlichte Level nehmen sie mit
 - **Tipps beim Festhängen**: Nach vier Stürzen an derselben Stelle vergleicht das Spiel den eigenen Tipp mit dem geprüften Lauf
   („etwas später“, „halte länger“, „hier fehlt ein Tipp“), nach acht zeigt ein Ring die Stelle. In den Einstellungen abschaltbar
 - **Level-Übersicht**: ein Tipp auf „1–3 von 138“ zeigt alle Level mit Fortschritt, Filtern (offen, fast geschafft, Münzen fehlen,
@@ -447,6 +449,7 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `js/malen.js` | Selbst gemalte Gesichter |
 | `js/pass.js` | Spielerpass: Karte als Bild, Titel, Verlauf |
 | `js/pokal.js` | Wochen-Pokal: Stationen aus der Wochennummer, Stempel, Regal |
+| `js/werkstatt.js` | Level würfeln (auch in Node) und eigene Melodie |
 | `js/regen.js` | Münzregen: Muster und Spiel |
 | `js/tipps.js` | Tipps beim Festhängen |
 | `js/watch.js` | Vorspielen, Weg zeigen |
@@ -471,6 +474,7 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `tools/partituren.js`, `tools/compose.js`, `tools/make-klang.js` | Noten, Komponist und Bau der Welt 11 |
 | `tools/feste-karten.js`, `tools/make-feste.js` | Karten und Lieder der Fest-Level, Bau und Prüfung (`--check`) |
 | `tools/verify-konter.js` | Prüft alle Angriffe im Boss-Duell und spielt jeden Kampf durch (`tools/konter-bot.js`) |
+| `tools/verify-wuerfel.js` | Prüft gewürfelte Level und Melodien |
 | `tools/verify-regen.js` | Prüft die Muster des Münzregens |
 | `tools/make-solutions.js` | Rechnet die Läufe zum Vorspielen (`--check` prüft nur) |
 | `tools/teach.js` | Sucht den natürlichsten Weg (für Schule und Vorspielen) |

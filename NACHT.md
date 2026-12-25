@@ -20,7 +20,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 10. ✅ Zufalls-Tour
 11. ✅ Münzregen
 12. ✅ Spielerpass
-13. **Editor: eigene Melodie** und „Würfel mir etwas“ als Startpunkt für eigene Level.
+13. ✅ Editor: eigene Melodie
 14. ✅ Welt 12 „Weltall“
 15. ✅ Tipps nach mehreren Toden
 16. ✅ Bedienung
@@ -31,6 +31,10 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 21. ✅ Boss-Kämpfe zum Zurückschlagen
 22. ✅ Eigene Würfel malen
 23. **Geister-Rennen gegen Freunde:** Lauf als kurzer Code zum Verschicken, der andere läuft gegen den Geist.
+24. **Rätsel-Parcours:** kurze Level, in denen man mit nur drei Tippern ins Ziel kommen muss; Denken statt Reaktion.
+25. **Endlos-Turm:** nach oben statt nach rechts, von Wand zu Wand springen, das Wasser steigt.
+26. **Wetter in den Welten:** Regen, Schnee, Sturm und Sternschnuppen wechseln beim Spielen, nur Optik.
+27. **Sammelalbum:** Karten zu allen Bossen, Welten und Begleitern mit kurzen Geschichten, freigespielt beim Spielen.
 
 ## Erledigt
 
@@ -54,6 +58,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - **Escape schliesst jedes Fenster im Menü** (vorher ging das nirgends).
 - **Spielerpass** (Spielhalle): Karte mit Figur, Begleiter, Titel, sechs Zahlen und Fortschritt je Welt, als Bild zum Speichern oder Teilen. 19 Titel und zwölf Hintergründe zum Freispielen, dazu die gelaufenen Meter der letzten 14 Tage. Das Bild entsteht auf dem Gerät, es wird nichts verschickt.
 - **Wochen-Pokal** (Spielhalle, erste Kachel): jede Woche fünf Stationen quer durch alle Modi, je bis zu drei Stempel. Ab 5, 9 und 13 Stempeln gehört der Pokal der Woche in Bronze, Silber oder Gold für immer ins Regal und bringt 3, 6 oder 10 Münzen Guthaben. Alle Spieler haben dieselben Stationen; es zählt jede Runde, egal von wo gestartet. Drei Erfolge, Gesicht „Siegerkranz“.
+- **Werkstatt im Editor:** „Level würfeln“ baut aus geprüften Mustern ein fertiges Level (Härte, Länge und zwölf Figuren und Themen wählbar), das man danach frei umbaut. „Eigene Melodie“ (Einstellungen im Editor): 32 Achtel malen oder würfeln, die Begleitung kommt aus dem gewählten Lied. Veröffentlichte Level nehmen die Melodie mit.
 
 ## Fragen an Leon
 
@@ -65,6 +70,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - **Selbst gemalte Gesichter im Mehrspieler zeigen?** Annahme: nein. Mitspieler sehen das normale Gesicht, weil sonst Fremde ungeprüft Bilder an andere (auch Kinder) schicken könnten. Für Räume, die man nur mit Code betritt, liesse sich das später einschalten.
 - **Adresse auf dem Spielerpass:** Unten auf der Karte steht „neon-hop.playtoki.app“, damit Freunde das Spiel finden. Annahme: Das ist die richtige Adresse. Ändern in `js/pass.js` (eine Zeile).
 - **Wochen-Pokal: Wochenwechsel am Montag um 0 Uhr UTC** (in der Schweiz 1 Uhr, im Sommer 2 Uhr). Annahme: passt so, weil die Tages-Strecke gleich rechnet. Verpasste Pokale kann man nicht nachholen.
+- **Eigene Melodie braucht den neuen Server.** Der Render-Server startet beim Zusammenführen von selbst neu (Server-Dateien geändert). Bis dahin würden Online-Level ohne Melodie gespeichert. Annahme: in Ordnung, es geht nichts kaputt.
 
 ## Probleme
 

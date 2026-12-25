@@ -26,6 +26,7 @@ function publicLevel(r, withRows) {
     const d = JSON.parse(r.data);
     out.rows = Array.isArray(d) ? d : d.rows;
     out.extras = Array.isArray(d) ? [] : (d.extras || []);
+    if (!Array.isArray(d) && d.tune) out.tune = d.tune;      // eigene Melodie
   }
   return out;
 }
