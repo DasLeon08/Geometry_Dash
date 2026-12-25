@@ -30,7 +30,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 20. **Tägliche Überraschung:** ein kleines Geschenk pro Tag (Drehrad mit Münzen, Designs, Begleiter-Metern), ohne Zeitdruck und ohne Käufe.
 21. ✅ Boss-Kämpfe zum Zurückschlagen
 22. ✅ Eigene Würfel malen
-23. **Geister-Rennen gegen Freunde:** Lauf als kurzer Code zum Verschicken, der andere läuft gegen den Geist.
+23. ✅ Geister-Rennen gegen Freunde
 24. **Rätsel-Parcours:** kurze Level, in denen man mit nur drei Tippern ins Ziel kommen muss; Denken statt Reaktion.
 25. ✅ Endlos-Turm
 26. **Wetter in den Welten:** Regen, Schnee, Sturm und Sternschnuppen wechseln beim Spielen, nur Optik.
@@ -62,6 +62,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - **Einfrieren behoben:** Auf langsamen Geräten konnte das Bild gleich nach dem Start für immer stehen bleiben (steckte schon in der Live-Version 8.0, sehr selten).
 - **Endlos-Turm** (Spielhalle): von Wand zu Wand nach oben springen, unten steigt das Wasser. In der Luft darf man einmal umkehren, Münzen drücken das Wasser zurück. 15 Etappen mit Stacheln, Sägen, Sperren, Eis und Federn, sechs Gegenden vom alten Brunnen bis zur Sternwarte, drei Herzen, Medaillen ab 100, 250 und 450 Metern. Zwei Erfolge, Gesicht „Taucherbrille“.
 - **4. Runde Fehler, Leistung, Handy:** In der Spielhalle sieht man jetzt alle Kacheln auf einen Blick (drei Spalten, auf dem Handy ohne Beschreibung). Malen, Musikbox und Begleiter laufen im Test mit 55 statt 37 Bildern pro Sekunde. Rund 11 400 zufällige Aktionen, davon die Hälfte gezielt in den neuen Teilen, ohne Fund. Ladezeit gegenüber der Live-Version: etwa 0,3 s mehr auf einem stark gebremsten Gerät.
+- **Freunde fordern** (Spielhalle und Ziel-Fenster): den eigenen Lauf als kurzen Code verschicken. Der Freund fügt ihn ein und läuft gegen den Geist mit Name, Farbe und Gesicht. Mehr Münzen gewinnen, bei Gleichstand weniger Tipper. Geht ohne Server; Codes werden nachgespielt und lassen sich nicht fälschen. Erfolg „Freundschaftsspiel“.
 
 ## Fragen an Leon
 
@@ -74,6 +75,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - **Adresse auf dem Spielerpass:** Unten auf der Karte steht „neon-hop.playtoki.app“, damit Freunde das Spiel finden. Annahme: Das ist die richtige Adresse. Ändern in `js/pass.js` (eine Zeile).
 - **Wochen-Pokal: Wochenwechsel am Montag um 0 Uhr UTC** (in der Schweiz 1 Uhr, im Sommer 2 Uhr). Annahme: passt so, weil die Tages-Strecke gleich rechnet. Verpasste Pokale kann man nicht nachholen.
 - **Eigene Melodie braucht den neuen Server.** Der Render-Server startet beim Zusammenführen von selbst neu (Server-Dateien geändert). Bis dahin würden Online-Level ohne Melodie gespeichert. Annahme: in Ordnung, es geht nichts kaputt.
+- **Direkter Link statt Code?** Das Spiel versteht auch die Adresse „…/#NH1-…“. Annahme: vorerst nur der Code in der Nachricht, weil ich nicht prüfen konnte, ob Toki diesen Teil der Adresse ins Spiel weitergibt.
 
 ## Probleme
 

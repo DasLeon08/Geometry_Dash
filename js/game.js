@@ -47,7 +47,7 @@
     // Welt 11
     ['#17131f', '#fdf6e6'], ['#a01a30', '#ffd88a'],
     // Herausforderungen, Zu zweit, Begleiter
-    ['#2b1b6b', '#ffe066'], ['#ff7a59', '#38d6c4'], ['#ffd84a', '#ff5a9a'], ['#58c8ff', '#ffffff'], ['#b87a3a', '#ffe9b0'], ['#2a2a8a', '#fff2b8'], ['#e08a4a', '#ffe066'], ['#ffd84a', '#7a1f3d'], ['#ff7ac8', '#7dff6a'], ['#fff6c0', '#b07a00'], ['#8ae0ff', '#1f5a68'],
+    ['#2b1b6b', '#ffe066'], ['#ff7a59', '#38d6c4'], ['#ffd84a', '#ff5a9a'], ['#58c8ff', '#ffffff'], ['#b87a3a', '#ffe9b0'], ['#2a2a8a', '#fff2b8'], ['#e08a4a', '#ffe066'], ['#ffd84a', '#7a1f3d'], ['#ff7ac8', '#7dff6a'], ['#fff6c0', '#b07a00'], ['#8ae0ff', '#1f5a68'], ['#5dd66a', '#ff5ec8'],
   ];
   const FACE_COUNT = 68;
   /**
@@ -231,6 +231,17 @@
     turm: {                      // Endlos-Turm: Rekord in Metern, Anzahl, Münzen
       clean(v) { const o = v && typeof v === 'object' ? v : {}; return { best: clampInt(o.best, 1e6), runs: clampInt(o.runs, 1e6), coins: clampInt(o.coins, 1e8) }; },
       merge(a, b) { ['best', 'runs', 'coins'].forEach((k) => { a[k] = Math.max(a[k], b[k]); }); return a; },
+    },
+    freunde: {                   // Freunde fordern: Siege, verschickte Läufe, letzte Codes mit Ergebnis (0 offen, 1 verloren, 2 gleich, 3 gewonnen)
+      clean(v) {
+        const o = v && typeof v === 'object' ? v : {}, list = (Array.isArray(o.list) ? o.list : []).filter((q) => q && typeof q === 'object' && typeof q.c === 'string' && /^NH1-[A-Za-z0-9_-]{16,6000}$/.test(q.c)).slice(0, 12).map((q) => ({ c: q.c, r: clampInt(q.r, 3) }));
+        return { won: clampInt(o.won, 1e6), sent: clampInt(o.sent, 1e6), list };
+      },
+      merge(a, b) {
+        a.won = Math.max(a.won, b.won); a.sent = Math.max(a.sent, b.sent);
+        b.list.forEach((q) => { const mine = a.list.find((x) => x.c === q.c); if (mine) mine.r = Math.max(mine.r, q.r); else a.list.push({ c: q.c, r: q.r }); });
+        a.list = a.list.slice(0, 12); return a;
+      },
     },
     song: { clean: (v) => (typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v) ? v : ''), merge: (a, b) => a || b },      // Lied im Menü ('' = Original)
     last: { clean: (v) => (typeof v === 'string' && window.LEVELS.some((d) => d.id === v) ? v : ''), merge: (a, b) => a || b },      // zuletzt gespieltes Level
@@ -705,7 +716,7 @@
   /** Infinity-Ergebnis ist offen: das Spiel dahinter ist vorbei. */
   const runOver = () => !!(game.infinite && game.infinite.shown && !game.race);
   // Escape im Menü schliesst das oberste Fenster, wie sein eigener Knopf (die Tour nur, wenn keine läuft)
-  const CLOSERS = { hall: 'hlClose', school: 'scClose', rules: 'ruClose', duo: 'duClose', feste: 'feClose', pets: 'peClose', karte: 'kaClose', musik: 'mbClose', tour: 'toEnd', optionen: 'opClose', regen: 'rgClose', konter: 'koClose', mal: 'mlClose', pass: 'paClose', pokal: 'poClose', wuerfel: 'wuClose', turm: 'tuClose', designs: 'dsDone', shop: 'shClose', board: 'bdClose', achieve: 'acClose', community: 'cmBack' };
+  const CLOSERS = { hall: 'hlClose', school: 'scClose', rules: 'ruClose', duo: 'duClose', feste: 'feClose', pets: 'peClose', karte: 'kaClose', musik: 'mbClose', tour: 'toEnd', optionen: 'opClose', regen: 'rgClose', konter: 'koClose', mal: 'mlClose', pass: 'paClose', pokal: 'poClose', wuerfel: 'wuClose', turm: 'tuClose', fordern: 'foClose', designs: 'dsDone', shop: 'shClose', board: 'bdClose', achieve: 'acClose', community: 'cmBack' };
   function closeTop() {
     const top = Array.from(document.querySelectorAll('.overlay:not(.hidden)')).pop(), b = top && CLOSERS[top.id] && $(CLOSERS[top.id]);
     if (!b || b.textContent === 'Aufhören') return false;
@@ -1373,7 +1384,7 @@
 
   /** Alle Fenster über dem Menü schliessen (z.B. wenn eine Toki-Einladung kommt). */
   function closeWindows() {
-    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo', 'feste', 'pets', 'karte', 'musik', 'tour', 'optionen', 'regen', 'konter', 'mal', 'pass', 'pokal', 'wuerfel', 'melodie', 'turm'].forEach((id) => { if ($(id)) show(id, false); });
+    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo', 'feste', 'pets', 'karte', 'musik', 'tour', 'optionen', 'regen', 'konter', 'mal', 'pass', 'pokal', 'wuerfel', 'melodie', 'turm', 'fordern'].forEach((id) => { if ($(id)) show(id, false); });
   }
   /**
    * Ein laufender Versuch wird verlassen (Menü, Neustart, Einladung, Seite geschlossen): was bis hierher
@@ -1424,6 +1435,7 @@
   function goMenu() {
     if (game.level && game.levelIndex >= 0) focusLevel = game.levelIndex;
     leaveScreens();
+    game.friend = null;
     game.scene = 'menu';
     game.paused = false;
     if (!document.hidden) A.resumeAll();
@@ -2534,6 +2546,8 @@
     return game.levelIndex >= 0 || (/^online:/.test(game.level.def.id) && !(game.custom && game.custom.startX > 0));
   }
   function ghostRun() {
+    const fr = game.friend;
+    if (fr && canGhost() && fr.id === game.level.def.id) { const s = E.createState(); s.prevHeld = fr.h; return { id: null, friend: fr, g: { h: fr.h, t: '', x: game.level.length, w: true, n: fr.n }, s, t: fr.t, k: 0, step: 0, held: fr.h, rot: 0, rot2: 0, out: 0 }; }
     if (extra.ghostOff || !canGhost()) return null;
     let g, id = game.level.def.id;
     if (game.infinite) {
@@ -2589,7 +2603,7 @@
   function drawOwnGhost() {
     const q = game.ghost;
     if (!q || game.scene !== 'play') return;
-    const s = q.s, cols = PLAYER_COLORS[save.color];
+    const s = q.s, cols = PLAYER_COLORS[q.friend ? q.friend.color : save.color], look = q.friend ? q.friend.icon : myFace();
     // Marke, bis wohin der Geist kam
     if (!q.g.w && q.g.x >= 30) {
       const x = wx(q.g.x + 0.5);
@@ -2608,9 +2622,10 @@
       const a = (time - q.out) / 1.1;
       if (a < 1) { ctx.globalAlpha = 0.8 * (1 - a); CO.spook(ctx, wx(s.x + 0.5), wy(s.y + 0.5 + a * 2.6), TS * 0.5, '#ffffff', time); }
     } else {
-      ctx.globalAlpha = 0.36;
-      drawAvatar(s.x, s.y, q.rot, s.mode, s.gs, cols, false, s.size, myFace());
-      if (s.twin) drawAvatar(s.twin.x, s.twin.y, q.rot2, s.twin.mode, s.twin.gs, [cols[1], cols[0]], false, s.twin.size, myFace());
+      ctx.globalAlpha = q.friend ? 0.62 : 0.36;
+      drawAvatar(s.x, s.y, q.rot, s.mode, s.gs, cols, false, s.size, look);
+      if (s.twin) drawAvatar(s.twin.x, s.twin.y, q.rot2, s.twin.mode, s.twin.gs, [cols[1], cols[0]], false, s.twin.size, look);
+      if (q.friend) { ctx.globalAlpha = 0.9; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; outlinedText(q.friend.name, wx(s.x + s.size / 2), wy(s.y + s.size / 2) + (s.gs === 1 ? -1 : 1) * TS * 0.95, 13, '#ffffff', 4); }
     }
     ctx.restore();
   }
@@ -2729,6 +2744,7 @@
     if (!game.practice && forLevel() && game.levelIndex >= 0) report('level', { id: game.level.def.id, coins: s.coins.size, attempts: game.attempts });
     if (!game.practice && forLevel() && typeof myFace() === 'string' && !more.mal.win) { more.mal.win = 1; writeMore(); }
     if (!game.practice) checkAch();
+    show('winSend', false);
     for (let i = 0; i < 6; i++) {
       setTimeout(() => burst(s.x - 2 + Math.random() * 4, 3 + Math.random() * 5,
         ['#ffd84a', '#5ee6ff', '#ff5ec8'], 24, 7), i * 160);
@@ -2742,6 +2758,7 @@
     $('winJumps').textContent = game.jumps;
     $('winTime').textContent = s.time.toFixed(1) + 's';
     $('nextLabel').textContent = game.levelIndex + 1 < window.LEVELS.length ? 'Nächstes Level' : 'Zurück zu Level 1';
+    if (window.NeonFordern && game.levelIndex >= 0 && !game.practice && forLevel()) window.NeonFordern.finish(game.rec, s.coins.size, game.level.def);
   }
 
   /** Töne und Funken der zweiten Figur (Sterben und Ziel laufen über die erste). */
@@ -4381,7 +4398,7 @@
     else if (game.ghost && game.ghost.g.w && game.rec) {
       const n = tapsOf(game.rec), rec = game.ghost.g.n;
       ctx.textAlign = 'center';
-      outlinedText('Tipper ' + n + '  ·  Rekord ' + rec, viewW / 2, y + h + 16, 13, n <= rec ? '#fff' : '#ffb0c0', 4);
+      outlinedText('Tipper ' + n + '  ·  ' + (game.ghost.friend ? game.ghost.friend.name : 'Rekord') + ' ' + rec, viewW / 2, y + h + 16, 13, n <= rec ? '#fff' : '#ffb0c0', 4);
     }
     ctx.textAlign = 'left';
     outlinedText(pct + '%', x + w + 14, y + h / 2 + 1, 20, '#fff', 5);
