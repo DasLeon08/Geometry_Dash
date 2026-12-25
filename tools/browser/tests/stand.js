@@ -86,7 +86,9 @@ module.exports = async (t) => {
   // 5. Toki: Gerät A bleibt offen, auf B wird weitergespielt, dann zurück zu A
   const da = await env.device(small), A = await env.openToki(da);
   await A.game.evaluate(() => { NeonHop.save.infBest = 100; NeonHop.writeSave(); });
-  await until(() => A.page.evaluate(() => (localStorage.getItem('toki-save') || '').includes('infBest')), 5000, 'Stand bei Toki');
+  // erst weiter, wenn genau dieser Stand angekommen ist und nichts mehr nachkommt (sonst überschreibt er unten den neueren)
+  await until(() => A.page.evaluate(() => { try { return JSON.parse(JSON.parse(localStorage.getItem('toki-save')).keys['neonhop.save.v2']).infBest === 100; } catch (e) { return false; } }), 15000, 'Stand bei Toki');
+  for (let n = -1; ;) { const k = await A.page.evaluate(() => window.log.stores); if (k === n) break; n = k; await wait(2500); }
   await A.page.evaluate(() => { const s = JSON.parse(localStorage.getItem('toki-save')), g = JSON.parse(s.keys['neonhop.save.v2']); g.infBest = 777; s.keys['neonhop.save.v2'] = JSON.stringify(g); s.t = Date.now() + 5000; localStorage.setItem('toki-save', JSON.stringify(s)); });
   await A.game.evaluate(() => { const D = Date, off = 10 * 60000; window.Date = class extends D { constructor(...x) { if (x.length) super(...x); else super(D.now() + off); } static now() { return D.now() + off; } }; window.dispatchEvent(new Event('focus')); }).catch(() => {});
   await until(async () => { const f = A.page.frames().find((x) => x.url().startsWith(env.site)); return f && f.evaluate(() => !!window.NeonCommunity && NeonHop.save.infBest === 777).catch(() => false); }, 10000, 'neuer Stand von Toki');
