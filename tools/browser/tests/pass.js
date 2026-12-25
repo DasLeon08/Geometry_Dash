@@ -32,6 +32,14 @@ module.exports = async (t) => {
   await t.shot(p, 'pass');
   t.eq(await p.evaluate(() => [document.querySelectorAll('.pa-day').length, document.querySelectorAll('#pass img').length, /^Heute: \d+ Meter$/.test(document.querySelector('.pa-day:last-child').getAttribute('aria-label'))]), [14, 1, true], '14 Tage, Name bleibt reiner Text');
   await p.hover('.pa-day:last-child'); t.ok(await p.evaluate(() => getComputedStyle(document.querySelector('.pa-day:last-child em')).display === 'block'), 'Balken zeigt beim Darüberfahren den Wert');
+  // jeder Titel ist erreichbar: mit einem sehr vollen Stand sind alle 19 frei
+  const locked = await p.evaluate(() => {
+    const N = NeonHop, keep = JSON.stringify(N.save.levels); LEVELS.forEach((l) => { N.save.levels[l.id] = { best: 100, practice: 0, attempts: 1, coins: [0, 1, 2], done: true }; });
+    Object.assign(N.stats, { jumps: 9999, deaths: 5000, bosses: 99, published: 3, raceWins: 20 }); N.save.infBest = 9000; N.more.konter.won = 4095; N.more.regen.best = 2000; N.more.tour.best = 30; N.more.mal.win = 1;
+    NeonSchool.LESSONS.forEach((q) => { N.more.school[q.id] = 1; }); LEVELS.filter((d) => d.takt).forEach((d) => { N.more.takt[d.id] = 95; }); LEVELS.slice(0, 40).forEach((d) => { N.more.stars[d.id] = 31; }); N.more.feste.ostern = { n: 1, best: 30, max: 30, done: 1 };
+    const f = NeonPass.facts(), out = NeonPass.TITLES.filter((q) => !q[3](f)).map((q) => q[0]); N.save.levels = JSON.parse(keep); return out;
+  });
+  t.eq(locked, [], 'alle 19 Titel sind erreichbar');
   // speichern
   const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 9000 }), p.click('#paSave')]);
   const file = fs.readFileSync(await dl.path());

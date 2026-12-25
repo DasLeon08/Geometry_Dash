@@ -28,7 +28,7 @@
     ['boss', 'Boss-Schreck', '12 besiegte Bosse', () => N.stats.bosses >= 12],
     ['duell', 'Duell-Profi', '6 Siege im Boss-Duell', () => bits(N.more.konter.won) >= 6],
     ['gold', 'Goldnase', '600 Punkte im Münzregen', () => N.more.regen.best >= 600],
-    ['schlau', 'Schlaukopf', '15 Lektionen', () => N.more.school.length >= 15],
+    ['schlau', 'Schlaukopf', '15 Lektionen', () => Object.keys(N.more.school).length >= 15],
     ['takt', 'Taktgefühl pur', '5 Lieder mit 80 % Takt', () => sum(N.more.takt, (q) => (q >= 80 ? 1 : 0)) >= 5],
     ['stern', 'Sternenstaub', '50 Sterne aus Herausforderungen', (f) => f.stars >= 50],
     ['tour', 'Weltenbummler', '10 Abschnitte in einer Zufalls-Tour', () => N.more.tour.best >= 10],
