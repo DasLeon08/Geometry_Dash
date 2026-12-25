@@ -163,7 +163,7 @@
     }
     .overlay.dim { background: rgba(40, 18, 90, 0.55); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
     /* Fenster mit laufender Animation: ohne Unschärfe, die sonst bei jedem Bild neu gerechnet wird */
-    #mal, #musik, #pets, #melodie { background: rgba(34, 16, 80, 0.8) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    #mal, #musik, #pets, #melodie, #album { background: rgba(34, 16, 80, 0.8) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     .overlay.dim > .panel { animation: pop .28s cubic-bezier(.2, 1.5, .4, 1); }
     @keyframes pop { from { transform: scale(.85) rotate(-2deg); opacity: 0; } to { transform: none; opacity: 1; } }
 
@@ -640,6 +640,11 @@
     @media (max-height: 440px) { .kn-panel { padding-top: 10px; padding-bottom: 12px; } .kn-panel .eyebrow { display: none; } .kn-panel .title { font-size: 21px; } #knInfo { margin: 1px 0 6px; font-size: 12px; } .kn-row { gap: 4px; margin-bottom: 5px; grid-template-columns: 112px repeat(9, 1fr); } .kn-row > b { font-size: 12px; } .kn-row button { height: 32px; font-size: 14px; border-width: 2.5px; } .kn-panel .btn-go { height: 38px; } #knBar { padding-top: 5px; gap: 6px; } #knBar button { height: 38px; padding: 0 11px; font-size: 13px; } #knBar button.go { min-width: 78px; font-size: 15px; } #knBar span { font-size: 11.5px; } #knBar b { font-size: 12px; } }
     .op-lang { display: flex; align-items: center; gap: 6px; } .op-lang b { flex: 1; text-align: left; font-size: 14.5px; } .op-lang button { height: 32px; padding: 0 13px; border: 2.5px solid var(--ink); border-radius: 11px; background: #fff; color: var(--ink); font-weight: 700; font-size: 13.5px; line-height: 1; font-family: inherit; cursor: pointer; } .op-lang button.on { background: #ffe14a; }
     @media (max-height: 440px) { .op-lang button { height: 26px; font-size: 12px; } .op-lang b { font-size: 12.5px; } }
+    .al-panel { width: min(820px, 97vw); } .al-main { display: flex; gap: 18px; align-items: stretch; } .al-left { flex: none; width: 286px; display: flex; flex-direction: column; align-items: center; padding: 10px; border: 3px solid var(--ink); border-radius: 18px; background: #fff; } #alPic { width: 100%; height: auto; aspect-ratio: 280 / 190; border-radius: 11px; } .al-left b { margin-top: 8px; font-size: 21px; line-height: 1.1; } .al-left small { font-size: 12.5px; opacity: .7; } #alText { margin: 7px 2px 0; font-size: 14.5px; line-height: 1.38; }
+    .al-right { flex: 1; min-width: 0; display: flex; flex-direction: column; } .al-tabs { display: flex; gap: 6px; } .al-tabs button { position: relative; flex: 1; height: 36px; padding: 0 4px; border: 3px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); font-weight: 700; font-size: 14px; line-height: 1; font-family: inherit; cursor: pointer; } .al-tabs button.on { background: #ffe14a; } .al-tabs i, .al-card i { position: absolute; z-index: 1; top: -8px; right: -5px; min-width: 18px; padding: 1px 5px; border: 2px solid var(--ink); border-radius: 10px; background: #ff5ec8; color: #fff; font-weight: 700; font-size: 10.5px; line-height: 1.25; font-family: inherit; font-style: normal; text-align: center; }
+    .al-grid { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; align-content: start; margin: 12px 0 8px; } .al-card { position: relative; padding: 0; border: 3px solid var(--ink); border-radius: 13px; background: #fff; cursor: pointer; line-height: 0; } .al-card canvas { width: 100%; height: auto; aspect-ratio: 84 / 57; border-radius: 9px; } .al-card.on { box-shadow: 0 0 0 3.5px #ffe14a, 0 0 0 6px var(--ink); } .al-card.shut { opacity: .75; }
+    .al-foot { display: flex; align-items: center; gap: 12px; } .al-foot span { flex: 1; text-align: left; font-size: 14px; font-weight: 700; } .al-foot .btn-go { flex: 1; margin: 0; font-size: 15.5px; }
+    @media (max-height: 440px) { .al-panel { padding-top: 11px; padding-bottom: 12px; } .al-main { gap: 12px; } .al-left { width: min(232px, 38vw); padding: 7px; border-radius: 14px; } #alPic { aspect-ratio: 280 / 150; object-fit: cover; } .al-left b { margin-top: 4px; font-size: 16px; } .al-left small { font-size: 10.5px; } #alText { margin-top: 3px; font-size: 12px; line-height: 1.3; } .al-tabs button { height: 28px; font-size: 12px; } .al-grid { gap: 6px; margin: 9px 0 6px; } .al-foot .btn-go { height: 34px; font-size: 13px; } .al-foot span { font-size: 12px; } .al-card { border-width: 2.5px; } }
     .star-ic { font-style: normal; font-size: 16px; line-height: 1; color: #e0a000; }
     .school-hint { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; height: 34px; padding: 0 14px 0 10px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--ink); background: var(--sun); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
     .school-hint svg.i { width: 19px; height: 19px; }
@@ -1580,6 +1585,19 @@
     <button id="knBack" aria-label="Zurück zur Auswahl">‹</button><span id="knText" role="status"></span><b id="knLeft"></b><button id="knHint">Tipp</button><button id="knClear">Leeren</button><button id="knStart" class="go">Start</button>
   </div>
 
+  <div id="album" class="overlay dim hidden">
+    <div class="panel al-panel">
+      <div class="al-main">
+        <div class="al-left"><canvas id="alPic"></canvas><b id="alName"></b><small id="alSub"></small><p id="alText"></p></div>
+        <div class="al-right">
+          <div class="al-tabs" id="alTabs"></div>
+          <div class="al-grid" id="alGrid"></div>
+          <div class="al-foot"><span id="alCount"></span><button class="btn-go secondary" id="alClose">Schliessen</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="achieve" class="overlay dim hidden">
     <div class="panel">
       <div class="eyebrow">Sammlung</div>
@@ -1808,6 +1826,7 @@
   <script src="js/pass.js"></script>
   <script src="js/pokal.js"></script>
   <script src="js/fordern.js"></script>
+  <script src="js/album.js"></script>
   <script src="js/editor.js"></script>
   <script src="js/community.js"></script>
   <script src="js/werkstatt.js"></script>

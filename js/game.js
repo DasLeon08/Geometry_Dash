@@ -47,7 +47,7 @@
     // Welt 11
     ['#17131f', '#fdf6e6'], ['#a01a30', '#ffd88a'],
     // Herausforderungen, Zu zweit, Begleiter
-    ['#2b1b6b', '#ffe066'], ['#ff7a59', '#38d6c4'], ['#ffd84a', '#ff5a9a'], ['#58c8ff', '#ffffff'], ['#b87a3a', '#ffe9b0'], ['#2a2a8a', '#fff2b8'], ['#e08a4a', '#ffe066'], ['#ffd84a', '#7a1f3d'], ['#ff7ac8', '#7dff6a'], ['#fff6c0', '#b07a00'], ['#8ae0ff', '#1f5a68'], ['#5dd66a', '#ff5ec8'], ['#8a5a34', '#ffe0a0'],
+    ['#2b1b6b', '#ffe066'], ['#ff7a59', '#38d6c4'], ['#ffd84a', '#ff5a9a'], ['#58c8ff', '#ffffff'], ['#b87a3a', '#ffe9b0'], ['#2a2a8a', '#fff2b8'], ['#e08a4a', '#ffe066'], ['#ffd84a', '#7a1f3d'], ['#ff7ac8', '#7dff6a'], ['#fff6c0', '#b07a00'], ['#8ae0ff', '#1f5a68'], ['#5dd66a', '#ff5ec8'], ['#8a5a34', '#ffe0a0'], ['#b06aff', '#ffe066'],
   ];
   const FACE_COUNT = 69;
   /**
@@ -246,6 +246,10 @@
     nuss: {                      // Kopfnüsse: Karte → 1 gelöst, 2 ohne Tipp gelöst
       clean(v) { const out = {}; if (v && typeof v === 'object' && !Array.isArray(v)) Object.keys(v).slice(0, 400).forEach((k) => { const n = clampInt(v[k], 2); if (/^k[0-9]-[0-9]{1,9}$/.test(k) && n) out[k] = n; }); return out; },
       merge(a, b) { Object.keys(b).forEach((k) => { a[k] = Math.max(a[k] || 0, b[k]); }); return a; },
+    },
+    album: {                     // Sammelalbum: Karten, die man schon angeschaut hat
+      clean(v) { const out = {}; if (v && typeof v === 'object' && !Array.isArray(v)) Object.keys(v).slice(0, 200).forEach((k) => { if (/^[a-z][a-z0-9]{1,14}$/.test(k) && v[k]) out[k] = 1; }); return out; },
+      merge(a, b) { Object.keys(b).forEach((k) => { a[k] = 1; }); return a; },
     },
     song: { clean: (v) => (typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v) ? v : ''), merge: (a, b) => a || b },      // Lied im Menü ('' = Original)
     last: { clean: (v) => (typeof v === 'string' && window.LEVELS.some((d) => d.id === v) ? v : ''), merge: (a, b) => a || b },      // zuletzt gespieltes Level
@@ -521,7 +525,7 @@
     [SAVE_KEY]: [() => save, writeSave, ['levels', 'infBest']],
     [STATS_KEY]: [() => stats, writeStats, STAT_NUMS.filter((k) => k !== 'streak').concat('ach')],
     [EXTRA_KEY]: [() => extra, writeExtra, ['own', 'rush']],
-    [MORE_KEY]: [() => more, writeMore, ['school', 'takt', 'stars', 'pets', 'feste', 'tour', 'regen', 'konter', 'mal', 'tage', 'pokal', 'turm', 'nuss']],
+    [MORE_KEY]: [() => more, writeMore, ['school', 'takt', 'stars', 'pets', 'feste', 'tour', 'regen', 'konter', 'mal', 'tage', 'pokal', 'turm', 'nuss', 'album']],
   };
   const rescue = {};
   function giveBack(key, text) {
@@ -720,7 +724,7 @@
   /** Infinity-Ergebnis ist offen: das Spiel dahinter ist vorbei. */
   const runOver = () => !!(game.infinite && game.infinite.shown && !game.race);
   // Escape im Menü schliesst das oberste Fenster, wie sein eigener Knopf (die Tour nur, wenn keine läuft)
-  const CLOSERS = { hall: 'hlClose', school: 'scClose', rules: 'ruClose', duo: 'duClose', feste: 'feClose', pets: 'peClose', karte: 'kaClose', musik: 'mbClose', tour: 'toEnd', optionen: 'opClose', regen: 'rgClose', konter: 'koClose', mal: 'mlClose', pass: 'paClose', pokal: 'poClose', wuerfel: 'wuClose', turm: 'tuClose', fordern: 'foClose', kopfnuss: 'knClose', designs: 'dsDone', shop: 'shClose', board: 'bdClose', achieve: 'acClose', community: 'cmBack' };
+  const CLOSERS = { hall: 'hlClose', school: 'scClose', rules: 'ruClose', duo: 'duClose', feste: 'feClose', pets: 'peClose', karte: 'kaClose', musik: 'mbClose', tour: 'toEnd', optionen: 'opClose', regen: 'rgClose', konter: 'koClose', mal: 'mlClose', pass: 'paClose', pokal: 'poClose', wuerfel: 'wuClose', turm: 'tuClose', fordern: 'foClose', kopfnuss: 'knClose', album: 'alClose', designs: 'dsDone', shop: 'shClose', board: 'bdClose', achieve: 'acClose', community: 'cmBack' };
   function closeTop() {
     const top = Array.from(document.querySelectorAll('.overlay:not(.hidden)')).pop(), b = top && CLOSERS[top.id] && $(CLOSERS[top.id]);
     if (!b || b.textContent === window.NeonSprache.T('Aufhören')) return false;
@@ -1388,7 +1392,7 @@
 
   /** Alle Fenster über dem Menü schliessen (z.B. wenn eine Toki-Einladung kommt). */
   function closeWindows() {
-    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo', 'feste', 'pets', 'karte', 'musik', 'tour', 'optionen', 'regen', 'konter', 'mal', 'pass', 'pokal', 'wuerfel', 'melodie', 'turm', 'fordern', 'kopfnuss'].forEach((id) => { if ($(id)) show(id, false); });
+    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo', 'feste', 'pets', 'karte', 'musik', 'tour', 'optionen', 'regen', 'konter', 'mal', 'pass', 'pokal', 'wuerfel', 'melodie', 'turm', 'fordern', 'kopfnuss', 'album'].forEach((id) => { if ($(id)) show(id, false); });
   }
   /**
    * Ein laufender Versuch wird verlassen (Menü, Neustart, Einladung, Seite geschlossen): was bis hierher
@@ -4833,8 +4837,11 @@
   /** Mit den Zeichen-Funktionen des Spiels in ein kleines Bild malen (Symbole): fn(w, h) in Pixeln, Boden bei ground. */
   function paintOn(cv, w, h, fn, opts) {
     const o = opts || {}, z = o.zoom || 1, dpr = Math.min(window.devicePixelRatio || 1, 2), keep = [ctx, camX, groundY, viewW, viewH];
-    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    // keep: Fläche behalten und nur leeren (für Bilder, die sich dauernd bewegen)
+    const W = Math.round(w * dpr), H = Math.round(h * dpr), same = o.keep && cv.width === W && cv.height === H;
+    if (!same) { cv.width = W; cv.height = H; }
     ctx = cv.getContext('2d');
+    if (same) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); }
     ctx.setTransform(dpr * z, 0, 0, dpr * z, 0, 0);
     camX = 0; viewW = w / z; viewH = h / z; groundY = o.ground === undefined ? h / z : o.ground;
     try { fn(ctx, viewW, viewH); } finally { ctx = keep[0]; camX = keep[1]; groundY = keep[2]; viewW = keep[3]; viewH = keep[4]; }

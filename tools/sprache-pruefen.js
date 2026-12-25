@@ -18,6 +18,9 @@ const texts = new Set(fs.readFileSync(LIST, 'utf8').split('\n').filter(Boolean))
 require(path.join(ROOT, 'js', 'levels.js')).concat(require(path.join(ROOT, 'js', 'feste-karten.js'))).forEach((d) => { texts.add(d.name); if (d.by) texts.add(d.by); });
 const grab = (file, re) => { let n = 0; for (const m of read(file).matchAll(re)) m.slice(1).forEach((t) => { if (t) { texts.add(t.replace(/\\'/g, "'")); n++; } }); if (!n) { console.log('FEHLER ' + file + ': Muster findet nichts mehr'); process.exitCode = 1; } };
 grab('js/collect.js', /^ {4}a\('[a-z0-9-]+', '((?:[^'\\]|\\.)+)', '((?:[^'\\]|\\.)+)'/gm); grab('js/konter.js', /tip: '([^']+)'/g); grab('js/school.js', /\[\d+, '([^']+)'\]/g); grab('js/school.js', /name: '([^']+)', icon/g); grab('js/pass.js', /^ {4}\['[a-z]+', '([^']+)', '([^']+)'/gm); grab('js/regeln.js', /name: '([^']+)', text: '([^']+)'/g); grab('js/feste.js', /text: '([^']+)' \}/g);
+grab('js/album.js', /^ {4}'((?:[^'\\]|\\.)+\.)',$/gm); grab('js/album.js', /[a-z]+: '([^']{20,})'/g); grab('js/album.js', /\['[a-z]+', '([^']+)', '([^']+)', '[a-z]+'\]/g);
+// „so bekommt man die Karte“ erscheint mit Punkt, die Welt mit ihrer Nummer
+[...texts].filter((t) => /^(Schaffe ein Level in Welt $|Besiege diesen Boss|Finde diesen Begleiter|Schaffe ein Level oder eine Lektion)/.test(t)).forEach((t) => { texts.delete(t); texts.add(/ $/.test(t) ? t + '#.' : t + '.'); });
 // Meldungen des Servers
 ['server/levels.js', 'server/infinity.js'].forEach((f) => { const m = read(f).match(/const MESSAGES = \{([\s\S]*?)\n\s*\};/); if (m) for (const q of m[1].matchAll(/: '((?:[^'\\]|\\.)+)'/g)) texts.add(q[1]); });
 if (process.argv[2]) {

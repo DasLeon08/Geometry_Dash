@@ -34,7 +34,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 24. ✅ Rätsel-Parcours
 25. ✅ Endlos-Turm
 26. **Wetter in den Welten:** Regen, Schnee, Sturm und Sternschnuppen wechseln beim Spielen, nur Optik.
-27. **Sammelalbum:** Karten zu allen Bossen, Welten und Begleitern mit kurzen Geschichten, freigespielt beim Spielen.
+27. ✅ Sammelalbum
 28. **Schatten-Lauf:** Eine zweite Figur wiederholt den eigenen Lauf mit drei Sekunden Abstand; wer sich selbst trifft, verliert.
 29. **Fotomodus:** Pause, Kamera frei verschieben, Bild mit Rahmen speichern.
 30. **Tages-Kopfnuss:** jeden Tag eine neue Karte aus dem Vorrat der guten Funde, für alle gleich.
@@ -68,6 +68,8 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - **Freunde fordern** (Spielhalle und Ziel-Fenster): den eigenen Lauf als kurzen Code verschicken. Der Freund fügt ihn ein und läuft gegen den Geist mit Name, Farbe und Gesicht. Mehr Münzen gewinnen, bei Gleichstand weniger Tipper. Geht ohne Server; Codes werden nachgespielt und lassen sich nicht fälschen. Erfolg „Freundschaftsspiel“.
 - **Kopfnüsse** (Spielhalle): Denken statt Reaktion. Die ganze Strecke ist zu sehen, man setzt eine begrenzte Zahl Marken, an denen die Figur springt, und drückt Start. 36 Karten in vier Kapiteln; ein Programm hat über 10 000 Strecken gewürfelt und nur solche behalten, bei denen die kleinste Zahl Marken feststeht und jede Marke etwas Spielraum hat. Tipp-Knopf, Flugbahn des letzten Laufs, Stern für „ohne Tipp“. Zwei Erfolge, Gesicht „Geistesblitz“.
 - **Englische Oberfläche:** Das ganze Spiel gibt es jetzt auch auf Englisch, samt Levelnamen, Schule, Erfolgen, Editor und Server-Meldungen (über 2200 Texte). Es richtet sich nach der Sprache des Browsers und lässt sich in den Einstellungen umschalten. Deutsche Spieler laden das Wörterbuch gar nicht erst. Spielernamen und Online-Level bleiben, wie sie sind.
+- **Schriften und ein Titel repariert:** In den neuen Fenstern waren viele Knöpfe zu dünn und zu klein beschriftet. Der Titel „Schlaukopf“ im Spielerpass liess sich nicht freispielen.
+- **Sammelalbum** (Spielhalle): 44 Karten mit kleinen Geschichten zu Welten, Bossen, Begleitern und Figuren, zweisprachig. Eine Karte bekommt man automatisch, sobald man das Gezeigte geschafft oder gefunden hat; bisheriger Fortschritt zählt. Erfolg „Geschichtensammler“ mit eigener Farbe.
 
 ## Fragen an Leon
 
@@ -83,6 +85,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - **Direkter Link statt Code?** Das Spiel versteht auch die Adresse „…/#NH1-…“. Annahme: vorerst nur der Code in der Nachricht, weil ich nicht prüfen konnte, ob Toki diesen Teil der Adresse ins Spiel weitergibt.
 - **Sprache nach dem Browser wählen?** Annahme: ja. Wer einen englischen Browser hat, sieht beim ersten Start Englisch, auch wenn er in der Schweiz wohnt. Umschalten in den Einstellungen; für alle fest Deutsch wäre eine Zeile in `js/sprache.js`.
 - **Englische Bossnamen:** Ich habe sie frei übersetzt (Stachelbold = Spikester, Störbild = Glitchface, Sternschlund = Star Maw …). Annahme: passt so. Ändern in `js/englisch.js`.
+- **Geschichten im Sammelalbum:** Ich habe mir eine kleine Hintergrundgeschichte ausgedacht (eine Stadt ohne Licht, ein Würfel, der weiterleuchtet). Annahme: passt zum Spiel. Texte ändern in `js/album.js`, die englischen in `js/englisch.js`.
 
 ## Probleme
 
