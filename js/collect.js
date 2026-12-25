@@ -117,14 +117,16 @@
     a('turm-100', 'Trockene Füsse', 'Klettere 100 m hoch im Endlos-Turm', 100, (st, s, save, x, m) => (m && m.turm && m.turm.best) || 0),
     a('turm-400', 'Über den Wolken', 'Klettere 400 m hoch im Endlos-Turm', 400, (st, s, save, x, m) => (m && m.turm && m.turm.best) || 0),
     a('freunde-1', 'Freundschaftsspiel', 'Gewinne gegen den Lauf eines Freundes', 1, (st, s, save, x, m) => (m && m.freunde && m.freunde.won) || 0),
+    a('nuss-8', 'Nussknacker', 'Löse 8 Kopfnüsse', 8, (st, s, save, x, m) => Object.keys((m && m.nuss) || {}).length),
+    a('nuss-stern', 'Kluger Kopf', 'Löse 24 Kopfnüsse ohne Tipp', 24, (st, s, save, x, m) => Object.values((m && m.nuss) || {}).filter((n) => n === 2).length),
     a('schule', 'Schulabschluss', 'Bestehe 15 Lektionen der Schule', 15, (st, s, save, x, m) => Object.keys((m && m.school) || {}).length),
   ];
   const TRAILS = ['Leuchtspur', 'Punkte', 'Regenbogen', 'Glitzer', 'Eis', 'Feuer', 'Geister', 'Sterne', 'Glut', 'Pixel', 'Blitze', 'Blasen', 'Zahnräder', 'Sekunden', 'Noten', 'Herzen', 'Doppelband', 'Konfetti', 'Wellen', 'Luftschlangen', 'Notenlinien', 'Sternschnuppe', 'Girlande', 'Komet'];
   const BOOMS = ['Zerspringen', 'Ringe', 'Konfetti', 'Pixelregen', 'Schneeflocken', 'Supernova', 'Vulkan', 'Systemfehler', 'Herzen', 'Uhrwerk', 'Feuerwerk', 'Schwarzes Loch', 'Münzregen', 'Spukgestalt', 'Platsch', 'Luftballons', 'Schlussakkord', 'Sternenregen', 'Überraschung', 'Urknall'];
   // Belohnungen: welcher Erfolg schaltet was frei (Index 0 bei Spur und Effekt ist frei)
   const REWARDS = {
-    face: { 16: 'welt-5', 17: 'eisbrecher', 18: 'hartnaeckig', 19: 'sieg-1', 20: 'inf-600', 21: 'inf-2000', 22: 'serie-3', 23: 'extrem', 24: 'feuerwehr', 25: 'fehlerfrei', 26: 'koenig', 27: 'welt-6', 28: 'welt-7', 29: 'aufgabe-tage', 30: 'sieg-10', 31: 'muenzen-150', 32: 'welt-8', 33: 'taktgeber', 34: 'hundert', 35: 'lifts-100', 44: 'rush-8', 45: 'geist-25', 46: 'welt-9', 47: 'krake', 48: 'welt-10', 49: 'zampano', 50: 'schule', 51: 'welt-11', 52: 'maestro', 53: 'stern-25', 54: 'duo-600', 55: 'fest-advent', 56: 'fest-silvester', 57: 'fest-fasnacht', 58: 'fest-ostern', 59: 'fest-august', 60: 'fest-halloween', 61: 'tour-5', 62: 'welt-12', 63: 'mondkaiser', 64: 'regen-1000', 65: 'duell-12', 66: 'pokal-8', 67: 'turm-400' },
-    color: { 12: 'unterwegs', 13: 'welt-2', 14: 'muenzen-75', 15: 'auf-anhieb', 16: 'halbzeit', 17: 'perfekt-20', 18: 'welt-1', 19: 'schalter-100', 20: 'sprint-50', 21: 'aufgabe-1', 22: 'sprung-10000', 23: 'welt-4', 24: 'fuenfzig', 25: 'muenzen-250', 32: 'rush-4', 33: 'rush-16', 34: 'bosse-50', 35: 'kunde', 36: 'blasen-100', 37: 'auftauchen', 38: 'parade', 39: 'welt-10', 40: 'takt-90', 41: 'takt-alle', 42: 'stern-voll', 43: 'duo-1', 44: 'pet-3', 45: 'pet-gross', 46: 'tour-15', 47: 'welt-12', 48: 'regen-300', 49: 'duell-heil', 50: 'farbkasten', 51: 'pokal-gold', 52: 'turm-100', 53: 'freunde-1' },
+    face: { 16: 'welt-5', 17: 'eisbrecher', 18: 'hartnaeckig', 19: 'sieg-1', 20: 'inf-600', 21: 'inf-2000', 22: 'serie-3', 23: 'extrem', 24: 'feuerwehr', 25: 'fehlerfrei', 26: 'koenig', 27: 'welt-6', 28: 'welt-7', 29: 'aufgabe-tage', 30: 'sieg-10', 31: 'muenzen-150', 32: 'welt-8', 33: 'taktgeber', 34: 'hundert', 35: 'lifts-100', 44: 'rush-8', 45: 'geist-25', 46: 'welt-9', 47: 'krake', 48: 'welt-10', 49: 'zampano', 50: 'schule', 51: 'welt-11', 52: 'maestro', 53: 'stern-25', 54: 'duo-600', 55: 'fest-advent', 56: 'fest-silvester', 57: 'fest-fasnacht', 58: 'fest-ostern', 59: 'fest-august', 60: 'fest-halloween', 61: 'tour-5', 62: 'welt-12', 63: 'mondkaiser', 64: 'regen-1000', 65: 'duell-12', 66: 'pokal-8', 67: 'turm-400', 68: 'nuss-stern' },
+    color: { 12: 'unterwegs', 13: 'welt-2', 14: 'muenzen-75', 15: 'auf-anhieb', 16: 'halbzeit', 17: 'perfekt-20', 18: 'welt-1', 19: 'schalter-100', 20: 'sprint-50', 21: 'aufgabe-1', 22: 'sprung-10000', 23: 'welt-4', 24: 'fuenfzig', 25: 'muenzen-250', 32: 'rush-4', 33: 'rush-16', 34: 'bosse-50', 35: 'kunde', 36: 'blasen-100', 37: 'auftauchen', 38: 'parade', 39: 'welt-10', 40: 'takt-90', 41: 'takt-alle', 42: 'stern-voll', 43: 'duo-1', 44: 'pet-3', 45: 'pet-gross', 46: 'tour-15', 47: 'welt-12', 48: 'regen-300', 49: 'duell-heil', 50: 'farbkasten', 51: 'pokal-gold', 52: 'turm-100', 53: 'freunde-1', 54: 'nuss-8' },
     trail: { 1: 'ankommen', 2: 'welt-3', 3: 'muenzen-25', 4: 'tag-1', 5: 'inf-300', 6: 'marathon', 7: 'serie-7', 8: 'feuerwehr', 9: 'fehlerfrei', 10: 'aufgabe-30', 11: 'halbzeit', 12: 'lifts-100', 13: 'fuenfzig', 18: 'welt-9', 19: 'zampano', 20: 'takt-90', 21: 'stern-1', 22: 'fest-alle', 23: 'mondkaiser' },
     boom: { 1: 'sprung-1000', 2: 'perfekt-1', 3: 'rennen-1', 4: 'baumeister', 5: 'inf-1200', 6: 'welt-6', 7: 'welt-7', 8: 'sieg-1', 9: 'taktgeber', 14: 'krake', 15: 'parade', 16: 'maestro', 17: 'stern-100', 18: 'fest-voll', 19: 'welt-12' },
   };
@@ -360,7 +362,7 @@
   }
 
   // Gesichter, die oben über den Würfel ragen (in der Auswahl etwas kleiner zeichnen)
-  const TALL = { 13: 1, 15: 1, 16: 1, 21: 1, 22: 1, 23: 1, 24: 1, 26: 1, 27: 1, 30: 1, 34: 1, 35: 1, 41: 1, 42: 1, 43: 1, 44: 1, 49: 1, 50: 1, 55: 1, 56: 1, 57: 1, 58: 1, 61: 1, 62: 1, 63: 1, 64: 1, 65: 1, 66: 1, 67: 1, 51: 1, 52: 1 };
+  const TALL = { 13: 1, 15: 1, 16: 1, 21: 1, 22: 1, 23: 1, 24: 1, 26: 1, 27: 1, 30: 1, 34: 1, 35: 1, 41: 1, 42: 1, 43: 1, 44: 1, 49: 1, 50: 1, 55: 1, 56: 1, 57: 1, 58: 1, 61: 1, 62: 1, 63: 1, 64: 1, 65: 1, 66: 1, 67: 1, 68: 1, 51: 1, 52: 1 };
   /**
    * Gesichter 16–35 auf den fertigen Würfel zeichnen (Mitte 0,0).
    * h = halbe Grösse, lw = Linienbreite, e = Augengrösse, eyes(y, höhe) zeichnet zwei Augen.
@@ -664,6 +666,10 @@
         c.fillStyle = '#1d5a8a'; c.strokeStyle = '#000'; c.lineWidth = Math.max(1.5, size / 16); c.beginPath(); c.moveTo(-size * 0.36, -size * 0.26); c.lineTo(size * 0.36, -size * 0.26); c.lineTo(size * 0.36, size * 0.06); c.lineTo(size * 0.08, size * 0.1); c.lineTo(0, 0); c.lineTo(-size * 0.08, size * 0.1); c.lineTo(-size * 0.36, size * 0.06); c.closePath(); c.fill(); c.stroke();
         c.fillStyle = '#bff0ff'; c.fillRect(-size * 0.3, -size * 0.2, size * 0.24, size * 0.2); c.fillRect(size * 0.06, -size * 0.2, size * 0.24, size * 0.2); c.fillStyle = '#000'; c.fillRect(-size * 0.21, -size * 0.15, size * 0.08, size * 0.13); c.fillRect(size * 0.13, -size * 0.15, size * 0.08, size * 0.13);
         c.beginPath(); c.arc(0, size * 0.18, size * 0.13, 0.1 * Math.PI, 0.9 * Math.PI); c.stroke();
+        break;
+      case 68:  // Glühbirne auf dem Kopf, nachdenkliche Augen
+        c.save(); c.translate(0, -h * 1.42); c.shadowColor = '#ffe066'; c.shadowBlur = size * 0.35; c.fillStyle = '#ffe066'; c.beginPath(); c.arc(0, -size * 0.06, size * 0.17, 0, Math.PI * 2); c.fill(); c.shadowBlur = 0; c.stroke(); c.fillStyle = '#9aa0b8'; c.fillRect(-size * 0.08, size * 0.08, size * 0.16, size * 0.12); c.strokeRect(-size * 0.08, size * 0.08, size * 0.16, size * 0.12); c.strokeStyle = '#b87a00'; c.lineWidth = Math.max(1, size * 0.025); c.beginPath(); c.moveTo(-size * 0.05, size * 0.06); c.lineTo(-size * 0.03, -size * 0.06); c.lineTo(size * 0.03, -size * 0.06); c.lineTo(size * 0.05, size * 0.06); c.stroke(); c.restore();
+        c.fillStyle = '#000'; c.fillRect(-size * 0.26, -size * 0.13, size * 0.17, size * 0.15); c.fillRect(size * 0.09, -size * 0.13, size * 0.17, size * 0.15); c.fillStyle = '#ffffff'; c.fillRect(-size * 0.17, -size * 0.13, size * 0.07, size * 0.07); c.fillRect(size * 0.18, -size * 0.13, size * 0.07, size * 0.07); c.fillStyle = '#000'; c.fillRect(-size * 0.27, -size * 0.23, size * 0.19, size * 0.045); c.fillRect(size * 0.08, -size * 0.27, size * 0.19, size * 0.045); c.fillRect(size * 0.0, size * 0.15, size * 0.15, size * 0.06);
         break;
       default:  // 23: Hörnchen
         c.fillStyle = '#ff4f4f';

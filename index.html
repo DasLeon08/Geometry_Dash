@@ -635,6 +635,9 @@
     .fo-row { display: flex; gap: 6px; } .fo-row .select { flex: 1; min-width: 0; } .fo-row button { flex: none; padding: 0 12px; border: 3px solid var(--ink); border-radius: 12px; background: #ffe14a; color: var(--ink); font: 700 13.5px/1 inherit; font-family: inherit; cursor: pointer; }
     .fo-list { display: flex; flex-direction: column; gap: 5px; overflow-y: auto; max-height: 176px; } .fo-list button { display: flex; gap: 8px; align-items: center; padding: 6px 10px; border: 2.5px solid var(--ink); border-radius: 11px; background: #fff; color: var(--ink); font: 600 12.5px/1.2 inherit; font-family: inherit; text-align: left; cursor: pointer; } .fo-list span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fo-list em { font-style: normal; font-weight: 700; font-size: 11.5px; padding: 2px 8px; border-radius: 9px; background: #e9e4ff; } .fo-list em.r3 { background: #bdf2c8; } .fo-list em.r1 { background: #ffd3da; }
     @media (max-height: 440px) { .fo-panel { padding-top: 10px; padding-bottom: 12px; } .fo-panel .eyebrow { display: none; } .fo-panel .title { font-size: 21px; } .fo-main { margin: 4px 0 8px; } .fo-box { gap: 5px; } .fo-panel textarea { font-size: 12px; padding: 5px 8px; } .fo-found { min-height: 44px; } .fo-found canvas { width: 42px; height: 42px; } .fo-found p, #foNone { font-size: 12px; } .fo-panel .btn-go { height: 38px; font-size: 14px; } .fo-list { max-height: 88px; } .fo-list button { padding: 3px 8px; font-size: 11.5px; } }
+    .kn-panel { width: min(640px, 96vw); } #knInfo { margin: 4px 0 10px; font-size: 14px; line-height: 1.3; } .kn-row { display: grid; grid-template-columns: 150px repeat(9, 1fr); gap: 6px; align-items: center; margin-bottom: 8px; } .kn-row > b { text-align: left; font-size: 14px; line-height: 1.15; } .kn-row button { position: relative; height: 40px; padding: 0; border: 3px solid var(--ink); border-radius: 11px; background: #fff; color: var(--ink); font: 700 16px/1 inherit; font-family: inherit; cursor: pointer; } .kn-row button.ok { background: #bdf2c8; } .kn-row button:disabled { opacity: .35; cursor: default; } .kn-row button i { position: absolute; right: -5px; top: -8px; font-style: normal; font-size: 14px; color: #ffb800; -webkit-text-stroke: 1px var(--ink); } .kn-panel .btn-go { font-size: 15.5px; padding: 0 8px; }
+    #knBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; align-items: center; gap: 8px; padding: 8px max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); background: rgba(18, 10, 50, .72); color: #fff; } #knBar.hidden { display: none; } #knBar button { flex: none; height: 44px; padding: 0 15px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; color: var(--ink); font: 700 15px/1 inherit; font-family: inherit; cursor: pointer; } #knBar button.go { min-width: 104px; background: linear-gradient(180deg, #ffd84a, #ffb800); font-size: 17px; } #knBar button:disabled { opacity: .4; cursor: default; } #knBar span { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.2; font-weight: 600; } #knBar b { flex: none; font-size: 14px; color: #ffe066; }
+    @media (max-height: 440px) { .kn-panel { padding-top: 10px; padding-bottom: 12px; } .kn-panel .eyebrow { display: none; } .kn-panel .title { font-size: 21px; } #knInfo { margin: 1px 0 6px; font-size: 12px; } .kn-row { gap: 4px; margin-bottom: 5px; grid-template-columns: 112px repeat(9, 1fr); } .kn-row > b { font-size: 12px; } .kn-row button { height: 32px; font-size: 14px; border-width: 2.5px; } .kn-panel .btn-go { height: 38px; } #knBar { padding-top: 5px; gap: 6px; } #knBar button { height: 38px; padding: 0 11px; font-size: 13px; } #knBar button.go { min-width: 78px; font-size: 15px; } #knBar span { font-size: 11.5px; } #knBar b { font-size: 12px; } }
     .star-ic { font-style: normal; font-size: 16px; line-height: 1; color: #e0a000; }
     .school-hint { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; height: 34px; padding: 0 14px 0 10px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--ink); background: var(--sun); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
     .school-hint svg.i { width: 19px; height: 19px; }
@@ -1557,6 +1560,22 @@
     </div>
   </div>
 
+  <div id="kopfnuss" class="overlay dim hidden">
+    <div class="panel kn-panel">
+      <div class="eyebrow">Kopfnüsse</div>
+      <div class="title" id="knTitle"></div>
+      <p id="knInfo"></p>
+      <div id="knList"></div>
+      <div class="ko-row">
+        <button class="btn-go" id="knGo"><svg class="i"><use href="#i-play"/></svg>Los</button>
+        <button class="btn-go secondary" id="knClose">Schliessen</button>
+      </div>
+    </div>
+  </div>
+  <div id="knBar" class="hidden">
+    <button id="knBack" aria-label="Zurück zur Auswahl">‹</button><span id="knText" role="status"></span><b id="knLeft"></b><button id="knHint">Tipp</button><button id="knClear">Leeren</button><button id="knStart" class="go">Start</button>
+  </div>
+
   <div id="achieve" class="overlay dim hidden">
     <div class="panel">
       <div class="eyebrow">Sammlung</div>
@@ -1778,6 +1797,9 @@
   <script src="js/regen.js"></script>
   <script src="js/konter.js"></script>
   <script src="js/turm.js"></script>
+  <script src="js/kopfnuss-regeln.js"></script>
+  <script src="js/kopfnuss-karten.js"></script>
+  <script src="js/kopfnuss.js"></script>
   <script src="js/malen.js"></script>
   <script src="js/pass.js"></script>
   <script src="js/pokal.js"></script>

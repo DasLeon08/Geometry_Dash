@@ -79,6 +79,8 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
     Hintergründe zum Freispielen, dazu die gelaufenen Meter der letzten 14 Tage
   - **Freunde fordern**: den eigenen Lauf als kurzen Code verschicken; der andere läuft gegen den Geist mit Name, Farbe und Gesicht.
     Mehr Münzen gewinnen, bei Gleichstand weniger Tipper. Ohne Server und Konto, Codes werden nachgespielt und lassen sich nicht fälschen
+  - **Kopfnüsse**: Die ganze Strecke ist zu sehen. Man setzt eine begrenzte Zahl Marken, an denen die Figur springt, und lässt sie
+    laufen. 36 Karten in vier Kapiteln, von einem Programm gesucht: Es gibt nie mehr Marken, als die beste Lösung braucht
   - **Endlos-Turm**: von Wand zu Wand nach oben springen, unten steigt das Wasser. Einmal darf man in der Luft umkehren, Münzen
     drücken das Wasser zurück. Sechs Gegenden, 15 Etappen. Prüfung: `node tools/verify-turm.js`
   - **Münzregen**: 60 Sekunden lang möglichst viele Münzen sammeln. Hohe zählen mehr, wer dranbleibt, vervielfacht bis ×5, alle
@@ -97,7 +99,7 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 - **Geist**: der eigene beste Lauf läuft halb durchsichtig mit. Weil alle gleich schnell laufen, gibt es keine
   Bestzeit: im Ziel zählt, wer mit weniger Tippern durchkommt. Ausschalten im Pause-Menü
 - **Laden**: gesammelte Münzen gegen Gesichter, Farben, Spuren und Todes-Effekte tauschen (nur Spielgeld)
-- **99 Erfolge** mit Fortschritt, die Spuren, Todes-Effekte, Gesichter und Farben freischalten
+- **101 Erfolge** mit Fortschritt, die Spuren, Todes-Effekte, Gesichter und Farben freischalten
 - Optik im Stil grosser Showcase-Level: Objekte fliegen ins Bild, wechselnde Hintergründe
   (Quadrate, Ringe, Dreiecke, Gitter, Waben, Tunnel, Nordlicht, Berge, Stadt, Vulkane, Datenstrom, Uhrwerk, Riff, Jahrmarkt, Konzertsaal, Weltall) mit Silhouetten-Ebene, Boden-Stile,
   Schockwellen, Farbversatz, Glitch, Unschärfe, Kamera-Fahrten, Partikel – in allen Leveln
@@ -121,7 +123,7 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
 - Mehrspieler-Rennen für bis zu 4 Spieler mit Raumcode, auch als Infinity-Rennen (siehe unten)
 - Level-Editor mit 35 fertigen Bausteinen: eigene Level bauen, testen und – wenn man sie geschafft hat – online
   veröffentlichen; Online-Level anderer Spieler entdecken, spielen, liken und melden
-- Designs: 68 Würfel-Gesichter, 54 Farben, 24 Spuren und 20 Todes-Effekte; die meisten schaltet
+- Designs: 69 Würfel-Gesichter, 55 Farben, 24 Spuren und 20 Todes-Effekte; die meisten schaltet
   man mit Münzen, geschafften Leveln und Erfolgen frei (Knopf „Designs“ im Menü). Das Gesicht sieht man in jedem
   Modus, auch bei den Mitspielern
 - Effekt-Trigger (auch im Editor): Farbwechsel, Blitz, Wackeln, Puls, Zoom, Neigen, Spiegeln,
@@ -456,6 +458,7 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `js/werkstatt.js` | Level würfeln (auch in Node) und eigene Melodie |
 | `js/turm.js` | Endlos-Turm: Regeln (auch in Node) und Bild |
 | `js/fordern.js` | Freunde fordern: Lauf als Code |
+| `js/kopfnuss.js`, `js/kopfnuss-regeln.js`, `js/kopfnuss-karten.js` | Kopfnüsse: Oberfläche, Rechnung (auch in Node), erzeugte Karten |
 | `js/regen.js` | Münzregen: Muster und Spiel |
 | `js/tipps.js` | Tipps beim Festhängen |
 | `js/watch.js` | Vorspielen, Weg zeigen |
@@ -482,6 +485,7 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `tools/verify-konter.js` | Prüft alle Angriffe im Boss-Duell und spielt jeden Kampf durch (`tools/konter-bot.js`) |
 | `tools/verify-wuerfel.js` | Prüft gewürfelte Level und Melodien |
 | `tools/verify-turm.js` | Prüft jede Etappe und klettert viele Zufallstürme hoch (`tools/turm-bot.js`) |
+| `tools/make-kopfnuss.js` | Sucht Karten für die Kopfnüsse; `--check` prüft die vorhandenen |
 | `tools/verify-regen.js` | Prüft die Muster des Münzregens |
 | `tools/make-solutions.js` | Rechnet die Läufe zum Vorspielen (`--check` prüft nur) |
 | `tools/teach.js` | Sucht den natürlichsten Weg (für Schule und Vorspielen) |

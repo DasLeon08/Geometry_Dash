@@ -47,9 +47,9 @@
     // Welt 11
     ['#17131f', '#fdf6e6'], ['#a01a30', '#ffd88a'],
     // Herausforderungen, Zu zweit, Begleiter
-    ['#2b1b6b', '#ffe066'], ['#ff7a59', '#38d6c4'], ['#ffd84a', '#ff5a9a'], ['#58c8ff', '#ffffff'], ['#b87a3a', '#ffe9b0'], ['#2a2a8a', '#fff2b8'], ['#e08a4a', '#ffe066'], ['#ffd84a', '#7a1f3d'], ['#ff7ac8', '#7dff6a'], ['#fff6c0', '#b07a00'], ['#8ae0ff', '#1f5a68'], ['#5dd66a', '#ff5ec8'],
+    ['#2b1b6b', '#ffe066'], ['#ff7a59', '#38d6c4'], ['#ffd84a', '#ff5a9a'], ['#58c8ff', '#ffffff'], ['#b87a3a', '#ffe9b0'], ['#2a2a8a', '#fff2b8'], ['#e08a4a', '#ffe066'], ['#ffd84a', '#7a1f3d'], ['#ff7ac8', '#7dff6a'], ['#fff6c0', '#b07a00'], ['#8ae0ff', '#1f5a68'], ['#5dd66a', '#ff5ec8'], ['#8a5a34', '#ffe0a0'],
   ];
-  const FACE_COUNT = 68;
+  const FACE_COUNT = 69;
   /**
    * Bedingungen zum Freischalten (null = von Anfang an frei).
    * coins: Münzen in den eingebauten Leveln, levels: geschaffte Level,
@@ -242,6 +242,10 @@
         b.list.forEach((q) => { const mine = a.list.find((x) => x.c === q.c); if (mine) mine.r = Math.max(mine.r, q.r); else a.list.push({ c: q.c, r: q.r }); });
         a.list = a.list.slice(0, 12); return a;
       },
+    },
+    nuss: {                      // Kopfnüsse: Karte → 1 gelöst, 2 ohne Tipp gelöst
+      clean(v) { const out = {}; if (v && typeof v === 'object' && !Array.isArray(v)) Object.keys(v).slice(0, 400).forEach((k) => { const n = clampInt(v[k], 2); if (/^k[0-9]-[0-9]{1,9}$/.test(k) && n) out[k] = n; }); return out; },
+      merge(a, b) { Object.keys(b).forEach((k) => { a[k] = Math.max(a[k] || 0, b[k]); }); return a; },
     },
     song: { clean: (v) => (typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v) ? v : ''), merge: (a, b) => a || b },      // Lied im Menü ('' = Original)
     last: { clean: (v) => (typeof v === 'string' && window.LEVELS.some((d) => d.id === v) ? v : ''), merge: (a, b) => a || b },      // zuletzt gespieltes Level
@@ -517,7 +521,7 @@
     [SAVE_KEY]: [() => save, writeSave, ['levels', 'infBest']],
     [STATS_KEY]: [() => stats, writeStats, STAT_NUMS.filter((k) => k !== 'streak').concat('ach')],
     [EXTRA_KEY]: [() => extra, writeExtra, ['own', 'rush']],
-    [MORE_KEY]: [() => more, writeMore, ['school', 'takt', 'stars', 'pets', 'feste', 'tour', 'regen', 'konter', 'mal', 'tage', 'pokal', 'turm']],
+    [MORE_KEY]: [() => more, writeMore, ['school', 'takt', 'stars', 'pets', 'feste', 'tour', 'regen', 'konter', 'mal', 'tage', 'pokal', 'turm', 'nuss']],
   };
   const rescue = {};
   function giveBack(key, text) {
@@ -716,7 +720,7 @@
   /** Infinity-Ergebnis ist offen: das Spiel dahinter ist vorbei. */
   const runOver = () => !!(game.infinite && game.infinite.shown && !game.race);
   // Escape im Menü schliesst das oberste Fenster, wie sein eigener Knopf (die Tour nur, wenn keine läuft)
-  const CLOSERS = { hall: 'hlClose', school: 'scClose', rules: 'ruClose', duo: 'duClose', feste: 'feClose', pets: 'peClose', karte: 'kaClose', musik: 'mbClose', tour: 'toEnd', optionen: 'opClose', regen: 'rgClose', konter: 'koClose', mal: 'mlClose', pass: 'paClose', pokal: 'poClose', wuerfel: 'wuClose', turm: 'tuClose', fordern: 'foClose', designs: 'dsDone', shop: 'shClose', board: 'bdClose', achieve: 'acClose', community: 'cmBack' };
+  const CLOSERS = { hall: 'hlClose', school: 'scClose', rules: 'ruClose', duo: 'duClose', feste: 'feClose', pets: 'peClose', karte: 'kaClose', musik: 'mbClose', tour: 'toEnd', optionen: 'opClose', regen: 'rgClose', konter: 'koClose', mal: 'mlClose', pass: 'paClose', pokal: 'poClose', wuerfel: 'wuClose', turm: 'tuClose', fordern: 'foClose', kopfnuss: 'knClose', designs: 'dsDone', shop: 'shClose', board: 'bdClose', achieve: 'acClose', community: 'cmBack' };
   function closeTop() {
     const top = Array.from(document.querySelectorAll('.overlay:not(.hidden)')).pop(), b = top && CLOSERS[top.id] && $(CLOSERS[top.id]);
     if (!b || b.textContent === 'Aufhören') return false;
@@ -1384,7 +1388,7 @@
 
   /** Alle Fenster über dem Menü schliessen (z.B. wenn eine Toki-Einladung kommt). */
   function closeWindows() {
-    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo', 'feste', 'pets', 'karte', 'musik', 'tour', 'optionen', 'regen', 'konter', 'mal', 'pass', 'pokal', 'wuerfel', 'melodie', 'turm', 'fordern'].forEach((id) => { if ($(id)) show(id, false); });
+    ['editor', 'edSettings', 'edFx', 'edStamps', 'community', 'designs', 'shop', 'board', 'achieve', 'hall', 'school', 'rules', 'duo', 'feste', 'pets', 'karte', 'musik', 'tour', 'optionen', 'regen', 'konter', 'mal', 'pass', 'pokal', 'wuerfel', 'melodie', 'turm', 'fordern', 'kopfnuss'].forEach((id) => { if ($(id)) show(id, false); });
   }
   /**
    * Ein laufender Versuch wird verlassen (Menü, Neustart, Einladung, Seite geschlossen): was bis hierher
@@ -1436,6 +1440,7 @@
     if (game.level && game.levelIndex >= 0) focusLevel = game.levelIndex;
     leaveScreens();
     game.friend = null;
+    if (window.NeonKopfnuss) window.NeonKopfnuss.leave();
     game.scene = 'menu';
     game.paused = false;
     if (!document.hidden) A.resumeAll();
@@ -4542,8 +4547,8 @@
   let drawn = [];      // Objekte der Karte, die drawObjects gerade zeichnet
   function drawObjects(level, colors, pulse, area) {
     const objs = drawn = level.objects;
-    const left = camX - 3, right = camX + viewW / TS + 3;
-    if (game.scene === 'editor') { drawWater(level, left, right); drawZero(level, left, right); }      // im Spiel schon vor dem Boss gezeichnet
+    const left = camX - 3, right = camX + viewW / TS * ((game.mod && game.mod.wide) || 1) + 3;      // wide: verkleinert gezeichnete Strecken (Kopfnüsse)
+    if (game.scene === 'editor' || (game.mod && game.mod.wide)) { drawWater(level, left, right); drawZero(level, left, right); }      // im Spiel schon vor dem Boss gezeichnet
     if (level.deco) drawDeco(level, colors, left, right);
     let lo = 0, hi = objs.length;
     while (lo < hi) { const mid = (lo + hi) >> 1; if (objs[mid].x < left) lo = mid + 1; else hi = mid; }
@@ -4928,7 +4933,7 @@
     gfx: (gfx = {
       get ctx() { return ctx; }, TS, paintOn, cubeOn, drawPad, drawOrb, drawPortal, drawBlock, drawSpike, drawCoin, colors: PLAYER_COLORS, get viewW() { return viewW; }, get viewH() { return viewH; }, get groundY() { return groundY; },
       get scale() { return scale; }, get camX() { return camX; }, set camX(v) { camX = v; },
-      wx, wy, drawBackground, drawGround, drawObjects, drawObject, drawEnd, drawAvatar, drawTrail, outlinedText, roundRect,
+      wx, wy, drawBackground, drawGround, drawObjects, drawObject, drawParticles, drawEnd, drawAvatar, drawTrail, outlinedText, roundRect,
       playerColors: () => PLAYER_COLORS[save.color], INK, FONT,
       begin() { ctx.setTransform(scale, 0, 0, scale, 0, 0); },
     }),

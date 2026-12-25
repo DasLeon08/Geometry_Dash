@@ -113,6 +113,7 @@
 - Werkstatt: `js/werkstatt.js` (Level würfeln aus `NeonInfinite.PATTERNS`, danach `node tools/verify-wuerfel.js`; eigene Melodie). Melodie = `tune` im Entwurf, 32 Zeichen `.0-9`, immer über `Engine.cleanTune` prüfen (Editor, Online-Level, Server) und über `A.withTune` spielen. Auf dem Server steht sie im JSON-Feld `data`.
 - Endlos-Turm: `js/turm.js`, oberer Teil = Regeln ohne Browser (`PARTS` = Etappen, `TIERS` = Stufen alle 60 m), unterer Teil malt das ganze Bild selbst (`mod.world`, eigene Kamera). Nach Änderungen `node tools/verify-turm.js`.
 - Freunde fordern: `js/fordern.js`, Code `NH1-…` (bei Änderungen am Aufbau neue Kennung `NH2-`, alte weiter lesen). Codes sind fremder Text: `decode` prüft alles und spielt den Lauf nach. Der fremde Geist läuft über `game.friend` → `ghostRun()`; `goMenu()` setzt ihn zurück.
+- Kopfnüsse: Karten in `js/kopfnuss-karten.js` sind erzeugt (`node tools/make-kopfnuss.js`), nie von Hand ändern; der Stand hängt an der Kennung der Karte, darum neue nur hinten anfügen. Nach Änderungen an der Physik `node tools/make-kopfnuss.js --check`.
 - Münzregen: `js/regen.js` (eigene Rechnung über `mod.simulate`, Münzen über `mod.coin` gezeichnet), Muster `PARTS`; danach `node tools/verify-regen.js`.
 - Welt 11 „Konzertsaal“: `js/world11.js` ist erzeugt aus `tools/partituren.js` (`node tools/make-klang.js`, dann `make-solutions.js`), nie von
   Hand ändern. Nur gemeinfreie Melodien. Musikstil `klang` in `js/audio.js` hängt über `A.sync(state.time)` an der Spielzeit; Wertung in

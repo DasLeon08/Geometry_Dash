@@ -31,10 +31,13 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 21. ✅ Boss-Kämpfe zum Zurückschlagen
 22. ✅ Eigene Würfel malen
 23. ✅ Geister-Rennen gegen Freunde
-24. **Rätsel-Parcours:** kurze Level, in denen man mit nur drei Tippern ins Ziel kommen muss; Denken statt Reaktion.
+24. ✅ Rätsel-Parcours
 25. ✅ Endlos-Turm
 26. **Wetter in den Welten:** Regen, Schnee, Sturm und Sternschnuppen wechseln beim Spielen, nur Optik.
 27. **Sammelalbum:** Karten zu allen Bossen, Welten und Begleitern mit kurzen Geschichten, freigespielt beim Spielen.
+28. **Schatten-Lauf:** Eine zweite Figur wiederholt den eigenen Lauf mit drei Sekunden Abstand; wer sich selbst trifft, verliert.
+29. **Fotomodus:** Pause, Kamera frei verschieben, Bild mit Rahmen speichern.
+30. **Tages-Kopfnuss:** jeden Tag eine neue Karte aus dem Vorrat der guten Funde, für alle gleich.
 
 ## Erledigt
 
@@ -63,6 +66,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - **Endlos-Turm** (Spielhalle): von Wand zu Wand nach oben springen, unten steigt das Wasser. In der Luft darf man einmal umkehren, Münzen drücken das Wasser zurück. 15 Etappen mit Stacheln, Sägen, Sperren, Eis und Federn, sechs Gegenden vom alten Brunnen bis zur Sternwarte, drei Herzen, Medaillen ab 100, 250 und 450 Metern. Zwei Erfolge, Gesicht „Taucherbrille“.
 - **4. Runde Fehler, Leistung, Handy:** In der Spielhalle sieht man jetzt alle Kacheln auf einen Blick (drei Spalten, auf dem Handy ohne Beschreibung). Malen, Musikbox und Begleiter laufen im Test mit 55 statt 37 Bildern pro Sekunde. Rund 11 400 zufällige Aktionen, davon die Hälfte gezielt in den neuen Teilen, ohne Fund. Ladezeit gegenüber der Live-Version: etwa 0,3 s mehr auf einem stark gebremsten Gerät.
 - **Freunde fordern** (Spielhalle und Ziel-Fenster): den eigenen Lauf als kurzen Code verschicken. Der Freund fügt ihn ein und läuft gegen den Geist mit Name, Farbe und Gesicht. Mehr Münzen gewinnen, bei Gleichstand weniger Tipper. Geht ohne Server; Codes werden nachgespielt und lassen sich nicht fälschen. Erfolg „Freundschaftsspiel“.
+- **Kopfnüsse** (Spielhalle): Denken statt Reaktion. Die ganze Strecke ist zu sehen, man setzt eine begrenzte Zahl Marken, an denen die Figur springt, und drückt Start. 36 Karten in vier Kapiteln; ein Programm hat über 10 000 Strecken gewürfelt und nur solche behalten, bei denen die kleinste Zahl Marken feststeht und jede Marke etwas Spielraum hat. Tipp-Knopf, Flugbahn des letzten Laufs, Stern für „ohne Tipp“. Zwei Erfolge, Gesicht „Geistesblitz“.
 
 ## Fragen an Leon
 
