@@ -35,9 +35,9 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 25. ✅ Endlos-Turm
 26. **Wetter in den Welten:** Regen, Schnee, Sturm und Sternschnuppen wechseln beim Spielen, nur Optik.
 27. ✅ Sammelalbum
-28. **Schatten-Lauf:** Eine zweite Figur wiederholt den eigenen Lauf mit drei Sekunden Abstand; wer sich selbst trifft, verliert.
+28. **Schatten-Lauf:** Eine zweite Figur wiederholt den eigenen Lauf mit drei Sekunden Abstand; wer sich selbst trifft, verliert. Beim Stopp nur angefangen und wieder herausgenommen. Erkenntnis: Weil alle gleich schnell laufen, holt ein Schatten einen nie ein. Es braucht einen Saal, in dem man an den Wänden umkehrt und sich so selbst begegnet.
 29. **Fotomodus:** Pause, Kamera frei verschieben, Bild mit Rahmen speichern.
-30. **Tages-Kopfnuss:** jeden Tag eine neue Karte aus dem Vorrat der guten Funde, für alle gleich.
+30. ✅ Tages-Kopfnuss
 
 ## Erledigt
 
@@ -70,6 +70,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - **Englische Oberfläche:** Das ganze Spiel gibt es jetzt auch auf Englisch, samt Levelnamen, Schule, Erfolgen, Editor und Server-Meldungen (über 2200 Texte). Es richtet sich nach der Sprache des Browsers und lässt sich in den Einstellungen umschalten. Deutsche Spieler laden das Wörterbuch gar nicht erst. Spielernamen und Online-Level bleiben, wie sie sind.
 - **Schriften und ein Titel repariert:** In den neuen Fenstern waren viele Knöpfe zu dünn und zu klein beschriftet. Der Titel „Schlaukopf“ im Spielerpass liess sich nicht freispielen.
 - **Sammelalbum** (Spielhalle): 44 Karten mit kleinen Geschichten zu Welten, Bossen, Begleitern und Figuren, zweisprachig. Eine Karte bekommt man automatisch, sobald man das Gezeigte geschafft oder gefunden hat; bisheriger Fortschritt zählt. Erfolg „Geschichtensammler“ mit eigener Farbe.
+- **Tages-Kopfnuss:** jeden Tag eine Kopfnuss, für alle dieselbe, montags leicht und am Wochenende schwer. Mit Serie, Erfolg „Denksportler“ und einem Text zum Teilen, der die Lösung nicht verrät. Der Vorrat reicht für 182 Tage und beginnt danach von vorne.
 
 ## Fragen an Leon
 

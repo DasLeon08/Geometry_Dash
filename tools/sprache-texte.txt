@@ -54,6 +54,7 @@
 # Sekunden sammeln, ein Sturz kostet nur Zeit
 # Sturz
 # Stürze
+# Tag in Folge
 # Tipper · dein Rekord: #
 # Treffer
 # von #
@@ -435,7 +436,9 @@ Champion
 Checkpoint
 Checkpoint,
 CODE
+Code einfügen (NH#-…)
 Code kopieren
+Code von einem Freund
 Community
 Countdown
 Countdown spielen
@@ -467,6 +470,7 @@ Der Host hat eine neuere Spielversion. Bitte lade das Spiel neu.
 Der nächste Sturz kostet kein Herz
 Designs
 Die grosse Parade
+Die Tages-Kopfnuss konnte nicht geladen werden. Bist du online?
 Die Welt steht auf dem Kopf.
 Diese Taste ist schon vergeben.
 Diese Version ist schon veröffentlicht
@@ -608,6 +612,7 @@ Firewall
 Fleissig
 Fraktal
 frei
+Freitag, schwer
 Freund mit diesem Lauf herausfordern
 Freunde fordern
 Freundschaftsspiel
@@ -646,6 +651,7 @@ Geisterstunde spielen
 Geisterstunde üben
 Gelaufen in # Tagen
 Gelb
+Gelöst im #. Versuch
 Gelöst!
 Geschafft
 Geschafft · Münzen #/# · # Versuche
@@ -692,6 +698,7 @@ Gezeiten
 Gezeiten mit „~“
 Gezeiten mit „~“, # von # Stempeln. Schaff es ins Ziel
 Girlande – gesperrt: Erfolg „~“
+Gleich beim ersten Versuch! Morgen wartet die nächste.
 Gleiche endlose Strecke für alle, ein Leben. Wer kommt am weitesten?
 Glimm
 Glimm ist gewachsen: jetzt mit Krone!
@@ -741,6 +748,8 @@ Herzen, # Münzen
 Heute
 Heute · # m
 Heute # von # geschafft · neue Aufgaben in # h # min · insgesamt #
+Heute gelöst im #. Versuch. Morgen gibt es eine neue. · # Tag in Folge
+heute neu
 Heute noch kein Lauf von dir.
 Heute: # Meter
 Hier ist dir der Weg eingezeichnet
@@ -828,6 +837,7 @@ Kopfüber · #
 Kopfüber #
 Kopfüber 🔒
 Kopieren
+Kopiert!
 Kopiert! Schick es jetzt deinem Freund.
 Korallengarten
 Krakenbändiger
@@ -1284,6 +1294,8 @@ Musik
 Musikbox
 Nach # m · Stand # : #
 Nach # Versuchen. Mit Tipp. Ohne gibt es einen Stern. # von # gelöst.
+Nach # Versuchen. Morgen wartet die nächste.
+Nachricht mit Code
 Nächste Kopfnuss
 Nächste Seite
 Nächster Hintergrund
@@ -1470,10 +1482,12 @@ Säge: springen
 Säge: unten
 Sägen
 Sägewerk
+Sammelalbum
 Sammle # Münzen
 Sammle alles, was glänzt!
 Sammle in einem Fest-Level mindestens # %
 Sammlung
+Samstag, schwer · # Tag in Folge
 Sanduhr
 Satellit
 Saturnringe
@@ -1602,6 +1616,7 @@ Spielerpass: Ohne Namen, Frisch geschlüpft, # Level, # Münzen, # Erfolge
 Spielhalle
 Spinne
 Spinnennetz
+Sprache
 Spring # # Mal
 Spring # Mal
 Spring im Takt, flieg durch Tunnel, dreh die Schwerkraft um.
@@ -1672,6 +1687,7 @@ Supernova – gesperrt: Erfolg „~“
 Systemadmin
 Systemfehler – gesperrt: Erfolg „~“
 Systemgrenze
+Tages-Kopfnuss
 Tages-Strecke
 Tages-Strecke · Bestwert # m · Stufe #
 Täglich

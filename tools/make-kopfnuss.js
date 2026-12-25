@@ -2,6 +2,7 @@
 /*
  * Sucht die Karten für die Kopfnüsse und schreibt js/kopfnuss-karten.js (nie von Hand ändern).
  *   node tools/make-kopfnuss.js [Würfe je Kapitel]    neue Karten suchen (dauert einige Minuten)
+ *   node tools/make-kopfnuss.js --tage [Würfe]        Vorrat für die Tages-Kopfnuss suchen: js/kopfnuss-tage.js, 26 Wochen, montags leicht, sonntags schwer
  *   node tools/make-kopfnuss.js --check               vorhandene Karten prüfen: Lösung geht auf, mit weniger Marken geht es nicht
  * Gut ist eine Karte, wenn man alle Münzen mit höchstens fünf Marken holen kann, jede Marke etwas Spielraum hat und es nur wenige
  * verschiedene Lösungen gibt.
@@ -9,7 +10,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const E = require(path.join(__dirname, '..', 'js', 'engine.js')), R = require(path.join(__dirname, '..', 'js', 'kopfnuss-regeln.js'));
-const OUT = path.join(__dirname, '..', 'js', 'kopfnuss-karten.js'), GRID = 6, MAX = 5, V = E.C.SPEED * E.C.DT;
+const OUT = path.join(__dirname, '..', 'js', 'kopfnuss-karten.js'), DAYS = path.join(__dirname, '..', 'js', 'kopfnuss-tage.js'), WEEKS = 26, GRID = 6, MAX = 5, V = E.C.SPEED * E.C.DT;
 const rng = (seed) => { let s = (seed * 48271) % 2147483647 || 3; const n = () => { s = (s * 16807) % 2147483647; return s; }; for (let i = 0; i < 4; i++) n(); return { int: (a, b) => a + n() % (b - a + 1), pick: (l) => l[n() % l.length], chance: (p) => n() % 100 < p }; };
 
 /**
@@ -106,8 +107,22 @@ module.exports.test = ([p]) => {
 if (require.main === module) (async () => {
   const pool = require('./pool.js');
   if (process.argv[2] === '--check') {
-    const list = require(OUT), bad = (await pool.map(__filename, 'test', list.map((p) => [p]))).filter(Boolean); bad.forEach((b) => console.log('FEHLER ' + b));
+    const list = require(OUT).concat(fs.existsSync(DAYS) ? require(DAYS) : []), bad = (await pool.map(__filename, 'test', list.map((p) => [p]))).filter(Boolean); bad.forEach((b) => console.log('FEHLER ' + b));
     console.log(bad.length ? bad.length + ' Fehler' : 'Kopfnüsse in Ordnung: ' + list.length + ' Karten, jede mit genau der kleinsten Zahl Marken'); process.exit(bad.length ? 1 : 0);
+  }
+  if (process.argv[2] === '--tage') {
+    // Wochentag → [Kapitel, von, bis]: Anteil der nach Schwierigkeit sortierten Funde. Andere Zufallszahlen als bei den festen Karten.
+    const n = Number(process.argv[3]) || 2600, WEEKDAY = [[0, 0.02, 0.4], [1, 0.02, 0.4], [2, 0.05, 0.45], [3, 0.05, 0.45], [1, 0.55, 0.95], [2, 0.6, 0.97], [3, 0.6, 1]], found = [];
+    for (let ch = 0; ch < 4; ch++) {
+      const jobs = []; for (let i = 1; i <= n; i++) jobs.push([ch, 500000009 + ch * 1000003 + i * 17]);
+      const val = (q) => q.taps * 1.4 + q.hard; found[ch] = (await pool.map(__filename, 'one', jobs)).filter(Boolean).filter((q) => q.taps >= 2).sort((a, b) => val(a) - val(b)); console.log(CHAPTERS[ch].name + ': ' + found[ch].length + ' gute von ' + n);
+    }
+    const days = [], r = rng(4711), taken = new Set();
+    for (let w = 0; w < WEEKS; w++) WEEKDAY.forEach(([ch, a, b], d) => {
+      const list = found[ch].slice(Math.floor(found[ch].length * a), Math.ceil(found[ch].length * b)).filter((q) => !taken.has(q)), q = list[r.int(0, list.length - 1)]; taken.add(q); days.push({ id: 't' + ch + '-' + q.seed, ch, n: q.taps, lsg: q.marks.map((x) => Math.round(x * 100) / 100), map: q.rows, d });
+    });
+    fs.writeFileSync(DAYS, '/* Neon Hop – Vorrat der Tages-Kopfnüsse (26 Wochen, Montag zuerst). Erzeugt von tools/make-kopfnuss.js --tage; Reihenfolge nie ändern. */\n(function (root) {\n  \'use strict\';\n  // Zeilen durch / getrennt, je zehn\n  const LIST = [\n' + days.map((p) => '    [\'' + p.id + '\', ' + p.n + ', ' + JSON.stringify(p.lsg) + ', \'' + p.map.join('/').replace(/\.{5,}/g, (m) => '~' + String.fromCharCode(60 + m.length).replace('\\', '\\\\')) + '\'],').join('\n') + '\n  ].map(([id, n, lsg, map]) => ({ id, ch: Number(id[1]), n, lsg, map: map.replace(/~(.)/g, (m, c) => \'.\'.repeat(c.charCodeAt(0) - 60)).split(\'/\') }));\n  if (typeof module !== \'undefined\' && module.exports) module.exports = LIST; else root.NeonKopfnussTage = LIST;\n})(typeof window !== \'undefined\' ? window : this);\n');
+    console.log(days.length + ' Tage geschrieben'); return;
   }
   const tries = Number(process.argv[2]) || 3000, PER = 9, out = [];
   for (let ch = 0; ch < CHAPTERS.length; ch++) {

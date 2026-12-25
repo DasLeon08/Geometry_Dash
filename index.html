@@ -645,6 +645,8 @@
     .al-grid { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; align-content: start; margin: 12px 0 8px; } .al-card { position: relative; padding: 0; border: 3px solid var(--ink); border-radius: 13px; background: #fff; cursor: pointer; line-height: 0; } .al-card canvas { width: 100%; height: auto; aspect-ratio: 84 / 57; border-radius: 9px; } .al-card.on { box-shadow: 0 0 0 3.5px #ffe14a, 0 0 0 6px var(--ink); } .al-card.shut { opacity: .75; }
     .al-foot { display: flex; align-items: center; gap: 12px; } .al-foot span { flex: 1; text-align: left; font-size: 14px; font-weight: 700; } .al-foot .btn-go { flex: 1; margin: 0; font-size: 15.5px; }
     @media (max-height: 440px) { .al-panel { padding-top: 11px; padding-bottom: 12px; } .al-main { gap: 12px; } .al-left { width: min(232px, 38vw); padding: 7px; border-radius: 14px; } #alPic { aspect-ratio: 280 / 150; object-fit: cover; } .al-left b { margin-top: 4px; font-size: 16px; } .al-left small { font-size: 10.5px; } #alText { margin-top: 3px; font-size: 12px; line-height: 1.3; } .al-tabs button { height: 28px; font-size: 12px; } .al-grid { gap: 6px; margin: 9px 0 6px; } .al-foot .btn-go { height: 34px; font-size: 13px; } .al-foot span { font-size: 12px; } .al-card { border-width: 2.5px; } }
+    .kn-day { display: flex; gap: 8px; margin: 0 0 11px; } .kn-day button { border: 3px solid var(--ink); border-radius: 14px; background: #ffe58a; color: var(--ink); font-family: inherit; cursor: pointer; } #knDay { flex: 1; min-width: 0; display: flex; align-items: center; gap: 11px; padding: 5px 13px 5px 6px; text-align: left; } #knDay.ok { background: #bdf2c8; } #knDay canvas { flex: none; width: 40px; height: 40px; } #knDay span { flex: 1; min-width: 0; } #knDay b { display: block; font-size: 16.5px; line-height: 1.15; } #knDay small { display: block; font-size: 12.5px; line-height: 1.2; opacity: .85; } #knDay i { font-style: normal; font-size: 20px; } #knShare { flex: none; padding: 0 15px; font-weight: 700; font-size: 14.5px; background: #fff; }
+    @media (max-height: 440px) { .kn-day { margin-bottom: 6px; } #knDay { padding: 1px 10px 1px 5px; } #knDay canvas { width: 28px; height: 28px; } #knDay b { font-size: 13.5px; } #knDay small { font-size: 11px; } #knShare { font-size: 12.5px; } .kn-row button { height: 27px !important; } .kn-row { margin-bottom: 4px !important; } }
     .star-ic { font-style: normal; font-size: 16px; line-height: 1; color: #e0a000; }
     .school-hint { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; height: 34px; padding: 0 14px 0 10px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--ink); background: var(--sun); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
     .school-hint svg.i { width: 19px; height: 19px; }
@@ -1574,6 +1576,7 @@
       <div class="eyebrow">Kopfnüsse</div>
       <div class="title" id="knTitle"></div>
       <p id="knInfo"></p>
+      <div class="kn-day"><button id="knDay"><canvas id="knDayPic"></canvas><span><b id="knDayName"></b><small id="knDayInfo"></small></span><i id="knDayGo"></i></button><button id="knShare" class="hidden">Teilen</button></div>
       <div id="knList"></div>
       <div class="ko-row">
         <button class="btn-go" id="knGo"><svg class="i"><use href="#i-play"/></svg>Los</button>

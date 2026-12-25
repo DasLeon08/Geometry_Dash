@@ -47,7 +47,7 @@
     // Welt 11
     ['#17131f', '#fdf6e6'], ['#a01a30', '#ffd88a'],
     // Herausforderungen, Zu zweit, Begleiter
-    ['#2b1b6b', '#ffe066'], ['#ff7a59', '#38d6c4'], ['#ffd84a', '#ff5a9a'], ['#58c8ff', '#ffffff'], ['#b87a3a', '#ffe9b0'], ['#2a2a8a', '#fff2b8'], ['#e08a4a', '#ffe066'], ['#ffd84a', '#7a1f3d'], ['#ff7ac8', '#7dff6a'], ['#fff6c0', '#b07a00'], ['#8ae0ff', '#1f5a68'], ['#5dd66a', '#ff5ec8'], ['#8a5a34', '#ffe0a0'], ['#b06aff', '#ffe066'],
+    ['#2b1b6b', '#ffe066'], ['#ff7a59', '#38d6c4'], ['#ffd84a', '#ff5a9a'], ['#58c8ff', '#ffffff'], ['#b87a3a', '#ffe9b0'], ['#2a2a8a', '#fff2b8'], ['#e08a4a', '#ffe066'], ['#ffd84a', '#7a1f3d'], ['#ff7ac8', '#7dff6a'], ['#fff6c0', '#b07a00'], ['#8ae0ff', '#1f5a68'], ['#5dd66a', '#ff5ec8'], ['#8a5a34', '#ffe0a0'], ['#b06aff', '#ffe066'], ['#ffe066', '#e0554a'],
   ];
   const FACE_COUNT = 69;
   /**
@@ -250,6 +250,18 @@
     album: {                     // Sammelalbum: Karten, die man schon angeschaut hat
       clean(v) { const out = {}; if (v && typeof v === 'object' && !Array.isArray(v)) Object.keys(v).slice(0, 200).forEach((k) => { if (/^[a-z][a-z0-9]{1,14}$/.test(k) && v[k]) out[k] = 1; }); return out; },
       merge(a, b) { Object.keys(b).forEach((k) => { a[k] = 1; }); return a; },
+    },
+    nusstag: {                   // Tages-Kopfnuss: d = Tag seit 1970 → Versuche × 2 + 1, falls mit Tipp (die letzten 400 Tage), n = gelöst, best = beste Serie
+      clean(v) {
+        const o = v && typeof v === 'object' ? v : {}, out = { d: {}, n: clampInt(o.n, 1e5), best: clampInt(o.best, 1e5) };
+        if (o.d && typeof o.d === 'object' && !Array.isArray(o.d)) Object.keys(o.d).filter((k) => /^\d{5}$/.test(k) && clampInt(o.d[k], 19999) > 1).sort().slice(-400).forEach((k) => { out.d[k] = clampInt(o.d[k], 19999); });
+        out.n = Math.max(out.n, Object.keys(out.d).length); return out;
+      },
+      merge(a, b) {
+        Object.keys(b.d).forEach((k) => { a.d[k] = Math.max(a.d[k] || 0, b.d[k]); });
+        const all = Object.keys(a.d).sort(); all.slice(0, Math.max(0, all.length - 400)).forEach((k) => { delete a.d[k]; });
+        a.n = Math.max(a.n, b.n, all.length); a.best = Math.max(a.best, b.best); return a;
+      },
     },
     song: { clean: (v) => (typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v) ? v : ''), merge: (a, b) => a || b },      // Lied im Menü ('' = Original)
     last: { clean: (v) => (typeof v === 'string' && window.LEVELS.some((d) => d.id === v) ? v : ''), merge: (a, b) => a || b },      // zuletzt gespieltes Level
@@ -525,7 +537,7 @@
     [SAVE_KEY]: [() => save, writeSave, ['levels', 'infBest']],
     [STATS_KEY]: [() => stats, writeStats, STAT_NUMS.filter((k) => k !== 'streak').concat('ach')],
     [EXTRA_KEY]: [() => extra, writeExtra, ['own', 'rush']],
-    [MORE_KEY]: [() => more, writeMore, ['school', 'takt', 'stars', 'pets', 'feste', 'tour', 'regen', 'konter', 'mal', 'tage', 'pokal', 'turm', 'nuss', 'album']],
+    [MORE_KEY]: [() => more, writeMore, ['school', 'takt', 'stars', 'pets', 'feste', 'tour', 'regen', 'konter', 'mal', 'tage', 'pokal', 'turm', 'nuss', 'album', 'nusstag']],
   };
   const rescue = {};
   function giveBack(key, text) {
