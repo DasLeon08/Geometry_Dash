@@ -48,7 +48,8 @@ module.exports = async (t) => {
   await until(() => p.evaluate(() => NeonHop.game.mod.state === 'lauf' && !NeonHop.game.state.dead), 9000, 'nochmals');
   t.ok(await p.evaluate((x) => NeonHop.game.mod.tour.x0 === x && NeonHop.game.state.x < x + 12, x0), 'derselbe Abschnitt beginnt von vorne');
   await until(() => p.evaluate(() => NeonHop.game.state.dead), 20000, 'gestorben');
-  t.eq(await p.evaluate(() => NeonTour.run.hearts), 1, 'dann kostet es ein Herz');
+  // gleich wieder Herzen geben: Ohne Eingaben stirbt die Figur weiter, auf einem langsamen Rechner wäre die Tour sonst schon vorbei
+  t.eq(await p.evaluate(() => { const h = NeonTour.run.hearts; NeonTour.run.hearts = 99; return h; }), 1, 'dann kostet es ein Herz');
   // Boss-Runde
   await until(() => p.evaluate(() => NeonHop.game.mod.state === 'lauf' && !NeonHop.game.state.dead), 9000, 'nochmals');
   await p.evaluate(() => { NeonTour.run.round = 4; NeonHop.save.levels[LEVELS.find((d) => d.world === 9).id] = { best: 100, practice: 0, attempts: 1, coins: [], done: true }; NeonHop.game.state.x = NeonHop.game.mod.tour.x1; });

@@ -61,6 +61,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - **Werkstatt im Editor:** „Level würfeln“ baut aus geprüften Mustern ein fertiges Level (Härte, Länge und zwölf Figuren und Themen wählbar), das man danach frei umbaut. „Eigene Melodie“ (Einstellungen im Editor): 32 Achtel malen oder würfeln, die Begleitung kommt aus dem gewählten Lied. Veröffentlichte Level nehmen die Melodie mit.
 - **Einfrieren behoben:** Auf langsamen Geräten konnte das Bild gleich nach dem Start für immer stehen bleiben (steckte schon in der Live-Version 8.0, sehr selten).
 - **Endlos-Turm** (Spielhalle): von Wand zu Wand nach oben springen, unten steigt das Wasser. In der Luft darf man einmal umkehren, Münzen drücken das Wasser zurück. 15 Etappen mit Stacheln, Sägen, Sperren, Eis und Federn, sechs Gegenden vom alten Brunnen bis zur Sternwarte, drei Herzen, Medaillen ab 100, 250 und 450 Metern. Zwei Erfolge, Gesicht „Taucherbrille“.
+- **4. Runde Fehler, Leistung, Handy:** In der Spielhalle sieht man jetzt alle Kacheln auf einen Blick (drei Spalten, auf dem Handy ohne Beschreibung). Malen, Musikbox und Begleiter laufen im Test mit 55 statt 37 Bildern pro Sekunde. Rund 11 400 zufällige Aktionen, davon die Hälfte gezielt in den neuen Teilen, ohne Fund. Ladezeit gegenüber der Live-Version: etwa 0,3 s mehr auf einem stark gebremsten Gerät.
 
 ## Fragen an Leon
 

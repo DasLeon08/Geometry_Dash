@@ -162,6 +162,8 @@
       padding: 16px; overflow-y: auto; touch-action: pan-y;
     }
     .overlay.dim { background: rgba(40, 18, 90, 0.55); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+    /* Fenster mit laufender Animation: ohne Unschärfe, die sonst bei jedem Bild neu gerechnet wird */
+    #mal, #musik, #pets, #melodie { background: rgba(34, 16, 80, 0.8) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     .overlay.dim > .panel { animation: pop .28s cubic-bezier(.2, 1.5, .4, 1); }
     @keyframes pop { from { transform: scale(.85) rotate(-2deg); opacity: 0; } to { transform: none; opacity: 1; } }
 
@@ -455,7 +457,7 @@
     #hall .panel, #school .panel { width: min(640px, 100%); max-height: 100%; display: flex; flex-direction: column; }
     #hall .eyebrow, #school .eyebrow { align-self: center; }
     #hall .btn-go, #school .btn-go { flex: none; }
-    .hl-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; overflow-y: auto; min-height: 0; padding: 2px 4px 6px 2px; touch-action: pan-y; }
+    .hl-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 10px; margin: 8px 0 12px; overflow-y: auto; min-height: 0; padding: 9px 4px 6px 2px; touch-action: pan-y; }
     .hl-item { position: relative; display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; text-align: left; border-radius: 18px; border: 3px solid var(--ink); background: #fff; box-shadow: 0 4px 0 var(--ink); }
     .hl-item:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
     .hl-item canvas { width: 60px; height: 60px; flex: none; border-radius: 14px; background: linear-gradient(180deg, #e9e2ff, #cfe6ff); }
@@ -620,6 +622,13 @@
     @media (max-height: 440px) { .me-panel, .wu-panel { padding-top: 10px; padding-bottom: 12px; } .me-panel .eyebrow, .wu-panel .eyebrow { display: none; } #meGrid, #wuMap { margin-top: 0; } #meGrid { height: calc(100vh - 122px); } #meInfo { margin: 5px 0; font-size: 11.5px; min-height: 15px; } .me-row button:not(.btn-go), .me-row .btn-go { height: 38px; } #wuMap { width: auto; max-width: 100%; height: 27vh !important; margin: 0 auto; } #wuInfo { margin: 4px 0 5px; font-size: 11.5px; } .wu-top { margin-bottom: 5px; gap: 10px; flex-wrap: nowrap; } .wu-chips { gap: 4px; } .wu-chips button { height: 26px; padding: 0 8px; font-size: 11.5px; } .wu-panel .ko-row { flex-direction: row; margin-top: 7px; } .wu-panel .btn-go { height: 36px; font-size: 12.5px; } }
     .tu-pic { width: 240px; height: 100px; display: block; margin: 4px auto 6px; border: 3px solid var(--ink); border-radius: 12px; } #tuText { font-size: 14px; line-height: 1.35; margin: 4px 0 14px; }
     @media (max-height: 440px) { .tu-pic { width: 156px; height: 65px; } #tuText { font-size: 12.5px; margin: 2px 0 8px; } #turm .btn-go { height: 40px; } #turm .btn-go.secondary { margin-top: 8px !important; } }
+    /* Spielhalle: drei Spalten; ist es niedrig, ohne Beschreibung, damit alle Kacheln ohne Schieben Platz haben */
+    #hall .panel { width: min(940px, 97vw); max-width: none; } .hl-item { min-width: 0; } .hl-item span { min-width: 0; } .hl-item b { overflow-wrap: anywhere; }
+    @media (max-width: 720px) and (min-height: 441px) { .hl-list { grid-template-columns: 1fr 1fr; } }
+    @media (max-height: 640px) { .hl-item canvas { width: 46px !important; height: 46px !important; } .hl-item { padding: 5px 9px 5px 6px; gap: 9px; border-radius: 15px; } .hl-item b { font-size: 15px; } .hl-item small { font-size: 11.5px; } }
+    @media (max-height: 440px) { .hl-list { gap: 9px 8px; margin: 2px 0 8px; } .hl-item small { display: none; } .hl-item canvas { width: 32px !important; height: 32px !important; border-radius: 9px; } .hl-item { padding: 3px 7px 3px 4px; gap: 7px; border-radius: 12px; } .hl-item b { font-size: 13px; } .hl-item em { font-size: 9.5px; padding: 0 6px; top: -9px; right: 5px; } #hall .btn-go { height: 38px; } #hall .panel { padding-top: 10px; padding-bottom: 12px; } }
+    @media (max-width: 640px) and (max-height: 440px) { .hl-item b { font-size: 11.5px; } }
+    .po-left .eyebrow { white-space: nowrap; } @media (max-height: 440px) { .po-left .eyebrow { font-size: 11px; letter-spacing: .04em; padding: 2px 9px; } }
     .star-ic { font-style: normal; font-size: 16px; line-height: 1; color: #e0a000; }
     .school-hint { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; height: 34px; padding: 0 14px 0 10px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--ink); background: var(--sun); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
     .school-hint svg.i { width: 19px; height: 19px; }

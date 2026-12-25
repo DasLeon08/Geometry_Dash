@@ -51,12 +51,16 @@
   function preview() {
     if ($('mal').classList.contains('hidden')) { raf = 0; return; }
     const t = performance.now() / 1000, q = (t * 0.9) % 1.6, y = q < 0.8 ? Math.sin(q / 0.8 * Math.PI) * 30 : 0, r = q < 0.8 ? q / 0.8 * Math.PI / 2 : 0, calm = N.save.fxReduced;
-    G.paintOn($('mlShow'), 132, 76, (c) => {
+    // Fläche nur einmal anlegen: Bei jedem Bild neu kostet sie auf dem Handy mehr als alles andere
+    const cv = $('mlShow'), dpr = Math.min(window.devicePixelRatio || 1, 2), c = cv.getContext('2d');
+    if (cv.width !== 132 * dpr) { cv.width = 132 * dpr; cv.height = 76 * dpr; }
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, 132, 76);
+    {
       c.fillStyle = '#2b1d63'; c.beginPath(); c.roundRect ? c.roundRect(0, 0, 132, 76, 12) : c.rect(0, 0, 132, 76); c.fill(); c.fillStyle = '#5ee6ff'; c.fillRect(8, 65, 116, 2.5);
       c.save(); c.translate(38, 50 - (calm ? 0 : y)); c.rotate(calm ? 0 : r); G.cubeOn(c, 28, G.playerColors(), pic); c.restore();
       c.save(); c.translate(94, 30 + (calm ? 0 : Math.sin(t * 2.4) * 5)); c.rotate(calm ? 0 : Math.cos(t * 2.4) * -0.14); c.save(); c.translate(-1, -6); G.cubeOn(c, 19, G.playerColors(), pic); c.restore();
       c.fillStyle = G.playerColors()[1]; c.strokeStyle = '#000'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-21, 0); c.lineTo(21, 2); c.lineTo(13, 14); c.lineTo(-19, 14); c.closePath(); c.fill(); c.stroke(); c.restore();
-    });
+    }
     raf = requestAnimationFrame(preview);
   }
   function mini(cv, p, px) { G.paintOn(cv, px, px, (c) => { c.translate(px / 2, px / 2); G.cubeOn(c, px * 0.86, G.playerColors(), p); }); }

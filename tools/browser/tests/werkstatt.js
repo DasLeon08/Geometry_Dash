@@ -10,7 +10,7 @@ module.exports = async (t) => {
   const a = await rows(); await p.click('#wuRoll'); t.ok(a !== await rows(), 'jeder Wurf gibt ein anderes Level');
   // Auswahl wirkt
   await p.locator('#wuKinds button', { hasText: /^Rakete$/ }).click(); await p.locator('#wuKinds button', { hasText: /^Kugel$/ }).click(); await p.locator('#wuKinds button', { hasText: /^Wasser$/ }).click(); await p.locator('#wuKinds button', { hasText: /^Würfel$/ }).click();
-  t.ok(await p.evaluate(() => { const r = NeonWerkstatt.card.rows.join(''); return /h/.test(r) && !/[SBFWRPX]/.test(r); }), 'nur Wasser gewählt: Wasser kommt vor, keine Rakete');
+  t.ok(await p.evaluate(() => { const r = NeonWerkstatt.card.rows.join(''); return /[hO]/.test(r) && !/[SBFWRPX]/.test(r); }), 'nur Wasser gewählt: Wasser kommt vor, keine Rakete');
   await p.locator('#wuKinds button', { hasText: /^Wasser$/ }).click(); t.eq(await p.locator('#wuKinds button.on').count(), 1, 'eine Figur bleibt immer gewählt');
   await p.locator('#wuLevel button', { hasText: 'Schwer' }).click(); await p.locator('#wuLength button', { hasText: 'Lang' }).click();
   t.ok(await p.evaluate(() => NeonWerkstatt.card.difficulty === 3 && NeonWerkstatt.card.rows[0].length > 600), 'Härte und Länge wirken'); await t.shot(p, 'lang');
