@@ -243,9 +243,10 @@
   }
 
   function wrap(ctx, text, max) {
-    const out = [];
+    const out = [], S = window.NeonSprache;
     let line = '';
-    text.split(' ').forEach((w) => { const t = line ? line + ' ' + w : w; if (line && ctx.measureText(t).width > max) { out.push(line); line = w; } else line = t; });
+    // zuerst den ganzen Satz übersetzen, dann umbrechen; die Stücke nicht nochmals nachschlagen
+    S.T(text).split(' ').forEach((w) => { const t = S.known(line ? line + ' ' + w : w); if (line && ctx.measureText(t).width > max) { out.push(line); line = S.known(w); } else line = t; });
     out.push(line);
     return out;
   }

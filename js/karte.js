@@ -21,7 +21,8 @@
     return out;
   });
   const plain = (s) => s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/[éè]/g, 'e').replace(/[„“”"]/g, '');
-  const words = L.map((d, i) => plain([d.name, i + 1, 'Level ' + (i + 1), 'Welt ' + d.world, WORLD[d.world], d.by || '', STUFE[d.difficulty]].concat(tags[i]).join(' | ')));
+  const EN = (t) => window.NeonSprache.T(t, true);      // auf Englisch findet die Suche auch die englischen Namen
+  const words = L.map((d, i) => plain([d.name, i + 1, 'Level ' + (i + 1), 'Welt ' + d.world, WORLD[d.world], d.by || '', STUFE[d.difficulty], EN(d.name), EN(WORLD[d.world]), EN(STUFE[d.difficulty])].concat(tags[i], tags[i].map(EN)).join(' | ')));
   const sv = (i) => N.save.levels[L[i].id] || { best: 0, practice: 0, attempts: 0, coins: [], done: false };
   const coinsAll = (i) => N.coinsOf(L[i]);
   const FILTER = [

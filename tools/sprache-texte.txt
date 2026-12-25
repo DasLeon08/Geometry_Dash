@@ -1,0 +1,2066 @@
+„~“ · # Muster · # Sekunden · Musik: Autoscooter
+„~“ · # Muster · # Sekunden · Musik: Der Abgrund
+„~“ · # Muster · # Sekunden · Musik: Druckkammer
+„~“ · # Muster · # Sekunden · Musik: Endlosschleife
+„~“ · # Muster · # Sekunden · Musik: Kristallhöhle
+„~“ · # Muster · # Sekunden · Musik: Leuchtfeuer
+„~“ · # Muster · # Sekunden · Musik: Lichtjahr
+„~“ · # Muster · # Sekunden · Musik: Sonnensturm
+„~“ · # Muster · # Sekunden · Musik: Strudel
+„~“ · # Muster · # Sekunden · Musik: Tiefblau
+„~“ · # Muster · # Sekunden · Musik: Zwillingssterne
+„~“ · # Muster · # Sekunden · Musik: Zwischenablage
+„~“ gehört jetzt dir!
+„~“ gelöscht.
+„~“ ist nicht mehr online.
+/ Klick / Tippen: springen
+# % · Münzen #/#
+# % · Münzen #/# · # Versuch
+# Abschnitte geschafft
+# aus Leveln · # aus Tagesaufgaben · # von Bossen
+# Begleiter sind geschlüpft! Schau unter „~“.
+# Boss
+# Bosse
+# Erfolge aus deinem bisherigen Spielstand – schau unter „~“!
+# Level aus Welt # schaffen
+# Level schaffen
+# m im Team
+# m zusammen gelaufen
+# Meter
+# ms
+# Münze
+# Münzen
+# Münzen für den Laden
+# Münzen für den Laden gefunden
+# Münzen sammeln
+# neue Erfolge: Angekommen, Auf Anhieb
+# neue Erfolge: Angekommen, Auf Anhieb, Buh!
+# neue Erfolge: Angekommen, Auf Anhieb, Startlinie
+# neue Erfolge: Angekommen, Blitzblank
+# neue Erfolge: Angekommen, Blitzblank, Auf Anhieb
+# neue Erfolge: Angekommen, Mondlandung, Nerven aus Stahl …
+# neue Erfolge: Angekommen, Taktgefühl, Blitzblank …
+# neue Erfolge: Angekommen, Warmgelaufen
+# neue Erfolge: Blitzblank, Sternchen
+# neue Erfolge: Eiersuche, Alles eingesammelt
+# neue Erfolge: Frisch vom Tag, Dranbleiben
+# neue Erfolge: Prosit Neujahr, Alles eingesammelt
+# neue Erfolge: Startlinie, Siegertreppchen
+# neue Erfolge: Unterwegs, Sparschwein, Blitzblank …
+# neue Erfolge: Warmgelaufen, Im Fluss
+# neue Erfolge: Warmgelaufen, Im Fluss, Grenzenlos …
+# Objekte · # Spalten
+# Punkte
+# Sekunden sammeln, ein Sturz kostet nur Zeit
+# Sturz
+# Stürze
+# Tipper · dein Rekord: #
+# Treffer
+# von #
+# von # besiegt
+# von # besiegt · # ohne Kratzer ★
+# von # Eier · Geschenk: Gesicht „~“
+# von # gefunden
+# von # geschafft
+# von # geschafft · # Sprünge · # km endlos gelaufen
+# von # Hintergründen
+# von # Kleeblätter · Geschenk: Gesicht „~“
+# von # Larven (Vorschau, wird nicht gespeichert)
+# von # Lektionen geschafft
+# von # Liedern
+# von # m bis „~“
+# von # Marke
+# von # Marken
+# von # Stempeln
+# von # Sternen · jeder Stern ist eine Münze wert
+# von # Sternen · jeder Stern ist eine Münze wert · Schaffe zuerst ein Level!
+# von # Titeln · # m in Infinity
+# von # Titeln · Für alle
+#: Die grosse Parade, Belohnung Karte
+#: Federwerk, Belohnung Herz
+#: Frostkönig, Belohnung Schutzengel
+#: Gezeiten, Belohnung Schutzengel
+#: Kristallhöhle, Belohnung Schatz
+#: Kugelblitz, Belohnung Karte
+#: Morgenrot, Belohnung Herz
+#: Nordlicht, Belohnung Herz
+#: Schwebeflug, Belohnung Karte
+#: Schwebeflug, Belohnung Sanduhr
+#: Schwungrad, Belohnung Schutzengel
+#: Tiefsee, Belohnung Schatz
+#: Umkehr, Belohnung Schatz
+#: Vulkan, Belohnung Schatz
+#: Zahnradbahn, Belohnung Schatz
+#: Zampano, Belohnung Schatz
+#: Zeitsprung, Belohnung Sanduhr
+#. Achterbahn (# BPM)
+#. Aschesturm (# BPM)
+#. Ascheweg (# BPM)
+#. Asteroidengürtel (# BPM)
+#. Aufgezogen (# BPM)
+#. Auftauchen (# BPM)
+#. August · #. Juli bis #. August
+#. Autoscooter (# BPM)
+#. Blechpark (# BPM)
+#. Bruder Jakob (# BPM)
+#. Dampfkessel (# BPM)
+#. Das Wrack (# BPM)
+#. Datenautobahn (# BPM)
+#. Der Abgrund (# BPM)
+#. Die grosse Parade (# BPM)
+#. Donauwalzer (# BPM)
+#. Donnerhall (# BPM)
+#. Doppelklick (# BPM)
+#. Drei # m
+#. Drei # m ✕
+#. Druckkammer (# BPM)
+#. Echolot (# BPM)
+#. Eins # m
+#. Eins # m ✕
+#. Eiszapfenwald (# BPM)
+#. Endlosschleife (# BPM)
+#. Ereignishorizont (# BPM)
+#. Erster Flug (# BPM)
+#. Erster Schnee (# BPM)
+#. Erster Sprung
+#. Erster Sprung (# BPM)
+#. Erster Sprung (# Tipper)
+#. Federwerk (# BPM)
+#. Feuerwalze (# BPM)
+#. Feuerwerk (# BPM)
+#. Firewall (# BPM)
+#. Fraktal (# BPM)
+#. Frostkönig (# BPM)
+#. Frühling (# BPM)
+#. Funkenflug (# BPM)
+#. Funkenregen (# BPM)
+#. Für Elise (# BPM)
+#. Geisterbahn (# BPM)
+#. Gezeiten (# BPM)
+#. Glitch (# BPM)
+#. Glutkern (# BPM)
+#. Halle des Bergkönigs (# BPM)
+#. Heimflug (# BPM)
+#. Höllengalopp (# BPM)
+#. Host # m
+#. Host # m ✕
+#. Hyperraum (# BPM)
+#. Inferno (# BPM)
+#. Kaleidoskop (# BPM)
+#. Kaminfeger (# BPM)
+#. Kassenhäuschen (# BPM)
+#. Kernabsturz (# BPM)
+#. Kettenkarussell (# BPM)
+#. Kettenreaktion (# BPM)
+#. Königsrunde (# BPM)
+#. Korallengarten (# BPM)
+#. Kristallhöhle (# BPM)
+#. Kuckucksuhr (# BPM)
+#. Kugelblitz (# BPM)
+#. Laternenweg (# BPM)
+#. Lawine (# BPM)
+#. Leuchtfeuer (# BPM)
+#. Leuchtfische (# BPM)
+#. Lichtjahr (# BPM)
+#. Luftschleuse (# BPM)
+#. Magmakammer (# BPM)
+#. Mitternacht (# BPM)
+#. Mondkaiser (# BPM)
+#. Mondspaziergang (# BPM)
+#. Morgenrot (# BPM)
+#. Morgenstimmung (# BPM)
+#. Nachtschicht (# BPM)
+#. Nebelnacht (# BPM)
+#. Neon-Ewigkeit (# BPM)
+#. Neon-Finale (# BPM)
+#. Neon-Himmel
+#. Neon-Himmel (# BPM)
+#. Neon-Kern (# BPM)
+#. Neustart (# BPM)
+#. Nordlicht (# BPM)
+#. Nordwind (# BPM)
+#. Obsidian (# BPM)
+#. Ode an die Freude (# BPM)
+#. Pendel (# BPM)
+#. Pendelschlag (# BPM)
+#. Pixelfehler (# BPM)
+#. Polarlicht (# BPM)
+#. Polarwirbel (# BPM)
+#. Portalsprung (# BPM)
+#. Prisma (# BPM)
+#. Quallentanz (# BPM)
+#. Quantensprung (# BPM)
+#. Räderwerk (# BPM)
+#. Raumstation (# BPM)
+#. Raunacht (# BPM)
+#. Riesenrad (# BPM)
+#. Rodelbahn (# BPM)
+#. Sägewerk (# BPM)
+#. Satellit (# BPM)
+#. Saturnringe (# BPM)
+#. Schadcode (# BPM)
+#. Schattenwerk (# BPM)
+#. Schiessbude (# BPM)
+#. Schmiede (# BPM)
+#. Schneekugel (# BPM)
+#. Schwebeflug (# BPM)
+#. Schwefelsee (# BPM)
+#. Schwerelos (# BPM)
+#. Schwungrad (# BPM)
+#. Seifenblasen (# BPM)
+#. Sekundenzeiger (# BPM)
+#. Sonnenpfad
+#. Sonnenpfad (# BPM)
+#. Sonnenpfad (# Tipper)
+#. Sonnensturm (# BPM)
+#. Spiegeleis (# BPM)
+#. Spiegelkabinett (# BPM)
+#. Spiegelwelt (# BPM)
+#. Spinnennetz (# BPM)
+#. Startrampe (# BPM)
+#. Sternenlied (# BPM)
+#. Sternenstaub (# BPM)
+#. Sternfänger (# BPM)
+#. Störbild (# BPM)
+#. Strudel (# BPM)
+#. Sturmflut (# BPM)
+#. Sturmkern (# BPM)
+#. Supernova (# BPM)
+#. Systemgrenze (# BPM)
+#. Taktgeber (# BPM)
+#. Tauchboot (# BPM)
+#. Tauchgang (# BPM)
+#. Thermik (# BPM)
+#. Tiefblau (# BPM)
+#. Tiefenkrake (# BPM)
+#. Tiefsee (# BPM)
+#. Toccata (# BPM)
+#. Turbo-Tunnel (# BPM)
+#. Türkischer Marsch (# BPM)
+#. Überladung (# BPM)
+#. Umkehr (# BPM)
+#. Umlaufbahn (# BPM)
+#. Unruh (# BPM)
+#. Viertel vor zwölf (# BPM)
+#. Vulkan (# BPM)
+#. Wellenbrecher (# BPM)
+#. Wiegenlied (# BPM)
+#. Wilde Maus (# BPM)
+#. Wurmloch (# BPM)
+#. Zahnradbahn (# BPM)
+#. Zampano (# BPM)
+#. Zeitsprung (# BPM)
+#. Zickzack (# BPM)
+#. Zuckerstange (# BPM)
+#. Zuckerwatte (# BPM)
+#. Zugabe (# BPM)
+#. Zwei # m
+#. Zwei # m ✕
+#. Zwillingssterne (# BPM)
+#. Zwischenablage (# BPM)
+#.: # Meter
+#/# geschafft · #/# Münzen
+#% · # Tipper
+−# Herz
+∞ Infinity
+★☆☆☆☆ Turbo geschafft
+♥ # · ▶ # · dein Bestwert #%
+♥♥ · # Münzen
+♥♥♥ · Schutzengel ×#
+♪ Takt # %
+♪ Takt # % · Gold · # von # Tönen perfekt
+♪ Takt # % · Serie #
+✔ Geschafft
+🎄 Advent
+🎄 Advent: Level und Geschenk
+🎄 jetzt
+🎆 Silvester: Level und Geschenk
+🎭 Fasnacht: Level und Geschenk
+🎲 Level würfeln
+🎲 Nochmal
+🐣 Ostern
+🐣 Ostern: Level und Geschenk
+🐣 Ostern: Rekord #/#
+💡 Der Ring zeigt dir, wo du tippen kannst.
+💡 Fast! Der Zeitpunkt passt schon, es fehlen nur Millimeter.
+💡 Geschafft, weiter so!
+💡 Hier fehlt ein Tipp: springen, kurz bevor es gefährlich wird.
+💡 Kugel: sie braucht einen Moment bis zur anderen Seite. Dreh früh genug um.
+💡 Rakete: lieber oft kurz antippen als lange halten, dann bleibt sie ruhig.
+💡 Schau nicht auf den Würfel, sondern auf das nächste Hindernis.
+💡 Spring ein kleines bisschen früher. Du bist jedes Mal zu spät.
+💡 Spring etwas später. Du bist jedes Mal zu früh.
+Ab der aktuellen Stelle testen (zählt nicht)
+Ab hier
+Ab hier üben
+Abendrot
+Abendrot, # Münzen
+Abschlussprüfung
+Absolutes Gehör
+Abspielen
+Achterbahn
+Advent · #. bis #. Dezember
+Advent · noch bis #. Dezember
+Aktualisiert! Online ist jetzt die neue Version.
+Alle
+Alle # Level schaffen
+Alle Bosse hintereinander, ein Leben
+Alle Extrem-Level schaffen
+Alle Fähigkeiten Schritt für Schritt
+Alle Level: Übersicht, Suche und Filter
+Alle Lieder anhören, eins fürs Menü wählen
+Alle Münzen und ins Ziel, mit # Marke
+Alle Münzen und ins Ziel, mit # Marken
+Alle spielen weiter
+Alle Stempel geholt
+alle zusammen
+Alles eingesammelt
+Alles läuft etwas langsamer, bis zum Schluss
+Alles läuft von rechts nach links.
+Alles zusammen #
+Alles zusammen 🔒
+Allzeit
+als Nächstes
+An der Decke
+ändern
+Ändern
+angefangen
+Angekommen
+Angezogen
+Anhören
+Annehmen
+Antonio Vivaldi
+Anziehen
+Aschesturm
+Ascheweg
+Asteroidengürtel
+Astronaut
+Astronaut, # Münzen
+Auf Anhieb
+Aufgabe geschafft: Bring # Münzen ins Ziel
+Aufgaben
+Aufgezogen
+Aufhören
+Auftauchen
+Aufwind
+Aufzug
+Aufzugfahrer
+Aus dem Takt
+Ausgang
+Aussehen wechseln
+Ausweichen!
+Autoscooter
+Ballwechsel #
+Bauen
+Baumeister
+Bausteine
+Bearbeiten
+Beenden
+Begleiter
+Begleiter: Blip
+Begleiter: Glimm
+Begleiter: Huiuh
+Begleitung aus „~“. Ohne Töne läuft wieder das normale Lied.
+Bei jedem Sturz
+Beitreten
+Beliebt
+Bescherung
+Bescherung spielen
+Bescherung üben
+Besiege # Bosse im Duell, ohne ein Herz zu verlieren
+Besiege alle # Bosse im Boss-Duell
+Besiege das Störbild
+Besiege den Boss
+Besiege den Frostkönig
+Besiege den Glutkern
+Besiege den Maestro
+Besiege den Mondkaiser
+Besiege den Taktgeber
+Besiege die Tiefenkrake
+Besiege einen Boss im Boss-Duell
+Besiege einen Boss im Boss-Rush
+Besiege im Boss-Rush # Bosse in einem Lauf
+Besiege in der Königsrunde alle drei Bosse
+Besiege Zampano
+Besiege zusammen # Bosse
+Besiegt
+Besiegt, ohne ein Herz zu verlieren
+Besiegt!
+Beste Freunde
+Bestehe # Lektionen der Schule
+Bestwert
+Bestwert # m · Stufe #
+Bestwert #%
+Bestwert heute: # m · # Tage in Folge
+Bestwert: # m
+Bild speichern
+Bitte dreh dein Gerät ins Querformat.
+Blasen – gesperrt: Erfolg „~“
+Blasen-Kette
+Blasen-Turm
+Blau
+Blauer Ring
+Blauer Ring (Taste #)
+Blaues Feld
+Blechpark
+Blip
+Blitz
+Blitzblank
+Blitze – gesperrt: Erfolg „~“
+Block
+Block (Taste #)
+Blöcke
+Blubb!
+Boss
+Boss der Bosse
+Boss überstanden!
+Boss-Duell
+Boss-Duell gegen Frostkönig
+Boss-Duell gegen Frostkönig, # von # Stempeln. Alle Stempel geholt
+Boss-Duell gegen Frostkönig, # von # Stempeln. Besiege den Boss
+Boss-Duell gegen Stachelbold
+Boss-Duell gegen Stachelbold, # von # Stempeln. Besiege den Boss
+Boss-Jäger
+Boss-Rush
+Boss-Rush · Bestwert # · Runde #
+Boss!
+Bosse
+Bosse besiegt
+Braun
+Bravo!
+Bring # Münzen ins Ziel
+Bruder Jakob
+Buh!
+Champion
+Checkpoint
+Checkpoint,
+CODE
+Code kopieren
+Community
+Countdown
+Countdown spielen
+Countdown üben
+Dampfkessel
+das Original
+Das Vorspiel konnte nicht geladen werden. Bist du online?
+Das Wrack
+Datenautobahn
+Dauer (s)
+Dein bester Lauf läuft halb durchsichtig mit
+Dein Geist ist ab dem nächsten Versuch dabei.
+Dein Name
+Dein Name für die Rangliste
+Dein Rang: # (# m)
+Dein Regal ist noch leer. Ab # Stempeln gehört der Pokal dir.
+Dein Regal: # Pokale
+Dein Rekord: # Tipper. Schaffst du es mit weniger?
+Dein Würfel
+Dein Würfel ist allein unterwegs.
+Dein Würfel läuft von selbst. Du musst nur springen.
+Deine Zahlen, dein Titel, ein Bild zum Teilen
+Deinen Lauf als Code verschicken oder einen schlagen
+Delfin-Pokal in Silber, Woche # #
+Den Weg ins Ziel einzeichnen
+Der Abgrund
+Der Host hat den Raum verlassen.
+Der Host hat eine neuere Spielversion. Bitte lade das Spiel neu.
+Der nächste Sturz kostet kein Herz
+Designs
+Die grosse Parade
+Die Welt steht auf dem Kopf.
+Diese Taste ist schon vergeben.
+Diese Version ist schon veröffentlicht
+Dieser Lauf lässt sich nicht mehr abspielen.
+Dieser Name ist nicht erlaubt. Bitte wähle einen anderen.
+Dir fehlen noch # Münzen für „~“.
+Donauwalzer
+Donnerhall
+Doppel
+Doppel-Rakete
+Doppel-Würfel
+Doppelband
+Doppelband – gesperrt: # Münzen im Laden
+Doppelband, # Münzen
+Doppelklick
+Doppelt
+Drache
+Drache, # Münzen
+Drachenhort
+Dranbleiben
+Drei
+Drei Herzen für jeden. Wer zuletzt noch eines hat, gewinnt.
+Dreifacher Sieger
+Drück eine Taste …
+Druckkammer
+Du bist dran!
+Du hast # Sekunden. Hohe Münzen zählen mehr, dranbleiben vervielfacht. Ein Sturz kostet drei Sekunden.
+Du hast # Sekunden. Hohe Münzen zählen mehr, dranbleiben vervielfacht. Ein Sturz kostet drei Sekunden. Dein Rekord: #
+Du hast gewonnen! # m
+Duell
+Duellmeister
+Dunkel
+Dunkelgrün
+Durchstarter
+Echolot
+Edvard Grieg
+Effekt
+Effekte
+Effekte: voll
+Ehrenrunde
+Eiersuche
+Eiersuche spielen
+Eiersuche üben
+Eigene Melodie
+Eigene Melodie ♪
+Eigene Sprung-Taste
+Eigene Taste löschen
+Eigener Rekord
+Eigenes Bild #
+Ein Leben mehr
+Ein Level aus Welt # schaffen
+Einflug
+Eingespieltes Team
+Einhorn
+Einhorn-Pokal in Bronze, Woche # #
+Einhorn, # Münzen
+Eins
+Einstellungen
+Einzel
+Eis – gesperrt: Erfolg „~“
+Eisbrecher
+Eiszapfenwald
+Ende der Reise
+Endlos-Turm
+Endlosschleife
+Entdecken
+Entwurf
+Er dreht die Schwerkraft um. Achte auf die Pfeile.
+Er jongliert mit allem, was die anderen können.
+Ereignishorizont
+Erfolg: Angekommen – neu: Spur
+Erfolg: Auf Anhieb – neu: Farbe
+Erfolg: Baumeister – neu: Todes-Effekt
+Erfolg: Beste Freunde – neu: Farbe
+Erfolg: Buh!
+Erfolg: Frisch vom Tag – neu: Spur
+Erfolg: Gute Gesellschaft – neu: Farbe
+Erfolg: Siegertreppchen – neu: Gesicht, Todes-Effekt
+Erfolg: Startlinie – neu: Todes-Effekt
+Erfolg: Sternchen – neu: Spur
+Erfolg: Zurück an Absender
+Erfolge
+Erledigt!
+Erst denken, dann laufen lassen
+Erst denken, dann laufen lassen: Setz Marken, wo die Figur springen soll, und drück Start.
+Erst möglich, wenn du das Level von Anfang an geschafft hast
+Erster Flug
+Erster Schnee
+Erster Sprung
+Es ist stockdunkel, nur um dich herum brennt Licht.
+Esc
+Eulen-Pokal
+Eulen-Pokal in Bronze gewonnen! 🏆
+Eulen-Pokal in Gold gewonnen! 🏆
+Eulen-Pokal in Gold, Woche # #
+Eulen-Pokal in Silber gewonnen! 🏆
+Extrem
+Extrem · Geschosse
+Extrem · Geschosse, Lift
+Extrem · Geschosse, Welle, Schwerkraft
+Extrem · Schwerkraft · Rakete
+Extrem · Schwerkraft · Rakete · Spinne · Welle · Geschosse · Boss
+Fähigkeiten
+Fahr # Mal mit einem Lift
+Fahr ein Mehrspieler-Rennen
+Fallwind
+Farbe
+Farbe #
+Farbe, Spur „~“
+Farbe, Todes-Effekt „~“
+Farben
+Farben wie „~“
+Farbkasten
+Farbversatz
+Fasnacht · #
+Fasnacht · #. bis #. Februar
+Fasnacht · #. Februar bis #. März
+Fast geschafft
+Federwerk
+Fehler behoben
+Felder und Ringe
+Ferne Sterne
+Fertig
+Fertige Stücke einfügen
+Feste im Jahr
+Festkalender
+Festlegen
+Feuer
+Feuer – gesperrt: Erfolg „~“
+Feuertaufe
+Feuerwalze
+Feuerwehr
+Feuerwerk
+Feuerwerk – gesperrt: # Münzen im Laden
+Feuerwerk, # Münzen
+Finde drei Begleiter
+Finger drauf
+Firewall
+Fleissig
+Fraktal
+frei
+Freund mit diesem Lauf herausfordern
+Freunde fordern
+Freundschaftsspiel
+Frisch geschlüpft
+Frisch vom Tag
+Frische Luft
+Frosch-Pokal in Silber, Woche # #
+Frostkönig
+Frostkönig, besiegt
+Frühling
+Füge hier den Code ein, den dir jemand geschickt hat.
+Füllen
+Fünf Herzen für beide. Wie weit kommt ihr zusammen?
+Fünf Stationen, jede Woche ein neuer Pokal
+Funk-Kopfhörer
+Funkenflug
+Funkenregen
+Für dieses Level gibt es gerade kein Vorspiel.
+Für Elise
+Für empfindliche Augen
+Furchtlos
+Gedächtnis
+Gedächtnis · #
+gedrückt
+Gefällt mir
+Gegen Mondkaiser
+Gegen Stachelbold
+Gegen Wandler
+Geist: an
+Geist: aus
+Geister – gesperrt: Erfolg „~“
+Geisterbahn
+Geisterjäger
+Geisterstunde
+Geisterstunde spielen
+Geisterstunde üben
+Gelaufen in # Tagen
+Gelb
+Gelöst!
+Geschafft
+Geschafft · Münzen #/# · # Versuche
+Geschafft!
+Geschafft! „~“ von Spieler
+Geschafft! # von # Lektionen
+Geschafft! Herz erhalten.
+Geschafft! Jetzt kannst du dein Level veröffentlichen.
+Geschafft! Schutzengel erhalten.
+Geschaffte Level je Welt
+Geschaffte Level mit Spielregel: Spiegel, Turbo, Dunkel …
+Geschoss
+Geschosse
+Gesicht
+Gesicht #
+Gesicht, Farbe
+Gesicht, Farbe, Todes-Effekt „~“
+Gesicht, Spur „~“
+Gesicht, Todes-Effekt „~“
+Gesichter
+Gespenst · Klein
+Gesperrt: # Level aus Welt # schaffen
+Gesperrt: # Level schaffen
+Gesperrt: # Münzen im Laden
+Gesperrt: # Münzen sammeln
+Gesperrt: Alle # Level schaffen
+Gesperrt: Alle Extrem-Level schaffen
+Gesperrt: Ein Level aus Welt # schaffen
+Gesperrt: Erfolg „~“
+Gesperrt: Welt # komplett schaffen
+Gespielt
+Geübt!
+Gewinne # Rennen gegen Freunde
+Gewinne # Wochen-Pokale
+Gewinne ein Rennen gegen Freunde
+Gewinne einen Wochen-Pokal
+Gewinne einen Wochen-Pokal in Gold
+Gewinne gegen den Lauf eines Freundes
+Gewölbe
+gewonnen
+Geysir-Feld
+Geysir-Turm
+Gezeiten
+Gezeiten mit „~“
+Gezeiten mit „~“, # von # Stempeln. Schaff es ins Ziel
+Girlande – gesperrt: Erfolg „~“
+Gleiche endlose Strecke für alle, ein Leben. Wer kommt am weitesten?
+Glimm
+Glimm ist gewachsen: jetzt mit Krone!
+Glitch
+Glitzer
+Glitzer – gesperrt: Erfolg „~“
+Glühwürmchen · König
+Glut – gesperrt: Erfolg „~“
+Glutkern
+Glutkern, besiegt
+Gold! Mehr geht nicht.
+Goldene Kugeln: hineinspringen und zurückschlagen. Dunkle: ausweichen. Genau in der Mitte getroffen zählt doppelt.
+Goldene Woche
+Goldgräber
+Goldrausch
+Goldrausch! Alles doppelt
+Grau
+Grenzenlos
+Gross
+Grüne Ringe
+Grüner Ring
+Gute Gesellschaft
+Halbes Hundert
+Halbzeit
+Halle des Bergkönigs
+Halloween · #. Oktober bis #. November
+halten
+Halten
+Halten!
+Hand
+Hängend
+Hängend (Taste #)
+Hartnäckig
+Hasen-Pokal in Silber, Woche # #
+Haut
+Heimflug
+Hellgrün
+Herausforderung
+Herausforderung: Kopfüber
+Herausforderung: Spiegel
+Herausforderungen
+Herz
+Herzen
+Herzen – gesperrt: # Münzen im Laden
+Herzen – gesperrt: Erfolg „~“
+Herzen, # Münzen
+Heute
+Heute · # m
+Heute # von # geschafft · neue Aufgaben in # h # min · insgesamt #
+Heute noch kein Lauf von dir.
+Heute: # Meter
+Hier ist dir der Weg eingezeichnet
+Hier siehst du ab jetzt, wie weit du jeden Tag läufst.
+Hilfe nach vier Stürzen an derselben Stelle
+Himbeere
+Himbeere, # Münzen
+Himbeere, angezogen
+Hindernisse verschwinden, bevor du sie erreichst.
+Hintergrund
+Hinterm Horizont
+Höhenfeuer
+Hol # Punkte
+Hol # Punkte im Münzregen
+Hol # Sterne in Herausforderungen
+Hol im Konzertsaal eine Goldmedaille (# % im Takt)
+Hol in # Leveln alle Münzen
+Hol in allen Konzert-Leveln mindestens Silber (# % im Takt)
+Hol in einem Level alle Münzen
+Höllengalopp
+Host
+Host – du hast gewonnen!
+Host hat gewonnen!
+Huiuh
+Hüpfburg
+Hüpfen wie ein Hase. Die besten Eier liegen oben.
+Hyperraum
+Ihm fehlten noch # von # Leben. Tipp: Spring in die goldenen Kugeln hinein.
+Im Fluss
+Im Menü spielen
+Im Übungsmodus gibt es kein Geschenk. Jetzt ganz normal!
+Im Ziel, aber es fehlt noch eine Münze.
+In der Luft nochmals tippen: umkehren
+In der Rangliste als
+In ein paar Minuten lernst du alles, was in den Leveln vorkommt.
+Inferno
+Infinity
+Infinity-Rangliste
+Jacques Offenbach
+Jede Münze in den Leveln zählt einmal. Eine Tagesaufgabe bringt #, ein besiegter Boss # Münzen. Was du kaufst, gehört dir für immer.
+Jeden Tag eine neue Strecke, für alle gleich
+Jeden Tag eine neue Strecke, für alle gleich · # Tage in Folge
+Jetzt du! Der Weg bleibt eingeblendet.
+Johann Sebastian Bach
+Johann Strauss (Sohn)
+Johannes Brahms
+Kaleidoskop
+Kamera
+Kaminfeger
+Känguru
+Karte
+Karten wählen, Belohnungen sammeln, Bosse überstehen
+Kassenhäuschen
+Katzen-Pokal in Silber, Woche # #
+Kauf # Dinge im Laden
+Kaufen?
+Kein Blitzen und Wackeln
+kein Entwurf auf diesem Gerät · ♥ # · ▶ #
+Kein Kratzer
+Kein Level passt. Versuch es mit „~“, „~“ oder einer Nummer.
+Keine Verbindung – dein bester Lauf wird später nachgereicht.
+Kernabsturz
+Kettenkarussell
+Kettenreaktion
+Kl. Stachel
+Kl. Stachel (Taste #)
+Klappt das Speichern nicht? Halte das Bild gedrückt oder klick mit rechts darauf.
+Klettere # m hoch im Endlos-Turm
+Kluger Kopf
+Koala-Pokal
+Komet – gesperrt: Erfolg „~“
+Komm weiter als dein eigener Geist
+Kommt der Ton im Konzertsaal zu spät? Mit Funk-Kopfhörern passen oft # bis # ms.
+Konfetti
+Konfetti – gesperrt: # Münzen im Laden
+Konfetti – gesperrt: Erfolg „~“
+Konfetti, # Münzen
+Königsrunde
+Konter!
+Konzertreife
+Kopfnuss
+Kopfnüsse
+Kopfüber
+Kopfüber · #
+Kopfüber #
+Kopfüber 🔒
+Kopieren
+Kopiert! Schick es jetzt deinem Freund.
+Korallengarten
+Krakenbändiger
+Kristallhöhle
+Kuckucksuhr
+Kugel
+Kugelblitz
+Kürbis
+Kürbis, # Münzen
+Kurz
+Kurze Abschnitte aus allen Welten. Nach jedem wählst du den nächsten Weg und eine Belohnung. Du hast drei Herzen, jede fünfte Runde wartet ein Boss.
+KW #
+Lade …
+Lade Freunde über Toki ein oder gib ihnen den Code.
+Lade Level …
+Laden
+Lang
+Langsam
+Laserkurve
+Lass dich # Mal von Luftblasen tragen
+Lässt den Bildschirm wackeln. (Spalte #)
+Laternenweg
+Lauf auf endlosen Strecken zusammen # km
+Lauf in Infinity # m weit
+Lauf mit einem Begleiter, bis er eine Krone trägt
+Lauf verschicken
+Läuft im Menü
+Lava-Nacht
+Lava-Nacht, # Münzen
+Lawine
+Leeren
+Leertaste
+leicht
+Leicht
+Leicht · Kugel
+Leicht · Lift · Pendelsäge
+Leicht · Rakete, Lift, Schwerkraft
+Leicht · Rakete, Schwerkraft
+Leicht · Ufo, Schwerkraft
+Leuchtfeuer
+Leuchtfische
+Leuchtspur
+Level
+Level #
+Level # · Countdown
+Level # · Eiersuche
+Level # · Eigen
+Level # · Erster Flug
+Level # · Erster Sprung
+Level # · Für Elise
+Level # · Kassenhäuschen
+Level # · Ludwig van Beethoven
+Level # · Mondkaiser
+Level # · Morgestraich
+Level # · Neon-Himmel
+Level # · Rakete
+Level # · Roboter
+Level # · Sonnenpfad
+Level # · Springen
+Level # · Sprint und Doppel
+Level # · Thermik
+Level # „~“: # Münzen, # Tipper
+Level #: Achterbahn
+Level #: Achterbahn – erst normal schaffen
+Level #: Aschesturm
+Level #: Aschesturm – erst normal schaffen
+Level #: Ascheweg
+Level #: Ascheweg – erst normal schaffen
+Level #: Asteroidengürtel
+Level #: Asteroidengürtel – erst normal schaffen
+Level #: Aufgezogen
+Level #: Aufgezogen – erst normal schaffen
+Level #: Aufgezogen, # %
+Level #: Auftauchen
+Level #: Auftauchen – erst normal schaffen
+Level #: Autoscooter
+Level #: Autoscooter – erst normal schaffen
+Level #: Blechpark
+Level #: Blechpark – erst normal schaffen
+Level #: Bruder Jakob
+Level #: Bruder Jakob – erst normal schaffen
+Level #: Dampfkessel
+Level #: Dampfkessel – erst normal schaffen
+Level #: Das Wrack
+Level #: Das Wrack – erst normal schaffen
+Level #: Datenautobahn
+Level #: Datenautobahn – erst normal schaffen
+Level #: Der Abgrund
+Level #: Der Abgrund – erst normal schaffen
+Level #: Die grosse Parade
+Level #: Die grosse Parade – erst normal schaffen
+Level #: Donauwalzer
+Level #: Donauwalzer – erst normal schaffen
+Level #: Donnerhall
+Level #: Donnerhall – erst normal schaffen
+Level #: Doppelklick
+Level #: Doppelklick – erst normal schaffen
+Level #: Druckkammer
+Level #: Druckkammer – erst normal schaffen
+Level #: Echolot
+Level #: Echolot – erst normal schaffen
+Level #: Eiszapfenwald
+Level #: Eiszapfenwald – erst normal schaffen
+Level #: Endlosschleife
+Level #: Endlosschleife – erst normal schaffen
+Level #: Ereignishorizont
+Level #: Ereignishorizont – erst normal schaffen
+Level #: Erster Flug
+Level #: Erster Flug – erst normal schaffen
+Level #: Erster Flug, geschafft
+Level #: Erster Schnee
+Level #: Erster Schnee – erst normal schaffen
+Level #: Erster Sprung
+Level #: Erster Sprung – erst normal schaffen
+Level #: Erster Sprung, geschafft
+Level #: Federwerk
+Level #: Federwerk – erst normal schaffen
+Level #: Feuerwalze
+Level #: Feuerwalze – erst normal schaffen
+Level #: Feuerwerk
+Level #: Feuerwerk – erst normal schaffen
+Level #: Firewall
+Level #: Firewall – erst normal schaffen
+Level #: Fraktal
+Level #: Fraktal – erst normal schaffen
+Level #: Frostkönig
+Level #: Frostkönig – erst normal schaffen
+Level #: Frühling
+Level #: Frühling – erst normal schaffen
+Level #: Funkenflug
+Level #: Funkenflug – erst normal schaffen
+Level #: Funkenregen
+Level #: Funkenregen – erst normal schaffen
+Level #: Für Elise
+Level #: Für Elise – erst normal schaffen
+Level #: Geisterbahn
+Level #: Geisterbahn – erst normal schaffen
+Level #: Gezeiten
+Level #: Gezeiten – erst normal schaffen
+Level #: Glitch
+Level #: Glitch – erst normal schaffen
+Level #: Glutkern
+Level #: Glutkern – erst normal schaffen
+Level #: Halle des Bergkönigs
+Level #: Halle des Bergkönigs – erst normal schaffen
+Level #: Heimflug
+Level #: Heimflug – erst normal schaffen
+Level #: Höllengalopp
+Level #: Höllengalopp – erst normal schaffen
+Level #: Hyperraum
+Level #: Hyperraum – erst normal schaffen
+Level #: Inferno
+Level #: Inferno – erst normal schaffen
+Level #: Kaleidoskop
+Level #: Kaleidoskop – erst normal schaffen
+Level #: Kaminfeger
+Level #: Kaminfeger – erst normal schaffen
+Level #: Kassenhäuschen
+Level #: Kassenhäuschen – erst normal schaffen
+Level #: Kernabsturz
+Level #: Kernabsturz – erst normal schaffen
+Level #: Kettenkarussell
+Level #: Kettenkarussell – erst normal schaffen
+Level #: Kettenreaktion
+Level #: Kettenreaktion – erst normal schaffen
+Level #: Königsrunde
+Level #: Königsrunde – erst normal schaffen
+Level #: Korallengarten
+Level #: Korallengarten – erst normal schaffen
+Level #: Kristallhöhle
+Level #: Kristallhöhle – erst normal schaffen
+Level #: Kuckucksuhr
+Level #: Kuckucksuhr – erst normal schaffen
+Level #: Kugelblitz
+Level #: Kugelblitz – erst normal schaffen
+Level #: Laternenweg
+Level #: Laternenweg – erst normal schaffen
+Level #: Lawine
+Level #: Lawine – erst normal schaffen
+Level #: Leuchtfeuer
+Level #: Leuchtfeuer – erst normal schaffen
+Level #: Leuchtfische
+Level #: Leuchtfische – erst normal schaffen
+Level #: Lichtjahr
+Level #: Lichtjahr – erst normal schaffen
+Level #: Luftschleuse
+Level #: Luftschleuse – erst normal schaffen
+Level #: Magmakammer
+Level #: Magmakammer – erst normal schaffen
+Level #: Mitternacht
+Level #: Mitternacht – erst normal schaffen
+Level #: Mondkaiser
+Level #: Mondkaiser – erst normal schaffen
+Level #: Mondspaziergang
+Level #: Mondspaziergang – erst normal schaffen
+Level #: Morgenrot
+Level #: Morgenrot – erst normal schaffen
+Level #: Morgenstimmung
+Level #: Morgenstimmung – erst normal schaffen
+Level #: Nachtschicht
+Level #: Nachtschicht – erst normal schaffen
+Level #: Nebelnacht
+Level #: Nebelnacht – erst normal schaffen
+Level #: Neon-Ewigkeit
+Level #: Neon-Ewigkeit – erst normal schaffen
+Level #: Neon-Finale
+Level #: Neon-Finale – erst normal schaffen
+Level #: Neon-Himmel
+Level #: Neon-Himmel – erst normal schaffen
+Level #: Neon-Himmel, # von # Stempeln. Schaff es ins Ziel
+Level #: Neon-Kern
+Level #: Neon-Kern – erst normal schaffen
+Level #: Neustart
+Level #: Neustart – erst normal schaffen
+Level #: Nordlicht
+Level #: Nordlicht – erst normal schaffen
+Level #: Nordwind
+Level #: Nordwind – erst normal schaffen
+Level #: Obsidian
+Level #: Obsidian – erst normal schaffen
+Level #: Ode an die Freude
+Level #: Ode an die Freude – erst normal schaffen
+Level #: Pendel
+Level #: Pendel – erst normal schaffen
+Level #: Pendelschlag
+Level #: Pendelschlag – erst normal schaffen
+Level #: Pixelfehler
+Level #: Pixelfehler – erst normal schaffen
+Level #: Polarlicht
+Level #: Polarlicht – erst normal schaffen
+Level #: Polarlicht, geschafft
+Level #: Polarwirbel
+Level #: Polarwirbel – erst normal schaffen
+Level #: Portalsprung
+Level #: Portalsprung – erst normal schaffen
+Level #: Prisma
+Level #: Prisma – erst normal schaffen
+Level #: Quallentanz
+Level #: Quallentanz – erst normal schaffen
+Level #: Quantensprung
+Level #: Quantensprung – erst normal schaffen
+Level #: Räderwerk
+Level #: Räderwerk – erst normal schaffen
+Level #: Raumstation
+Level #: Raumstation – erst normal schaffen
+Level #: Raunacht
+Level #: Raunacht – erst normal schaffen
+Level #: Riesenrad
+Level #: Riesenrad – erst normal schaffen
+Level #: Rodelbahn
+Level #: Rodelbahn – erst normal schaffen
+Level #: Sägewerk
+Level #: Sägewerk – erst normal schaffen
+Level #: Satellit
+Level #: Satellit – erst normal schaffen
+Level #: Saturnringe
+Level #: Saturnringe – erst normal schaffen
+Level #: Schadcode
+Level #: Schadcode – erst normal schaffen
+Level #: Schattenwerk
+Level #: Schattenwerk – erst normal schaffen
+Level #: Schiessbude
+Level #: Schiessbude – erst normal schaffen
+Level #: Schmiede
+Level #: Schmiede – erst normal schaffen
+Level #: Schneekugel
+Level #: Schneekugel – erst normal schaffen
+Level #: Schneekugel, # %
+Level #: Schwebeflug
+Level #: Schwebeflug – erst normal schaffen
+Level #: Schwefelsee
+Level #: Schwefelsee – erst normal schaffen
+Level #: Schwerelos
+Level #: Schwerelos – erst normal schaffen
+Level #: Schwungrad
+Level #: Schwungrad – erst normal schaffen
+Level #: Seifenblasen
+Level #: Seifenblasen – erst normal schaffen
+Level #: Sekundenzeiger
+Level #: Sekundenzeiger – erst normal schaffen
+Level #: Sonnenpfad
+Level #: Sonnenpfad – erst normal schaffen
+Level #: Sonnenpfad, geschafft
+Level #: Sonnensturm
+Level #: Sonnensturm – erst normal schaffen
+Level #: Spiegeleis
+Level #: Spiegeleis – erst normal schaffen
+Level #: Spiegelkabinett
+Level #: Spiegelkabinett – erst normal schaffen
+Level #: Spiegelwelt
+Level #: Spiegelwelt – erst normal schaffen
+Level #: Spinnennetz
+Level #: Spinnennetz – erst normal schaffen
+Level #: Startrampe
+Level #: Startrampe – erst normal schaffen
+Level #: Sternenlied
+Level #: Sternenlied – erst normal schaffen
+Level #: Sternenstaub
+Level #: Sternenstaub – erst normal schaffen
+Level #: Sternfänger
+Level #: Sternfänger – erst normal schaffen
+Level #: Störbild
+Level #: Störbild – erst normal schaffen
+Level #: Strudel
+Level #: Strudel – erst normal schaffen
+Level #: Sturmflut
+Level #: Sturmflut – erst normal schaffen
+Level #: Sturmkern
+Level #: Sturmkern – erst normal schaffen
+Level #: Supernova
+Level #: Supernova – erst normal schaffen
+Level #: Systemgrenze
+Level #: Systemgrenze – erst normal schaffen
+Level #: Taktgeber
+Level #: Taktgeber – erst normal schaffen
+Level #: Tauchboot
+Level #: Tauchboot – erst normal schaffen
+Level #: Tauchgang
+Level #: Tauchgang – erst normal schaffen
+Level #: Thermik
+Level #: Thermik – erst normal schaffen
+Level #: Thermik, # von # Stempeln. Alle Stempel geholt
+Level #: Thermik, # von # Stempeln. Schaff es ins Ziel
+Level #: Tiefblau
+Level #: Tiefblau – erst normal schaffen
+Level #: Tiefenkrake
+Level #: Tiefenkrake – erst normal schaffen
+Level #: Tiefsee
+Level #: Tiefsee – erst normal schaffen
+Level #: Toccata
+Level #: Toccata – erst normal schaffen
+Level #: Turbo-Tunnel
+Level #: Turbo-Tunnel – erst normal schaffen
+Level #: Türkischer Marsch
+Level #: Türkischer Marsch – erst normal schaffen
+Level #: Überladung
+Level #: Überladung – erst normal schaffen
+Level #: Umkehr
+Level #: Umkehr – erst normal schaffen
+Level #: Umlaufbahn
+Level #: Umlaufbahn – erst normal schaffen
+Level #: Unruh
+Level #: Unruh – erst normal schaffen
+Level #: Viertel vor zwölf
+Level #: Viertel vor zwölf – erst normal schaffen
+Level #: Vulkan
+Level #: Vulkan – erst normal schaffen
+Level #: Wellenbrecher
+Level #: Wellenbrecher – erst normal schaffen
+Level #: Wiegenlied
+Level #: Wiegenlied – erst normal schaffen
+Level #: Wilde Maus
+Level #: Wilde Maus – erst normal schaffen
+Level #: Wurmloch
+Level #: Wurmloch – erst normal schaffen
+Level #: Zahnradbahn
+Level #: Zahnradbahn – erst normal schaffen
+Level #: Zampano
+Level #: Zampano – erst normal schaffen
+Level #: Zeitsprung
+Level #: Zeitsprung – erst normal schaffen
+Level #: Zickzack
+Level #: Zickzack – erst normal schaffen
+Level #: Zuckerstange
+Level #: Zuckerstange – erst normal schaffen
+Level #: Zuckerwatte
+Level #: Zuckerwatte – erst normal schaffen
+Level #: Zugabe
+Level #: Zugabe – erst normal schaffen
+Level #: Zwillingssterne
+Level #: Zwillingssterne – erst normal schaffen
+Level #: Zwischenablage
+Level #: Zwischenablage – erst normal schaffen
+Level geschafft!
+Level suchen
+Level veröffentlichen
+Level von Spielern
+Level würfeln
+Level-Einstellungen
+Lichtjahr
+Lied wiederholen
+Lift hinauf
+Lift hinunter
+Lift-Kette
+linke Hälfte
+Lobby
+Los
+los geht's
+Los geht's
+Los: Springen
+LOS!
+löschen
+Löschen
+Löse # Kopfnüsse
+Löse # Kopfnüsse ohne Tipp
+Löse vier Karten aus „~“
+Loslassen
+Loslassen!
+Löwen-Pokal in Bronze, Woche # #
+Ludwig van Beethoven
+Luftballons – gesperrt: Erfolg „~“
+Luftblase
+Luftschlangen – gesperrt: Erfolg „~“
+Luftschleuse
+Mach dich bereit
+Maestro
+Maestro, besiegt
+Magmakammer
+Malfeld, # mal # Felder
+Marathon
+Marathonwürfel
+Marke # sitzt jetzt richtig.
+Mäuse-Pokal in Silber, Woche # #
+Mehr als # Marke gibt es nicht. Zieh eine an einen anderen Ort oder tipp sie an, um sie zu löschen.
+Mehrspieler
+Mein Level
+Mein Level #
+Meine Level
+Meist gespielt: Neon
+Meist gespielt: Tiefer Himmel
+Melden (unpassend oder kaputt)
+Menü
+Menü-Lied
+Meter in Infinity
+Milchstrasse
+Mini
+Mini-Ufo · Klein
+Mit dem Schlitten über die verschneiten Dächer.
+mittel
+Mittel
+Mittel · Pendelsäge, Lift, Sprint-Ring
+Mittel · Rakete
+Mittel · Schwerkraft
+Mitternacht
+Mondkaiser
+Mondlandung
+Mondspaziergang
+Morgenrot
+Morgenstimmung
+Morgestraich
+Morgestraich spielen
+Morgestraich üben
+Münze
+Münze (Taste #)
+Münzen
+Münzen fehlen
+Münzen: # / # · Geschafft: # / #
+Münzregen
+Münzregen – gesperrt: # Münzen im Laden
+Münzregen, # Münzen
+Münzregen, # von # Stempeln. Alle Stempel geholt
+Münzregen, # von # Stempeln. Hol # Punkte
+Musik
+Musikbox
+Nach # m · Stand # : #
+Nach # Versuchen. Mit Tipp. Ohne gibt es einen Stern. # von # gelöst.
+Nächste Kopfnuss
+Nächste Seite
+Nächster Hintergrund
+Nächster Titel
+Nächstes Level
+Nächstes Lied
+Nachtschicht
+Name
+Name speichern
+Name, Nummer, Welle, Boss …
+Nass geworden!
+Nebelnacht
+Nehmen und bauen
+Neigen
+Neon
+Neon Hop
+NEON HOP
+Neon-Ewigkeit
+Neon-Finale
+Neon-Himmel
+neon-hop.playtoki.app
+Neon-Kern
+Neon-Legende
+Nerven aus Stahl
+neu
+Neu
+Neu hier? Zur Schule
+neu starten
+Neu starten
+Neue Designs schaltest du mit Münzen, geschafften Leveln und Erfolgen frei. Gesicht und Farbe sehen auch die anderen im Mehrspieler.
+Neue Tour
+Neuer Begleiter: Blip (Mini-Ufo)
+Neuer Begleiter: Glimm (Glühwürmchen)
+Neuer Begleiter: Huiuh (Gespenst)
+Neuer Bestwert für heute!
+Neuer Bestwert für heute! · # Tage in Folge
+Neuer Bestwert!
+Neuer Rekord: # Tipper (vorher #)!
+Neuer Rekord!
+Neuer Rekord! # Münzen, höchste Serie ×#, # Sturz.
+Neuer Rekord! Gekommen bis „~“, # Münzen.
+Neuer Team-Rekord!
+Neues Design freigeschaltet! Schau unter „~“.
+Neues Level bauen
+Neustart
+Nicht mehr online
+Noch # bis Bronze
+Noch # Sekunden
+Noch gesperrt
+Noch keine eigenen Level. Bau dein erstes!
+Noch keine Level online. Bau das erste!
+Noch nicht geschafft
+Noch niemand eingetragen – sei die oder der Erste!
+Nochmal
+Nochmal tippen zum Löschen von „~“.
+Nochmal tippen zum Löschen von „~“. Die Online-Version bleibt bestehen (dafür „~“).
+Nochmal tippen, um „~“ aus der Online-Liste zu entfernen.
+Nordlicht
+Nordwind
+Normal
+Normal spielen
+Noten
+Noten – gesperrt: # Münzen im Laden
+Noten, # Münzen
+Notenfeld, # Achtel breit, # Töne hoch
+Notenlinien – gesperrt: Erfolg „~“
+Nur du siehst dein Bild. Im Mehrspieler sehen andere dein normales Gesicht.
+Nussknacker
+Nutze # Sprint-Ringe
+Obsidian
+Ode an die Freude
+oder mit Code beitreten
+Oder verschick einen deiner Rekorde:
+Offen
+Offen ab #. April
+Offen ab #. Dezember
+Offen ab #. Februar
+Offen ab #. Juli
+Offen ab #. März
+Offen ab #. Oktober
+Offen, sobald du das Fest-Level gespielt hast
+Ohne Begleiter
+Ohne einen Kratzer! # von # Schlägen perfekt, # Sekunden. Wandler wartet schon.
+ohne Ende
+Ohne Namen
+Online
+Online entfernen
+Orange
+Ostern · #
+Ostern · #. bis #. April
+Ostern · #. März bis #. April
+Ostern · noch bis #. April
+Partikel
+Pause
+Pendel
+Pendelsägen
+Pendelschlag
+Perfekt!
+Perfektionist
+Pfeiltaste oder Enter
+Pinguin
+Pinguin, # Münzen
+Pinguin, angezogen
+Pixel – gesperrt: Erfolg „~“
+Pixelfehler
+Pixelregen – gesperrt: Erfolg „~“
+Platsch – gesperrt: Erfolg „~“
+Platsch! −# Herz
+Platz #
+Platz #, angezogen
+Platz #, leer
+Platz #! (# s)
+Pokalregal
+Pokalsammlung
+Polarlicht
+Polarwirbel
+Portalsprung
+Position im Level
+Pressen
+Prisma
+Prosit Neujahr
+Prosit Neujahr!
+Puls
+Punkte
+Punkte – gesperrt: Erfolg „~“
+Pures Gold
+Pures Gold, # Münzen
+Quallentanz
+Quallentanz mit „~“
+Quallentanz mit „~“, # von # Stempeln. Alle Stempel geholt
+Quallentanz mit „~“, # von # Stempeln. Schaff es ins Ziel
+Quantensprung
+Räderwerk
+Radierer
+Rakete
+Rakete (Taste #)
+Rang auf der heutigen Strecke: #
+Rang heute: # · insgesamt: #
+Rangliste
+Rasselbande
+Raum
+Raum erstellen
+Raum verlassen
+Raum wird erstellt …
+Raumfahrer
+Raumstation
+Raunacht
+rechte Hälfte
+Regelwerk
+Regenbogen – gesperrt: Erfolg „~“
+Reinspringen!
+Reisefieber
+Rekord
+Rekord # m
+Rennen endet
+Rennen mit Freunden
+Rennen starten
+Revanche
+Riesenrad
+Ring
+Ring (Taste #)
+Ring über Stacheln
+Ringe – gesperrt: Erfolg „~“
+Ringe und Felder
+Ringe und Felder #
+Ringe und Felder 🔒
+Ringkette
+Ritter
+Ritter, # Münzen
+Roboter
+Rodelbahn
+Rosa
+Rosa Feld
+Rosa Ring
+Rot
+Rückgängig
+Rückgängig (Strg+Z)
+Ruhiger Hintergrund, Gefahren in Rot
+Runde #
+Runde #: Boss!
+Runde geschafft
+Säge
+Säge: springen
+Säge: unten
+Sägen
+Sägewerk
+Sammle # Münzen
+Sammle alles, was glänzt!
+Sammle in einem Fest-Level mindestens # %
+Sammlung
+Sanduhr
+Satellit
+Saturnringe
+Säulen
+Schadcode
+Schaff # Abschnitte
+Schaff ein Level, dann kannst du deinen Lauf verschicken.
+Schaff es ins Ziel
+Schaffe „~“ an Silvester (#. Dezember bis #. Januar)
+Schaffe „~“ zuerst ganz normal.
+Schaffe # Abschnitte in einer Zufalls-Tour
+Schaffe # Level
+Schaffe # Level in Welt #
+Schaffe # m im Infinity-Modus
+Schaffe # m in einem Infinity-Lauf
+Schaffe # Tagesaufgaben
+Schaffe alle Level
+Schaffe alle Level in Welt #
+Schaffe alle sechs Fest-Level
+Schaffe an # Tagen alle drei Aufgaben
+Schaffe das Fest-Level an der Fasnacht
+Schaffe das Fest-Level an Halloween
+Schaffe das Fest-Level an Ostern
+Schaffe das Fest-Level im Advent (#. bis #. Dezember)
+Schaffe das Fest-Level zum #. August
+Schaffe dein erstes Level
+Schaffe dein Level zuerst im Test von Anfang an bis ins Ziel.
+Schaffe ein extremes Level
+Schaffe ein Level beim ersten Versuch
+Schaffe ein Level mit allen fünf Regeln
+Schaffe ein Level mit einem selbst gemalten Gesicht
+Schaffe eine Herausforderung
+Schaffe eine Tagesaufgabe
+Schaffe fünf Abschnitte in einer Zufalls-Tour
+Schaffe Level # mit allen vier Bossen
+Schaffe Level # mit fünf Bossen
+Schaffe Level # mit sechs Bossen
+Schafft zu zweit # m im Team
+Schalte # Mal Wechsel-Blöcke um
+Schalter und Lifte
+Schaltzentrale
+Schattenwerk
+Schatz
+Schatzsuche
+Schaukel
+Schiessbude
+Schildkröten-Pokal in Silber, Woche # #
+Schirm vergessen
+Schlag deinen Geist # Mal
+Schlag dem Boss seine Kugeln zurück
+Schlag zwölf
+Schleuse
+Schliessen
+Schlussakkord – gesperrt: Erfolg „~“
+Schlüssel
+Schmiede
+Schneeflocken – gesperrt: Erfolg „~“
+Schneekugel
+Schnell
+Schockwelle
+schon # %
+Schulabschluss
+Schule
+Schule und weitere Modi
+Schutzengel
+Schutzengel!
+Schwarz
+Schwarzer Ring
+Schwarzes Loch
+Schwarzes Loch – gesperrt: # Münzen im Laden
+Schwarzes Loch, # Münzen
+Schwebeflug
+Schwefelsee
+schwer
+Schwer
+Schwer · Schwerkraft
+Schwerelos
+Schwerkr. ↑
+Schwerkr. ↓
+Schwerkraft
+Schwierigkeit
+Schwungrad
+Sechs Fest-Level mit Geschenk, jedes zu seiner Zeit
+Sehr schnell
+Seifenblasen
+Seite #
+Seite # von #
+Sekunden – gesperrt: Erfolg „~“
+Sekundenzeiger
+Selber malen
+Setze mindestens # Objekte.
+Siegertreppchen
+Silberblau
+Silberblau, # Münzen
+Silvester · #
+Silvester · #. Dezember bis #. Januar
+Silvester · noch bis #. Januar
+Sonnenbrille
+Sonnenbrille, # Münzen
+Sonnenpfad
+Sonnensturm
+Spalte #
+Spalte # von #
+Sparschwein
+Spiegel
+Spiegel · #
+Spiegeleis
+Spiegelkabinett
+Spiegeln
+Spiegelwelt
+Spiel einmal Infinity
+Spiel und Musik laufen ein Viertel schneller.
+Spiel zuerst Level #
+Spiel zuerst Level #, dann hörst du das Lied auch hier.
+Spiele die Tages-Strecke # Tage in Folge
+Spiele eine Tages-Strecke
+Spiele einmal zu zweit an einem Gerät
+Spielen
+Spieler
+Spieler #
+Spieler # (du)
+Spieler # gewinnt!
+Spielerpass
+SPIELERPASS
+Spielerpass: Ohne Namen, Frisch geschlüpft, # Level, # Münzen, # Erfolge
+Spielhalle
+Spinne
+Spinnennetz
+Spring # # Mal
+Spring # Mal
+Spring im Takt, flieg durch Tunnel, dreh die Schwerkraft um.
+Spring über Dunkles, spring ins Gold!
+Spring von Wand zu Wand nach oben, unten steigt das Wasser. In der Luft kannst du einmal umkehren. Münzen drücken das Wasser zurück.
+Spring von Wand zu Wand nach oben, unten steigt das Wasser. In der Luft kannst du einmal umkehren. Münzen drücken das Wasser zurück. Dein Rekord: # m
+Springen
+Springen #
+Springen #, gelöst
+Sprint
+Sprint und Doppel
+Sprint-Kette
+Sprint-Ring
+Sprünge
+Sprungfeld
+Sprungfeld (Taste #)
+Sprungfeld-Turm
+Spukgestalt
+Spukgestalt – gesperrt: # Münzen im Laden
+Spukgestalt, # Münzen
+Spur
+Spur „~“
+Spuren
+Stachel
+Stachel (Taste #)
+Stachelbold
+Stachelbold besiegt!
+Stachelbold gewinnt
+Stachelbold, ohne Treffer besiegt
+Stammgast
+Stammkunde
+Stärke
+Starker Kontrast
+Start
+Startlinie
+Startrampe
+Steh # Mal wieder auf
+Steigendes Wasser
+Stern geholt!
+Stern-Feld
+Stern-Sprung
+Stern-Turm
+Sternchen
+Sterne
+Sterne – gesperrt: Erfolg „~“
+Sterne und Schlüssel
+Sternenjäger
+Sternenlied
+Sternenregen – gesperrt: Erfolg „~“
+Sternenreise
+Sternenstaub
+Sternfänger
+Sternschlund
+Sternschlund, besiegt
+Sternschnuppe – gesperrt: Erfolg „~“
+Stift
+Stopp
+Störbild
+Störbild, besiegt
+Streicheln
+Strudel
+Sturmflut
+Sturmkern
+Suchen …
+Super
+Supernova
+Supernova – gesperrt: Erfolg „~“
+Systemadmin
+Systemfehler – gesperrt: Erfolg „~“
+Systemgrenze
+Tages-Strecke
+Tages-Strecke · Bestwert # m · Stufe #
+Täglich
+Taktgeber
+Taktgeber, besiegt
+Taktgefühl
+Taschenlampe
+Taschenlampe · #
+Taste
+Tauch-Rakete
+Tauchboot
+Tauchgang
+Team
+Teilen
+Teleport
+Tempo
+Tempo # %
+Testen
+Thermik
+Tiefblau
+Tiefenkrake
+Tiefenkrake, besiegt
+Tiefsee
+Tieftaucher
+Tiger-Pokal in Silber, Woche # #
+Tipp
+Tipp eine Marke an, um sie zu löschen, oder zieh sie.
+Tipp in die Strecke: Dort springt die Figur.
+Tipp ins Feld: Jede Spalte ist ein Achtel, oben ist hoch. Nochmals tippen löscht den Ton.
+Tippen
+Tippen: anderes Bild
+Tippen: hinüberspringen
+Tippen: nächste Welt
+Tippen!
+Tipper # · Rekord #
+Tipps beim Festhängen
+tippt hier
+Toccata
+Todes-Effekt
+Todes-Effekt „~“
+Todes-Effekte
+Ton an/aus
+Ton ist an
+Tor
+Trage ich
+Treppe
+Trockene Füsse
+Turbo
+Turbo · #
+Turbo-Tunnel
+Türkis
+Türkischer Marsch
+Üben
+Üben: Achterbahn
+Üben: Aschesturm
+Üben: Ascheweg
+Üben: Asteroidengürtel
+Üben: Aufgezogen
+Üben: Auftauchen
+Üben: Autoscooter
+Üben: Blechpark
+Üben: Bruder Jakob
+Üben: Dampfkessel
+Üben: Das Wrack
+Üben: Datenautobahn
+Üben: Der Abgrund
+Üben: Die grosse Parade
+Üben: Donauwalzer
+Üben: Donnerhall
+Üben: Doppelklick
+Üben: Druckkammer
+Üben: Echolot
+Üben: Eiszapfenwald
+Üben: Endlosschleife
+Üben: Ereignishorizont
+Üben: Erster Flug
+Üben: Erster Schnee
+Üben: Erster Sprung
+Üben: Federwerk
+Üben: Feuerwalze
+Üben: Feuerwerk
+Üben: Firewall
+Üben: Fraktal
+Üben: Frostkönig
+Üben: Frühling
+Üben: Funkenflug
+Üben: Funkenregen
+Üben: Für Elise
+Üben: Geisterbahn
+Üben: Gezeiten
+Üben: Glitch
+Üben: Glutkern
+Üben: Halle des Bergkönigs
+Üben: Heimflug
+Üben: Höllengalopp
+Üben: Hyperraum
+Üben: Inferno
+Üben: Kaleidoskop
+Üben: Kaminfeger
+Üben: Kassenhäuschen
+Üben: Kernabsturz
+Üben: Kettenkarussell
+Üben: Kettenreaktion
+Üben: Königsrunde
+Üben: Korallengarten
+Üben: Kristallhöhle
+Üben: Kuckucksuhr
+Üben: Kugelblitz
+Üben: Laternenweg
+Üben: Lawine
+Üben: Leuchtfeuer
+Üben: Leuchtfische
+Üben: Lichtjahr
+Üben: Luftschleuse
+Üben: Magmakammer
+Üben: Mitternacht
+Üben: Mondkaiser
+Üben: Mondspaziergang
+Üben: Morgenrot
+Üben: Morgenstimmung
+Üben: Nachtschicht
+Üben: Nebelnacht
+Üben: Neon-Ewigkeit
+Üben: Neon-Finale
+Üben: Neon-Himmel
+Üben: Neon-Kern
+Üben: Neustart
+Üben: Nordlicht
+Üben: Nordwind
+Üben: Obsidian
+Üben: Ode an die Freude
+Üben: Pendel
+Üben: Pendelschlag
+Üben: Pixelfehler
+Üben: Polarlicht
+Üben: Polarwirbel
+Üben: Portalsprung
+Üben: Prisma
+Üben: Quallentanz
+Üben: Quantensprung
+Üben: Räderwerk
+Üben: Raumstation
+Üben: Raunacht
+Üben: Riesenrad
+Üben: Rodelbahn
+Üben: Sägewerk
+Üben: Satellit
+Üben: Saturnringe
+Üben: Schadcode
+Üben: Schattenwerk
+Üben: Schiessbude
+Üben: Schmiede
+Üben: Schneekugel
+Üben: Schwebeflug
+Üben: Schwefelsee
+Üben: Schwerelos
+Üben: Schwungrad
+Üben: Seifenblasen
+Üben: Sekundenzeiger
+Üben: Sonnenpfad
+Üben: Sonnensturm
+Üben: Spiegeleis
+Üben: Spiegelkabinett
+Üben: Spiegelwelt
+Üben: Spinnennetz
+Üben: Startrampe
+Üben: Sternenlied
+Üben: Sternenstaub
+Üben: Sternfänger
+Üben: Störbild
+Üben: Strudel
+Üben: Sturmflut
+Üben: Sturmkern
+Üben: Supernova
+Üben: Systemgrenze
+Üben: Taktgeber
+Üben: Tauchboot
+Üben: Tauchgang
+Üben: Thermik
+Üben: Tiefblau
+Üben: Tiefenkrake
+Üben: Tiefsee
+Üben: Toccata
+Üben: Turbo-Tunnel
+Üben: Türkischer Marsch
+Üben: Überladung
+Üben: Umkehr
+Üben: Umlaufbahn
+Üben: Unruh
+Üben: Viertel vor zwölf
+Üben: Vulkan
+Üben: Wellenbrecher
+Üben: Wiegenlied
+Üben: Wilde Maus
+Üben: Wurmloch
+Üben: Zahnradbahn
+Üben: Zampano
+Üben: Zeitsprung
+Üben: Zickzack
+Üben: Zuckerstange
+Üben: Zuckerwatte
+Üben: Zugabe
+Üben: Zwillingssterne
+Üben: Zwischenablage
+Über den Wolken
+Überladung
+Überraschung – gesperrt: Erfolg „~“
+Übung
+Übung # %
+Übung geschafft!
+Übung:
+Übungsmodus
+Übungsmodus mit Checkpoints
+Ufo
+Uhrmacher
+Uhrwerk – gesperrt: Erfolg „~“
+Umkehr
+Umlaufbahn
+Unruh
+Unschärfe
+Unterwegs
+Urknall – gesperrt: Erfolg „~“
+Verbindung zum Mehrspieler-Server verloren.
+Verloren …
+Veröffentliche ein eigenes Level
+Veröffentlichen
+Veröffentlicht
+Veröffentlicht! Jetzt können alle „~“ spielen.
+Verschicken
+Versuch #
+Versuche
+Verwandlungskünstler
+Vibration
+Viertel vor zwölf
+Violett
+Volkslied
+Volksweise
+Volle Woche
+von #
+von # Erfolgen
+von # Leveln
+Von Anfang an testen
+von Spieler
+Von Wand zu Wand nach oben, das Wasser steigt
+Vorhang zu!
+Vorherige Seite
+Vorheriger Hintergrund
+Vorheriger Titel
+Vorheriges Level
+Voriges Lied
+Vorlage
+Vorschau geschafft!
+Vorspiel
+Vorspielen
+Vulkan
+Vulkan – gesperrt: Erfolg „~“
+W oder Leertaste
+Wackeln
+Wähle, wohin es geht. Die Belohnung gibt es am Ende des Abschnitts.
+Wal-Pokal in Silber, Woche # #
+Waldgold
+Waldgold, # Münzen
+Wandler
+Wandler, besiegt
+Warmgelaufen
+Warte auf Freunde – oder starte schon allein.
+Warte, bis der Host das Rennen startet …
+Wasser
+Wasser (Höhe)
+Wasser endet
+Wasser und Wind
+Wasserbecken
+Wechsel A
+Wechsel B
+Wechsel-Brücke
+Wechsel-Feld
+Wechsel-Ring
+Wechsel-Tore
+Weg zeigen
+Weg: an
+Weiss
+Weiter
+weiter ·
+Weiter als dein Geist!
+Weiter: # Aufgezogen
+Weiter: # Erster Sprung
+Weiter: # Toccata
+Weiter: # Turbo-Tunnel
+Weiter: Blöcke
+Weiter: Felder und Ringe
+Weiter: Gedächtnis
+Weiter: Springen
+Weiterspielen
+Welle
+Wellen – gesperrt: Erfolg „~“
+Wellenbrecher
+Welt
+Welt #
+Welt # · # von #
+Welt # · Ferne Sterne
+Welt # · Frostnacht
+Welt # · Glutland
+Welt # · Jahrmarkt
+Welt # · Konzertsaal
+Welt # · Meeresgrund
+Welt # · Neon
+Welt # · Neue Formen
+Welt # · Störzone
+Welt # · Tiefer Himmel
+Welt # · Uhrwerk
+Welt # · Weltall
+Welt # komplett schaffen
+Welt #: Frostnacht
+Welt #: Glutland
+Welt #: Jahrmarkt
+Welt #: Konzertsaal
+Welt #: Meeresgrund
+Welt #: Störzone
+Welt #: Uhrwerk
+Welt #: Weltall
+Weltall
+Welten
+Weltenbummler
+Weniger Blitze, Wackeln und Teilchen (für ältere Handys oder lichtempfindliche Spieler)
+Wenn jemand im Ziel ist
+Wer hält länger durch?
+Wer kommt am weitesten? · Stufe #
+Wieder veröffentlichen
+Wiederholen
+Wiederholen (Strg+Y)
+Wiegenlied
+Wilde Maus
+Wind-Tunnel
+Winterkind
+Wird ab Spalte # eingefügt, der Rest rückt nach hinten.
+Wird veröffentlicht …
+Woche # · noch # Tage
+Wochen-Pokal
+Wochen-Pokal: # neue Stempel (Level #: Thermik)
+Wochen-Pokal: # neue Stempel (Quallentanz mit „~“)
+Wochen-Pokal: ein neuer Stempel (Zufalls-Tour)
+Wochenserie
+Wolfgang Amadeus Mozart
+Würfel
+Würfel (Taste #)
+Würfelfarbe
+Würfeln
+Wurmloch
+Zahnradbahn
+Zahnräder – gesperrt: Erfolg „~“
+Zampano
+Zampano, besiegt
+Zauberer
+Zauberer, # Münzen
+Zeigt einen Lauf ins Ziel
+Zeit
+Zeit um!
+Zeitfresser
+Zeitfresser, besiegt
+Zeitlupe (Taste T)
+Zeitlupe (Taste T). In Zeitlupe zählt der Übungs-Bestwert nicht.
+Zeitreise
+Zeitsprung
+Zerspringen
+Zickzack
+Zoom
+Zoomt um die Spielfigur heran (# = normal). (Spalte #)
+Zu jedem Fest gibt es ein eigenes Level mit Geschenk. Als Nächstes: #. August ab #. Juli.
+Zu zweit
+Zuckerstange
+Zuckerwatte
+Zufällige Reihenfolge
+Zufalls-Tour
+Zufalls-Tour · Runde #
+Zufalls-Tour, # von # Stempeln. Alle Stempel geholt
+Zufalls-Tour, # von # Stempeln. Schaff # Abschnitte
+Zugabe
+Zur Lobby
+Zurück
+Zurück an Absender
+Zurück zu Meine Level
+Zurück zur Auswahl
+Zusammen # m!
+zusätzlich zu Leertaste, W, Pfeil hoch, Enter
+Zwei
+Zwei Spieler
+Zwei Spieler an einem Gerät: Duell oder Team
+Zweimal
+Zweite Farbe
+Zwillingssterne
+Zwischen zwei Bossen erwischt. Dafür gibt es # Münzen im Laden.
+Zwischenablage

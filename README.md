@@ -59,6 +59,8 @@ Rakete durch Tunnel und drehst die Schwerkraft um.
   Bild trägt der Würfel überall im Spiel; Mitspieler sehen weiterhin das gewählte normale Gesicht
 - **Werkstatt im Editor**: „Level würfeln“ setzt aus geprüften Mustern ein fertiges Level zusammen (Härte, Länge und Figuren wählbar),
   das man danach frei umbaut. „Eigene Melodie“ malt 32 Achtel über die Begleitung eines Lieds; veröffentlichte Level nehmen sie mit
+- **Deutsch und Englisch**: richtet sich nach dem Browser, umschaltbar in den Einstellungen. Das Spiel ist deutsch geschrieben; eine
+  Schicht am Ausgang übersetzt alles, was auf der Seite oder der Zeichenfläche erscheint. Prüfung: `node tools/sprache-pruefen.js`
 - **Tipps beim Festhängen**: Nach vier Stürzen an derselben Stelle vergleicht das Spiel den eigenen Tipp mit dem geprüften Lauf
   („etwas später“, „halte länger“, „hier fehlt ein Tipp“), nach acht zeigt ein Ring die Stelle. In den Einstellungen abschaltbar
 - **Level-Übersicht**: ein Tipp auf „1–3 von 138“ zeigt alle Level mit Fortschritt, Filtern (offen, fast geschafft, Münzen fehlen,
@@ -459,6 +461,7 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `js/turm.js` | Endlos-Turm: Regeln (auch in Node) und Bild |
 | `js/fordern.js` | Freunde fordern: Lauf als Code |
 | `js/kopfnuss.js`, `js/kopfnuss-regeln.js`, `js/kopfnuss-karten.js` | Kopfnüsse: Oberfläche, Rechnung (auch in Node), erzeugte Karten |
+| `js/sprache.js`, `js/englisch.js` | Sprache: Übersetzungs-Schicht und Wörterbuch |
 | `js/regen.js` | Münzregen: Muster und Spiel |
 | `js/tipps.js` | Tipps beim Festhängen |
 | `js/watch.js` | Vorspielen, Weg zeigen |
@@ -486,6 +489,7 @@ Mehrspieler, Erfolge und die Handy-Ansicht. Braucht Playwright mit Chromium und 
 | `tools/verify-wuerfel.js` | Prüft gewürfelte Level und Melodien |
 | `tools/verify-turm.js` | Prüft jede Etappe und klettert viele Zufallstürme hoch (`tools/turm-bot.js`) |
 | `tools/make-kopfnuss.js` | Sucht Karten für die Kopfnüsse; `--check` prüft die vorhandenen |
+| `tools/sprache-pruefen.js` | Prüft, ob jeder Text eine englische Fassung hat |
 | `tools/verify-regen.js` | Prüft die Muster des Münzregens |
 | `tools/make-solutions.js` | Rechnet die Läufe zum Vorspielen (`--check` prüft nur) |
 | `tools/teach.js` | Sucht den natürlichsten Weg (für Schule und Vorspielen) |

@@ -25,7 +25,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 15. ✅ Tipps nach mehreren Toden
 16. ✅ Bedienung
 17. ✅ Wochen-Pokal
-18. **Englische Oberfläche:** Die Toki-Beschreibung ist zweisprachig, das Spiel nur deutsch.
+18. ✅ Englische Oberfläche
 19. **Wochen-Rangliste für Münzregen und Zufalls-Tour**, damit man sich auch dort mit anderen misst.
 20. **Tägliche Überraschung:** ein kleines Geschenk pro Tag (Drehrad mit Münzen, Designs, Begleiter-Metern), ohne Zeitdruck und ohne Käufe.
 21. ✅ Boss-Kämpfe zum Zurückschlagen
@@ -67,6 +67,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - **4. Runde Fehler, Leistung, Handy:** In der Spielhalle sieht man jetzt alle Kacheln auf einen Blick (drei Spalten, auf dem Handy ohne Beschreibung). Malen, Musikbox und Begleiter laufen im Test mit 55 statt 37 Bildern pro Sekunde. Rund 11 400 zufällige Aktionen, davon die Hälfte gezielt in den neuen Teilen, ohne Fund. Ladezeit gegenüber der Live-Version: etwa 0,3 s mehr auf einem stark gebremsten Gerät.
 - **Freunde fordern** (Spielhalle und Ziel-Fenster): den eigenen Lauf als kurzen Code verschicken. Der Freund fügt ihn ein und läuft gegen den Geist mit Name, Farbe und Gesicht. Mehr Münzen gewinnen, bei Gleichstand weniger Tipper. Geht ohne Server; Codes werden nachgespielt und lassen sich nicht fälschen. Erfolg „Freundschaftsspiel“.
 - **Kopfnüsse** (Spielhalle): Denken statt Reaktion. Die ganze Strecke ist zu sehen, man setzt eine begrenzte Zahl Marken, an denen die Figur springt, und drückt Start. 36 Karten in vier Kapiteln; ein Programm hat über 10 000 Strecken gewürfelt und nur solche behalten, bei denen die kleinste Zahl Marken feststeht und jede Marke etwas Spielraum hat. Tipp-Knopf, Flugbahn des letzten Laufs, Stern für „ohne Tipp“. Zwei Erfolge, Gesicht „Geistesblitz“.
+- **Englische Oberfläche:** Das ganze Spiel gibt es jetzt auch auf Englisch, samt Levelnamen, Schule, Erfolgen, Editor und Server-Meldungen (über 2200 Texte). Es richtet sich nach der Sprache des Browsers und lässt sich in den Einstellungen umschalten. Deutsche Spieler laden das Wörterbuch gar nicht erst. Spielernamen und Online-Level bleiben, wie sie sind.
 
 ## Fragen an Leon
 
@@ -80,6 +81,8 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - **Wochen-Pokal: Wochenwechsel am Montag um 0 Uhr UTC** (in der Schweiz 1 Uhr, im Sommer 2 Uhr). Annahme: passt so, weil die Tages-Strecke gleich rechnet. Verpasste Pokale kann man nicht nachholen.
 - **Eigene Melodie braucht den neuen Server.** Der Render-Server startet beim Zusammenführen von selbst neu (Server-Dateien geändert). Bis dahin würden Online-Level ohne Melodie gespeichert. Annahme: in Ordnung, es geht nichts kaputt.
 - **Direkter Link statt Code?** Das Spiel versteht auch die Adresse „…/#NH1-…“. Annahme: vorerst nur der Code in der Nachricht, weil ich nicht prüfen konnte, ob Toki diesen Teil der Adresse ins Spiel weitergibt.
+- **Sprache nach dem Browser wählen?** Annahme: ja. Wer einen englischen Browser hat, sieht beim ersten Start Englisch, auch wenn er in der Schweiz wohnt. Umschalten in den Einstellungen; für alle fest Deutsch wäre eine Zeile in `js/sprache.js`.
+- **Englische Bossnamen:** Ich habe sie frei übersetzt (Stachelbold = Spikester, Störbild = Glitchface, Sternschlund = Star Maw …). Annahme: passt so. Ändern in `js/englisch.js`.
 
 ## Probleme
 

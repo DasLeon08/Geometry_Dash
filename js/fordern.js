@@ -76,7 +76,8 @@
   // ----- Fenster --------------------------------------------------------------------------------------------------------------
   let found = null, sending = null;
   const meNow = () => ({ name: N.save.name, color: N.save.color, icon: N.save.icon });
-  const message = (run) => 'Schlag meinen Lauf in Neon Hop! Level ' + (run.index + 1) + ' „' + L[run.index].name + '“ mit ' + words(run.coins, run.n) + '.\nSpielhalle → Freunde fordern → Code einfügen:\n' + encode(run, meNow());
+  const EN = window.NeonSprache.T;
+  const message = (run) => EN('Schlag meinen Lauf in Neon Hop! Level ' + (run.index + 1) + ' „' + L[run.index].name + '“ mit ' + words(run.coins, run.n) + '.') + '\n' + EN('Spielhalle → Freunde fordern → Code einfügen:') + '\n' + encode(run, meNow());
   function send(run) {
     sending = run; $('foOut').value = message(run); $('foSendInfo').textContent = 'Level ' + (run.index + 1) + ' „' + L[run.index].name + '“: ' + words(run.coins, run.n);
     N.openWindow('foSend', true); N.openWindow('foMain', false); $('foTitle').textContent = 'Lauf verschicken'; N.openWindow('foShare', !!navigator.share); N.openWindow('fordern', true);

@@ -1031,7 +1031,7 @@
   $('cmNew').onclick = () => {
     if (drafts.length >= MAX_DRAFTS) { $('cmStatus').textContent = 'Du hast schon ' + MAX_DRAFTS + ' Level. Lösche zuerst eins.'; return; }
     const d = {
-      id: newId(), name: 'Mein Level ' + (drafts.length + 1), theme: 0, music: 0, difficulty: 1,
+      id: newId(), name: window.NeonSprache.T('Mein Level ' + (drafts.length + 1)), theme: 0, music: 0, difficulty: 1,
       rows: emptyRows(NEW_COLS), extras: [], verified: null, published: null, updated: Date.now(),
     };
     drafts.unshift(d);
@@ -1062,7 +1062,7 @@
   function orphanItem(l) {
     const item = document.createElement('div'), info = document.createElement('div'), name = document.createElement('b'), meta = document.createElement('div'), actions = document.createElement('div'), facts = document.createElement('span');
     item.className = 'cm-item'; info.className = 'cm-info'; meta.className = 'cm-meta'; actions.className = 'cm-actions';
-    name.textContent = l.name;
+    name.setAttribute('translate', 'no'); name.textContent = l.name;
     facts.textContent = 'kein Entwurf auf diesem Gerät · ♥ ' + l.likes + ' · ▶ ' + l.plays;
     meta.append(chip('Online', 'pub'), facts);
     info.append(name, meta);
@@ -1098,7 +1098,7 @@
       const info = document.createElement('div');
       info.className = 'cm-info';
       const name = document.createElement('b');
-      name.textContent = d.name;
+      name.setAttribute('translate', 'no'); name.textContent = d.name;
       const meta = document.createElement('div');
       meta.className = 'cm-meta';
       const lost = !!(d.published && d.published.lost);

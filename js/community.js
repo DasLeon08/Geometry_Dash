@@ -171,7 +171,7 @@
       const info = document.createElement('div');
       info.className = 'cm-info';
       const name = document.createElement('b');
-      name.textContent = def.name;
+      name.textContent = def.name; name.setAttribute('translate', 'no');
       const meta = document.createElement('div');
       meta.className = 'cm-meta';
       const by = document.createElement('span');
@@ -376,7 +376,7 @@
         const li = document.createElement('li');
         if (e.me) li.className = 'me';
         const rank = document.createElement('b'); rank.textContent = String(e.rank);
-        const name = document.createElement('span'); name.textContent = String(e.name).slice(0, 16);
+        const name = document.createElement('span'); name.setAttribute('translate', 'no'); name.textContent = String(e.name).slice(0, 16);
         const dist = document.createElement('em'); dist.textContent = Number(e.distance) + ' m';
         li.append(rank, name, dist);
         list.appendChild(li);

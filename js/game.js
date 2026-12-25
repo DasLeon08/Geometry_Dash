@@ -723,7 +723,7 @@
   const CLOSERS = { hall: 'hlClose', school: 'scClose', rules: 'ruClose', duo: 'duClose', feste: 'feClose', pets: 'peClose', karte: 'kaClose', musik: 'mbClose', tour: 'toEnd', optionen: 'opClose', regen: 'rgClose', konter: 'koClose', mal: 'mlClose', pass: 'paClose', pokal: 'poClose', wuerfel: 'wuClose', turm: 'tuClose', fordern: 'foClose', kopfnuss: 'knClose', designs: 'dsDone', shop: 'shClose', board: 'bdClose', achieve: 'acClose', community: 'cmBack' };
   function closeTop() {
     const top = Array.from(document.querySelectorAll('.overlay:not(.hidden)')).pop(), b = top && CLOSERS[top.id] && $(CLOSERS[top.id]);
-    if (!b || b.textContent === 'Aufhören') return false;
+    if (!b || b.textContent === window.NeonSprache.T('Aufhören')) return false;
     b.click(); return true;
   }
   window.addEventListener('keydown', (e) => {
@@ -1575,7 +1575,7 @@
   function openMp() {
     A.unlock();
     N.wake();
-    if (!$('mpName').value) $('mpName').value = save.name || ('Spieler ' + (10 + Math.floor(Math.random() * 90)));
+    if (!$('mpName').value) $('mpName').value = save.name || window.NeonSprache.T('Spieler ' + (10 + Math.floor(Math.random() * 90)));
     if (!mp.inRoom) mpStatus('');
     if (game.scene === 'menu') closeWindows();
     renderLobby();

@@ -96,11 +96,13 @@ async function createEnv(browser, opts) {
     /** Neues "Gerät" (eigener Speicher). */
     async device(o) {
       o = o || {};
-      const ctx = await browser.newContext(Object.assign({ viewport: { width: 1280, height: 720 } }, o, { quality: undefined }));
+      const ctx = await browser.newContext(Object.assign({ viewport: { width: 1280, height: 720 }, locale: process.env.NEONHOP_SPRACHE === 'en' ? 'en-US' : 'de-CH' }, o, { quality: undefined }));
       // Ohne Grafikkarte ist die volle Qualität sehr langsam (mehrere Fenster: 2 Bilder pro Sekunde). Abläufe laufen
       // darum in der sparsamen Stufe 2; volle Qualität für Bilder (SHOTS) oder mit quality: 0. 'auto' = wie beim Spieler.
       const quality = o.quality !== undefined ? o.quality : process.env.SHOTS ? 0 : 2;
       await ctx.addInitScript('window.NEONHOP_CONFIG = { server: "ws://127.0.0.1:' + gamePort + '"' + (quality === 'auto' ? '' : ', quality: ' + quality) + ' };');
+      // Texte für die Übersetzung einsammeln (tools/sprache-pruefen.js): nichts wird übersetzt, jeder Text landet in der Datei
+      if (process.env.NEONHOP_TEXTE) { await ctx.exposeBinding('NEONHOP_FEHLT', (src, key) => { fs.appendFileSync(process.env.NEONHOP_TEXTE, JSON.stringify(key) + '\n'); }); await ctx.addInitScript('window.NEONHOP_LANG = "en"; window.NEONHOP_FEHLT_ALLES = true;'); }
       env.contexts.push(ctx);
       return ctx;
     },

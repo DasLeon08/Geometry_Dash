@@ -35,6 +35,8 @@
   [['opCalm', 'calm'], ['opContrast', 'contrast'], ['opVib', 'vib'], ['opTips', 'tips']].forEach(([id, k]) => {
     $(id).onclick = () => { A.sfx('click'); opt()[k] = opt()[k] ? 0 : 1; store(); render(); if (k === 'vib' && opt().vib) N.buzz([30, 40, 60]); };
   });
+  // Sprache: wird gleich gespeichert, die Seite lädt neu (js/sprache.js)
+  [['opDe', 'de'], ['opEn', 'en']].forEach(([id, l]) => { const on = window.NeonSprache.lang === l; $(id).classList.toggle('on', on); $(id).setAttribute('aria-pressed', on); $(id).onclick = () => { A.sfx('click'); if (window.NeonSprache.lang !== l) window.NeonSprache.set(l); }; });
   $('opKey').onclick = () => { A.sfx('click'); waiting = !waiting; render(); };
   $('opKeyX').onclick = () => { A.sfx('click'); opt().key = ''; opt().keyName = ''; store(); render(); };
   window.addEventListener('keydown', (e) => {

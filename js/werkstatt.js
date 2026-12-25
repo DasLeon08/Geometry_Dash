@@ -71,6 +71,7 @@
   const N = root.NeonHop, E = root.Engine, A = root.GameAudio, G = N.gfx, ED = root.NeonEditor, L = root.LEVELS, $ = (id) => document.getElementById(id);
   const any = (n) => Math.floor(Math.random() * n), seedNow = () => (any(4294967295) + 1) >>> 0;
   const FIRST = ['Wirbel', 'Blitz', 'Neon', 'Mond', 'Funken', 'Pixel', 'Sturm', 'Kristall', 'Turbo', 'Schatten', 'Zucker', 'Donner', 'Glitzer', 'Laser'], SECOND = ['pfad', 'tunnel', 'sprint', 'gewitter', 'fabrik', 'garten', 'brücke', 'salat', 'party', 'kurve', 'treppe', 'jagd'];
+  if (root.NeonSprache.lang === 'en') { FIRST.splice(0, FIRST.length, 'Swirl', 'Flash', 'Neon', 'Moon', 'Spark', 'Pixel', 'Storm', 'Crystal', 'Turbo', 'Shadow', 'Sugar', 'Thunder', 'Glitter', 'Laser'); SECOND.splice(0, SECOND.length, ' path', ' tunnel', ' sprint', ' storm', ' factory', ' garden', ' bridge', ' salad', ' party', ' curve', ' stairs', ' chase'); }
   let opt = { level: 1, length: 0, kinds: ['cube', 'ship', 'ball'] }, now = null;
 
   function throwDice() {
