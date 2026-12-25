@@ -38,7 +38,8 @@ module.exports = async (t) => {
   t.ok(await p.evaluate(([k, w]) => { const T = NeonTour.run; return T.done === 1 && (k === 'herz' ? T.hearts === 4 : k === 'engel' ? T.engel === 1 : T.gold === 5 && NeonHop.wallet().left === w + 5) && NeonHop.more.tour.best === 1; }, [perk, before]), 'erster Abschnitt geschafft, Belohnung erhalten (' + perk + ')');
   await t.shot(p, 'runde2');
   // sterben: Schutzengel zuerst, dann Herzen; derselbe Abschnitt von vorne
-  await p.evaluate(() => { NeonTour.run.engel = 1; NeonTour.run.hearts = 2; });
+  // Herzen mitschreiben statt nachschauen: Ohne Eingaben stirbt die Figur auf einem langsamen Rechner öfter, als der Test hinsieht
+  await p.evaluate(() => { const r = NeonTour.run; let v = 2; r.engel = 1; window.heartLog = []; Object.defineProperty(r, 'hearts', { configurable: true, get: () => v, set(n) { window.heartLog.push(n); v = Math.max(2, n); } }); });
   await p.keyboard.press('Digit1');
   await until(() => p.evaluate(() => NeonHop.game.mod && NeonHop.game.mod.state === 'lauf'), 9000, 'läuft');
   const x0 = await p.evaluate(() => NeonHop.game.mod.tour.x0);
@@ -47,9 +48,8 @@ module.exports = async (t) => {
   t.eq(await p.evaluate(() => [NeonTour.run.engel, NeonTour.run.hearts]), [0, 2], 'der Schutzengel fängt den ersten Sturz ab');
   await until(() => p.evaluate(() => NeonHop.game.mod.state === 'lauf' && !NeonHop.game.state.dead), 9000, 'nochmals');
   t.ok(await p.evaluate((x) => NeonHop.game.mod.tour.x0 === x && NeonHop.game.state.x < x + 12, x0), 'derselbe Abschnitt beginnt von vorne');
-  await until(() => p.evaluate(() => NeonHop.game.state.dead), 20000, 'gestorben');
-  // gleich wieder Herzen geben: Ohne Eingaben stirbt die Figur weiter, auf einem langsamen Rechner wäre die Tour sonst schon vorbei
-  t.eq(await p.evaluate(() => { const h = NeonTour.run.hearts; NeonTour.run.hearts = 99; return h; }), 1, 'dann kostet es ein Herz');
+  await until(() => p.evaluate(() => window.heartLog.length > 0), 20000, 'Herz verloren');
+  t.eq(await p.evaluate(() => window.heartLog[0]), 1, 'dann kostet es ein Herz');
   // Boss-Runde
   await until(() => p.evaluate(() => NeonHop.game.mod.state === 'lauf' && !NeonHop.game.state.dead), 9000, 'nochmals');
   await p.evaluate(() => { NeonTour.run.round = 4; NeonHop.save.levels[LEVELS.find((d) => d.world === 9).id] = { best: 100, practice: 0, attempts: 1, coins: [], done: true }; NeonHop.game.state.x = NeonHop.game.mod.tour.x1; });
@@ -62,7 +62,7 @@ module.exports = async (t) => {
   await ready(6);
   t.ok(await p.evaluate((g) => NeonHop.more.tour.gold >= g + 3, g0), 'Boss überstanden: drei Münzen dazu');
   // Ende: letztes Herz weg
-  await p.evaluate(() => { NeonTour.run.hearts = 1; NeonTour.run.engel = 0; });
+  await p.evaluate(() => { Object.defineProperty(NeonTour.run, 'hearts', { configurable: true, writable: true, value: 1 }); NeonTour.run.engel = 0; });
   await p.locator('#toCards .to-card').nth(0).click();
   await until(() => p.evaluate(() => NeonHop.game.state.dead), 20000, 'gestorben');
   await until(() => p.evaluate(() => /3 Abschnitte geschafft/.test(document.getElementById('toTitle').textContent) && NeonHop.game.scene === 'menu'), 9000, 'Ergebnis');
