@@ -1,19 +1,19 @@
 {
   "title": "Neon Hop",
   "slug": "neon-hop",
-  "description": "A rhythm runner full of neon. Your cube runs by itself: jump at the right moment and master 8 abilities, from rocket to spider. 125 levels in ten worlds, from ice to the funfair, with show-style effects synced to the music. Boss rush: beat 10 bosses in a row with one life. Infinity mode with leaderboards and a daily course. Race the ghost of your best run, spend coins in the shop, unlock 62 achievements. Build and publish your own levels. Race up to 3 friends with a 5-character room code.",
-  "description_de": "Ein Rhythmus-Runner voller Neon. Dein Würfel läuft von selbst: Spring im richtigen Moment und meistere 8 Fähigkeiten, von der Rakete bis zur Spinne. 125 Level in zehn Welten von Eis bis Jahrmarkt, mit Show-Effekten im Takt der Musik. Boss-Rush: 10 Bosse hintereinander mit einem Leben. Infinity-Modus mit Ranglisten und jeden Tag eine Tages-Strecke. Lauf gegen deinen eigenen Geist, kauf im Laden ein und hol 62 Erfolge. Bau eigene Level. Mit bis zu 3 Freunden um die Wette per Raumcode.",
+  "description": "A rhythm runner full of neon. Your cube runs by itself: jump at the right moment and master 8 abilities, from rocket to spider. 151 levels in twelve worlds, from a frozen night to outer space. Fight 12 bosses, climb the endless tower, solve a new brain teaser every day or play two on one device. Infinity mode with leaderboards. Paint your own face, collect buddies and 103 achievements, build and publish your own levels. Race up to 3 friends with a room code. In English and German.",
+  "description_de": "Ein Rhythmus-Runner voller Neon. Dein Würfel läuft von selbst: Spring im richtigen Moment und meistere 8 Fähigkeiten, von der Rakete bis zur Spinne. 151 Level in zwölf Welten von Eis bis Weltall. Besiege 12 Bosse, klettere im Endlos-Turm, löse jeden Tag eine neue Kopfnuss oder spiel zu zweit an einem Gerät. Infinity-Modus mit Ranglisten. Mal dein eigenes Gesicht, sammle Begleiter und 103 Erfolge, bau eigene Level. Mit bis zu 3 Freunden um die Wette per Raumcode.",
   "controls": "Space / Up / W, click or tap: jump or use the ability (hold: rocket flies up, wave goes up, robot jumps higher; tap: ball and spider flip, UFO hops, swing turns). Esc: pause. R: restart. Practice: Z place checkpoint, X remove it. Menu: scroll with swipe, mouse wheel or arrow keys.",
   "category": "other",
   "engine": "HTML/JavaScript (Canvas, Web Audio)",
-  "version": "8.0",
-  "update_title": "Welt 10: Jahrmarkt",
+  "version": "9.0",
+  "update_title": "Zwei neue Welten und die Spielhalle",
   "notes": [
-    "13 neue Level: Achterbahn, Geisterbahn, Riesenrad, Spiegelkabinett und mehr",
-    "Neuer Boss: Zampano. In der grossen Parade warten sechs Bosse",
-    "Welt 3 und 4 neu gebaut: Jedes Level hat jetzt eine eigene Idee",
-    "Alle Level geprüft: weniger Leerlauf, fairere Stellen, passende Stufen",
-    "3 neue Erfolge mit Gesichtern, Farben, Spur und Todes-Effekt"
+    "26 neue Level: Konzertsaal (jeder Tipp ist ein Ton) und Weltall, dazu sechs Fest-Level",
+    "Spielhalle: Endlos-Turm, Boss-Duell, Münzregen, Zufalls-Tour, Kopfnüsse und zu zweit an einem Gerät",
+    "Schule für Neue, Vorspielen in jedem Level und Tipps beim Festhängen",
+    "Begleiter, Wochen-Pokal, Sammelalbum, Spielerpass und Gesichter selber malen",
+    "Freunde fordern, eigene Melodien im Editor und das ganze Spiel auf Englisch"
   ],
   "cover_image": "assets/promo/Neon-Hop-Titelbild.png",
   "screenshots": [

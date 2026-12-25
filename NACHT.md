@@ -1,8 +1,7 @@
 # Nachtschicht
 
 Branch `nacht/neon-hop-content`, gestartet am 24.12.2026 vom Live-Stand 8.0 (`d6d8ad5`).
-Auf diesem Branch wird nichts live gestellt: Toki und Render hängen am Branch
-`claude/compassionate-davinci-odqgxy`. Zum Veröffentlichen diesen Branch dorthin mergen und pushen.
+Am 25.12.2026 auf Wunsch von Leon als Version 9.0 live gestellt (nach `claude/compassionate-davinci-odqgxy` übernommen).
 
 ## Ideenliste
 
