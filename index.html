@@ -618,6 +618,8 @@
     .wu-top { display: flex; gap: 14px; justify-content: center; margin-bottom: 7px; flex-wrap: wrap; } .wu-chips { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; } .wu-chips button { height: 30px; padding: 0 11px; border: 2.5px solid var(--ink); border-radius: 15px; background: #fff; color: var(--ink); font: 700 13px/1 inherit; font-family: inherit; cursor: pointer; } .wu-chips button.on { background: #ffe14a; }
     .wu-panel .ko-row { margin-top: 10px; } .wu-panel .btn-go, .me-panel .btn-go, #cmMine .ko-row .btn-go { font-size: 15px; padding: 0 8px; }
     @media (max-height: 440px) { .me-panel, .wu-panel { padding-top: 10px; padding-bottom: 12px; } .me-panel .eyebrow, .wu-panel .eyebrow { display: none; } #meGrid, #wuMap { margin-top: 0; } #meGrid { height: calc(100vh - 122px); } #meInfo { margin: 5px 0; font-size: 11.5px; min-height: 15px; } .me-row button:not(.btn-go), .me-row .btn-go { height: 38px; } #wuMap { width: auto; max-width: 100%; height: 27vh !important; margin: 0 auto; } #wuInfo { margin: 4px 0 5px; font-size: 11.5px; } .wu-top { margin-bottom: 5px; gap: 10px; flex-wrap: nowrap; } .wu-chips { gap: 4px; } .wu-chips button { height: 26px; padding: 0 8px; font-size: 11.5px; } .wu-panel .ko-row { flex-direction: row; margin-top: 7px; } .wu-panel .btn-go { height: 36px; font-size: 12.5px; } }
+    .tu-pic { width: 240px; height: 100px; display: block; margin: 4px auto 6px; border: 3px solid var(--ink); border-radius: 12px; } #tuText { font-size: 14px; line-height: 1.35; margin: 4px 0 14px; }
+    @media (max-height: 440px) { .tu-pic { width: 156px; height: 65px; } #tuText { font-size: 12.5px; margin: 2px 0 8px; } #turm .btn-go { height: 40px; } #turm .btn-go.secondary { margin-top: 8px !important; } }
     .star-ic { font-style: normal; font-size: 16px; line-height: 1; color: #e0a000; }
     .school-hint { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; height: 34px; padding: 0 14px 0 10px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--ink); background: var(--sun); border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
     .school-hint svg.i { width: 19px; height: 19px; }
@@ -1529,6 +1531,17 @@
     </div>
   </div>
 
+  <div id="turm" class="overlay dim hidden">
+    <div class="panel">
+      <div class="eyebrow">Endlos-Turm</div>
+      <div class="title" id="tuTitle"></div>
+      <canvas id="tuPic" class="tu-pic"></canvas>
+      <p class="bd-status" id="tuText"></p>
+      <button class="btn-go" id="tuGo"><svg class="i"><use href="#i-play"/></svg>Los</button>
+      <button class="btn-go secondary" id="tuClose" style="margin-top: 12px">Schliessen</button>
+    </div>
+  </div>
+
   <div id="achieve" class="overlay dim hidden">
     <div class="panel">
       <div class="eyebrow">Sammlung</div>
@@ -1723,6 +1736,7 @@
   <script src="js/tipps.js"></script>
   <script src="js/regen.js"></script>
   <script src="js/konter.js"></script>
+  <script src="js/turm.js"></script>
   <script src="js/malen.js"></script>
   <script src="js/pass.js"></script>
   <script src="js/pokal.js"></script>

@@ -32,7 +32,7 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 22. ✅ Eigene Würfel malen
 23. **Geister-Rennen gegen Freunde:** Lauf als kurzer Code zum Verschicken, der andere läuft gegen den Geist.
 24. **Rätsel-Parcours:** kurze Level, in denen man mit nur drei Tippern ins Ziel kommen muss; Denken statt Reaktion.
-25. **Endlos-Turm:** nach oben statt nach rechts, von Wand zu Wand springen, das Wasser steigt.
+25. ✅ Endlos-Turm
 26. **Wetter in den Welten:** Regen, Schnee, Sturm und Sternschnuppen wechseln beim Spielen, nur Optik.
 27. **Sammelalbum:** Karten zu allen Bossen, Welten und Begleitern mit kurzen Geschichten, freigespielt beim Spielen.
 
@@ -59,6 +59,8 @@ Sortiert nach Nutzen für die Spieler. Offen = noch nicht gebaut.
 - **Spielerpass** (Spielhalle): Karte mit Figur, Begleiter, Titel, sechs Zahlen und Fortschritt je Welt, als Bild zum Speichern oder Teilen. 19 Titel und zwölf Hintergründe zum Freispielen, dazu die gelaufenen Meter der letzten 14 Tage. Das Bild entsteht auf dem Gerät, es wird nichts verschickt.
 - **Wochen-Pokal** (Spielhalle, erste Kachel): jede Woche fünf Stationen quer durch alle Modi, je bis zu drei Stempel. Ab 5, 9 und 13 Stempeln gehört der Pokal der Woche in Bronze, Silber oder Gold für immer ins Regal und bringt 3, 6 oder 10 Münzen Guthaben. Alle Spieler haben dieselben Stationen; es zählt jede Runde, egal von wo gestartet. Drei Erfolge, Gesicht „Siegerkranz“.
 - **Werkstatt im Editor:** „Level würfeln“ baut aus geprüften Mustern ein fertiges Level (Härte, Länge und zwölf Figuren und Themen wählbar), das man danach frei umbaut. „Eigene Melodie“ (Einstellungen im Editor): 32 Achtel malen oder würfeln, die Begleitung kommt aus dem gewählten Lied. Veröffentlichte Level nehmen die Melodie mit.
+- **Einfrieren behoben:** Auf langsamen Geräten konnte das Bild gleich nach dem Start für immer stehen bleiben (steckte schon in der Live-Version 8.0, sehr selten).
+- **Endlos-Turm** (Spielhalle): von Wand zu Wand nach oben springen, unten steigt das Wasser. In der Luft darf man einmal umkehren, Münzen drücken das Wasser zurück. 15 Etappen mit Stacheln, Sägen, Sperren, Eis und Federn, sechs Gegenden vom alten Brunnen bis zur Sternwarte, drei Herzen, Medaillen ab 100, 250 und 450 Metern. Zwei Erfolge, Gesicht „Taucherbrille“.
 
 ## Fragen an Leon
 

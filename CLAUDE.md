@@ -111,6 +111,7 @@
 - Spielerpass: `js/pass.js`. Titel (`TITLES`) nur an Zahlen knüpfen, die nie sinken; Bedingungen nie verschärfen. Meter pro Tag zählt `walk()`/`bankWalk()` in `js/game.js` (`more.tage`), Wahl in `more.pass`.
 - Wochen-Pokal: `js/pokal.js`. Ergebnisse kommen über die Meldestelle `report(art, daten)`/`N.onResult` in `js/game.js`; neue Modi melden ihr Ergebnis dort. Stationen entstehen aus der Wochennummer: `STATIONS`, `ANIMALS` und die Auswahl nie ändern (Neues nur ab einer bestimmten Woche). `more.pokal` zählt zum Guthaben (nie senken).
 - Werkstatt: `js/werkstatt.js` (Level würfeln aus `NeonInfinite.PATTERNS`, danach `node tools/verify-wuerfel.js`; eigene Melodie). Melodie = `tune` im Entwurf, 32 Zeichen `.0-9`, immer über `Engine.cleanTune` prüfen (Editor, Online-Level, Server) und über `A.withTune` spielen. Auf dem Server steht sie im JSON-Feld `data`.
+- Endlos-Turm: `js/turm.js`, oberer Teil = Regeln ohne Browser (`PARTS` = Etappen, `TIERS` = Stufen alle 60 m), unterer Teil malt das ganze Bild selbst (`mod.world`, eigene Kamera). Nach Änderungen `node tools/verify-turm.js`.
 - Münzregen: `js/regen.js` (eigene Rechnung über `mod.simulate`, Münzen über `mod.coin` gezeichnet), Muster `PARTS`; danach `node tools/verify-regen.js`.
 - Welt 11 „Konzertsaal“: `js/world11.js` ist erzeugt aus `tools/partituren.js` (`node tools/make-klang.js`, dann `make-solutions.js`), nie von
   Hand ändern. Nur gemeinfreie Melodien. Musikstil `klang` in `js/audio.js` hängt über `A.sync(state.time)` an der Spielzeit; Wertung in
