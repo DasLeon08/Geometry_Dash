@@ -4821,9 +4821,10 @@
   let last = performance.now();
   let acc = 0;
   function frame(now) {
+    requestAnimationFrame(frame);      // zuerst: geht beim Zeichnen einmal etwas schief, läuft das Spiel trotzdem weiter
     if (game.scene === 'play' && !game.paused && !document.hidden) watchSpeed(now - last);
     else { slowTime = 0; slowFrames = 0; }
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));      // der Zeitstempel eines Bildes kann vor „last“ liegen (Start, langsames Gerät)
     last = now;
     time += dt;
     if (game.scene === 'play' && !game.paused && game.countdown > 0) {
@@ -4885,7 +4886,6 @@
     game.flash = Math.max(0, game.flash - dt * fx.flashDecay);
     if (game.flash <= 0) { fx.flashDecay = 2; fx.flashRgb = FLASH_COLORS[0]; }
     render();
-    requestAnimationFrame(frame);
   }
 
   checkAch(true);

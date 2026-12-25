@@ -159,4 +159,16 @@ module.exports = async (t) => {
   ]);
   t.ok(/^Rang auf der heutigen Strecke: \d/.test(clock.text), 'Uhr geht 3 Stunden vor: der Lauf zählt (' + clock.text + ')');
   t.ok(blocked.same && /^Rang auf der heutigen Strecke: \d/.test(blocked.text), 'gesperrter Speicher: der Lauf zählt (' + blocked.text + ')');
+
+  // 9. Zeitstempel des ersten Bildes liegt vor dem Start (langsames Gerät): Zeit wird nie negativ, ein Zeichenfehler hält das Spiel nicht an
+  const slow = await env.device({ viewport: { width: 640, height: 360 } });
+  await slow.addInitScript(() => { const raf = window.requestAnimationFrame.bind(window); let n = 0; window.low = 0; window.requestAnimationFrame = (fn) => raf((ts) => { fn(n++ < 6 ? ts - 400 : ts); if (window.NeonHop) window.low = Math.min(window.low, NeonHop.now()); }); });
+  const early = await env.open(slow); await wait(400);
+  t.eq(await early.evaluate(() => window.low), 0, 'die Spielzeit läuft nie rückwärts');
+  const goes = await early.evaluate(async () => {
+    const P = CanvasRenderingContext2D.prototype, real = P.setTransform; let thrown = 0; const quiet = (e) => { if (/Probe/.test(e.message)) { e.preventDefault(); e.stopImmediatePropagation(); } }; window.addEventListener('error', quiet, true);
+    P.setTransform = function (...a) { if (thrown++ < 1) throw new Error('Probe'); return real.apply(this, a); };
+    await new Promise((r) => setTimeout(r, 200)); P.setTransform = real; const a = NeonHop.now(); await new Promise((r) => setTimeout(r, 300)); return thrown > 0 && NeonHop.now() > a;
+  });
+  t.ok(goes, 'nach einem Fehler beim Zeichnen läuft das Spiel weiter'); env.errors.splice(0, env.errors.length, ...env.errors.filter((e) => !/Probe/.test(e))); await slow.close();
 };
